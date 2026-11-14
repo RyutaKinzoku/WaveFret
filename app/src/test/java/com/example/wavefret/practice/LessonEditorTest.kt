@@ -76,4 +76,44 @@ class LessonEditorTest {
     fun blankTitleIsRejected() {
         assertThrows(IllegalArgumentException::class.java) { LessonEditor(draft).rename("   ") }
     }
+
+    private val groove = draft.copy(
+        noteOnsetsMillis = null,
+        rhythm = LessonRhythm(noteBeats = listOf(1.0, 0.5, 1.0), restBeatsBefore = listOf(0.0, 0.5, 0.0))
+    )
+
+    @Test
+    fun aRestCanBeAddedAfterANoteOfALessonWithoutRhythm() {
+        val edited = LessonEditor(draft).setRestAfter(0, 1.5).lesson
+
+        assertEquals(LessonRhythm(noteBeats = listOf(1.0, 1.0, 1.0), restBeatsBefore = listOf(0.0, 1.5, 0.0)), edited.rhythm)
+    }
+
+    @Test
+    fun aRestAfterTheLastNoteEndsTheLesson() {
+        val edited = LessonEditor(groove).setRestAfter(2, 2.0).lesson
+
+        assertEquals(2.0, edited.rhythm!!.restBeatsAtEnd, 0.0)
+    }
+
+    @Test
+    fun aNoteCanBeMadeShorterSoTheSilenceAfterItShows() {
+        val edited = LessonEditor(groove).setNoteLength(0, 0.25).lesson
+
+        assertEquals(listOf(0.25, 0.5, 1.0), edited.rhythm!!.noteBeats)
+    }
+
+    @Test
+    fun deletingANoteLeavesARestWhereItWasSoLaterNotesKeepTheirBeat() {
+        val edited = LessonEditor(groove).deleteNote(1).lesson
+
+        assertEquals(LessonRhythm(noteBeats = listOf(1.0, 1.0), restBeatsBefore = listOf(0.0, 1.0)), edited.rhythm)
+    }
+
+    @Test
+    fun anInsertedNoteLastsABeatWithoutARest() {
+        val edited = LessonEditor(groove).insertNoteAfter(0, TabNote(0, 3)).lesson
+
+        assertEquals(LessonRhythm(noteBeats = listOf(1.0, 1.0, 0.5, 1.0), restBeatsBefore = listOf(0.0, 0.0, 0.5, 0.0)), edited.rhythm)
+    }
 }
