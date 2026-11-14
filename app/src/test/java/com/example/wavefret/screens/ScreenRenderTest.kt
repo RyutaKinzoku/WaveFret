@@ -3,7 +3,9 @@ package com.example.wavefret.screens
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
@@ -32,6 +34,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /**
@@ -79,6 +83,25 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun songLibraryShowsTheAddSongButton() =
         renderAndCheck(SongLibraryActivity::class.java, "library_dark", R.id.songLibraryAddSongButton)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun songsToLearnListTheSongPathStageByStage() {
+        ActivityScenario.launch(SongLibraryActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.songLibraryAddSongButton).performClick()
+                ShadowDialog.getLatestDialog().findViewById<View>(R.id.addSongToLearnOption).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val songsSheet = ShadowDialog.getLatestDialog()
+                val songList = songsSheet.findViewById<ViewGroup>(R.id.songsToLearnList)
+                val shownTexts = (0 until songList.childCount).flatMap { index -> textsIn(songList.getChildAt(index)) }
+                assertTrue(activity.getString(R.string.songs_to_learn_stage_foundations) in shownTexts)
+                assertTrue("Stand By Me" in shownTexts)
+                assertTrue("Death by Glamour" in shownTexts)
+                saveScreenshot(songsSheet.window!!.decorView, "songs_to_learn_dark")
+            }
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -196,6 +219,16 @@ class ScreenRenderTest {
                 saveScreenshot(activity.window.decorView, screenshotName)
             }
         }
+    }
+
+    /**
+     * @param view A view, possibly a group. Type: View
+     * @return The texts of every text view in it. Type: List<String>
+     */
+    private fun textsIn(view: View): List<String> = when (view) {
+        is TextView -> listOf(view.text.toString())
+        is ViewGroup -> (0 until view.childCount).flatMap { index -> textsIn(view.getChildAt(index)) }
+        else -> emptyList()
     }
 
     /**
