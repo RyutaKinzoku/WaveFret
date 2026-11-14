@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.widget.Button
+import android.widget.TextView
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.MainActivity
@@ -148,6 +150,22 @@ class ScreenRenderTest {
     @Test
     fun settingsShowsThemeChoicesInLightTheme() =
         renderAndCheck(SettingsActivity::class.java, "settings_light", R.id.settingsThemeRadioGroup)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun settingsShowsTheInstalledVersion() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+                val versionTextView = activity.findViewById<TextView>(R.id.settingsVersionTextView)
+                assertEquals(
+                    activity.getString(R.string.settings_version, packageInfo.versionName, PackageInfoCompat.getLongVersionCode(packageInfo)),
+                    versionTextView.text.toString()
+                )
+                assertTrue("version must be shown", versionTextView.isShown)
+            }
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

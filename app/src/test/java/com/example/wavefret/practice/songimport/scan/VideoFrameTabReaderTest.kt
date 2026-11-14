@@ -53,6 +53,25 @@ class VideoFrameTabReaderTest {
     }
 
     @Test
+    fun readsAFaintTabOnALightPanelOverADarkVideo() = runTest {
+        val frame = LuminanceImage(tabFrame.width, tabFrame.height + 100, IntArray(tabFrame.width * (tabFrame.height + 100)) { index ->
+            val x = index % tabFrame.width
+            val y = index / tabFrame.width
+            val isDigit = printedDigits.any { digit -> x in digit.left..digit.right && y in digit.top..digit.bottom }
+            when {
+                y >= tabFrame.height || x !in 10..490 || y !in 30..140 -> 25
+                isDigit -> 30
+                tabFrame.isInk(x, y) -> 234
+                else -> 238
+            }
+        })
+
+        val columns = reader().read(frame)
+
+        assertEquals(listOf(listOf(TabNote(0, 3)), listOf(TabNote(1, 5))), columns)
+    }
+
+    @Test
     fun aFrameWithoutATabReadsNothing() = runTest {
         val columns = reader().read(luminanceOf(BinaryImage.blank(500, 200), inkLevel = 20, paperLevel = 20))
 

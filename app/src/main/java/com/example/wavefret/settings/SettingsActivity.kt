@@ -2,6 +2,8 @@ package com.example.wavefret.settings
 
 import android.os.Bundle
 import android.widget.RadioGroup
+import android.widget.TextView
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.activity.enableEdgeToEdge
 import com.example.wavefret.R
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
@@ -14,7 +16,8 @@ import com.google.android.material.appbar.MaterialToolbar
 
 /**
  * Lets the player choose the theme (follow the phone, light or dark) and
- * the text size used inside WaveFret. Changes apply at once.
+ * the text size used inside WaveFret, and shows the installed version so a
+ * tester knows which build they have. Changes apply at once.
  *
  * Android framework glue; the choices are the tested [ThemeMode] and
  * [TextSize].
@@ -38,6 +41,16 @@ class SettingsActivity : WaveFretActivity() {
 
         bindThemeChoices(findViewById(R.id.settingsThemeRadioGroup))
         bindTextSizeChoices(findViewById(R.id.settingsTextSizeRadioGroup))
+        showInstalledVersion(findViewById(R.id.settingsVersionTextView))
+    }
+
+    /**
+     * @param versionTextView Shows the version name and build number. Type: TextView
+     * @return Unit
+     */
+    private fun showInstalledVersion(versionTextView: TextView) {
+        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+        versionTextView.text = getString(R.string.settings_version, packageInfo.versionName, PackageInfoCompat.getLongVersionCode(packageInfo))
     }
 
     /**
