@@ -101,7 +101,7 @@ class SongLibraryActivity : WaveFretActivity() {
             musicXmlBassParser = MusicXmlBassParser(tuning, fretboardPositionFinder),
             midiFileParser = MidiFileParser(),
             guitarProFileParser = GuitarProFileParser(),
-            noteEventsLessonBuilder = NoteEventsLessonBuilder(tuning, fretboardPositionFinder)
+            noteEventsLessonBuilder = NoteEventsLessonBuilder(tuning, fretboardPositionFinder, writesRhythm = true)
         )
     }
 
