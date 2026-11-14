@@ -25,9 +25,25 @@ class TabStaffLayout(
      * @param playheadPosition Current scroll position, in note positions. Type: Double
      * @return Horizontal center of the note. Type: Float
      */
-    fun noteCenterXPx(noteIndex: Int, playheadPosition: Double): Float {
-        return playheadXPx + ((noteIndex - playheadPosition) * noteSpacingPx).toFloat()
+    fun noteCenterXPx(noteIndex: Int, playheadPosition: Double): Float = slotCenterXPx(noteIndex.toDouble(), playheadPosition)
+
+    /**
+     * @param slot Place of a note or rest on the staff, as laid out by [LessonTimeline]. Type: Double
+     * @param playheadSlot Slot the staff is scrolled to. Type: Double
+     * @return Horizontal center of what is in that slot. Type: Float
+     */
+    fun slotCenterXPx(slot: Double, playheadSlot: Double): Float {
+        return playheadXPx + ((slot - playheadSlot) * noteSpacingPx).toFloat()
     }
+
+    /**
+     * @param slot Place of a note or rest on the staff. Type: Double
+     * @param playheadSlot Slot the staff is scrolled to. Type: Double
+     * @param viewWidthPx Width of the staff view. Type: Float
+     * @return True if its center lies on screen, with one spacing of margin on each side. Type: Boolean
+     */
+    fun isSlotVisible(slot: Double, playheadSlot: Double, viewWidthPx: Float): Boolean =
+        slotCenterXPx(slot, playheadSlot) in -noteSpacingPx..viewWidthPx + noteSpacingPx
 
     /**
      * @param stringIndex String to place, 0 being the lowest. Type: Int
