@@ -150,6 +150,27 @@ class NotationStaffReaderTest {
     }
 
     @Test
+    fun aWideMergedTimeSignatureIsSkippedEvenWithAClosedHole() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.bassClef(image, 26, 100, spacing)
+        ScoreImageDrawing.mergedTimeSignature(image, 72, 100, spacing)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+        ScoreImageDrawing.quarterNote(image, 200, rowOf(1), spacing)
+
+        assertEquals(listOf(31, 33), read(image))
+    }
+
+    @Test
+    fun anOpenCurlLikeARestHookIsNotANote() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.hollowNotehead(image, 80, rowOf(4), halfWidth = spacing * 7 / 12, halfHeight = spacing * 5 / 12)
+        ScoreImageDrawing.clearBox(image, 82, rowOf(4) - 2, 6, 5)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(31), read(image))
+    }
+
+    @Test
     fun notesHangingBelowTheStaffAboveAreNotRead() {
         val image = blankStaffPage()
         ScoreImageDrawing.quarterNote(image, 100, rowOf(17), spacing)

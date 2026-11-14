@@ -102,6 +102,23 @@ object ScoreImageDrawing {
         verticalLine(image, centreX + spacing * 3 / 10, positionY - spacing * 7 / 5, positionY + spacing * 7 / 5)
     }
 
+    /**
+     * Draws a time signature as a low-resolution scan shows it: both digits
+     * merged into one outline almost two spacings wide and as tall as the
+     * staff whose top line is at [staffTop], with a notehead-sized closed
+     * loop (like the triangle of a 4) inside its upper half.
+     */
+    fun mergedTimeSignature(image: BinaryImage, left: Int, staffTop: Int, spacing: Int) {
+        val right = left + spacing * 23 / 12
+        val bottom = staffTop + spacing * 4
+        verticalLine(image, left, staffTop + 1, bottom, thickness = 3)
+        verticalLine(image, right - 2, staffTop + 1, bottom, thickness = 3)
+        horizontalLine(image, staffTop + 1, left, right, thickness = 3)
+        horizontalLine(image, staffTop + spacing * 2, left, right, thickness = 3)
+        horizontalLine(image, bottom - 2, left, right, thickness = 3)
+        hollowNotehead(image, (left + right) / 2, staffTop + spacing, halfWidth = spacing * 7 / 12, halfHeight = spacing * 5 / 12)
+    }
+
     /** Draws a time signature as two solid digit-sized blocks, one in each half of the staff whose top line is at [staffTop]. */
     fun timeSignature(image: BinaryImage, left: Int, staffTop: Int, spacing: Int) {
         filledRectangle(image, left, staffTop + 1, left + spacing, staffTop + spacing * 2 - 2)
