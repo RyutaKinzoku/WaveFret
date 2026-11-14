@@ -253,6 +253,14 @@
     <string name="find_song_youtube">Bass cover on YouTube</string>
     <string name="find_song_tab">Bass tab on the web</string>
     <string name="find_song_name_required">Type a song name first</string>
+    <string name="add_song_to_learn_title">Songs to learn</string>
+    <string name="add_song_to_learn_body">A song path from first grooves to fast riffs; find each one\'s tab or cover</string>
+    <string name="songs_to_learn_intro">Each song teaches one skill. Tap a song to find its bass tab or a bass cover inside WaveFret.</string>
+    <string name="songs_to_learn_stage_foundations">1 · Foundations</string>
+    <string name="songs_to_learn_stage_groove_and_feel">2 · Groove and feel</string>
+    <string name="songs_to_learn_stage_swing_and_walking_bass">3 · Swing and walking bass</string>
+    <string name="songs_to_learn_stage_dynamics_and_speed">4 · Dynamics and speed</string>
+    <string name="songs_to_learn_song_details">%1$s · %2$s</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
