@@ -150,6 +150,60 @@ class NotationStaffReaderTest {
     }
 
     @Test
+    fun aWideMergedTimeSignatureIsSkippedEvenWithAClosedHole() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.bassClef(image, 26, 100, spacing)
+        ScoreImageDrawing.mergedTimeSignature(image, 72, 100, spacing)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+        ScoreImageDrawing.quarterNote(image, 200, rowOf(1), spacing)
+
+        assertEquals(listOf(31, 33), read(image))
+    }
+
+    @Test
+    fun anOpenCurlLikeARestHookIsNotANote() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.hollowNotehead(image, 80, rowOf(4), halfWidth = spacing * 7 / 12, halfHeight = spacing * 5 / 12)
+        ScoreImageDrawing.clearBox(image, 82, rowOf(4) - 2, 6, 5)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(31), read(image))
+    }
+
+    @Test
+    fun aDoubleBarLineReachingUpFromTheStaffAboveIsNotANote() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.verticalLine(image, 300, 10, 149)
+        ScoreImageDrawing.verticalLine(image, 309, 10, 149)
+        ScoreImageDrawing.filledRectangle(image, 300, rowOf(1) - 4, 310, rowOf(1) + 4)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(31), read(image))
+    }
+
+    @Test
+    fun aWideScannedKeySignatureSharpStillApplies() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.bassClef(image, 26, 100, spacing)
+        ScoreImageDrawing.blurredSharp(image, 76, rowOf(6), spacing)
+        ScoreImageDrawing.horizontalLine(image, rowOf(6) - 3, 68, 84)
+        ScoreImageDrawing.horizontalLine(image, rowOf(6) + 3, 68, 84)
+        ScoreImageDrawing.quarterNote(image, 140, rowOf(6), spacing)
+
+        assertEquals(listOf(42), read(image))
+    }
+
+    @Test
+    fun aNoteOnABoldLedgerLineWiderThanItsHeadIsRead() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.horizontalLine(image, rowOf(-2) - 2, 82, 118, thickness = 4)
+        ScoreImageDrawing.quarterNote(image, 100, rowOf(-2), spacing)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(28, 31), read(image))
+    }
+
+    @Test
     fun notesHangingBelowTheStaffAboveAreNotRead() {
         val image = blankStaffPage()
         ScoreImageDrawing.quarterNote(image, 100, rowOf(17), spacing)

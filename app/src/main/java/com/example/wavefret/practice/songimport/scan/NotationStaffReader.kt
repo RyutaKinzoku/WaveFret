@@ -142,26 +142,44 @@ class NotationStaffReader(
     }
 
     /**
-     * Beams are as solid as noteheads but much wider.
+     * Beams are as solid as noteheads but much wider. A notehead on a bold
+     * ledger line is wide through its middle too, so then its width is
+     * measured just above and below the ledger line, where a beam has no ink.
      *
      * @param image Image without staff lines. Type: BinaryImage
      * @param notehead A solid shape. Type: Notehead
      * @param spacing Staff line spacing. Type: Double
-     * @return True if the ink through its centre is no wider than a notehead. Type: Boolean
+     * @return True if the ink through its centre, or just above and below it, is no wider than a notehead. Type: Boolean
      */
     private fun isNoteheadWide(image: BinaryImage, notehead: Notehead, spacing: Double): Boolean {
-        val y = notehead.centreY.toInt()
-        var left = notehead.centreX.toInt()
+        val centreX = notehead.centreX.toInt()
+        val centreY = notehead.centreY.toInt()
+        val maximumWidth = spacing * MAXIMUM_HEAD_WIDTH_SPACINGS
+        if (inkWidthAt(image, centreX, centreY) <= maximumWidth) return true
+        val offset = (spacing * HEAD_WIDTH_ROW_OFFSET_SPACINGS).roundToInt()
+        return listOf(centreY - offset, centreY + offset).all { y ->
+            image.isInk(centreX, y) && inkWidthAt(image, centreX, y) <= maximumWidth
+        }
+    }
+
+    /**
+     * @param image Image without staff lines. Type: BinaryImage
+     * @param x Column inside the ink. Type: Int
+     * @param y Row. Type: Int
+     * @return Width of the unbroken ink run through ([x], [y]). Type: Int
+     */
+    private fun inkWidthAt(image: BinaryImage, x: Int, y: Int): Int {
+        var left = x
         while (image.isInk(left - 1, y)) left--
-        var right = notehead.centreX.toInt()
+        var right = x
         while (image.isInk(right + 1, y)) right++
-        return right - left + 1 <= spacing * MAXIMUM_HEAD_WIDTH_SPACINGS
+        return right - left + 1
     }
 
     /**
      * @param shapes Ink measurements of the staff band. Type: ShapeMeasurements
      * @param staff The staff. Type: Staff
-     * @return Notehead-sized rings with an empty middle. Type: List<Notehead>
+     * @return Notehead-sized rings whose empty middle is closed all round, unlike the curl of a rest, the gap between flags or beams, or repeat dots. Type: List<Notehead>
      */
     private fun findHollowNoteheads(shapes: ShapeMeasurements, staff: Staff): List<Notehead> {
         val spacing = staff.lineSpacing
@@ -182,19 +200,49 @@ class NotationStaffReader(
                 if (ringInk >= RING_SAMPLE_COUNT * HOLLOW_RING_INK_SHARE) candidates += x to y
             }
         }
-        return clusters(candidates, spacing)
+        return clusters(candidates, spacing).filter { notehead -> isHoleClosed(shapes.image, notehead, spacing) }
+    }
+
+    /**
+     * Fills the paper inside a ring from its middle; the hole of a hollow
+     * notehead is closed, so the fill stays within a notehead-sized box.
+     *
+     * @param image Image without staff lines. Type: BinaryImage
+     * @param notehead Middle of a ring. Type: Notehead
+     * @param spacing Staff line spacing. Type: Double
+     * @return True if the paper around the middle is enclosed by ink within the box. Type: Boolean
+     */
+    private fun isHoleClosed(image: BinaryImage, notehead: Notehead, spacing: Double): Boolean {
+        val centreX = notehead.centreX.roundToInt()
+        val centreY = notehead.centreY.roundToInt()
+        if (image.isInk(centreX, centreY)) return false
+        val halfWidth = (spacing * HOLE_BOX_HALF_WIDTH_SPACINGS).roundToInt()
+        val halfHeight = (spacing * HOLE_BOX_HALF_HEIGHT_SPACINGS).roundToInt()
+        val visited = HashSet<Pair<Int, Int>>()
+        val toVisit = ArrayDeque(listOf(centreX to centreY))
+        while (toVisit.isNotEmpty()) {
+            val point = toVisit.removeFirst()
+            if (!visited.add(point)) continue
+            val (x, y) = point
+            if (abs(x - centreX) >= halfWidth || abs(y - centreY) >= halfHeight) return false
+            listOf(x - 1 to y, x + 1 to y, x to y - 1, x to y + 1)
+                .filter { (nextX, nextY) -> !image.isInk(nextX, nextY) && (nextX to nextY) !in visited }
+                .forEach(toVisit::addLast)
+        }
+        return true
     }
 
     /**
      * @param shapes Ink measurements. Type: ShapeMeasurements
      * @param notehead A solid shape. Type: Notehead
      * @param spacing Staff line spacing. Type: Double
-     * @return True if a long vertical stroke starts at its left or right side and runs one way, up or down. Type: Boolean
+     * @return True if a stem-long vertical stroke starts at its left or right side and runs one way, up or down; a bar line joining it to the staff above is far longer. Type: Boolean
      */
     private fun hasStem(shapes: ShapeMeasurements, notehead: Notehead, spacing: Double): Boolean {
         val sideOffset = (spacing * STEM_SIDE_OFFSET_SPACINGS).roundToInt()
         val reach = (spacing * STEM_SEARCH_REACH_SPACINGS).roundToInt()
         val minimumStem = spacing * MINIMUM_STEM_SPACINGS
+        val maximumStem = spacing * MAXIMUM_STEM_SPACINGS
         val centreX = notehead.centreX.roundToInt()
         val centreY = notehead.centreY.roundToInt()
         val columns = (centreX - sideOffset - reach..centreX - sideOffset + reach) + (centreX + sideOffset - reach..centreX + sideOffset + reach)
@@ -202,9 +250,10 @@ class NotationStaffReader(
         return columns.any { x ->
             (centreY - reach..centreY + reach).any { y ->
                 val (runTop, runBottom) = verticalRunEnds(shapes.image, x, y) ?: return@any false
+                val isStemLength = runBottom - runTop <= maximumStem
                 val rises = centreY - runTop >= minimumStem && runBottom - centreY <= nearEnd
                 val falls = runBottom - centreY >= minimumStem && centreY - runTop <= nearEnd
-                rises || falls
+                isStemLength && (rises || falls)
             }
         }
     }
@@ -280,7 +329,7 @@ class NotationStaffReader(
             .filter { symbol ->
                 symbol.height >= spacing * KEY_ACCIDENTAL_MIN_HEIGHT_SPACINGS &&
                     symbol.height <= spacing * KEY_ACCIDENTAL_MAX_HEIGHT_SPACINGS &&
-                    symbol.width <= spacing * ACCIDENTAL_MAX_WIDTH_SPACINGS &&
+                    symbol.width <= spacing * KEY_ACCIDENTAL_MAX_WIDTH_SPACINGS &&
                     sizable.none { other -> other != symbol && isStacked(symbol, other) }
             }
             .mapNotNull { accidentalOf(working, it, staff) }
@@ -473,11 +522,15 @@ class NotationStaffReader(
         const val HOLLOW_HOLE_REACH_SPACINGS = 0.12
         const val HOLLOW_RING_INK_SHARE = 0.7
         const val RING_SAMPLE_COUNT = 16
+        const val HOLE_BOX_HALF_WIDTH_SPACINGS = 0.7
+        const val HOLE_BOX_HALF_HEIGHT_SPACINGS = 0.5
         const val STEM_SIDE_OFFSET_SPACINGS = 0.55
         const val STEM_SEARCH_REACH_SPACINGS = 0.25
         const val MINIMUM_STEM_SPACINGS = 2.5
+        const val MAXIMUM_STEM_SPACINGS = 8.0
         const val STEM_NEAR_END_SPACINGS = 0.45
         const val MAXIMUM_HEAD_WIDTH_SPACINGS = 2.0
+        const val HEAD_WIDTH_ROW_OFFSET_SPACINGS = 0.3
         const val HEAD_HALF_WIDTH_SPACINGS = 0.55
         const val CLUSTER_REACH_X_SPACINGS = 0.5
         const val CLUSTER_REACH_Y_SPACINGS = 0.35
@@ -492,6 +545,7 @@ class NotationStaffReader(
         const val FLAT_LOWER_HEAVY_RATIO = 1.3
         const val KEY_ACCIDENTAL_MIN_HEIGHT_SPACINGS = 1.3
         const val KEY_ACCIDENTAL_MAX_HEIGHT_SPACINGS = 3.5
+        const val KEY_ACCIDENTAL_MAX_WIDTH_SPACINGS = 1.6
         const val STACKED_SYMBOL_MIN_HEIGHT_SPACINGS = 1.0
         const val DUPLICATE_PIXELS = 3.0
         const val CENTRE_OF_PIXEL = 0.5

@@ -354,6 +354,24 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.15.1] - 2026-11-14 - Sheet music without false notes from rests and bar lines
+
+### Fixed
+- Sheet music no longer reads rests, the gaps between flags and beams,
+  repeat-sign dots or the two digits of a time signature as notes: a
+  hollow notehead's middle must now be closed all round, and a time
+  signature whose digits merged in a low-resolution scan is skipped with
+  the clef and key signature.
+- A piano score's bar line, which runs down from the staff above, no
+  longer passes for the stem of a note beside it.
+- Key signature sharps that come out wide in a scan are applied, so F
+  reads as F# in E minor on every staff.
+- Low notes on a bold ledger line are read instead of being taken for a
+  beam.
+- On a real 100-dpi piano/vocal PDF, the bass staffs now read 100 of 103
+  notes right with one false note, where before about one note in four
+  was wrong.
+
 ## [0.15.0] - 2026-11-14 - Smooth synth bass, faint video tabs, version in Settings
 
 ### Added
