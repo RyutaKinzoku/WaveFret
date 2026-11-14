@@ -2,6 +2,7 @@ package com.example.wavefret.practice.songimport
 
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.music.NoteEvent
+import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.TabNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -57,5 +58,33 @@ class NoteEventsLessonBuilderTest {
     @Test
     fun noEventsIsRejected() {
         assertThrows(IllegalArgumentException::class.java) { builder.build("Empty", 100, emptyList()) }
+    }
+
+    @Test
+    fun aScoreKeepsItsNoteLengthsAndRestsInBeats() {
+        val rhythmBuilder = NoteEventsLessonBuilder(BassTunings.STANDARD, FretboardPositionFinder(BassTunings.STANDARD), writesRhythm = true)
+        val staccatoThenRest = listOf(
+            NoteEvent(28, onsetMillis = 0, durationMillis = 250),
+            NoteEvent(31, onsetMillis = 500, durationMillis = 500),
+            NoteEvent(33, onsetMillis = 1_500, durationMillis = 400)
+        )
+
+        val lesson = rhythmBuilder.build("Groove", 120, staccatoThenRest)
+
+        assertEquals(LessonRhythm(noteBeats = listOf(0.5, 1.0, 0.75), restBeatsBefore = listOf(0.0, 0.5, 1.0)), lesson.rhythm)
+    }
+
+    @Test
+    fun aLongSilenceInAScoreIsShortenedToTwoBars() {
+        val rhythmBuilder = NoteEventsLessonBuilder(BassTunings.STANDARD, FretboardPositionFinder(BassTunings.STANDARD), writesRhythm = true)
+
+        val lesson = rhythmBuilder.build("Tacet", 120, listOf(NoteEvent(28, 0, 500), NoteEvent(31, 20_000, 500)))
+
+        assertEquals(8.0, lesson.rhythm!!.restBeatsBefore[1], 0.0)
+    }
+
+    @Test
+    fun aRecordingWithoutAScoreHasNoWrittenRhythm() {
+        assertEquals(null, builder.build("Riff", 100, listOf(event(28, 0), event(31, 600))).rhythm)
     }
 }
