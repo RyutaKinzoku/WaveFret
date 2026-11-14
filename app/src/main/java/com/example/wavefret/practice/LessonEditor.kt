@@ -5,8 +5,10 @@ import kotlin.math.roundToLong
 /**
  * Edits a lesson, typically one produced by audio transcription, without
  * breaking its invariants: every note keeps a timing (if the lesson is
- * timed), inserted notes are timed sensibly, and a lesson always keeps at
- * least one note and a title. Each edit returns a new editor.
+ * timed) and a length and a rest (if it has a written rhythm), inserted
+ * notes are timed sensibly, a deleted note leaves a rest so later notes
+ * keep their beat, and a lesson always keeps at least one note and a
+ * title. Each edit returns a new editor.
  *
  * @property lesson The lesson as edited so far. Type: Exercise
  */
@@ -30,7 +32,8 @@ class LessonEditor(val lesson: Exercise) {
         return LessonEditor(
             lesson.copy(
                 notes = lesson.notes.filterIndexed { index, _ -> index != noteIndex },
-                noteOnsetsMillis = lesson.noteOnsetsMillis?.filterIndexed { index, _ -> index != noteIndex }
+                noteOnsetsMillis = lesson.noteOnsetsMillis?.filterIndexed { index, _ -> index != noteIndex },
+                rhythm = lesson.rhythm?.let { rhythmWithout(it, noteIndex) }
             )
         )
     }
@@ -51,8 +54,57 @@ class LessonEditor(val lesson: Exercise) {
         return LessonEditor(
             lesson.copy(
                 notes = lesson.notes.toMutableList().also { it.add(noteIndex + 1, newNote) },
-                noteOnsetsMillis = newOnsetsMillis
+                noteOnsetsMillis = newOnsetsMillis,
+                rhythm = lesson.rhythm?.let { rhythm ->
+                    rhythm.copy(
+                        noteBeats = rhythm.noteBeats.toMutableList().also { it.add(noteIndex + 1, INSERTED_NOTE_BEATS) },
+                        restBeatsBefore = rhythm.restBeatsBefore.toMutableList().also { it.add(noteIndex + 1, 0.0) }
+                    )
+                }
             )
+        )
+    }
+
+    /**
+     * @param noteIndex Note after which the rest falls. Type: Int
+     * @param restBeats Length of the rest, in beats; 0 removes it. Type: Double
+     * @return An editor with that rest; a lesson without a rhythm gets one beat per note first. Type: LessonEditor
+     */
+    fun setRestAfter(noteIndex: Int, restBeats: Double): LessonEditor {
+        val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount)
+        val newRhythm = if (noteIndex == lesson.noteCount - 1) {
+            rhythm.copy(restBeatsAtEnd = restBeats)
+        } else {
+            rhythm.copy(restBeatsBefore = rhythm.restBeatsBefore.toMutableList().also { it[noteIndex + 1] = restBeats })
+        }
+        return LessonEditor(lesson.copy(rhythm = newRhythm))
+    }
+
+    /**
+     * @param noteIndex Note to change. Type: Int
+     * @param noteBeats How long it lasts, in beats. Type: Double
+     * @return An editor with that length; a lesson without a rhythm gets one beat per note first. Type: LessonEditor
+     */
+    fun setNoteLength(noteIndex: Int, noteBeats: Double): LessonEditor {
+        val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount)
+        return LessonEditor(lesson.copy(rhythm = rhythm.copy(noteBeats = rhythm.noteBeats.toMutableList().also { it[noteIndex] = noteBeats })))
+    }
+
+    /**
+     * @param rhythm Rhythm of the lesson. Type: LessonRhythm
+     * @param noteIndex Note being deleted. Type: Int
+     * @return The rhythm without that note, its time and the rest before it added to the next rest. Type: LessonRhythm
+     */
+    private fun rhythmWithout(rhythm: LessonRhythm, noteIndex: Int): LessonRhythm {
+        val freedBeats = rhythm.restBeatsBefore[noteIndex] + rhythm.noteBeats[noteIndex]
+        val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()
+        var restBeatsAtEnd = rhythm.restBeatsAtEnd
+        if (noteIndex + 1 < restBeatsBefore.size) restBeatsBefore[noteIndex + 1] += freedBeats else restBeatsAtEnd += freedBeats
+        restBeatsBefore.removeAt(noteIndex)
+        return LessonRhythm(
+            noteBeats = rhythm.noteBeats.filterIndexed { index, _ -> index != noteIndex },
+            restBeatsBefore = restBeatsBefore,
+            restBeatsAtEnd = restBeatsAtEnd
         )
     }
 
@@ -74,5 +126,6 @@ class LessonEditor(val lesson: Exercise) {
 
     private companion object {
         const val MILLIS_PER_MINUTE = 60_000.0
+        const val INSERTED_NOTE_BEATS = 1.0
     }
 }
