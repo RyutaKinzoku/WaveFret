@@ -218,12 +218,13 @@ class NotationStaffReader(
      * @param shapes Ink measurements. Type: ShapeMeasurements
      * @param notehead A solid shape. Type: Notehead
      * @param spacing Staff line spacing. Type: Double
-     * @return True if a long vertical stroke starts at its left or right side and runs one way, up or down. Type: Boolean
+     * @return True if a stem-long vertical stroke starts at its left or right side and runs one way, up or down; a bar line joining it to the staff above is far longer. Type: Boolean
      */
     private fun hasStem(shapes: ShapeMeasurements, notehead: Notehead, spacing: Double): Boolean {
         val sideOffset = (spacing * STEM_SIDE_OFFSET_SPACINGS).roundToInt()
         val reach = (spacing * STEM_SEARCH_REACH_SPACINGS).roundToInt()
         val minimumStem = spacing * MINIMUM_STEM_SPACINGS
+        val maximumStem = spacing * MAXIMUM_STEM_SPACINGS
         val centreX = notehead.centreX.roundToInt()
         val centreY = notehead.centreY.roundToInt()
         val columns = (centreX - sideOffset - reach..centreX - sideOffset + reach) + (centreX + sideOffset - reach..centreX + sideOffset + reach)
@@ -231,9 +232,10 @@ class NotationStaffReader(
         return columns.any { x ->
             (centreY - reach..centreY + reach).any { y ->
                 val (runTop, runBottom) = verticalRunEnds(shapes.image, x, y) ?: return@any false
+                val isStemLength = runBottom - runTop <= maximumStem
                 val rises = centreY - runTop >= minimumStem && runBottom - centreY <= nearEnd
                 val falls = runBottom - centreY >= minimumStem && centreY - runTop <= nearEnd
-                rises || falls
+                isStemLength && (rises || falls)
             }
         }
     }
@@ -309,7 +311,7 @@ class NotationStaffReader(
             .filter { symbol ->
                 symbol.height >= spacing * KEY_ACCIDENTAL_MIN_HEIGHT_SPACINGS &&
                     symbol.height <= spacing * KEY_ACCIDENTAL_MAX_HEIGHT_SPACINGS &&
-                    symbol.width <= spacing * ACCIDENTAL_MAX_WIDTH_SPACINGS &&
+                    symbol.width <= spacing * KEY_ACCIDENTAL_MAX_WIDTH_SPACINGS &&
                     sizable.none { other -> other != symbol && isStacked(symbol, other) }
             }
             .mapNotNull { accidentalOf(working, it, staff) }
@@ -507,6 +509,7 @@ class NotationStaffReader(
         const val STEM_SIDE_OFFSET_SPACINGS = 0.55
         const val STEM_SEARCH_REACH_SPACINGS = 0.25
         const val MINIMUM_STEM_SPACINGS = 2.5
+        const val MAXIMUM_STEM_SPACINGS = 8.0
         const val STEM_NEAR_END_SPACINGS = 0.45
         const val MAXIMUM_HEAD_WIDTH_SPACINGS = 2.0
         const val HEAD_HALF_WIDTH_SPACINGS = 0.55
@@ -523,6 +526,7 @@ class NotationStaffReader(
         const val FLAT_LOWER_HEAVY_RATIO = 1.3
         const val KEY_ACCIDENTAL_MIN_HEIGHT_SPACINGS = 1.3
         const val KEY_ACCIDENTAL_MAX_HEIGHT_SPACINGS = 3.5
+        const val KEY_ACCIDENTAL_MAX_WIDTH_SPACINGS = 1.6
         const val STACKED_SYMBOL_MIN_HEIGHT_SPACINGS = 1.0
         const val DUPLICATE_PIXELS = 3.0
         const val CENTRE_OF_PIXEL = 0.5
