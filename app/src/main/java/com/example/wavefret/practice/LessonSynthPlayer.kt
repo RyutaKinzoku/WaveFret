@@ -12,7 +12,8 @@ import kotlin.coroutines.coroutineContext
 
 /**
  * Plays a lesson's notes on a synthesized bass, so the player can hear
- * how the lesson should sound and check that its notes are right.
+ * how the lesson should sound and check that its notes are right; the
+ * rests of a written rhythm are played as silence.
  *
  * Android framework glue (AudioTrack) around the tested
  * [LessonPlaybackSchedule] and [PluckedStringSynthesizer]; verified on-device.
