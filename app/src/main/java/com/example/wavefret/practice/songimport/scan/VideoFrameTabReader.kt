@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.songimport.scan
 
 import com.example.wavefret.common.imaging.LuminanceImage
+import com.example.wavefret.common.imaging.PaperPanelFinder
 import com.example.wavefret.practice.TabNote
 
 /**
@@ -10,9 +11,17 @@ import com.example.wavefret.practice.TabNote
  * (or, at the start, the way the frame's overall brightness suggests),
  * then the other way if that finds nothing.
  *
+ * Many covers lay a strip of tab over the player, with staff lines drawn in
+ * a pale grey; when the whole frame shows no tab, the light panel is read
+ * on its own, with its faint lines counted as staff lines.
+ *
  * @property scoreImageReader Reads the staffs and numbers. Type: ScoreImageReader
+ * @property paperPanelFinder Finds a tab strip laid over the video. Type: PaperPanelFinder
  */
-class VideoFrameTabReader(private val scoreImageReader: ScoreImageReader) {
+class VideoFrameTabReader(
+    private val scoreImageReader: ScoreImageReader,
+    private val paperPanelFinder: PaperPanelFinder = PaperPanelFinder()
+) {
 
     private var lastWorkingInkIsLight: Boolean? = null
 
@@ -23,12 +32,23 @@ class VideoFrameTabReader(private val scoreImageReader: ScoreImageReader) {
     suspend fun read(frame: LuminanceImage): List<List<TabNote>> {
         val firstTry = lastWorkingInkIsLight ?: frame.isMostlyDark
         for (inkIsLight in listOf(firstTry, !firstTry)) {
-            val columns = scoreImageReader.read(frame.toBinaryImage(inkIsLight)).tabSystems.flatten()
+            val columns = readWithInkDark(frame.withInkDark(inkIsLight))
             if (columns.isNotEmpty()) {
                 lastWorkingInkIsLight = inkIsLight
                 return columns
             }
         }
         return emptyList()
+    }
+
+    /**
+     * @param frame The frame with its writing dark. Type: LuminanceImage
+     * @return The tab columns read in the whole frame or, failing that, in its light panel. Type: List<List<TabNote>>
+     */
+    private suspend fun readWithInkDark(frame: LuminanceImage): List<List<TabNote>> {
+        val wholeFrameColumns = scoreImageReader.read(frame.toBinaryImage(inkIsLight = false)).tabSystems.flatten()
+        if (wholeFrameColumns.isNotEmpty()) return wholeFrameColumns
+        val panel = paperPanelFinder.find(frame) ?: return emptyList()
+        return scoreImageReader.read(frame.toRuledPanelBinaryImage(panel)).tabSystems.flatten()
     }
 }
