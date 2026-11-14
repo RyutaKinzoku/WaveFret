@@ -57,4 +57,25 @@ class LessonPlaybackScheduleTest {
         assertEquals(listOf(2, 3), notes.map { it.noteIndex })
         assertEquals(listOf(0L, 500L), notes.map { it.startMillis })
     }
+
+    @Test
+    fun aWrittenRhythmPlaysEachNoteForItsLengthAndLeavesTheRestsSilent() {
+        val groove = lesson(2, tempoBpm = 120).copy(
+            rhythm = LessonRhythm(noteBeats = listOf(0.5, 1.0), restBeatsBefore = listOf(0.0, 1.0))
+        )
+
+        val notes = schedule.schedule(groove)
+
+        assertEquals(listOf(0L, 750L), notes.map { it.startMillis })
+        assertEquals(listOf(250L, 500L), notes.map { it.durationMillis })
+    }
+
+    @Test
+    fun playingAWrittenRhythmFromANoteStartsTheClockThere() {
+        val groove = lesson(2, tempoBpm = 120).copy(
+            rhythm = LessonRhythm(noteBeats = listOf(0.5, 1.0), restBeatsBefore = listOf(0.0, 1.0))
+        )
+
+        assertEquals(listOf(0L), schedule.schedule(groove, fromNoteIndex = 1).map { it.startMillis })
+    }
 }
