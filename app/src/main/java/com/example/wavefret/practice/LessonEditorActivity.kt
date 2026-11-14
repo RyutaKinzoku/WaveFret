@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -232,6 +233,7 @@ class LessonEditorActivity : WaveFretActivity() {
         }
         stringChipGroup.setOnCheckedStateChangeListener { _, _ -> applyPosition() }
         fretSlider.addOnChangeListener { _, _, isFromUser -> if (isFromUser) applyPosition() }
+        bindRhythmChoices(sheetView, noteIndex)
 
         val deleteButton = sheetView.findViewById<MaterialButton>(R.id.editNoteDeleteButton)
         deleteButton.isEnabled = lesson.noteCount > 1
@@ -250,6 +252,65 @@ class LessonEditorActivity : WaveFretActivity() {
         }
         noteSheet.setContentView(sheetView)
         noteSheet.show()
+    }
+
+    /**
+     * Shows the note's length and the rest after it as standard values; a
+     * tap changes them and the tab preview shows the new rhythm at once.
+     *
+     * @param sheetView The note editor sheet. Type: View
+     * @param noteIndex Note being edited. Type: Int
+     * @return Unit
+     */
+    private fun bindRhythmChoices(sheetView: View, noteIndex: Int) {
+        val rhythm = lessonEditor.lesson.rhythm
+        val noteBeats = rhythm?.noteBeats?.get(noteIndex) ?: NoteValue.QUARTER.beats
+        val restBeats = when {
+            rhythm == null -> 0.0
+            noteIndex == lessonEditor.lesson.noteCount - 1 -> rhythm.restBeatsAtEnd
+            else -> rhythm.restBeatsBefore[noteIndex + 1]
+        }
+        val lengthChoices = NoteValue.entries.map { value -> getString(noteValueName(value)) to value.beats }
+        addBeatChips(sheetView.findViewById(R.id.editNoteLengthChipGroup), lengthChoices, noteBeats) { beats ->
+            applyEdit(lessonEditor.setNoteLength(noteIndex, beats))
+        }
+        val restChoices = listOf(getString(R.string.edit_note_no_rest) to 0.0) + NoteValue.entries.reversed().map { value ->
+            getString(noteValueName(value)) to value.beats
+        }
+        addBeatChips(sheetView.findViewById(R.id.editNoteRestChipGroup), restChoices, restBeats) { beats ->
+            applyEdit(lessonEditor.setRestAfter(noteIndex, beats))
+        }
+    }
+
+    /**
+     * @param chipGroup Group to fill. Type: ChipGroup
+     * @param choices Label and length in beats of each chip. Type: List<Pair<String, Double>>
+     * @param currentBeats Length to show as chosen. Type: Double
+     * @param onChosen Called with the chosen length. Type: (Double) -> Unit
+     * @return Unit
+     */
+    private fun addBeatChips(chipGroup: ChipGroup, choices: List<Pair<String, Double>>, currentBeats: Double, onChosen: (Double) -> Unit) {
+        choices.forEach { (label, beats) ->
+            val chip = layoutInflater.inflate(R.layout.item_string_chip, chipGroup, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = label
+            chip.isChecked = beats == currentBeats
+            chip.setOnClickListener { if (chip.isChecked) onChosen(beats) }
+            chipGroup.addView(chip)
+        }
+    }
+
+    /**
+     * @param value A standard note value. Type: NoteValue
+     * @return Its name. Type: Int
+     */
+    @StringRes
+    private fun noteValueName(value: NoteValue): Int = when (value) {
+        NoteValue.WHOLE -> R.string.note_value_whole
+        NoteValue.HALF -> R.string.note_value_half
+        NoteValue.QUARTER -> R.string.note_value_quarter
+        NoteValue.EIGHTH -> R.string.note_value_eighth
+        NoteValue.SIXTEENTH -> R.string.note_value_sixteenth
     }
 
     /**

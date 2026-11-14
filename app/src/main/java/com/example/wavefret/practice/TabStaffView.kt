@@ -3,16 +3,20 @@ package com.example.wavefret.practice
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import com.google.android.material.color.MaterialColors
+import kotlin.math.abs
 
 /**
  * Draws the exercise as a horizontally scrolling bass tab: one line per
- * string, a fixed playhead, and each note as a fret number colored by its
- * [TabNoteStatus]. All geometry comes from the tested [TabStaffLayout];
- * this class only paints, so it is verified on-device.
+ * string, a fixed playhead, each note as a fret number colored by its
+ * [TabNoteStatus], and each rest of the lesson's rhythm as standard rest
+ * symbols in its own slot. All geometry comes from the tested
+ * [TabStaffLayout] and [LessonTimeline]; this class only paints, so it is
+ * verified on-device.
  *
  * In tempo mode a [playheadPositionProvider] is set and the view redraws
  * every frame from it, so scrolling is smooth between audio buffers.
@@ -32,7 +36,16 @@ class TabStaffView @JvmOverloads constructor(
         isFakeBoldText = true
     }
 
+    private val restPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        strokeWidth = REST_STROKE_WIDTH_DP * density
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val restPath = Path()
+
     private var exercise: Exercise? = null
+    private var lessonTimeline: LessonTimeline? = null
     private var displayState: PracticeDisplayState? = null
     private var tabStaffLayout: TabStaffLayout? = null
 
@@ -50,6 +63,7 @@ class TabStaffView @JvmOverloads constructor(
      */
     fun render(exerciseToShow: Exercise, latestDisplayState: PracticeDisplayState) {
         if (exercise?.tuning != exerciseToShow.tuning) tabStaffLayout = null
+        if (exercise != exerciseToShow) lessonTimeline = LessonTimeline(exerciseToShow)
         exercise = exerciseToShow
         displayState = latestDisplayState
         invalidate()
@@ -105,11 +119,21 @@ class TabStaffView @JvmOverloads constructor(
         val playheadX = width * PLAYHEAD_FRACTION_OF_WIDTH
         canvas.drawLine(playheadX, 0f, playheadX, height.toFloat(), playheadPaint)
 
-        for (noteIndex in tabStaffLayout.visibleNoteIndices(shownExercise.noteCount, playheadPosition, width.toFloat())) {
+        val timeline = lessonTimeline ?: LessonTimeline(shownExercise).also { lessonTimeline = it }
+        val playheadSlot = timeline.slotAtNotePosition(playheadPosition)
+        val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
+        val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
+        for (rest in timeline.rests) {
+            if (!tabStaffLayout.isSlotVisible(rest.slot.toDouble(), playheadSlot, width.toFloat())) continue
+            drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
+        }
+        for (noteIndex in 0 until shownExercise.noteCount) {
+            val noteSlot = timeline.slotOfNote(noteIndex)
+            if (!tabStaffLayout.isSlotVisible(noteSlot, playheadSlot, width.toFloat())) continue
             val tabNote = shownExercise.notes[noteIndex]
             drawNote(
                 canvas = canvas,
-                centerX = tabStaffLayout.noteCenterXPx(noteIndex, playheadPosition),
+                centerX = tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot),
                 centerY = tabStaffLayout.stringLineYPx(tabNote.stringIndex, stringCount),
                 fret = tabNote.fret,
                 tabNoteStatus = shownState.noteStatuses[noteIndex]
@@ -133,6 +157,69 @@ class TabStaffView @JvmOverloads constructor(
         fretNumberPaint.color = MaterialColors.getColor(this, textColorAttributeFor(tabNoteStatus))
         val baselineY = centerY - (fretNumberPaint.descent() + fretNumberPaint.ascent()) / 2
         canvas.drawText(fret.toString(), centerX, baselineY, fretNumberPaint)
+    }
+
+    /**
+     * Draws a rest as its standard symbols side by side, centred on the staff.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param centerX Horizontal center of the rest's slot. Type: Float
+     * @param middleY Vertical middle of the staff. Type: Float
+     * @param unit Distance between string lines, which sizes the symbols. Type: Float
+     * @param spelling Rest values to draw, longest first. Type: List<NoteValue>
+     * @return Unit
+     */
+    private fun drawRest(canvas: Canvas, centerX: Float, middleY: Float, unit: Float, spelling: List<NoteValue>) {
+        val symbolWidth = unit * REST_SYMBOL_WIDTH_UNITS
+        var symbolCenterX = centerX - symbolWidth * (spelling.size - 1) / 2
+        for (value in spelling) {
+            drawRestSymbol(canvas, symbolCenterX, middleY, unit, value)
+            symbolCenterX += symbolWidth
+        }
+    }
+
+    /**
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param x Horizontal center of the symbol. Type: Float
+     * @param y Vertical middle of the staff. Type: Float
+     * @param unit Distance between string lines. Type: Float
+     * @param value Rest value to draw. Type: NoteValue
+     * @return Unit
+     */
+    private fun drawRestSymbol(canvas: Canvas, x: Float, y: Float, unit: Float, value: NoteValue) {
+        val half = unit * HALF
+        restPath.reset()
+        when (value) {
+            NoteValue.WHOLE -> {
+                restPaint.style = Paint.Style.FILL
+                canvas.drawRect(x - half * BLOCK_HALF_WIDTH, y - half, x + half * BLOCK_HALF_WIDTH, y - half * BLOCK_HEIGHT_FRACTION, restPaint)
+            }
+            NoteValue.HALF -> {
+                restPaint.style = Paint.Style.FILL
+                canvas.drawRect(x - half * BLOCK_HALF_WIDTH, y - half * BLOCK_HEIGHT_FRACTION, x + half * BLOCK_HALF_WIDTH, y, restPaint)
+            }
+            NoteValue.QUARTER -> {
+                restPaint.style = Paint.Style.STROKE
+                restPath.moveTo(x - half * QUARTER_ZIG, y - unit)
+                restPath.lineTo(x + half * QUARTER_ZIG, y - half)
+                restPath.lineTo(x - half * QUARTER_ZIG, y)
+                restPath.lineTo(x + half * QUARTER_ZIG, y + half)
+                restPath.quadTo(x - half, y + half, x, y + unit)
+                canvas.drawPath(restPath, restPaint)
+            }
+            NoteValue.EIGHTH, NoteValue.SIXTEENTH -> {
+                val flagCount = if (value == NoteValue.EIGHTH) 1 else 2
+                restPaint.style = Paint.Style.STROKE
+                restPath.moveTo(x + half * FLAG_REACH, y - half)
+                restPath.lineTo(x - half * STEM_LEAN, y + unit)
+                canvas.drawPath(restPath, restPaint)
+                restPaint.style = Paint.Style.FILL
+                repeat(flagCount) { flag ->
+                    val flagY = y - half + flag * half
+                    canvas.drawCircle(x - half * FLAG_REACH + flag * half * STEM_LEAN, flagY, half * DOT_RADIUS, restPaint)
+                }
+            }
+        }
     }
 
     /**
@@ -177,5 +264,14 @@ class TabStaffView @JvmOverloads constructor(
         const val PLAYHEAD_WIDTH_DP = 3f
         const val FRET_TEXT_SIZE_SP = 16f
         const val PLAYHEAD_FRACTION_OF_WIDTH = 0.25f
+        const val REST_STROKE_WIDTH_DP = 2.5f
+        const val REST_SYMBOL_WIDTH_UNITS = 0.9f
+        const val HALF = 0.5f
+        const val BLOCK_HALF_WIDTH = 0.8f
+        const val BLOCK_HEIGHT_FRACTION = 0.45f
+        const val QUARTER_ZIG = 0.45f
+        const val FLAG_REACH = 0.6f
+        const val STEM_LEAN = 0.3f
+        const val DOT_RADIUS = 0.32f
     }
 }

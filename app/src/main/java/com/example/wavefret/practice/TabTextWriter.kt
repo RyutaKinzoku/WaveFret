@@ -22,6 +22,10 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
         exercise.notes.chunked(notesPerLine).forEach { lineNotes ->
             append(lineNotes.joinToString(" ") { it.stringName(exercise.tuning) + it.fret }).append('\n')
         }
+        exercise.rhythm?.let { rhythm ->
+            append("beats: ").append(rhythm.noteBeats.joinToString(" ", transform = ::beatsText)).append('\n')
+            append("rests: ").append((rhythm.restBeatsBefore + rhythm.restBeatsAtEnd).joinToString(" ", transform = ::beatsText)).append('\n')
+        }
         exercise.noteOnsetsMillis?.let { noteOnsetsMillis ->
             append("timing: ").append(noteOnsetsMillis.joinToString(" ")).append('\n')
         }
@@ -31,6 +35,13 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
             null -> Unit
         }
     }
+
+    /**
+     * @param beats A length in beats. Type: Double
+     * @return It without a trailing ".0" for whole beats, e.g. "1" or "0.5". Type: String
+     */
+    private fun beatsText(beats: Double): String =
+        if (beats == Math.rint(beats)) beats.toLong().toString() else beats.toString()
 
     private companion object {
         const val DEFAULT_NOTES_PER_LINE = 8

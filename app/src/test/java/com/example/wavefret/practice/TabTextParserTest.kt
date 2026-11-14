@@ -131,4 +131,25 @@ class TabTextParserTest {
     fun unknownSourceKindIsRejected() {
         assertThrows(TabParseException::class.java) { tabTextParser.parse("E0\nsource: vinyl x") }
     }
+
+    @Test
+    fun parsesNoteLengthsAndRestsInBeats() {
+        val exercise = tabTextParser.parse("E0 A3\nbeats: 0.5 1\nrests: 0 1.5 0.25")
+
+        assertEquals(LessonRhythm(noteBeats = listOf(0.5, 1.0), restBeatsBefore = listOf(0.0, 1.5), restBeatsAtEnd = 0.25), exercise.rhythm)
+    }
+
+    @Test
+    fun aRestMissingForANoteReportsTheLine() {
+        val error = assertThrows(TabParseException::class.java) {
+            tabTextParser.parse("E0 A3\nbeats: 0.5 1\nrests: 0 1.5")
+        }
+
+        assertEquals(3, error.lineNumber)
+    }
+
+    @Test
+    fun noteLengthsWithoutRestsAreRejected() {
+        assertThrows(TabParseException::class.java) { tabTextParser.parse("E0 A3\nbeats: 0.5 1") }
+    }
 }

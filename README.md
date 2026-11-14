@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.15.1 — smooth synth bass, faint video tabs, cleaner sheet music
+## Status: 0.16.0 — rests and rhythm, and a song path
 
 The current build lets you:
 
@@ -41,6 +41,12 @@ The current build lets you:
 - hear any lesson on a synthesized bass, from practice or from the
   selected note in the lesson editor, to check its notes by ear (0.14),
   with a smooth finger-plucked sound (0.15);
+- practice the silences (0.16): lessons carry note lengths and rests,
+  shown as rest symbols on the tab, heard in playback, counted in tempo
+  mode, kept from Guitar Pro / MusicXML / MIDI files and editable in the
+  lesson editor;
+- follow a path of 27 songs to learn, from first grooves to fast riffs,
+  and find each one's tab or bass cover in the app (0.16);
 - add a YouTube video or audio file to any lesson for play-along: the
   lesson's notes stay, their timing comes from the song (0.13);
 - record audio or video takes and share them with any app (0.7);

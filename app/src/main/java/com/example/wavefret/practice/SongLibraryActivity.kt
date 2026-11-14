@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,7 +50,10 @@ import com.example.wavefret.practice.songimport.SongImportOutcome
 import com.example.wavefret.practice.songimport.SongImporter
 import com.example.wavefret.practice.songimport.scan.DocumentSongReader
 import com.example.wavefret.practice.songimport.scan.ScannedSong
+import com.example.wavefret.practice.songsearch.LearningStage
 import com.example.wavefret.practice.songsearch.SongFinderActivity
+import com.example.wavefret.practice.songsearch.SongToLearn
+import com.example.wavefret.practice.songsearch.SongsToLearn
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -97,7 +101,7 @@ class SongLibraryActivity : WaveFretActivity() {
             musicXmlBassParser = MusicXmlBassParser(tuning, fretboardPositionFinder),
             midiFileParser = MidiFileParser(),
             guitarProFileParser = GuitarProFileParser(),
-            noteEventsLessonBuilder = NoteEventsLessonBuilder(tuning, fretboardPositionFinder)
+            noteEventsLessonBuilder = NoteEventsLessonBuilder(tuning, fretboardPositionFinder, writesRhythm = true)
         )
     }
 
@@ -271,6 +275,11 @@ class SongLibraryActivity : WaveFretActivity() {
             addSongSheet.dismiss()
             showFindSongDialog()
         }
+        bindAddSongOption(sheetView.findViewById(R.id.addSongToLearnOption), R.drawable.ic_trophy,
+            R.string.add_song_to_learn_title, R.string.add_song_to_learn_body) {
+            addSongSheet.dismiss()
+            showSongsToLearnSheet()
+        }
         bindAddSongOption(sheetView.findViewById(R.id.addSongOpenFileOption), R.drawable.ic_file_upload,
             R.string.add_song_open_file_title, R.string.add_song_open_file_body) {
             addSongSheet.dismiss()
@@ -394,6 +403,66 @@ class SongLibraryActivity : WaveFretActivity() {
             search(SongFinderActivity.SearchKind.TAB)
         }
         findSongDialog.show()
+    }
+
+    /**
+     * Shows the song path stage by stage; tapping a song asks whether to
+     * find its bass tab or a bass cover, then opens the in-app finder.
+     *
+     * @return Unit
+     */
+    private fun showSongsToLearnSheet() {
+        val songsSheet = BottomSheetDialog(this)
+        val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_songs_to_learn, rootView, false)
+        val songList = sheetView.findViewById<LinearLayout>(R.id.songsToLearnList)
+        LearningStage.entries.forEach { stage ->
+            val stageHeading = layoutInflater.inflate(R.layout.item_song_to_learn_stage, songList, false) as TextView
+            stageHeading.setText(stageNameFor(stage))
+            songList.addView(stageHeading)
+            SongsToLearn.inStage(stage).forEach { song ->
+                val songRow = layoutInflater.inflate(R.layout.item_song_to_learn, songList, false)
+                songRow.findViewById<TextView>(R.id.songToLearnTitle).text = song.title
+                songRow.findViewById<TextView>(R.id.songToLearnDetails).text =
+                    getString(R.string.songs_to_learn_song_details, song.artist, song.focus)
+                songRow.setOnClickListener {
+                    songsSheet.dismiss()
+                    askHowToFindSong(song)
+                }
+                songList.addView(songRow)
+            }
+        }
+        songsSheet.setContentView(sheetView)
+        songsSheet.show()
+    }
+
+    /**
+     * @param song Song from the path. Type: SongToLearn
+     * @return Unit
+     */
+    private fun askHowToFindSong(song: SongToLearn) {
+        MaterialAlertDialogBuilder(this)
+            .setIcon(R.drawable.ic_library_music)
+            .setTitle(song.title)
+            .setMessage(getString(R.string.songs_to_learn_song_details, song.artist, song.focus))
+            .setPositiveButton(R.string.find_song_tab) { _, _ ->
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.searchTitle, SongFinderActivity.SearchKind.TAB))
+            }
+            .setNeutralButton(R.string.find_song_youtube) { _, _ ->
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.searchTitle, SongFinderActivity.SearchKind.VIDEO))
+            }
+            .show()
+    }
+
+    /**
+     * @param stage A stage of the song path. Type: LearningStage
+     * @return Its heading. Type: Int
+     */
+    @StringRes
+    private fun stageNameFor(stage: LearningStage): Int = when (stage) {
+        LearningStage.FOUNDATIONS -> R.string.songs_to_learn_stage_foundations
+        LearningStage.GROOVE_AND_FEEL -> R.string.songs_to_learn_stage_groove_and_feel
+        LearningStage.SWING_AND_WALKING_BASS -> R.string.songs_to_learn_stage_swing_and_walking_bass
+        LearningStage.DYNAMICS_AND_SPEED -> R.string.songs_to_learn_stage_dynamics_and_speed
     }
 
     /**

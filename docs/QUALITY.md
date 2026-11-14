@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.15.1**.
+open. It is updated with every release; the current state is **0.16.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -23,6 +23,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.14) | Clefs are told apart and only bass-clef staffs of piano/vocal scores are read; the clef, key signature and time signature are skipped and key signatures follow the standard order; light-on-dark video tabs are read; the synthesized bass sounds at the exact pitch of each note. Checked with drawn test pages, synthetic frames, YIN on the synthesized notes, and the clef and note reading against a real 100-dpi piano/vocal PDF (all 12 bass staffs found, header symbols no longer read as notes). | UT (`ClefDetector`, `StaffHeaderFinder`, `NotationStaffReader`, `ScoreImageReader`, `LuminanceImage`, `VideoFrameTabReader`, `PluckedStringSynthesizer`, `LessonPlaybackSchedule`) |
 | Functional correctness (0.15) | Tab strips laid over a video with pale staff lines are read (the light panel is found and its faint lines count as staff lines); the synthesized bass is smooth (its tone stays near the note, not kilohertz above it) yet keeps the overtones a phone speaker needs; Settings shows the installed version. Checked with synthetic frames, the staff finder against two real screenshots of a bass cover's tab strip (no staff found before, the 4-line staff after), and a tone measurement of the synthesized notes. | UT (`PaperPanelFinder`, `LuminanceImage`, `VideoFrameTabReader`, `PluckedStringSynthesizer`, `ScreenRenderTest`) |
 | Functional correctness (0.15.1) | Rests, flag and beam gaps, repeat dots and merged time-signature digits are not read as notes (hollow noteheads must have a closed middle; merged time signatures are skipped); piano bar lines are not stems; wide scanned key signature sharps apply; notes on bold ledger lines are read. Checked note by note against a real 100-dpi piano/vocal PDF: 100 of 103 bass notes right, 1 false note (before: about 1 in 4 wrong). | UT (`NotationStaffReader`, `StaffHeaderFinder`) |
+| Functional correctness (0.16) | Lessons can carry a written rhythm: rests delay the notes after them, are spelled in standard values and take their own slot on the staff; playback leaves rests silent and plays each note for its length; tempo mode expects no note during a rest; scores keep their rests (quantised to sixteenths, long silences capped); editing keeps the rhythm consistent; the format stores it. The song path lists 27 songs in four stages. | UT (`LessonRhythm`, `NoteValue`, `LessonTimeline`, `LessonPlaybackSchedule`, `TempoModePracticeSession`, `NoteEventsLessonBuilder`, `TabTextParser`, `TabTextWriter`, `LessonEditor`, `TabStaffLayout`, `BuiltInExercises`, `SongsToLearn`, `ScreenRenderTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -112,7 +113,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - Play-along and Listen mode with YouTube have only been checked with rendered screens and unit tests, not on a phone with network access.
 - Tablet / landscape layouts are not specialised yet (content stretches full width).
 - English only; strings are externalized, so translation is possible but not done.
-- Rhythm is not part of the tab model, so it doesn't count towards difficulty.
+- Rhythm is now part of lessons (0.16) but doesn't count towards difficulty yet; ASCII tabs, recordings and videos give no rests (add them in the editor).
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
 - The synthesized bass has only been checked by measuring its pitch and tone, not listened to on a phone.

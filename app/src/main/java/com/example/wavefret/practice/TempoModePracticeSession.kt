@@ -3,8 +3,10 @@ package com.example.wavefret.practice
 import com.example.wavefret.common.time.BeatClock
 
 /**
- * Tempo mode: one note per beat after a count-in. Each note can be hit
- * within half a beat either side of its beat; once that window closes the
+ * Tempo mode: after a count-in, each note is due on its beat: one note per
+ * beat, or on the lesson's written rhythm, where rests leave beats with no
+ * note to play. Each note can be hit within half a beat either side of its
+ * beat (less when notes are closer together); once that window closes the
  * note is scored as a miss and the next one becomes current.
  *
  * Pitch detection needs ~50-90 ms windows on low notes, so this judges
@@ -23,12 +25,14 @@ class TempoModePracticeSession(
 ) : PracticeSession {
 
     private val expectedNoteJudge = ExpectedNoteJudge(exercise, noteMatcher, hitConfirmer)
+    private val lessonTimeline = LessonTimeline(exercise)
+    private var playheadBeat = -countInBeats.toDouble()
     private var beatClock: BeatClock? = null
     private var currentNoteIndex = 0
     private var hitCount = 0
     private val missedNoteIndices = mutableSetOf<Int>()
     private var lastReading = PitchReading.SILENT
-    private var playheadPosition = -countInBeats.toDouble()
+    private var playheadPosition = lessonTimeline.notePositionAtBeat(-countInBeats.toDouble())
 
     /** True once [start] has been called since creation or the last restart. Type: Boolean */
     val isStarted: Boolean get() = beatClock != null
@@ -50,12 +54,13 @@ class TempoModePracticeSession(
      */
     override fun onPitchDetected(frequencyHz: Double?, timestampMillis: Long): PracticeProgress {
         val activeBeatClock = beatClock ?: return currentProgress()
-        playheadPosition = activeBeatClock.beatPositionAt(timestampMillis) - countInBeats
+        playheadBeat = activeBeatClock.beatPositionAt(timestampMillis) - countInBeats
+        playheadPosition = lessonTimeline.notePositionAtBeat(playheadBeat)
         missNotesWhoseWindowClosed()
         if (currentNoteIndex >= exercise.noteCount) return currentProgress()
 
         lastReading = expectedNoteJudge.classify(currentNoteIndex, frequencyHz)
-        val isInsideHitWindow = playheadPosition >= currentNoteIndex - HIT_WINDOW_HALF_WIDTH_BEATS
+        val isInsideHitWindow = playheadBeat >= hitWindowOpensAt(currentNoteIndex)
         if (isInsideHitWindow && expectedNoteJudge.confirmsHit(lastReading)) {
             hitCount++
             advancePastCurrentNote()
@@ -86,7 +91,8 @@ class TempoModePracticeSession(
         hitCount = 0
         missedNoteIndices.clear()
         lastReading = PitchReading.SILENT
-        playheadPosition = -countInBeats.toDouble()
+        playheadBeat = -countInBeats.toDouble()
+        playheadPosition = lessonTimeline.notePositionAtBeat(playheadBeat)
         expectedNoteJudge.reset()
         return currentProgress()
     }
@@ -97,12 +103,30 @@ class TempoModePracticeSession(
      * @return Unit
      */
     private fun missNotesWhoseWindowClosed() {
-        while (currentNoteIndex < exercise.noteCount &&
-            playheadPosition > currentNoteIndex + HIT_WINDOW_HALF_WIDTH_BEATS
-        ) {
+        while (currentNoteIndex < exercise.noteCount && playheadBeat > hitWindowClosesAt(currentNoteIndex)) {
             missedNoteIndices.add(currentNoteIndex)
             advancePastCurrentNote()
         }
+    }
+
+    /**
+     * @param noteIndex A note of the lesson. Type: Int
+     * @return Beat from which it counts as a hit: half a beat early, or half way from the previous note if closer. Type: Double
+     */
+    private fun hitWindowOpensAt(noteIndex: Int): Double {
+        val startBeat = lessonTimeline.noteStartBeat(noteIndex)
+        val beatsSincePrevious = if (noteIndex == 0) 1.0 else startBeat - lessonTimeline.noteStartBeat(noteIndex - 1)
+        return startBeat - HIT_WINDOW_HALF_WIDTH_BEATS * minOf(1.0, beatsSincePrevious)
+    }
+
+    /**
+     * @param noteIndex A note of the lesson. Type: Int
+     * @return Beat after which it is missed: half a beat late, or half way to the next note if closer. Type: Double
+     */
+    private fun hitWindowClosesAt(noteIndex: Int): Double {
+        val startBeat = lessonTimeline.noteStartBeat(noteIndex)
+        val beatsToNext = if (noteIndex == exercise.noteCount - 1) 1.0 else lessonTimeline.noteStartBeat(noteIndex + 1) - startBeat
+        return startBeat + HIT_WINDOW_HALF_WIDTH_BEATS * minOf(1.0, beatsToNext)
     }
 
     /**

@@ -13,6 +13,7 @@ import com.example.wavefret.common.music.BassTuning
  * @property noteOnsetsMillis When each note starts in the original recording, or null
  *   for exercises without timing. Type: List<Long>?
  * @property mediaSource Recording the timings refer to, for play-along, or null. Type: LessonMediaSource?
+ * @property rhythm Written rhythm with rests, or null to play one note per beat. Type: LessonRhythm?
  */
 data class Exercise(
     val title: String,
@@ -20,7 +21,8 @@ data class Exercise(
     val tempoBpm: Int,
     val notes: List<TabNote>,
     val noteOnsetsMillis: List<Long>? = null,
-    val mediaSource: LessonMediaSource? = null
+    val mediaSource: LessonMediaSource? = null,
+    val rhythm: LessonRhythm? = null
 ) {
     init {
         require(notes.isNotEmpty()) { "Exercise must contain at least one note" }
@@ -28,6 +30,7 @@ data class Exercise(
         require(notes.all { it.stringIndex < tuning.strings.size }) {
             "Every note must be on a string of the ${tuning.name} tuning"
         }
+        require(rhythm == null || rhythm.noteBeats.size == notes.size) { "The rhythm must give every note a length" }
         if (noteOnsetsMillis != null) {
             require(noteOnsetsMillis.size == notes.size) { "There must be one timing per note" }
             require(noteOnsetsMillis.zipWithNext().all { (earlier, later) -> later >= earlier }) {

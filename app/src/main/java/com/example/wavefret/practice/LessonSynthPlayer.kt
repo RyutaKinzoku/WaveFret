@@ -12,7 +12,8 @@ import kotlin.coroutines.coroutineContext
 
 /**
  * Plays a lesson's notes on a synthesized bass, so the player can hear
- * how the lesson should sound and check that its notes are right.
+ * how the lesson should sound and check that its notes are right; the
+ * rests of a written rhythm are played as silence.
  *
  * Android framework glue (AudioTrack) around the tested
  * [LessonPlaybackSchedule] and [PluckedStringSynthesizer]; verified on-device.
@@ -55,7 +56,11 @@ class LessonSynthPlayer(
             .build()
         try {
             audioTrack.play()
+            var writtenMillis = 0L
             for (scheduledNote in lessonPlaybackSchedule.schedule(lesson, fromNoteIndex)) {
+                val restMillis = scheduledNote.startMillis - writtenMillis
+                if (restMillis > 0) writeInChunks(audioTrack, FloatArray((restMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()))
+                writtenMillis = scheduledNote.startMillis + scheduledNote.durationMillis
                 val samples = synthesizer.pluck(
                     scheduledNote.frequencyHz,
                     (scheduledNote.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt(),

@@ -50,4 +50,16 @@ class TabTextWriterTest {
 
         assertEquals(lessonWithVideo, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(lessonWithVideo)))
     }
+
+    @Test
+    fun writesNoteLengthsAndRestsInBeats() {
+        val groove = exercise.copy(
+            notes = exercise.notes.take(2),
+            rhythm = LessonRhythm(noteBeats = listOf(0.5, 1.0), restBeatsBefore = listOf(0.0, 1.5), restBeatsAtEnd = 0.25)
+        )
+
+        val tabText = TabTextWriter(notesPerLine = 8).write(groove)
+
+        assertEquals("title: Round trip\ntempo: 95\nE3 A0\nbeats: 0.5 1\nrests: 0 1.5 0.25\n", tabText)
+    }
 }

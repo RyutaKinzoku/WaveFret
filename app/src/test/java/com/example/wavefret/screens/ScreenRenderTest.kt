@@ -3,7 +3,9 @@ package com.example.wavefret.screens
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
@@ -14,6 +16,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonEditorActivity
+import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.AppContainer
 import com.example.wavefret.practice.LessonMediaSource
 import com.example.wavefret.practice.PracticeActivity
@@ -32,6 +35,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /**
@@ -79,6 +84,48 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun songLibraryShowsTheAddSongButton() =
         renderAndCheck(SongLibraryActivity::class.java, "library_dark", R.id.songLibraryAddSongButton)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun songsToLearnListTheSongPathStageByStage() {
+        ActivityScenario.launch(SongLibraryActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.songLibraryAddSongButton).performClick()
+                ShadowDialog.getLatestDialog().findViewById<View>(R.id.addSongToLearnOption).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val songsSheet = ShadowDialog.getLatestDialog()
+                val songList = songsSheet.findViewById<ViewGroup>(R.id.songsToLearnList)
+                val shownTexts = (0 until songList.childCount).flatMap { index -> textsIn(songList.getChildAt(index)) }
+                assertTrue(activity.getString(R.string.songs_to_learn_stage_foundations) in shownTexts)
+                assertTrue("Stand By Me" in shownTexts)
+                assertTrue("Death by Glamour" in shownTexts)
+                saveScreenshot(songsSheet.window!!.decorView, "songs_to_learn_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun lessonEditorShowsRestsBetweenNotes() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val draft = Exercise(
+            title = "Groove with rests",
+            tuning = BassTunings.STANDARD,
+            tempoBpm = 90,
+            notes = listOf(TabNote(0, 0), TabNote(0, 0), TabNote(1, 2), TabNote(1, 0), TabNote(0, 3)),
+            rhythm = LessonRhythm(
+                noteBeats = listOf(0.5, 0.5, 1.0, 0.25, 1.0),
+                restBeatsBefore = listOf(0.0, 0.5, 1.0, 0.5, 0.25),
+                restBeatsAtEnd = 4.0
+            )
+        )
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(context, draft, originalTitle = null)).use { scenario ->
+            scenario.onActivity { activity ->
+                saveScreenshot(activity.window.decorView, "lesson_editor_rests_dark")
+                assertTrue(activity.findViewById<View>(R.id.lessonEditorSaveButton).isShown)
+            }
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -196,6 +243,16 @@ class ScreenRenderTest {
                 saveScreenshot(activity.window.decorView, screenshotName)
             }
         }
+    }
+
+    /**
+     * @param view A view, possibly a group. Type: View
+     * @return The texts of every text view in it. Type: List<String>
+     */
+    private fun textsIn(view: View): List<String> = when (view) {
+        is TextView -> listOf(view.text.toString())
+        is ViewGroup -> (0 until view.childCount).flatMap { index -> textsIn(view.getChildAt(index)) }
+        else -> emptyList()
     }
 
     /**

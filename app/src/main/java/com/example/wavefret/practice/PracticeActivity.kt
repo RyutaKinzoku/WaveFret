@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 
 /**
  * Practice screen. The chosen exercise sits in a card that opens a picker
@@ -462,11 +463,12 @@ class PracticeActivity : WaveFretActivity() {
         val beatClock = tempoSession.start(monotonicClock.currentTimeMillis())
         val clickPlayer = metronomeClickPlayer ?: ToneGeneratorClickPlayer().also { metronomeClickPlayer = it }
         val metronome = Metronome(clickPlayer, monotonicClock)
+        val lessonTimeline = LessonTimeline(exercise)
         metronomeJob = lifecycleScope.launch {
-            metronome.play(beatClock, beatCount = tempoSession.countInBeats + exercise.noteCount)
+            metronome.play(beatClock, beatCount = tempoSession.countInBeats + ceil(lessonTimeline.totalBeats).toInt())
         }
         tabStaffView.playheadPositionProvider = {
-            beatClock.beatPositionAt(monotonicClock.currentTimeMillis()) - tempoSession.countInBeats
+            lessonTimeline.notePositionAtBeat(beatClock.beatPositionAt(monotonicClock.currentTimeMillis()) - tempoSession.countInBeats)
         }
         return tempoSession
     }
