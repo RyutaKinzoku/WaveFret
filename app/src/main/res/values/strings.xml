@@ -261,6 +261,14 @@
     <string name="songs_to_learn_stage_swing_and_walking_bass">3 · Swing and walking bass</string>
     <string name="songs_to_learn_stage_dynamics_and_speed">4 · Dynamics and speed</string>
     <string name="songs_to_learn_song_details">%1$s · %2$s</string>
+    <string name="edit_note_length_label">Length</string>
+    <string name="edit_note_rest_label">Rest after this note</string>
+    <string name="edit_note_no_rest">None</string>
+    <string name="note_value_whole">Whole</string>
+    <string name="note_value_half">Half</string>
+    <string name="note_value_quarter">Quarter</string>
+    <string name="note_value_eighth">Eighth</string>
+    <string name="note_value_sixteenth">Sixteenth</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
