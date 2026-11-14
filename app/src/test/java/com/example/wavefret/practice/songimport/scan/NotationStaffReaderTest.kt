@@ -194,6 +194,16 @@ class NotationStaffReaderTest {
     }
 
     @Test
+    fun aNoteOnABoldLedgerLineWiderThanItsHeadIsRead() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.horizontalLine(image, rowOf(-2) - 2, 82, 118, thickness = 4)
+        ScoreImageDrawing.quarterNote(image, 100, rowOf(-2), spacing)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(28, 31), read(image))
+    }
+
+    @Test
     fun notesHangingBelowTheStaffAboveAreNotRead() {
         val image = blankStaffPage()
         ScoreImageDrawing.quarterNote(image, 100, rowOf(17), spacing)
