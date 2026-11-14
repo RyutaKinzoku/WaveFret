@@ -60,4 +60,25 @@ class ExerciseTest {
 
         assertEquals(listOf(12_000L, 12_400L), timed.withTimingsShiftedBy(12_000L).noteOnsetsMillis)
     }
+
+    @Test
+    fun aRhythmMustGiveEveryNoteALengthAndARestBeforeIt() {
+        assertThrows(IllegalArgumentException::class.java) {
+            Exercise(
+                title = "Short", tuning = BassTunings.STANDARD, tempoBpm = 80,
+                notes = listOf(TabNote(0, 0), TabNote(0, 3)),
+                rhythm = LessonRhythm(noteBeats = listOf(1.0), restBeatsBefore = listOf(0.0, 0.0))
+            )
+        }
+    }
+
+    @Test
+    fun notesInARhythmMustLastSomeTimeAndRestsCannotBeNegative() {
+        assertThrows(IllegalArgumentException::class.java) {
+            LessonRhythm(noteBeats = listOf(0.0), restBeatsBefore = listOf(0.0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            LessonRhythm(noteBeats = listOf(1.0), restBeatsBefore = listOf(-0.5))
+        }
+    }
 }
