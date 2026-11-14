@@ -171,6 +171,29 @@ class NotationStaffReaderTest {
     }
 
     @Test
+    fun aDoubleBarLineReachingUpFromTheStaffAboveIsNotANote() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.verticalLine(image, 300, 10, 149)
+        ScoreImageDrawing.verticalLine(image, 309, 10, 149)
+        ScoreImageDrawing.filledRectangle(image, 300, rowOf(1) - 4, 310, rowOf(1) + 4)
+        ScoreImageDrawing.quarterNote(image, 150, rowOf(0), spacing)
+
+        assertEquals(listOf(31), read(image))
+    }
+
+    @Test
+    fun aWideScannedKeySignatureSharpStillApplies() {
+        val image = blankStaffPage()
+        ScoreImageDrawing.bassClef(image, 26, 100, spacing)
+        ScoreImageDrawing.blurredSharp(image, 76, rowOf(6), spacing)
+        ScoreImageDrawing.horizontalLine(image, rowOf(6) - 3, 68, 84)
+        ScoreImageDrawing.horizontalLine(image, rowOf(6) + 3, 68, 84)
+        ScoreImageDrawing.quarterNote(image, 140, rowOf(6), spacing)
+
+        assertEquals(listOf(42), read(image))
+    }
+
+    @Test
     fun notesHangingBelowTheStaffAboveAreNotRead() {
         val image = blankStaffPage()
         ScoreImageDrawing.quarterNote(image, 100, rowOf(17), spacing)
