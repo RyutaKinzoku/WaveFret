@@ -142,20 +142,38 @@ class NotationStaffReader(
     }
 
     /**
-     * Beams are as solid as noteheads but much wider.
+     * Beams are as solid as noteheads but much wider. A notehead on a bold
+     * ledger line is wide through its middle too, so then its width is
+     * measured just above and below the ledger line, where a beam has no ink.
      *
      * @param image Image without staff lines. Type: BinaryImage
      * @param notehead A solid shape. Type: Notehead
      * @param spacing Staff line spacing. Type: Double
-     * @return True if the ink through its centre is no wider than a notehead. Type: Boolean
+     * @return True if the ink through its centre, or just above and below it, is no wider than a notehead. Type: Boolean
      */
     private fun isNoteheadWide(image: BinaryImage, notehead: Notehead, spacing: Double): Boolean {
-        val y = notehead.centreY.toInt()
-        var left = notehead.centreX.toInt()
+        val centreX = notehead.centreX.toInt()
+        val centreY = notehead.centreY.toInt()
+        val maximumWidth = spacing * MAXIMUM_HEAD_WIDTH_SPACINGS
+        if (inkWidthAt(image, centreX, centreY) <= maximumWidth) return true
+        val offset = (spacing * HEAD_WIDTH_ROW_OFFSET_SPACINGS).roundToInt()
+        return listOf(centreY - offset, centreY + offset).all { y ->
+            image.isInk(centreX, y) && inkWidthAt(image, centreX, y) <= maximumWidth
+        }
+    }
+
+    /**
+     * @param image Image without staff lines. Type: BinaryImage
+     * @param x Column inside the ink. Type: Int
+     * @param y Row. Type: Int
+     * @return Width of the unbroken ink run through ([x], [y]). Type: Int
+     */
+    private fun inkWidthAt(image: BinaryImage, x: Int, y: Int): Int {
+        var left = x
         while (image.isInk(left - 1, y)) left--
-        var right = notehead.centreX.toInt()
+        var right = x
         while (image.isInk(right + 1, y)) right++
-        return right - left + 1 <= spacing * MAXIMUM_HEAD_WIDTH_SPACINGS
+        return right - left + 1
     }
 
     /**
@@ -512,6 +530,7 @@ class NotationStaffReader(
         const val MAXIMUM_STEM_SPACINGS = 8.0
         const val STEM_NEAR_END_SPACINGS = 0.45
         const val MAXIMUM_HEAD_WIDTH_SPACINGS = 2.0
+        const val HEAD_WIDTH_ROW_OFFSET_SPACINGS = 0.3
         const val HEAD_HALF_WIDTH_SPACINGS = 0.55
         const val CLUSTER_REACH_X_SPACINGS = 0.5
         const val CLUSTER_REACH_Y_SPACINGS = 0.35
