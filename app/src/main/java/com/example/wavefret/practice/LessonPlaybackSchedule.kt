@@ -1,10 +1,13 @@
 package com.example.wavefret.practice
 
+import kotlin.math.roundToLong
+
 /**
  * Decides when each note of a lesson sounds when it is played back to be
- * heard. Lessons taken from a song keep the song's rhythm, starting at
- * the first note, with long silences shortened; other lessons play one
- * note per beat at their tempo. Notes are played one after another, so
+ * heard. Lessons with a written rhythm play each note for its length at
+ * their tempo, with silence for the rests; lessons taken from a recording
+ * keep its rhythm, starting at the first note, with long silences
+ * shortened; other lessons play one note per beat at their tempo. Notes are played one after another, so
  * notes that started together in the song are still each heard briefly.
  */
 class LessonPlaybackSchedule {
@@ -15,6 +18,8 @@ class LessonPlaybackSchedule {
      * @return Its notes from that one on, in order, each with its start and length. Type: List<ScheduledNote>
      */
     fun schedule(lesson: Exercise, fromNoteIndex: Int = 0): List<ScheduledNote> {
+        val rhythm = lesson.rhythm
+        if (rhythm != null) return scheduleWrittenRhythm(lesson, rhythm, fromNoteIndex)
         val beatMillis = MILLIS_PER_MINUTE / lesson.tempoBpm
         val onsetsMillis = lesson.noteOnsetsMillis
         var startMillis = 0L
@@ -26,6 +31,26 @@ class LessonPlaybackSchedule {
             }
             ScheduledNote(index, note.expectedFrequencyHz(lesson.tuning), startMillis, durationMillis)
                 .also { startMillis += durationMillis }
+        }
+    }
+
+    /**
+     * @param lesson Lesson to play back. Type: Exercise
+     * @param rhythm Its written rhythm. Type: LessonRhythm
+     * @param fromNoteIndex First note to play. Type: Int
+     * @return Its notes from that one on, each starting on its beat and lasting its length. Type: List<ScheduledNote>
+     */
+    private fun scheduleWrittenRhythm(lesson: Exercise, rhythm: LessonRhythm, fromNoteIndex: Int): List<ScheduledNote> {
+        val beatMillis = MILLIS_PER_MINUTE.toDouble() / lesson.tempoBpm
+        val timeline = LessonTimeline(lesson)
+        val firstBeat = timeline.noteStartBeat(fromNoteIndex)
+        return (fromNoteIndex until lesson.noteCount).map { index ->
+            ScheduledNote(
+                noteIndex = index,
+                frequencyHz = lesson.notes[index].expectedFrequencyHz(lesson.tuning),
+                startMillis = ((timeline.noteStartBeat(index) - firstBeat) * beatMillis).roundToLong(),
+                durationMillis = (rhythm.noteBeats[index] * beatMillis).roundToLong()
+            )
         }
     }
 

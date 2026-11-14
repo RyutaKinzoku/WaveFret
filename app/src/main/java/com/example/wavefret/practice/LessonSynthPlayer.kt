@@ -55,7 +55,11 @@ class LessonSynthPlayer(
             .build()
         try {
             audioTrack.play()
+            var writtenMillis = 0L
             for (scheduledNote in lessonPlaybackSchedule.schedule(lesson, fromNoteIndex)) {
+                val restMillis = scheduledNote.startMillis - writtenMillis
+                if (restMillis > 0) writeInChunks(audioTrack, FloatArray((restMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()))
+                writtenMillis = scheduledNote.startMillis + scheduledNote.durationMillis
                 val samples = synthesizer.pluck(
                     scheduledNote.frequencyHz,
                     (scheduledNote.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt(),
