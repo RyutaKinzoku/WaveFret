@@ -46,7 +46,10 @@ class StaffHeaderFinder {
             if (shape == clef || shape.left < clef.left) continue
             if (shape.bottom < nearTop || shape.top > nearBottom) continue
             if (shape.left > endColumn + MAXIMUM_GAP_SPACINGS * spacing) break
-            val fitsAHeader = shape.width <= MAXIMUM_SYMBOL_WIDTH_SPACINGS * spacing && shape.top >= nearTop && shape.bottom <= nearBottom
+            val isNarrowSymbol = shape.width <= MAXIMUM_SYMBOL_WIDTH_SPACINGS * spacing
+            val isMergedTimeSignature = shape.width <= MAXIMUM_TIME_SIGNATURE_WIDTH_SPACINGS * spacing &&
+                shape.height >= MINIMUM_TIME_SIGNATURE_HEIGHT_SPACINGS * spacing
+            val fitsAHeader = (isNarrowSymbol || isMergedTimeSignature) && shape.top >= nearTop && shape.bottom <= nearBottom
             if (!fitsAHeader) break
             symbols += shape
             endColumn = maxOf(endColumn, shape.right)
@@ -64,5 +67,7 @@ class StaffHeaderFinder {
         const val SYMBOL_OVERHANG_SPACINGS = 1.6
         const val MAXIMUM_GAP_SPACINGS = 1.0
         const val MAXIMUM_SYMBOL_WIDTH_SPACINGS = 1.6
+        const val MAXIMUM_TIME_SIGNATURE_WIDTH_SPACINGS = 2.5
+        const val MINIMUM_TIME_SIGNATURE_HEIGHT_SPACINGS = 3.0
     }
 }

@@ -161,7 +161,7 @@ class NotationStaffReader(
     /**
      * @param shapes Ink measurements of the staff band. Type: ShapeMeasurements
      * @param staff The staff. Type: Staff
-     * @return Notehead-sized rings with an empty middle. Type: List<Notehead>
+     * @return Notehead-sized rings whose empty middle is closed all round, unlike the curl of a rest, the gap between flags or beams, or repeat dots. Type: List<Notehead>
      */
     private fun findHollowNoteheads(shapes: ShapeMeasurements, staff: Staff): List<Notehead> {
         val spacing = staff.lineSpacing
@@ -182,7 +182,36 @@ class NotationStaffReader(
                 if (ringInk >= RING_SAMPLE_COUNT * HOLLOW_RING_INK_SHARE) candidates += x to y
             }
         }
-        return clusters(candidates, spacing)
+        return clusters(candidates, spacing).filter { notehead -> isHoleClosed(shapes.image, notehead, spacing) }
+    }
+
+    /**
+     * Fills the paper inside a ring from its middle; the hole of a hollow
+     * notehead is closed, so the fill stays within a notehead-sized box.
+     *
+     * @param image Image without staff lines. Type: BinaryImage
+     * @param notehead Middle of a ring. Type: Notehead
+     * @param spacing Staff line spacing. Type: Double
+     * @return True if the paper around the middle is enclosed by ink within the box. Type: Boolean
+     */
+    private fun isHoleClosed(image: BinaryImage, notehead: Notehead, spacing: Double): Boolean {
+        val centreX = notehead.centreX.roundToInt()
+        val centreY = notehead.centreY.roundToInt()
+        if (image.isInk(centreX, centreY)) return false
+        val halfWidth = (spacing * HOLE_BOX_HALF_WIDTH_SPACINGS).roundToInt()
+        val halfHeight = (spacing * HOLE_BOX_HALF_HEIGHT_SPACINGS).roundToInt()
+        val visited = HashSet<Pair<Int, Int>>()
+        val toVisit = ArrayDeque(listOf(centreX to centreY))
+        while (toVisit.isNotEmpty()) {
+            val point = toVisit.removeFirst()
+            if (!visited.add(point)) continue
+            val (x, y) = point
+            if (abs(x - centreX) >= halfWidth || abs(y - centreY) >= halfHeight) return false
+            listOf(x - 1 to y, x + 1 to y, x to y - 1, x to y + 1)
+                .filter { (nextX, nextY) -> !image.isInk(nextX, nextY) && (nextX to nextY) !in visited }
+                .forEach(toVisit::addLast)
+        }
+        return true
     }
 
     /**
@@ -473,6 +502,8 @@ class NotationStaffReader(
         const val HOLLOW_HOLE_REACH_SPACINGS = 0.12
         const val HOLLOW_RING_INK_SHARE = 0.7
         const val RING_SAMPLE_COUNT = 16
+        const val HOLE_BOX_HALF_WIDTH_SPACINGS = 0.7
+        const val HOLE_BOX_HALF_HEIGHT_SPACINGS = 0.5
         const val STEM_SIDE_OFFSET_SPACINGS = 0.55
         const val STEM_SEARCH_REACH_SPACINGS = 0.25
         const val MINIMUM_STEM_SPACINGS = 2.5
