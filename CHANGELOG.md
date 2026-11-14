@@ -354,6 +354,34 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.16.0] - 2026-11-14 - Rests and rhythm, and a song path
+
+### Added
+- Rests and note lengths, written as in tab with rhythm (Guitar Pro,
+  Songsterr): whole, half, quarter, eighth and sixteenth values.
+  - The tab shows each rest as its standard symbols in its own place
+    between the notes.
+  - "Hear how it sounds" plays each note for its length and keeps the
+    rests silent.
+  - Tempo mode follows the rhythm: no note is due during a rest, and the
+    staff keeps scrolling through it.
+  - The lesson editor sets a note's length and the rest after it; deleting
+    a note leaves a rest so later notes keep their beat.
+  - Songs opened from Guitar Pro, MusicXML or MIDI files keep their note
+    lengths and rests (to the nearest sixteenth; silences longer than two
+    bars are shortened). ASCII tabs have no standard way to write rests, so
+    add them in the editor.
+  - New built-in exercises: Counting rests and Staccato eighths.
+- Songs to learn (under Add a song): a path of 27 songs in four stages,
+  from Foundations to Dynamics and speed, each with the skill it teaches.
+  Tapping a song opens the in-app finder for its bass tab or a bass cover;
+  the songs themselves are not bundled.
+
+### Architecture
+- `practice.LessonRhythm`, `NoteValue`, `LessonTimeline`; `Exercise.rhythm`;
+  `beats:` and `rests:` lines in the tab text format.
+- `practice.songsearch.SongsToLearn`, `SongToLearn`, `LearningStage`.
+
 ## [0.15.1] - 2026-11-14 - Sheet music without false notes from rests and bar lines
 
 ### Fixed
