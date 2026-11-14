@@ -41,6 +41,22 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             E0 E7 E0 E7
             """,
             """
+            title: Counting rests
+            tempo: 70
+            # Play a beat, then stop the string for a beat: the rest is part of the groove
+            E0 E0 A0 A0 D0 D0 A0 A0
+            beats: 1 1 1 1 1 1 1 1
+            rests: 0 1 0 1 0 1 0 1 1
+            """,
+            """
+            title: Staccato eighths
+            tempo: 80
+            # Short notes: play each eighth and mute it at once, so the silence keeps time
+            E0 E0 E3 E0 A0 A0 A2 A0
+            beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5
+            rests: 0 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5
+            """,
+            """
             title: Octave jumps
             tempo: 75
             E3 D5 A3 G5 A5 G7 E5 D7
