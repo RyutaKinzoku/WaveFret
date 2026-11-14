@@ -34,4 +34,12 @@ class BuiltInExercisesTest {
 
         assertTrue(allNotes.all { it.fret in 0..12 })
     }
+
+    @Test
+    fun someExercisesTeachRestsAndShortNotes() {
+        val rhythmic = builtInExercises.all().mapNotNull { it.rhythm }
+
+        assertTrue(rhythmic.any { rhythm -> rhythm.restBeatsBefore.any { it > 0.0 } })
+        assertTrue(rhythmic.any { rhythm -> rhythm.noteBeats.any { it < 1.0 } })
+    }
 }
