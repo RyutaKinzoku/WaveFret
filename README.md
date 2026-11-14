@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.14.2 — hear any lesson, piano scores, light-on-dark video tabs
+## Status: 0.15.0 — smooth synth bass, faint video tabs, version in Settings
 
 The current build lets you:
 
@@ -33,11 +33,14 @@ The current build lets you:
   links (YouTube's own player; nothing is downloaded; on Android 10+
   WaveFret hears the video's sound directly) and Listen mode (WaveFret
   listens to a song played on a speaker);
-- choose the theme and text size in Settings (0.12);
+- choose the theme and text size in Settings (0.12), and see the installed
+  version there (0.15);
 - read the tab a YouTube bass cover shows while WaveFret listens (0.13),
-  dark on light or light on dark (0.14);
+  dark on light or light on dark (0.14), including pale tab strips laid
+  over the video (0.15);
 - hear any lesson on a synthesized bass, from practice or from the
-  selected note in the lesson editor, to check its notes by ear (0.14);
+  selected note in the lesson editor, to check its notes by ear (0.14),
+  with a smooth finger-plucked sound (0.15);
 - add a YouTube video or audio file to any lesson for play-along: the
   lesson's notes stay, their timing comes from the song (0.13);
 - record audio or video takes and share them with any app (0.7);

@@ -354,6 +354,29 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.15.0] - 2026-11-14 - Smooth synth bass, faint video tabs, version in Settings
+
+### Added
+- Settings shows the installed version and build number (under About),
+  so a tester can tell which build is on the phone.
+
+### Changed
+- The synthesized bass sounds smooth instead of strident: each note starts
+  from the rounded bend of a finger-plucked string, and a tone filter takes
+  off the brightness above the range of a bass amp, while keeping the
+  overtones a phone speaker needs to play low notes.
+
+### Fixed
+- Listen mode found no tab in bass covers that lay a strip of tab over
+  the video with pale grey staff lines: the dark video around the strip
+  hid the paper's tone, and the lines were too faint to count as ink. The
+  light panel is now found and read on its own, and rows a little darker
+  than the rows around them count as staff lines.
+
+### Architecture
+- `common.imaging.PaperPanelFinder`; `LuminanceImage.withInkDark` and
+  `toRuledPanelBinaryImage`.
+
 ## [0.14.2] - 2026-11-13 - Android Studio syncs the project again
 
 ### Fixed
