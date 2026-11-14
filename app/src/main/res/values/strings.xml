@@ -268,6 +268,8 @@
     <string name="settings_text_size_extra_large">Extra large</string>
     <string name="settings_text_size_preview">Play the open E string, then fret the 3rd fret for G.</string>
     <string name="settings_text_size_hint">Text size adds to your phone\'s own font size.</string>
+    <string name="settings_about_heading">About</string>
+    <string name="settings_version">WaveFret %1$s (build %2$d)</string>
 
     <!-- Song finder -->
     <string name="song_finder_subtitle">Find a song</string>

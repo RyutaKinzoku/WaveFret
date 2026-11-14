@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings: theme (system, light, dark) and in-app text size, with a live preview. -->
+<!-- Settings: theme (system, light, dark), in-app text size with a live preview, and the installed version. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/settingsRoot"
@@ -125,6 +125,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_s"
                 android:text="@string/settings_text_size_hint" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_about_heading"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/settingsVersionTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textIsSelectable="true"
+                tools:text="WaveFret 0.15.0 (build 17)" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
