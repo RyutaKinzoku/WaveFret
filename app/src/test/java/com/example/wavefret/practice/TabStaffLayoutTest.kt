@@ -55,4 +55,16 @@ class TabStaffLayoutTest {
 
         assertEquals(0..2, visibleNoteIndices)
     }
+
+    @Test
+    fun aRestsSlotIsPlacedLikeANoteOneSpacingPerSlot() {
+        assertEquals(350f, tabStaffLayout.slotCenterXPx(slot = 4.0, playheadSlot = 2.5), 1e-4f)
+    }
+
+    @Test
+    fun aSlotIsVisibleWhenItsCenterFitsOnScreenWithAMargin() {
+        assertEquals(true, tabStaffLayout.isSlotVisible(slot = 9.0, playheadSlot = 4.0, viewWidthPx = 600f))
+        assertEquals(false, tabStaffLayout.isSlotVisible(slot = 10.0, playheadSlot = 4.0, viewWidthPx = 600f))
+        assertEquals(false, tabStaffLayout.isSlotVisible(slot = 0.5, playheadSlot = 4.0, viewWidthPx = 600f))
+    }
 }
