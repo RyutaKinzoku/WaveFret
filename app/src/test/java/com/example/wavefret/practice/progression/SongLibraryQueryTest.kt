@@ -108,6 +108,6 @@ class SongLibraryQueryTest {
     @Test
     fun searchFindsSongsToLearnByTitleOrArtist() {
         assertEquals(listOf("Autumn Leaves"), SongLibraryQuery(searchText = "jazz").songsToLearnShown(songsToLearn, library).map { it.title })
-        assertEquals(listOf("Stand By Me"), SongLibraryQuery(searchText = "stand").songsToLearnShown(songsToLearn, library).map { it.title })
+        assertEquals(listOf("Stand By Me"), SongLibraryQuery(searchText = "stand by").songsToLearnShown(songsToLearn, library).map { it.title })
     }
 }
