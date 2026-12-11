@@ -354,6 +354,29 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.19.0] - 2026-12-10 - Timing feedback in tempo mode
+
+### Added
+- Tempo mode says how close to the beat each note was played: "On the
+  beat" (within 60 ms), or how many milliseconds early or late, to the
+  nearest 10 ms. Notes off the beat are timed against the lesson's written
+  rhythm, and a repeated note is timed from its new pluck, not from the
+  string still ringing.
+- The summary of a tempo-mode run adds a timing line: how many notes were
+  on time, your usual offset (the median, so one slip doesn't skew it) and
+  how steady you were around it.
+
+### Known limits
+- The phone's own audio delay (speaker plus microphone, often 100-250 ms)
+  is not calibrated yet, so every note may read a little late; steadiness
+  is not affected.
+
+### Architecture
+- `practice.HitTiming`, `TimingJudgement`, `progression.TimingSummary`;
+  `PracticeProgress.hitOffsetsMillis`; `TempoModePracticeSession` takes a
+  detection delay (46 ms by default) and measures from the first matching
+  reading after a fresh pluck.
+
 ## [0.18.0] - 2026-12-10 - Play it back ear training
 
 ### Added
