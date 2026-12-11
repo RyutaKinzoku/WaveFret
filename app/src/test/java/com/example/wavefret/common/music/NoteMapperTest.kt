@@ -67,4 +67,10 @@ class NoteMapperTest {
         assertEquals("F#", NoteMapper.nameOf(30))
         assertEquals("C", NoteMapper.nameOf(36))
     }
+
+    @Test
+    fun givesTheFrequencyOfAMidiNote() {
+        assertEquals(440.0, NoteMapper.frequencyOf(69), 1e-9)
+        assertEquals(41.2, NoteMapper.frequencyOf(28), 0.01)
+    }
 }

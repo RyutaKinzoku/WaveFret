@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonRhythm
@@ -56,6 +57,23 @@ class ScreenRenderTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun homeShowsThePracticeActionInDarkTheme() = renderAndCheck(MainActivity::class.java, "home_dark", R.id.homePracticeButton)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun homeOffersEarTraining() = renderAndCheck(MainActivity::class.java, "home_ear_training_dark", R.id.homeEarTrainingCard)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun earTrainingOffersNoteNamesToChooseFrom() {
+        ActivityScenario.launch(EarTrainingActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val choices = activity.findViewById<ViewGroup>(R.id.earTrainingChoiceGroup)
+                assertEquals(3, choices.childCount)
+                assertTrue(activity.findViewById<View>(R.id.earTrainingPlayButton).isShown)
+                saveScreenshot(activity.window.decorView, "ear_training_dark")
+            }
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
