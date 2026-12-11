@@ -122,6 +122,9 @@
     <string name="song_library_source_all">All</string>
     <string name="song_library_source_mine">My songs</string>
     <string name="song_library_source_built_in">Exercises</string>
+    <string name="song_library_source_to_learn">To learn</string>
+    <string name="song_library_find_tab_badge">Find tab</string>
+    <string name="song_library_find_song_description">Find a bass tab or cover for %1$s</string>
     <string name="song_library_sort_easiest">Easiest first</string>
     <string name="song_library_sort_hardest">Hardest first</string>
     <string name="song_library_sort_title">A–Z</string>

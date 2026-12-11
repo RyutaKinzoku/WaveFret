@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song of the path in the library: not a lesson yet; tapping it finds its tab or cover. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/librarySongToLearnRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/screen_gutter"
+    android:paddingVertical="@dimen/space_s">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_icon_badge"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/space_s"
+        android:src="@drawable/ic_library_music"
+        app:tint="?attr/colorOnPrimaryContainer" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_m"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/librarySongToLearnTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.WaveFret.Body"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold"
+            tools:text="Stand By Me" />
+
+        <TextView
+            android:id="@+id/librarySongToLearnDetails"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.WaveFret.Label"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Ben E. King · Foundational circular pattern and chord structure" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_s"
+        android:background="@drawable/bg_recommended_badge"
+        android:paddingHorizontal="@dimen/space_s"
+        android:paddingVertical="@dimen/space_xs"
+        android:text="@string/song_library_find_tab_badge"
+        android:textAppearance="@style/TextAppearance.WaveFret.Label"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+</LinearLayout>

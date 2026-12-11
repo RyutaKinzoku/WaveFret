@@ -19,6 +19,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
@@ -218,7 +219,8 @@ class SongLibraryActivity : WaveFretActivity() {
      */
     private fun renderLibrary() {
         val visibleItems = songLibraryQuery.apply(libraryItems)
-        songsRecyclerView.adapter = ExercisePickerAdapter(
+        val visibleSongsToLearn = songLibraryQuery.songsToLearnShown(SongsToLearn.all, libraryItems)
+        val lessonsAdapter = ExercisePickerAdapter(
             pickerItems = visibleItems,
             describeExercise = ::describeSong,
             onExerciseChosen = { libraryItem -> startActivity(PracticeActivity.intentFor(this, libraryItem.exercise.title)) },
@@ -227,7 +229,14 @@ class SongLibraryActivity : WaveFretActivity() {
                 startActivity(LessonEditorActivity.intentFor(this, libraryItem.exercise, libraryItem.exercise.title))
             }
         )
-        emptyStateView.isVisible = visibleItems.isEmpty()
+        val songsToLearnAdapter = SongsToLearnAdapter(
+            songs = visibleSongsToLearn,
+            stageName = { stage -> getString(stageNameFor(stage)) },
+            songDetails = { song -> getString(R.string.songs_to_learn_song_details, song.artist, song.focus) },
+            onSongChosen = ::askHowToFindSong
+        )
+        songsRecyclerView.adapter = ConcatAdapter(lessonsAdapter, songsToLearnAdapter)
+        emptyStateView.isVisible = visibleItems.isEmpty() && visibleSongsToLearn.isEmpty()
         val sortLabel = getString(sortLabelFor(songLibraryQuery.sortOrder))
         sortButton.text = sortLabel
         sortButton.contentDescription = getString(R.string.song_library_sort_description, sortLabel)
@@ -445,10 +454,10 @@ class SongLibraryActivity : WaveFretActivity() {
             .setTitle(song.title)
             .setMessage(getString(R.string.songs_to_learn_song_details, song.artist, song.focus))
             .setPositiveButton(R.string.find_song_tab) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.searchTitle, SongFinderActivity.SearchKind.TAB))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.title, SongFinderActivity.SearchKind.TAB, song.searchTitle))
             }
             .setNeutralButton(R.string.find_song_youtube) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.searchTitle, SongFinderActivity.SearchKind.VIDEO))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.title, SongFinderActivity.SearchKind.VIDEO, song.searchTitle))
             }
             .show()
     }
@@ -770,6 +779,7 @@ class SongLibraryActivity : WaveFretActivity() {
     private fun sourceForChip(checkedChipId: Int?): SongSource = when (checkedChipId) {
         R.id.songLibraryMySongsChip -> SongSource.MY_SONGS
         R.id.songLibraryBuiltInChip -> SongSource.BUILT_IN
+        R.id.songLibraryToLearnChip -> SongSource.TO_LEARN
         else -> SongSource.ALL
     }
 

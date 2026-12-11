@@ -61,6 +61,7 @@ class SongFinderActivity : WaveFretActivity() {
     private val youTubeLinkParser = YouTubeLinkParser()
     private val asciiTabParser = AsciiTabParser(BassTunings.STANDARD)
     private var songTitle = ""
+    private var searchText = ""
     private var searchKind = SearchKind.VIDEO
 
     /**
@@ -80,6 +81,7 @@ class SongFinderActivity : WaveFretActivity() {
         progressIndicator = findViewById(R.id.songFinderProgressIndicator)
 
         songTitle = intent.getStringExtra(EXTRA_SONG_TITLE).orEmpty()
+        searchText = intent.getStringExtra(EXTRA_SEARCH_TEXT) ?: songTitle
         searchKind = IntentCompat.getSerializableExtra(intent, EXTRA_SEARCH_KIND, SearchKind::class.java) ?: SearchKind.VIDEO
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
@@ -139,8 +141,8 @@ class SongFinderActivity : WaveFretActivity() {
      */
     private fun startSearch() {
         val searchUrl = runCatching {
-            if (searchKind == SearchKind.VIDEO) songSearchLinks.youTubeBassCoverSearch(songTitle)
-            else songSearchLinks.webBassTabSearch(songTitle)
+            if (searchKind == SearchKind.VIDEO) songSearchLinks.youTubeBassCoverSearch(searchText)
+            else songSearchLinks.webBassTabSearch(searchText)
         }.getOrNull() ?: return finish()
         webView.loadUrl(searchUrl)
         refreshBottomPanel(searchUrl)
@@ -261,18 +263,21 @@ class SongFinderActivity : WaveFretActivity() {
         const val EXTRA_SONG_TITLE = "com.example.wavefret.extra.FOUND_SONG_TITLE"
 
         private const val EXTRA_SEARCH_KIND = "com.example.wavefret.extra.SEARCH_KIND"
+        private const val EXTRA_SEARCH_TEXT = "com.example.wavefret.extra.SEARCH_TEXT"
         private const val BLANK_PAGE = "about:blank"
         private const val PAGE_TEXT_SCRIPT = "(function() { return document.body ? document.body.innerText : ''; })()"
 
         /**
          * @param context Context used to build the intent. Type: Context
-         * @param songTitle Song to search for. Type: String
+         * @param songTitle Song to find; the lesson made from what is found gets this title. Type: String
          * @param searchKind Videos or tabs. Type: SearchKind
+         * @param searchText Words to search for, such as title and artist. Type: String
          * @return Intent that opens the finder. Type: Intent
          */
-        fun intentFor(context: Context, songTitle: String, searchKind: SearchKind): Intent =
+        fun intentFor(context: Context, songTitle: String, searchKind: SearchKind, searchText: String = songTitle): Intent =
             Intent(context, SongFinderActivity::class.java)
                 .putExtra(EXTRA_SONG_TITLE, songTitle)
                 .putExtra(EXTRA_SEARCH_KIND, searchKind)
+                .putExtra(EXTRA_SEARCH_TEXT, searchText)
     }
 }
