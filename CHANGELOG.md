@@ -354,6 +354,21 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.18.0] - 2026-12-10 - Play it back ear training
+
+### Added
+- Ear training has a second mode, Play it back: hear the open E string
+  and a mystery note, then play the note on your bass. The microphone
+  listens only after the notes have finished, and the note counts in any
+  octave, on any string. A wrong note is named so you can try again (only
+  the first note counts towards the score), and "Show me" gives the answer.
+  Name it and Play it back keep their own score, streak and level.
+
+### Architecture
+- `eartraining.PlayedNoteListener` (a note counts once it is steady,
+  once per pluck); `EarTrainingQuiz.answerPlayed` and `reveal`, with only
+  the first answer to a question scored; `NoteMapper.midiNumberOf`.
+
 ## [0.17.0] - 2026-12-10 - Songs to learn in the library, ear training
 
 ### Added
