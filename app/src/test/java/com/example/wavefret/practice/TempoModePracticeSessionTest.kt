@@ -166,4 +166,67 @@ class TempoModePracticeSessionTest {
 
         assertEquals(0.5, progress.playheadPosition, 1e-9)
     }
+
+    /** At 60 BPM after a one-beat count-in started at 0, beat b is due at (b + 1) seconds; no detection delay. */
+    private fun timedSession(vararg notes: TabNote, rhythm: LessonRhythm? = null, requiredMatches: Int = 1, latencyMillis: Long = 0) =
+        TempoModePracticeSession(
+            Exercise("Timing", BassTunings.STANDARD, tempoBpm = 60, notes = notes.toList(), rhythm = rhythm),
+            NoteMatcher(),
+            HitConfirmer(requiredConsecutiveMatches = requiredMatches),
+            countInBeats = 1,
+            detectionLatencyMillis = latencyMillis
+        ).also { it.start(startTimeMillis = 0) }
+
+    @Test
+    fun aNotePlayedJustBeforeItsBeatIsAHitAFewMillisecondsEarly() {
+        val progress = timedSession(openA, openD).onPitchDetected(openAHz, timestampMillis = 960)
+
+        assertEquals(mapOf(0 to -40L), progress.hitOffsetsMillis)
+    }
+
+    @Test
+    fun aNotePlayedAfterItsBeatIsLate() {
+        val progress = timedSession(openA, openD).onPitchDetected(openAHz, timestampMillis = 1_150)
+
+        assertEquals(mapOf(0 to 150L), progress.hitOffsetsMillis)
+    }
+
+    @Test
+    fun timingIsMeasuredFromTheFirstMatchingReadingNotTheOneThatConfirmsIt() {
+        val session = timedSession(openA, openD, requiredMatches = 2)
+        session.onPitchDetected(openAHz, timestampMillis = 1_000)
+
+        val progress = session.onPitchDetected(openAHz, timestampMillis = 1_046)
+
+        assertEquals(mapOf(0 to 0L), progress.hitOffsetsMillis)
+    }
+
+    @Test
+    fun theDetectionDelayIsTakenOffTheMeasuredTime() {
+        val progress = timedSession(openA, openD, latencyMillis = 50).onPitchDetected(openAHz, timestampMillis = 1_050)
+
+        assertEquals(mapOf(0 to 0L), progress.hitOffsetsMillis)
+    }
+
+    @Test
+    fun aNoteOffTheBeatIsTimedAgainstItsWrittenRhythm() {
+        val session = timedSession(openA, openD, rhythm = LessonRhythm(noteBeats = listOf(1.5, 1.0), restBeatsBefore = listOf(0.0, 1.0)))
+        session.onPitchDetected(openAHz, timestampMillis = 1_000)
+
+        val progress = session.onPitchDetected(openDHz, timestampMillis = 3_520)
+
+        assertEquals(20L, progress.hitOffsetsMillis[1])
+    }
+
+    @Test
+    fun aRepeatedNoteIsTimedFromItsNewPluckNotTheRingingStringBefore() {
+        val session = timedSession(openA, openA)
+        session.onPitchDetected(openAHz, timestampMillis = 1_000)
+        session.onPitchDetected(openAHz, timestampMillis = 1_800)
+        session.onAttack()
+
+        val progress = session.onPitchDetected(openAHz, timestampMillis = 2_010)
+
+        assertEquals(10L, progress.hitOffsetsMillis[1])
+    }
 }
