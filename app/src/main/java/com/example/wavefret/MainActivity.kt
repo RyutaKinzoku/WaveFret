@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.isVisible
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.labelResourceFor
@@ -75,6 +76,9 @@ class MainActivity : WaveFretActivity() {
         }
         findViewById<MaterialCardView>(R.id.homeTunerCard).setOnClickListener {
             startActivity(Intent(this, TunerActivity::class.java))
+        }
+        findViewById<MaterialCardView>(R.id.homeEarTrainingCard).setOnClickListener {
+            startActivity(Intent(this, EarTrainingActivity::class.java))
         }
         findViewById<MaterialCardView>(R.id.homeRecorderCard).setOnClickListener {
             startActivity(Intent(this, RecorderActivity::class.java))

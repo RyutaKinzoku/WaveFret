@@ -46,6 +46,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".eartraining.EarTrainingActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".tuner.TunerActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

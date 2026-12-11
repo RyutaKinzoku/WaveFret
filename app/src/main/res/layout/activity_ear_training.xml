@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ear training: play the open E and a mystery note, then pick the mystery note's name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/earTrainingRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".eartraining.EarTrainingActivity">
+
+    <include layout="@layout/include_top_app_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_gutter"
+            android:paddingBottom="@dimen/space_l">
+
+            <TextView
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/ear_training_intro" />
+
+            <TextView
+                android:id="@+id/earTrainingLevelTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold"
+                tools:text="Level 1 · E to A" />
+
+            <TextView
+                android:id="@+id/earTrainingScoreTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="3 of 4 right · streak 2" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/earTrainingPlayButton"
+                style="@style/Widget.Material3.Button.TonalButton.Icon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:minHeight="56dp"
+                android:text="@string/ear_training_play"
+                app:icon="@drawable/ic_hear" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:accessibilityHeading="true"
+                android:text="@string/ear_training_choose"
+                tools:targetApi="28" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/earTrainingChoiceGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                app:chipSpacingHorizontal="@dimen/space_s" />
+
+            <TextView
+                android:id="@+id/earTrainingFeedbackTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorOnSurface"
+                android:visibility="gone"
+                tools:text="Right! That was G: fret 3 on the E string."
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/earTrainingNextButton"
+                style="@style/Widget.WaveFret.PrimaryAction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/ear_training_next"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

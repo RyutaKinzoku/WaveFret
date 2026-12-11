@@ -60,4 +60,17 @@ class NoteMapperTest {
         assertEquals(1, mapped.octave)
         assertEquals(-25.0, mapped.centsOffset, 0.01)
     }
+
+    @Test
+    fun namesAMidiNoteWithoutItsOctave() {
+        assertEquals("E", NoteMapper.nameOf(28))
+        assertEquals("F#", NoteMapper.nameOf(30))
+        assertEquals("C", NoteMapper.nameOf(36))
+    }
+
+    @Test
+    fun givesTheFrequencyOfAMidiNote() {
+        assertEquals(440.0, NoteMapper.frequencyOf(69), 1e-9)
+        assertEquals(41.2, NoteMapper.frequencyOf(28), 0.01)
+    }
 }

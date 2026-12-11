@@ -1,6 +1,7 @@
 package com.example.wavefret.common.music
 
 import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -31,5 +32,18 @@ class NoteMapper {
         private const val REFERENCE_FREQUENCY_HZ = 440.0
         private const val REFERENCE_MIDI_NUMBER = 69
         private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+        /**
+         * @param midiNumber MIDI note number, 60 being middle C. Type: Int
+         * @return The note's name without its octave, such as "F#". Type: String
+         */
+        fun nameOf(midiNumber: Int): String = NOTE_NAMES[Math.floorMod(midiNumber, NOTE_NAMES.size)]
+
+        /**
+         * @param midiNumber MIDI note number, 69 being A4. Type: Int
+         * @return The note's frequency in equal temperament with A4 at 440 Hz. Type: Double
+         */
+        fun frequencyOf(midiNumber: Int): Double =
+            REFERENCE_FREQUENCY_HZ * 2.0.pow((midiNumber - REFERENCE_MIDI_NUMBER) / NOTE_NAMES.size.toDouble())
     }
 }

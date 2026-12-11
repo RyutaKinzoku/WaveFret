@@ -9,11 +9,13 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonRhythm
@@ -58,6 +60,23 @@ class ScreenRenderTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun homeOffersEarTraining() = renderAndCheck(MainActivity::class.java, "home_ear_training_dark", R.id.homeEarTrainingCard)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun earTrainingOffersNoteNamesToChooseFrom() {
+        ActivityScenario.launch(EarTrainingActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val choices = activity.findViewById<ViewGroup>(R.id.earTrainingChoiceGroup)
+                assertEquals(3, choices.childCount)
+                assertTrue(activity.findViewById<View>(R.id.earTrainingPlayButton).isShown)
+                saveScreenshot(activity.window.decorView, "ear_training_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun recorderShowsTheRecordButton() = renderAndCheck(RecorderActivity::class.java, "recorder_dark", R.id.recorderToggleButton)
 
     @Test
@@ -84,6 +103,23 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun songLibraryShowsTheAddSongButton() =
         renderAndCheck(SongLibraryActivity::class.java, "library_dark", R.id.songLibraryAddSongButton)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theLibraryListsTheSongsToLearnAfterTheLessons() {
+        ActivityScenario.launch(SongLibraryActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.songLibraryToLearnChip).performClick()
+                val songList = activity.findViewById<RecyclerView>(R.id.songLibraryRecyclerView)
+                songList.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(20_000, View.MeasureSpec.AT_MOST))
+                songList.layout(0, 0, 1080, songList.measuredHeight)
+                val shownTexts = (0 until songList.childCount).flatMap { index -> textsIn(songList.getChildAt(index)) }
+                assertTrue("Stand By Me" in shownTexts)
+                assertTrue(activity.getString(R.string.song_library_find_tab_badge) in shownTexts)
+                saveScreenshot(activity.window.decorView, "library_to_learn_dark")
+            }
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

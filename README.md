@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.16.0 — rests and rhythm, and a song path
+## Status: 0.17.0 — songs to learn in the library, ear training
 
 The current build lets you:
 
@@ -46,7 +46,10 @@ The current build lets you:
   mode, kept from Guitar Pro / MusicXML / MIDI files and editable in the
   lesson editor;
 - follow a path of 27 songs to learn, from first grooves to fast riffs,
-  and find each one's tab or bass cover in the app (0.16);
+  listed in the library (0.17), and find each one's tab or bass cover in
+  the app (0.16);
+- train your ear: hear the open E and a mystery note, then name it, with
+  more notes unlocked as your streak grows (0.17);
 - add a YouTube video or audio file to any lesson for play-along: the
   lesson's notes stay, their timing comes from the song (0.13);
 - record audio or video takes and share them with any app (0.7);

@@ -354,6 +354,31 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.17.0] - 2026-12-10 - Songs to learn in the library, ear training
+
+### Added
+- The library lists the 27 songs to learn after your lessons, under their
+  stages, with a "Find tab" badge, and a new To learn filter shows only
+  them. Tapping one opens the in-app finder for its bass tab or cover; the
+  lesson you save from it keeps the song's title, so the song leaves the
+  To learn list once it is in your library. The songs' tabs are not
+  bundled with the app.
+- Ear training (on the home screen): hear the open E string, then a
+  mystery note, and pick its name. Each answer shows where the note is on
+  the E string and plays it again. It starts with three choices between E
+  and A; five right in a row unlock five choices up to B, then all twelve
+  notes.
+
+### Architecture
+- `eartraining` feature: `EarTrainingQuiz`, `EarTrainingLevel`,
+  `EarTrainingQuestion`, `EarTrainingAnswer`, `EarTrainingActivity`.
+- `common.audio.SynthNotePlayer` and `SynthNote` (the synthesized bass
+  player, shared by lessons and ear training); `NoteMapper.nameOf` and
+  `frequencyOf`.
+- `SongLibraryQuery.songsToLearnShown`, `SongSource.TO_LEARN`,
+  `SongsToLearnAdapter`; the song finder takes search text apart from the
+  song's title.
+
 ## [0.16.0] - 2026-11-14 - Rests and rhythm, and a song path
 
 ### Added
