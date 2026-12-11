@@ -79,4 +79,55 @@ class EarTrainingQuizTest {
         assertEquals(EarTrainingLevel.ALL_TWELVE_NOTES, quiz.level)
         assertEquals((28..39).toList(), quiz.nextQuestion().choiceMidis)
     }
+
+    @Test
+    fun aPlayedNoteCountsInAnyOctave() {
+        val quiz = quiz()
+        val question = quiz.nextQuestion()
+
+        val answer = quiz.answerPlayed(question.targetMidi + 12)
+
+        assertTrue(answer.isCorrect)
+        assertEquals(1, quiz.correctCount)
+    }
+
+    @Test
+    fun onlyTheFirstPlayedNoteCountsButTheRightNoteIsStillRecognised() {
+        val quiz = quiz()
+        val question = quiz.nextQuestion()
+
+        quiz.answerPlayed(question.targetMidi + 1)
+        val secondTry = quiz.answerPlayed(question.targetMidi)
+
+        assertTrue(secondTry.isCorrect)
+        assertEquals(1, quiz.answeredCount)
+        assertEquals(0, quiz.correctCount)
+        assertEquals(0, quiz.streak)
+    }
+
+    @Test
+    fun showingTheNoteBeforePlayingCountsAsWrong() {
+        val quiz = quiz()
+        quiz.answerRight()
+        val question = quiz.nextQuestion()
+
+        val revealed = quiz.reveal()
+
+        assertEquals(question.targetMidi, revealed.targetMidi)
+        assertFalse(revealed.isCorrect)
+        assertEquals(2, quiz.answeredCount)
+        assertEquals(0, quiz.streak)
+    }
+
+    @Test
+    fun showingTheNoteAfterPlayingItRightDoesNotCountAgain() {
+        val quiz = quiz()
+        val question = quiz.nextQuestion()
+        quiz.answerPlayed(question.targetMidi)
+
+        quiz.reveal()
+
+        assertEquals(1, quiz.answeredCount)
+        assertEquals(1, quiz.correctCount)
+    }
 }

@@ -73,4 +73,16 @@ class NoteMapperTest {
         assertEquals(440.0, NoteMapper.frequencyOf(69), 1e-9)
         assertEquals(41.2, NoteMapper.frequencyOf(28), 0.01)
     }
+
+    @Test
+    fun givesTheMidiNoteOfAFrequencyThatIsCloseToIt() {
+        assertEquals(69, NoteMapper.midiNumberOf(440.0))
+        assertEquals(28, NoteMapper.midiNumberOf(41.2))
+        assertEquals(69, NoteMapper.midiNumberOf(frequencyForSemitonesFromA4(0.3)))
+    }
+
+    @Test
+    fun aFrequencyHalfWayBetweenTwoNotesIsNoNote() {
+        assertEquals(null, NoteMapper.midiNumberOf(frequencyForSemitonesFromA4(0.45)))
+    }
 }
