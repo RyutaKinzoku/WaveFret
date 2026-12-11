@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.18.0 — play it back ear training
+## Status: 0.19.0 — timing feedback in tempo mode
 
 The current build lets you:
 
@@ -15,7 +15,7 @@ The current build lets you:
 - practice built-in exercises against a scrolling tab (v2), either in
   **wait mode** (the tab only advances once you play the right note) or
   **tempo mode** (a metronome counts you in and each note is scored as
-  hit or missed on its beat);
+  hit or missed on its beat, with how early or late it was, 0.19);
 - add the songs you want to learn (v3, 0.7): paste an ASCII bass tab,
   or open/share a Guitar Pro 7+ (`.gp`), MIDI (`.mid`) or MusicXML
   (`.musicxml`, `.xml`, `.mxl`) file, or read a photo or PDF (0.13): drawn

@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.18.0**.
+open. It is updated with every release; the current state is **0.19.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -26,6 +26,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.16) | Lessons can carry a written rhythm: rests delay the notes after them, are spelled in standard values and take their own slot on the staff; playback leaves rests silent and plays each note for its length; tempo mode expects no note during a rest; scores keep their rests (quantised to sixteenths, long silences capped); editing keeps the rhythm consistent; the format stores it. The song path lists 27 songs in four stages. | UT (`LessonRhythm`, `NoteValue`, `LessonTimeline`, `LessonPlaybackSchedule`, `TempoModePracticeSession`, `NoteEventsLessonBuilder`, `TabTextParser`, `TabTextWriter`, `LessonEditor`, `TabStaffLayout`, `BuiltInExercises`, `SongsToLearn`, `ScreenRenderTest`) |
 | Functional correctness (0.17) | The library shows the songs to learn not yet saved (under All and To learn, matched by title or artist, recognised whatever their case and spacing) and a found tab keeps the song's title; ear training asks notes of its level only, offers the right number of distinct choices including the answer, scores and keeps a streak, and moves up a level after five right in a row. | UT (`SongLibraryQuery`, `EarTrainingQuiz`, `NoteMapper`, `ScreenRenderTest`) |
 | Functional correctness (0.18) | A played note counts once it is read steadily (not on a passing wrong reading), once per pluck; pitches too far between two notes count as none; the mystery note is accepted in any octave; only a question's first answer is scored, and showing the answer before playing counts as wrong. The microphone only listens after the synthesized notes end. | UT (`PlayedNoteListener`, `EarTrainingQuiz`, `NoteMapper`, `ScreenRenderTest`) |
+| Functional correctness (0.19) | Each tempo-mode hit is timed from the first matching reading (not the one that confirms it), less the detection delay, against its beat in the written rhythm; a repeated note is timed from its new pluck; ±60 ms counts as on time; the summary gives the median offset and the median spread around it. | UT (`TempoModePracticeSession`, `HitTiming`, `TimingSummary`, `PracticeDisplayFormatter`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -120,5 +121,6 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
 - The synthesized bass (lessons and ear training) has only been checked by measuring its pitch and tone, not listened to on a phone.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
+- Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
 - Text recognition, playback capture and the song finder have only been checked with unit tests and rendered screens, not on a phone.
 - Transcription accuracy on real songs is still unmeasured; the new rules were checked against synthetic audio and synthetic model output.
