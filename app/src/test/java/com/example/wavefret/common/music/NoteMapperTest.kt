@@ -60,4 +60,11 @@ class NoteMapperTest {
         assertEquals(1, mapped.octave)
         assertEquals(-25.0, mapped.centsOffset, 0.01)
     }
+
+    @Test
+    fun namesAMidiNoteWithoutItsOctave() {
+        assertEquals("E", NoteMapper.nameOf(28))
+        assertEquals("F#", NoteMapper.nameOf(30))
+        assertEquals("C", NoteMapper.nameOf(36))
+    }
 }
