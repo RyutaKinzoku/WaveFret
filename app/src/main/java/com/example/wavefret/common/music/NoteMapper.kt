@@ -31,5 +31,11 @@ class NoteMapper {
         private const val REFERENCE_FREQUENCY_HZ = 440.0
         private const val REFERENCE_MIDI_NUMBER = 69
         private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+        /**
+         * @param midiNumber MIDI note number, 60 being middle C. Type: Int
+         * @return The note's name without its octave, such as "F#". Type: String
+         */
+        fun nameOf(midiNumber: Int): String = NOTE_NAMES[Math.floorMod(midiNumber, NOTE_NAMES.size)]
     }
 }
