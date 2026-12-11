@@ -119,6 +119,13 @@
     <string name="summary_keep_practicing">Keep at it</string>
     <string name="summary_score">%1$d%%</string>
     <string name="summary_hits_misses">Hit %1$d · Missed %2$d</string>
+    <string name="summary_timing">On time %1$d of %2$d · %3$s · steady within ±%4$d ms</string>
+    <string name="summary_timing_usual_on_time">usually right on the beat</string>
+    <string name="summary_timing_usual_early">usually %1$d ms early</string>
+    <string name="summary_timing_usual_late">usually %1$d ms late</string>
+    <string name="practice_timing_on_time">On the beat</string>
+    <string name="practice_timing_early">%1$d ms early</string>
+    <string name="practice_timing_late">%1$d ms late</string>
     <string name="summary_new_best">New best</string>
     <string name="summary_mastered">Mastered</string>
     <string name="summary_try_again">Try again</string>

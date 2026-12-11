@@ -49,6 +49,16 @@
         android:layout_height="wrap_content"
         tools:text="7 hit · 1 missed" />
 
+    <TextView
+        android:id="@+id/practiceSummaryTimingTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:visibility="gone"
+        tools:text="On time 7 of 9 · usually 30 ms late · steady within ±20 ms"
+        tools:visibility="visible" />
+
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/practiceSummaryBadgeGroup"
         android:layout_width="wrap_content"

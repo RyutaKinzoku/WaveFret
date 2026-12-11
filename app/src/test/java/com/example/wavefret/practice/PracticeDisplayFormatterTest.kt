@@ -103,4 +103,23 @@ class PracticeDisplayFormatterTest {
             displayState.noteStatuses
         )
     }
+
+    @Test
+    fun theTimingOfTheLatestHitIsShown() {
+        val exercise = Exercise("Timing", BassTunings.STANDARD, 80, listOf(TabNote(0, 0), TabNote(0, 3), TabNote(0, 5)))
+        val progress = PracticeProgress(
+            currentNoteIndex = 2, noteCount = 3, hitCount = 2, missCount = 0, lastReading = PitchReading.MATCHING,
+            hitOffsetsMillis = mapOf(0 to -20L, 1 to 84L)
+        )
+
+        assertEquals(HitTiming(84L), PracticeDisplayFormatter().format(exercise, progress).latestHitTiming)
+    }
+
+    @Test
+    fun beforeAnyHitThereIsNoTimingToShow() {
+        val exercise = Exercise("Timing", BassTunings.STANDARD, 80, listOf(TabNote(0, 0)))
+        val progress = PracticeProgress(currentNoteIndex = 0, noteCount = 1, hitCount = 0, missCount = 0, lastReading = PitchReading.SILENT)
+
+        assertEquals(null, PracticeDisplayFormatter().format(exercise, progress).latestHitTiming)
+    }
 }

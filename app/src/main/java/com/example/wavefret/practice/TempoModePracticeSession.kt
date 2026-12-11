@@ -1,6 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.time.BeatClock
+import kotlin.math.roundToLong
 
 /**
  * Tempo mode: after a count-in, each note is due on its beat: one note per
@@ -16,12 +17,15 @@ import com.example.wavefret.common.time.BeatClock
  * @param noteMatcher Decides whether a pitch is the expected note. Type: NoteMatcher
  * @param hitConfirmer Turns matching readings into discrete hits. Type: HitConfirmer
  * @property countInBeats Metronome beats before the first note is due. Type: Int
+ * @property detectionLatencyMillis How long after a pluck its first reading arrives (about half an
+ *   analysis window), taken off each hit's measured time. Type: Long
  */
 class TempoModePracticeSession(
     override val exercise: Exercise,
     noteMatcher: NoteMatcher,
     hitConfirmer: HitConfirmer,
-    val countInBeats: Int = DEFAULT_COUNT_IN_BEATS
+    val countInBeats: Int = DEFAULT_COUNT_IN_BEATS,
+    private val detectionLatencyMillis: Long = DEFAULT_DETECTION_LATENCY_MILLIS
 ) : PracticeSession {
 
     private val expectedNoteJudge = ExpectedNoteJudge(exercise, noteMatcher, hitConfirmer)
@@ -31,6 +35,8 @@ class TempoModePracticeSession(
     private var currentNoteIndex = 0
     private var hitCount = 0
     private val missedNoteIndices = mutableSetOf<Int>()
+    private val hitOffsetsMillis = mutableMapOf<Int, Long>()
+    private var matchRunStartMillis: Long? = null
     private var lastReading = PitchReading.SILENT
     private var playheadPosition = lessonTimeline.notePositionAtBeat(-countInBeats.toDouble())
 
@@ -60,8 +66,10 @@ class TempoModePracticeSession(
         if (currentNoteIndex >= exercise.noteCount) return currentProgress()
 
         lastReading = expectedNoteJudge.classify(currentNoteIndex, frequencyHz)
+        matchRunStartMillis = if (lastReading == PitchReading.MATCHING) matchRunStartMillis ?: timestampMillis else null
         val isInsideHitWindow = playheadBeat >= hitWindowOpensAt(currentNoteIndex)
         if (isInsideHitWindow && expectedNoteJudge.confirmsHit(lastReading)) {
+            hitOffsetsMillis[currentNoteIndex] = offsetFromBeatMillis(activeBeatClock, matchRunStartMillis ?: timestampMillis)
             hitCount++
             advancePastCurrentNote()
         }
@@ -71,7 +79,10 @@ class TempoModePracticeSession(
     /**
      * @return Unit
      */
-    override fun onAttack() = expectedNoteJudge.onAttack()
+    override fun onAttack() {
+        matchRunStartMillis = null
+        expectedNoteJudge.onAttack()
+    }
 
     /** @return Progress without consuming a new reading. Type: PracticeProgress */
     override fun currentProgress(): PracticeProgress = PracticeProgress(
@@ -81,7 +92,8 @@ class TempoModePracticeSession(
         missCount = missedNoteIndices.size,
         lastReading = lastReading,
         playheadPosition = playheadPosition,
-        missedNoteIndices = missedNoteIndices.toSet()
+        missedNoteIndices = missedNoteIndices.toSet(),
+        hitOffsetsMillis = hitOffsetsMillis.toMap()
     )
 
     /** @return Progress after going back to the start; [start] must be called again. Type: PracticeProgress */
@@ -90,6 +102,8 @@ class TempoModePracticeSession(
         currentNoteIndex = 0
         hitCount = 0
         missedNoteIndices.clear()
+        hitOffsetsMillis.clear()
+        matchRunStartMillis = null
         lastReading = PitchReading.SILENT
         playheadBeat = -countInBeats.toDouble()
         playheadPosition = lessonTimeline.notePositionAtBeat(playheadBeat)
@@ -107,6 +121,16 @@ class TempoModePracticeSession(
             missedNoteIndices.add(currentNoteIndex)
             advancePastCurrentNote()
         }
+    }
+
+    /**
+     * @param beatClock The run's clock. Type: BeatClock
+     * @param playedAtMillis When the note was first heard. Type: Long
+     * @return How far after the current note's beat it was played, less the detection delay, in ms; negative when early. Type: Long
+     */
+    private fun offsetFromBeatMillis(beatClock: BeatClock, playedAtMillis: Long): Long {
+        val beatsAfterNote = beatClock.beatPositionAt(playedAtMillis) - countInBeats - lessonTimeline.noteStartBeat(currentNoteIndex)
+        return (beatsAfterNote * beatClock.beatDurationMillis).roundToLong() - detectionLatencyMillis
     }
 
     /**
@@ -133,6 +157,7 @@ class TempoModePracticeSession(
      * @return Unit
      */
     private fun advancePastCurrentNote() {
+        matchRunStartMillis = null
         expectedNoteJudge.onAdvancedPast(currentNoteIndex)
         currentNoteIndex++
     }
@@ -140,5 +165,6 @@ class TempoModePracticeSession(
     private companion object {
         const val DEFAULT_COUNT_IN_BEATS = 4
         const val HIT_WINDOW_HALF_WIDTH_BEATS = 0.5
+        const val DEFAULT_DETECTION_LATENCY_MILLIS = 46L
     }
 }
