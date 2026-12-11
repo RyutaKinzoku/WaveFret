@@ -3,6 +3,8 @@ package com.example.wavefret.practice.progression
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.TabNote
+import com.example.wavefret.practice.songsearch.LearningStage
+import com.example.wavefret.practice.songsearch.SongToLearn
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -65,5 +67,47 @@ class SongLibraryQueryTest {
         val titles = SongLibraryQuery(searchText = "  bites ").apply(library).map { it.exercise.title }
 
         assertEquals(listOf("Another One Bites the Dust"), titles)
+    }
+
+    private val songsToLearn = listOf(
+        SongToLearn("Stand By Me", "Ben E. King", "Circular pattern", LearningStage.FOUNDATIONS),
+        SongToLearn("Another One Bites the Dust", "Queen", "Staccato", LearningStage.FOUNDATIONS),
+        SongToLearn("Autumn Leaves", "Jazz standard", "Walking bass", LearningStage.SWING_AND_WALKING_BASS)
+    )
+
+    @Test
+    fun allShowsTheSongsToLearnNotYetSavedInTeachingOrder() {
+        val titles = SongLibraryQuery().songsToLearnShown(songsToLearn, library).map { it.title }
+
+        assertEquals(listOf("Stand By Me", "Autumn Leaves"), titles)
+    }
+
+    @Test
+    fun aSavedSongIsRecognisedWhateverItsCaseAndSpacing() {
+        val savedAgain = library + item("  stand by me ", 20, isImported = true)
+
+        val titles = SongLibraryQuery().songsToLearnShown(songsToLearn, savedAgain).map { it.title }
+
+        assertEquals(listOf("Autumn Leaves"), titles)
+    }
+
+    @Test
+    fun theToLearnFilterShowsOnlySongsToLearn() {
+        val toLearn = SongLibraryQuery(source = SongSource.TO_LEARN)
+
+        assertEquals(emptyList<ExercisePickerItem>(), toLearn.apply(library))
+        assertEquals(2, toLearn.songsToLearnShown(songsToLearn, library).size)
+    }
+
+    @Test
+    fun mySongsAndExercisesLeaveOutSongsToLearn() {
+        assertEquals(emptyList<SongToLearn>(), SongLibraryQuery(source = SongSource.MY_SONGS).songsToLearnShown(songsToLearn, library))
+        assertEquals(emptyList<SongToLearn>(), SongLibraryQuery(source = SongSource.BUILT_IN).songsToLearnShown(songsToLearn, library))
+    }
+
+    @Test
+    fun searchFindsSongsToLearnByTitleOrArtist() {
+        assertEquals(listOf("Autumn Leaves"), SongLibraryQuery(searchText = "jazz").songsToLearnShown(songsToLearn, library).map { it.title })
+        assertEquals(listOf("Stand By Me"), SongLibraryQuery(searchText = "stand").songsToLearnShown(songsToLearn, library).map { it.title })
     }
 }
