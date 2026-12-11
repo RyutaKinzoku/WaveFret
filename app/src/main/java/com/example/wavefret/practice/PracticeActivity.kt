@@ -37,6 +37,7 @@ import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.progression.PracticeSummary
 import com.example.wavefret.practice.progression.PracticeSummaryBuilder
+import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.example.wavefret.practice.songimport.LessonSynchronizer
 import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
@@ -56,6 +57,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
@@ -80,6 +82,7 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var modeHelpTextView: TextView
     private lateinit var currentNoteTextView: TextView
     private lateinit var feedbackTextView: TextView
+    private lateinit var timingTextView: TextView
     private lateinit var tabStaffView: TabStaffView
     private lateinit var progressIndicator: LinearProgressIndicator
     private lateinit var noteProgressTextView: TextView
@@ -126,6 +129,7 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView = findViewById(R.id.practiceModeHelpTextView)
         currentNoteTextView = findViewById(R.id.practiceCurrentNoteTextView)
         feedbackTextView = findViewById(R.id.practiceFeedbackTextView)
+        timingTextView = findViewById(R.id.practiceTimingTextView)
         tabStaffView = findViewById(R.id.practiceTabStaffView)
         progressIndicator = findViewById(R.id.practiceProgressIndicator)
         noteProgressTextView = findViewById(R.id.practiceNoteProgressTextView)
@@ -564,6 +568,27 @@ class PracticeActivity : WaveFretActivity() {
         val isCountingIn = practiceProgressJob != null && progress.playheadPosition < 0 && !progress.isComplete
         feedbackTextView.setText(if (isCountingIn) R.string.practice_feedback_count_in else feedbackTextFor(displayState.feedback))
         feedbackTextView.setTextColor(colorFor(feedbackColorAttributeFor(displayState.feedback)))
+        renderTiming(displayState.latestHitTiming)
+    }
+
+    /**
+     * Says how far from the beat the latest note was played, in tempo mode.
+     *
+     * @param hitTiming Timing of the latest hit, or null before any. Type: HitTiming?
+     * @return Unit
+     */
+    private fun renderTiming(hitTiming: HitTiming?) {
+        timingTextView.isVisible = hitTiming != null
+        if (hitTiming == null) return
+        val offsetMillis = abs(hitTiming.roundedOffsetMillis).toInt()
+        timingTextView.text = when (hitTiming.judgement) {
+            TimingJudgement.ON_TIME -> getString(R.string.practice_timing_on_time)
+            TimingJudgement.EARLY -> getString(R.string.practice_timing_early, offsetMillis)
+            TimingJudgement.LATE -> getString(R.string.practice_timing_late, offsetMillis)
+        }
+        val colorAttribute = if (hitTiming.judgement == TimingJudgement.ON_TIME) com.google.android.material.R.attr.colorSecondary
+        else com.google.android.material.R.attr.colorTertiary
+        timingTextView.setTextColor(colorFor(colorAttribute))
     }
 
     /**
@@ -588,14 +613,16 @@ class PracticeActivity : WaveFretActivity() {
         appContainer.practiceResultsRepository.record(finishedResult)
         val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises())
         refreshExercises(preferredTitle = exercise.title)
-        showSummary(practiceSummary)
+        val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
+        showSummary(practiceSummary, timingSummary)
     }
 
     /**
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
+     * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
      * @return Unit
      */
-    private fun showSummary(practiceSummary: PracticeSummary) {
+    private fun showSummary(practiceSummary: PracticeSummary, timingSummary: TimingSummary?) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).setText(ratingTextFor(practiceSummary.rating))
@@ -603,6 +630,9 @@ class PracticeActivity : WaveFretActivity() {
             getString(R.string.summary_score, practiceSummary.result.scorePercent)
         sheetView.findViewById<TextView>(R.id.practiceSummaryHitsTextView).text =
             getString(R.string.summary_hits_misses, practiceSummary.result.hitCount, practiceSummary.result.missCount)
+        val timingTextView = sheetView.findViewById<TextView>(R.id.practiceSummaryTimingTextView)
+        timingTextView.isVisible = timingSummary != null
+        if (timingSummary != null) timingTextView.text = describeTiming(timingSummary)
         sheetView.findViewById<View>(R.id.practiceSummaryNewBestChip).isVisible = practiceSummary.isNewBest
         sheetView.findViewById<View>(R.id.practiceSummaryMasteredChip).isVisible = practiceSummary.isJustMastered
 
@@ -645,6 +675,20 @@ class PracticeActivity : WaveFretActivity() {
         PracticeFeedback.CORRECT, PracticeFeedback.COMPLETE -> com.google.android.material.R.attr.colorSecondary
         PracticeFeedback.WRONG_NOTE -> androidx.appcompat.R.attr.colorError
         PracticeFeedback.LISTENING -> com.google.android.material.R.attr.colorOnSurfaceVariant
+    }
+
+    /**
+     * @param timingSummary How well a run kept time. Type: TimingSummary
+     * @return A line such as "On time 7 of 9 · usually 30 ms late · steady within ±20 ms". Type: String
+     */
+    private fun describeTiming(timingSummary: TimingSummary): String {
+        val usualOffsetMillis = abs(timingSummary.usualOffsetMillis).toInt()
+        val usual = when (timingSummary.tendency) {
+            TimingJudgement.ON_TIME -> getString(R.string.summary_timing_usual_on_time)
+            TimingJudgement.EARLY -> getString(R.string.summary_timing_usual_early, usualOffsetMillis)
+            TimingJudgement.LATE -> getString(R.string.summary_timing_usual_late, usualOffsetMillis)
+        }
+        return getString(R.string.summary_timing, timingSummary.onTimeCount, timingSummary.hitCount, usual, timingSummary.spreadMillis.toInt())
     }
 
     /**
