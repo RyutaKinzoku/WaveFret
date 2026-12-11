@@ -20,7 +20,8 @@ class PracticeDisplayFormatter {
             feedback = feedbackFor(progress),
             scorePercent = if (progress.isComplete) scorePercentOf(progress) else null,
             noteStatuses = List(exercise.noteCount) { noteIndex -> statusOf(noteIndex, progress) },
-            playheadPosition = progress.playheadPosition
+            playheadPosition = progress.playheadPosition,
+            latestHitTiming = progress.hitOffsetsMillis.maxByOrNull { it.key }?.let { HitTiming(it.value) }
         )
     }
 

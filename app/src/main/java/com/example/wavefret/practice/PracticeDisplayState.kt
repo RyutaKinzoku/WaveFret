@@ -12,6 +12,7 @@ package com.example.wavefret.practice
  * @property scorePercent Percentage of notes hit, shown only once complete. Type: Int?
  * @property noteStatuses How to draw each note of the tab, by index. Type: List<TabNoteStatus>
  * @property playheadPosition Where the staff is scrolled to, in note positions. Type: Double
+ * @property latestHitTiming In tempo mode, how far from its beat the latest hit was played, or null. Type: HitTiming?
  */
 data class PracticeDisplayState(
     val currentStringName: String?,
@@ -21,5 +22,6 @@ data class PracticeDisplayState(
     val feedback: PracticeFeedback,
     val scorePercent: Int?,
     val noteStatuses: List<TabNoteStatus>,
-    val playheadPosition: Double
+    val playheadPosition: Double,
+    val latestHitTiming: HitTiming? = null
 )

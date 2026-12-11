@@ -11,6 +11,7 @@ package com.example.wavefret.practice
  * @property playheadPosition Where playback is, in fractional note positions; in wait
  *   mode this is simply the current note. Type: Double
  * @property missedNoteIndices Indices of the notes scored as missed. Type: Set<Int>
+ * @property hitOffsetsMillis In tempo mode, how far from its beat each hit note was played, by note index, in ms. Type: Map<Int, Long>
  */
 data class PracticeProgress(
     val currentNoteIndex: Int,
@@ -19,7 +20,8 @@ data class PracticeProgress(
     val missCount: Int,
     val lastReading: PitchReading,
     val playheadPosition: Double = currentNoteIndex.toDouble(),
-    val missedNoteIndices: Set<Int> = emptySet()
+    val missedNoteIndices: Set<Int> = emptySet(),
+    val hitOffsetsMillis: Map<Int, Long> = emptyMap()
 ) {
     /** True once every note has been either hit or missed. Type: Boolean */
     val isComplete: Boolean get() = currentNoteIndex >= noteCount
