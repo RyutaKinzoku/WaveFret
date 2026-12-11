@@ -1,5 +1,6 @@
 package com.example.wavefret.common.music
 
+import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -31,6 +32,8 @@ class NoteMapper {
     companion object {
         private const val REFERENCE_FREQUENCY_HZ = 440.0
         private const val REFERENCE_MIDI_NUMBER = 69
+        private const val CENTS_PER_SEMITONE = 100.0
+        private const val MAXIMUM_CENTS_FROM_NOTE = 40.0
         private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
         /**
@@ -45,5 +48,16 @@ class NoteMapper {
          */
         fun frequencyOf(midiNumber: Int): Double =
             REFERENCE_FREQUENCY_HZ * 2.0.pow((midiNumber - REFERENCE_MIDI_NUMBER) / NOTE_NAMES.size.toDouble())
+
+        /**
+         * @param frequencyHz A pitch, in Hz. Type: Double
+         * @return The MIDI note it is, or null when it lies too far between two notes to tell. Type: Int?
+         */
+        fun midiNumberOf(frequencyHz: Double): Int? {
+            if (frequencyHz <= 0.0) return null
+            val semitones = REFERENCE_MIDI_NUMBER + NOTE_NAMES.size * ln(frequencyHz / REFERENCE_FREQUENCY_HZ) / ln(2.0)
+            val nearestNote = semitones.roundToInt()
+            return nearestNote.takeIf { abs(semitones - nearestNote) * CENTS_PER_SEMITONE <= MAXIMUM_CENTS_FROM_NOTE }
+        }
     }
 }
