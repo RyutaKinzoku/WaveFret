@@ -31,6 +31,7 @@ import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +72,20 @@ class ScreenRenderTest {
                 assertEquals(3, choices.childCount)
                 assertTrue(activity.findViewById<View>(R.id.earTrainingPlayButton).isShown)
                 saveScreenshot(activity.window.decorView, "ear_training_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun playItBackModeAsksForTheNoteOnTheBassInsteadOfItsName() {
+        ActivityScenario.launch(EarTrainingActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.earTrainingPlayBackModeButton).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                assertTrue(activity.findViewById<View>(R.id.earTrainingShowMeButton).isShown)
+                assertFalse(activity.findViewById<View>(R.id.earTrainingChoiceGroup).isShown)
+                saveScreenshot(activity.window.decorView, "ear_training_play_back_dark")
             }
         }
     }

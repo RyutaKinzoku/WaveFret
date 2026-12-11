@@ -22,7 +22,16 @@
     <string name="home_recorder_body">Record a take and listen back</string>
     <string name="home_ear_training_title">Ear training</string>
     <string name="home_ear_training_body">Hear a note after the open E string and name it</string>
-    <string name="ear_training_intro">First you hear the open E string, then a mystery note. Which note is it? Five right in a row unlock more notes.</string>
+    <string name="ear_training_intro">First you hear the open E string, then a mystery note. Name it, or play it back on your bass. Five right in a row unlock more notes.</string>
+    <string name="ear_training_mode_name">Name it</string>
+    <string name="ear_training_mode_play_back">Play it back</string>
+    <string name="ear_training_play_on_bass">Play it on your bass</string>
+    <string name="ear_training_tap_play">Tap Play the notes, then play what you heard.</string>
+    <string name="ear_training_listening">Listening… play the note you heard, in any octave.</string>
+    <string name="ear_training_show_me">Show me</string>
+    <string name="ear_training_try_again">You played %1$s. Try again.</string>
+    <string name="ear_training_revealed">It was %1$s: fret %2$d on the E string.</string>
+    <string name="ear_training_permission_needed">WaveFret needs the microphone to hear the note you play.</string>
     <string name="ear_training_play">Play the notes</string>
     <string name="ear_training_next">Next note</string>
     <string name="ear_training_choose">Which note was it?</string>

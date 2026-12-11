@@ -24,6 +24,34 @@
             android:paddingHorizontal="@dimen/screen_gutter"
             android:paddingBottom="@dimen/space_l">
 
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/earTrainingModeToggleGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                app:checkedButton="@id/earTrainingNameModeButton"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/earTrainingNameModeButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="@string/ear_training_mode_name" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/earTrainingPlayBackModeButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="@string/ear_training_mode_play_back" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <TextView
                 style="@style/Widget.WaveFret.SecondaryText"
                 android:layout_width="match_parent"
@@ -61,6 +89,7 @@
                 app:icon="@drawable/ic_hear" />
 
             <TextView
+                android:id="@+id/earTrainingPromptTextView"
                 style="@style/Widget.WaveFret.SectionHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -68,6 +97,26 @@
                 android:accessibilityHeading="true"
                 android:text="@string/ear_training_choose"
                 tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/earTrainingListeningTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/ear_training_tap_play"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/earTrainingShowMeButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="48dp"
+                android:text="@string/ear_training_show_me"
+                android:visibility="gone" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/earTrainingChoiceGroup"
