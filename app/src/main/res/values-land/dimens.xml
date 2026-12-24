@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On its side the phone has little height, and the riff needs it more than the words. -->
+<resources>
+    <dimen name="jam_prompt_height">52dp</dimen>
+    <dimen name="jam_prompt_text">44dp</dimen>
+    <dimen name="jam_label_margin">0dp</dimen>
+</resources>

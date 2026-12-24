@@ -7,13 +7,14 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.AttrRes
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withTranslation
 import com.example.wavefret.R
 import com.google.android.material.color.MaterialColors
 import kotlin.math.floor
 
 /**
- * Shows a whole riff at once as two rows of tab, big enough to read with
- * the phone on a stand. Nothing scrolls, so the riff keeps its shape in the
+ * Shows a whole riff at once as two rows of tab (side by side when the
+ * phone is on its side), big enough to read with the phone on a stand. Nothing scrolls, so the riff keeps its shape in the
  * eye; only a line moves through it. Played notes light up and burst,
  * missed ones just fade.
  *
@@ -52,20 +53,24 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val shown = frame ?: return
-        val rowHeight = height / ROWS.toFloat()
+        val isSideBySide = width > height * SIDE_BY_SIDE_RATIO
+        val rowWidth = if (isSideBySide) width / ROWS.toFloat() else width.toFloat()
+        val rowHeight = if (isSideBySide) height.toFloat() else height / ROWS.toFloat()
         val stringGap = minOf(MOST_STRING_GAP_DP * density, rowHeight / (STRINGS + 0.7f))
         val gutter = GUTTER_DP * density
-        val stepWidth = (width - gutter) / Riff.STEPS_PER_ROW
+        val stepWidth = (rowWidth - gutter) / Riff.STEPS_PER_ROW
         val radius = minOf(stepWidth * 0.5f, stringGap * 0.5f)
         for (row in 0 until ROWS) {
-            val top = rowHeight * row + (rowHeight - stringGap * (STRINGS - 1)) / 2
-            drawStrings(canvas, top, stringGap, gutter)
-            drawPlayhead(canvas, shown, row, top - stringGap / 2, stringGap * STRINGS, gutter, stepWidth)
-            shown.turn.riff.notes.forEachIndexed { index, note ->
-                if (note.step / Riff.STEPS_PER_ROW == row) {
-                    val x = gutter + (note.step % Riff.STEPS_PER_ROW + 0.5f) * stepWidth
-                    val y = top + (STRINGS - 1 - note.tabNote.stringIndex) * stringGap
-                    drawNote(canvas, shown, index, x, y, radius, stepWidth)
+            canvas.withTranslation(if (isSideBySide) rowWidth * row else 0f, if (isSideBySide) 0f else rowHeight * row) {
+                val top = (rowHeight - stringGap * (STRINGS - 1)) / 2
+                drawStrings(canvas, top, stringGap, gutter, rowWidth)
+                drawPlayhead(canvas, shown, row, top - stringGap / 2, stringGap * STRINGS, gutter, stepWidth)
+                shown.turn.riff.notes.forEachIndexed { index, note ->
+                    if (note.step / Riff.STEPS_PER_ROW == row) {
+                        val x = gutter + (note.step % Riff.STEPS_PER_ROW + 0.5f) * stepWidth
+                        val y = top + (STRINGS - 1 - note.tabNote.stringIndex) * stringGap
+                        drawNote(canvas, shown, index, x, y, radius, stepWidth)
+                    }
                 }
             }
         }
@@ -76,16 +81,17 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
      * @param top Height of the highest string. Type: Float
      * @param stringGap Distance between strings. Type: Float
      * @param gutter Room for the strings' names. Type: Float
+     * @param right Where the strings end. Type: Float
      * @return Unit
      */
-    private fun drawStrings(canvas: Canvas, top: Float, stringGap: Float, gutter: Float) {
+    private fun drawStrings(canvas: Canvas, top: Float, stringGap: Float, gutter: Float, right: Float) {
         text.textSize = STRING_NAME_DP * density
         text.color = colorOf(com.google.android.material.R.attr.colorOnSurfaceVariant)
-        line.color = colorOf(com.google.android.material.R.attr.colorOutlineVariant)
+        line.color = ColorUtils.setAlphaComponent(colorOf(com.google.android.material.R.attr.colorOutline), STRING_ALPHA)
         STRING_NAMES.forEachIndexed { index, name ->
             val y = top + index * stringGap
             line.strokeWidth = (1f + index * 0.7f) * density
-            canvas.drawLine(gutter, y, width.toFloat(), y, line)
+            canvas.drawLine(gutter, y, right, y, line)
             canvas.drawText(name, gutter / 2, y - (text.ascent() + text.descent()) / 2, text)
         }
     }
@@ -167,6 +173,7 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
 
     private companion object {
         const val ROWS = 2
+        const val SIDE_BY_SIDE_RATIO = 1.6f
         const val STRINGS = 4
         val STRING_NAMES = listOf("G", "D", "A", "E")
         const val GUTTER_DP = 26f
@@ -176,5 +183,6 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         const val BURST_DP = 6f
         const val BURST_MILLIS = 320f
         const val TAIL_ALPHA = 150
+        const val STRING_ALPHA = 170
     }
 }

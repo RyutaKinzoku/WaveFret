@@ -123,6 +123,14 @@ class JamScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w891dp-h411dp-land-night-xxhdpi")
+    fun onItsSideThePhoneShowsTheRiffInOneLine() = onJam { activity ->
+        activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn = true), 8.4, listOf(true, true, false, true, true, null, null), run = 14))
+        screenshot(activity, "jam_play_land")
+        assertTrue(activity.findViewById<View>(R.id.jamRiffView).height > 150 * activity.resources.displayMetrics.density)
+    }
+
+    @Test
     fun theRecapEndsOnWhatWentWellAndLetsYouKeepARiff() = onJam { activity ->
         val nailed = listOf(turn(TurnLabel.ANSWER, true), turn(TurnLabel.ANSWER, true).copy(riff = riff.copy(name = "Rusty Comet")))
         activity.showRecap(JamRecap(91, 38, isRecordRun = true, inThePocket = 60, hits = 80, nailed = nailed, levelBefore = 2.6, levelAfter = 3.2, isAbandoned = false))

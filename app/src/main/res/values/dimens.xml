@@ -8,4 +8,9 @@
     <dimen name="space_xl">32dp</dimen>
     <dimen name="screen_gutter">16dp</dimen>
     <dimen name="touch_target">48dp</dimen>
+
+    <!-- The jam's one big word. In dp on purpose: it must stay as large as the screen allows, not follow the text size. -->
+    <dimen name="jam_prompt_height">96dp</dimen>
+    <dimen name="jam_prompt_text">72dp</dimen>
+    <dimen name="jam_label_margin">32dp</dimen>
 </resources>

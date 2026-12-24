@@ -22,6 +22,7 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
     private val timestamp = AudioTimestamp()
 
     private var isClosed = false
+    private var hasTimestamps = false
     private var writtenSamples = 0L
 
     private val audioTrack = AudioTrack.Builder()
@@ -100,8 +101,13 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
 
     /** @return Unit */
     private fun readClock() {
-        if (audioTrack.getTimestamp(timestamp) && timestamp.framePosition > 0) clock.onReport(timestamp.framePosition, timestamp.nanoTime)
-        else if (audioTrack.playbackHeadPosition > 0) clock.onReport(audioTrack.playbackHeadPosition.toLong(), System.nanoTime())
+        if (audioTrack.getTimestamp(timestamp) && timestamp.framePosition > 0) {
+            hasTimestamps = true
+            clock.onReport(timestamp.framePosition, timestamp.nanoTime)
+        } else if (!hasTimestamps && audioTrack.playbackHeadPosition > 0) {
+            // Less exact, so only until the first real timestamp: switching back and forth would make time jump.
+            clock.onReport(audioTrack.playbackHeadPosition.toLong(), System.nanoTime())
+        }
     }
 
     private companion object {

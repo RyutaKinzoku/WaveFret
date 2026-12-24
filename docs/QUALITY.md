@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.20.0**.
+open. It is updated with every release; the current state is **0.21.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -28,6 +28,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.18) | A played note counts once it is read steadily (not on a passing wrong reading), once per pluck; pitches too far between two notes count as none; the mystery note is accepted in any octave; only a question's first answer is scored, and showing the answer before playing counts as wrong. The microphone only listens after the synthesized notes end. | UT (`PlayedNoteListener`, `EarTrainingQuiz`, `NoteMapper`, `ScreenRenderTest`) |
 | Functional correctness (0.19) | Each tempo-mode hit is timed from the first matching reading (not the one that confirms it), less the detection delay, against its beat in the written rhythm; a repeated note is timed from its new pluck; ±60 ms counts as on time; the summary gives the median offset and the median spread around it. | UT (`TempoModePracticeSession`, `HitTiming`, `TimingSummary`, `PracticeDisplayFormatter`) |
 | Functional correctness (0.20) | Whole jams are played in tests with simulated bassists on a phone with a hidden 160 ms delay and the band in the microphone: a good player has at least 93% of their notes heard, the delay is learned to within 30 ms, someone a semitone off is credited at most 8% and never moves up, and players of three abilities settle at the edge of theirs. Every composed riff is checked for playability over 4,000 riffs. | UT (`JamSession`, `JamConductor`, `RiffComposer`, `RiffJudge`, `BassListener`, `BandArranger`, `BandRenderer`, `DelayEstimator`), RT (`JamScreenTest`) |
+| Functional correctness (0.21) | The daily reminder comes at the chosen clock time, across midnight and clock changes, once a day, never on a day already played; it survives a restart and leaves nothing behind when turned off. | UT (`ReminderPlanner`), RT (`DailyReminder` with real alarms and notifications, `JamScreenTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

@@ -89,7 +89,7 @@
             android:id="@+id/jamLabelTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginTop="@dimen/jam_label_margin"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
@@ -100,11 +100,11 @@
         <TextView
             android:id="@+id/jamPromptTextView"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="@dimen/jam_prompt_height"
             android:accessibilityLiveRegion="polite"
             android:gravity="center"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="72dp"
+            android:textSize="@dimen/jam_prompt_text"
             android:textStyle="bold"
             tools:ignore="SpUsage"
             tools:text="Listen" />
