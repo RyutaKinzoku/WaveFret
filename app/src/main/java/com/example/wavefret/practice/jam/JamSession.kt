@@ -1,5 +1,6 @@
 package com.example.wavefret.practice.jam
 
+import com.example.wavefret.common.audio.OutputRoute
 import kotlin.random.Random
 
 /**
@@ -12,13 +13,13 @@ import kotlin.random.Random
  * and one draws. Drawing only reads finished snapshots, so it never waits.
  *
  * @property startingProfile What is known about the player and phone. Type: JamProfile
- * @param isOnSpeaker True if the band plays through the phone's speaker, false for headphones. Type: Boolean
+ * @property route How the player hears the band. Type: OutputRoute
  * @property sampleRate Samples per second of both speaker and microphone. Type: Int
  * @param random Composes and chooses; seeded in tests. Type: Random
  */
 class JamSession(
     private val startingProfile: JamProfile,
-    isOnSpeaker: Boolean,
+    private val route: OutputRoute,
     private val sampleRate: Int,
     random: Random = Random.Default
 ) {
@@ -31,11 +32,10 @@ class JamSession(
      */
     private data class PlacedTurn(val turn: Turn, val startSeconds: Double, val notes: List<Boolean?>)
 
-    private val route = if (isOnSpeaker) "speaker" else "headphones"
     private val conductor = JamConductor(RiffComposer(random), random, startingProfile.level)
-    private val renderer = BandRenderer(sampleRate, isOnSpeaker)
+    private val renderer = BandRenderer(sampleRate, isOnSpeaker = route == OutputRoute.SPEAKER)
     private val listener = BassListener(sampleRate)
-    private val delay = DelayEstimator(startingProfile.delaySeconds[route] ?: 0.0)
+    private val delay = DelayEstimator(startingProfile.delaySeconds[route.key] ?: 0.0)
     private val tally = JamTally()
     private val judges = HashMap<Int, RiffJudge>()
 
@@ -105,7 +105,7 @@ class JamSession(
         level = conductor.level,
         bestRun = maxOf(startingProfile.bestRun, tally.bestRun),
         setsPlayed = startingProfile.setsPlayed + if (hasEnded && !isAbandoned) 1 else 0,
-        delaySeconds = startingProfile.delaySeconds + (route to delay.seconds)
+        delaySeconds = startingProfile.delaySeconds + (route.key to delay.seconds)
     )
 
     /** @return The turn that follows, or null when the set is over or nobody can be heard playing. Type: Turn? */
@@ -130,7 +130,7 @@ class JamSession(
         placed = placed + PlacedTurn(turn, startSeconds, List(turn.riff.notes.size) { null })
         judges.values.removeAll { it.isFinished }
         if (!turn.isPlayersTurn) return
-        val isLearningDelay = turn.label == TurnLabel.ANSWER && turn.card == 1 && startingProfile.delaySeconds[route] == null
+        val isLearningDelay = turn.label == TurnLabel.ANSWER && turn.card == 1 && startingProfile.delaySeconds[route.key] == null
         val reach = if (isLearningDelay) RiffJudge.WARM_UP_REACH_SECONDS else RiffJudge.USUAL_REACH_SECONDS
         judges[placed.lastIndex] = RiffJudge(turn.riff, turn.pulse, startSeconds, reach)
     }

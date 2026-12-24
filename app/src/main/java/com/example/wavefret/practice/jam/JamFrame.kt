@@ -44,4 +44,17 @@ data class JamRecap(
 ) {
     /** The skill unlocked in this set, or null. Type: JamSkill? */
     val newSkill: JamSkill? get() = if (levelAfter.toInt() > levelBefore.toInt()) JamSkill.forLevel(levelAfter.toInt()) else null
+
+    /** How to greet the player. Type: SetMood */
+    val mood: SetMood get() = when {
+        isAbandoned -> SetMood.LOST_YOU
+        hitPercent >= TIGHT_PERCENT -> SetMood.TIGHT
+        hitPercent >= GROOVING_PERCENT -> SetMood.GROOVING
+        else -> SetMood.WARMING_UP
+    }
+
+    private companion object {
+        const val TIGHT_PERCENT = 88
+        const val GROOVING_PERCENT = 60
+    }
 }
