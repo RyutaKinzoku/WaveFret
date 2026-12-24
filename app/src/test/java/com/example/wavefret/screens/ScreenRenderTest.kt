@@ -7,8 +7,10 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -29,6 +31,9 @@ import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.Showpiece
+import com.example.wavefret.practice.showpiece.ShowpieceOutcome
+import com.example.wavefret.practice.showpiece.ShowpieceResult
+import com.example.wavefret.practice.showpiece.ShowpieceSummary
 import com.example.wavefret.practice.songsearch.SongFinderActivity
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
@@ -200,7 +205,41 @@ class ScreenRenderTest {
                 saveScreenshot(activity.window.decorView, "setlist_dark")
             }
         }
-        renderAndCheck(MainActivity::class.java, "home_setlist_dark", R.id.homeSetlistButton)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("1", activity.findViewById<TextView>(R.id.homeRiffsValueTextView).text)
+                saveScreenshot(activity.window.decorView, "home_setlist_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun finishingARiffShowsTheProofAndOneWayOn() {
+        ActivityScenario.launch(SetlistActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val summary = activity.layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, FrameLayout(activity), false)
+                var pressed = ""
+                val stepDone = ShowpieceResult(Showpiece("Ode to Joy", stepsDone = 2, firstPercent = 60, bestPercent = 80), ShowpieceOutcome.STEP_DONE)
+                ShowpieceSummary.bind(summary, stepDone, onNextStep = { pressed = "next" }, onRunAgain = {}, onDone = {})
+                summary.findViewById<View>(R.id.practiceSummaryNextButton).performClick()
+                assertEquals("next", pressed)
+                assertFalse(summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+                assertTrue(activity.getString(R.string.show_proof, 60, 80) in summary.findViewById<TextView>(R.id.practiceSummaryMessageTextView).text)
+
+                val ready = ShowpieceResult(Showpiece("Ode to Joy", stepsDone = 4, firstPercent = 60, bestPercent = 90), ShowpieceOutcome.READY)
+                ShowpieceSummary.bind(summary, ready, onNextStep = {}, onRunAgain = {}, onDone = { pressed = "done" })
+                summary.findViewById<View>(R.id.practiceSummaryNextButton).performClick()
+                assertEquals("done", pressed)
+                assertTrue(summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+                assertEquals(
+                    activity.getString(R.string.show_headline_ready, "Ode to Joy"),
+                    summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text
+                )
+                activity.setContentView(summary)
+                saveScreenshot(activity.window.decorView, "show_ready_summary_dark")
+            }
+        }
     }
 
     @Test
@@ -215,6 +254,10 @@ class ScreenRenderTest {
                 assertEquals(
                     activity.getString(R.string.show_starts_on, "A", 2),
                     activity.findViewById<android.widget.TextView>(R.id.practiceCurrentNoteTextView).text
+                )
+                assertEquals(
+                    activity.getString(R.string.show_feedback_from_memory),
+                    activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text
                 )
                 saveScreenshot(activity.window.decorView, "show_from_memory_dark")
             }
