@@ -28,6 +28,7 @@ class BassListener(sampleRate: Int) : Hearing {
     private val quietLevels = ArrayDeque<Double>()
     private var loudestLevel = 0.0
     private var level = 0.0
+    private var readingsIntoPlayersTurn = 0
 
     override var nowSeconds: Double = 0.0
         private set
@@ -35,16 +36,17 @@ class BassListener(sampleRate: Int) : Hearing {
     /**
      * @param samples The next [SAMPLES_PER_READING] samples from the microphone. Type: FloatArray
      * @param endSeconds When the last of them was played, on the jam's timeline. Type: Double
+     * @param isPlayersTurn False while the band's own bass plays, so its loudness isn't taken for the player's. Type: Boolean
      * @return Unit
      */
-    fun hear(samples: FloatArray, endSeconds: Double) {
+    fun hear(samples: FloatArray, endSeconds: Double, isPlayersTurn: Boolean = true) {
         val lows = lowPass.process(samples)
         val added = lows.size / DECIMATION
         recent.copyInto(recent, 0, added, recent.size)
         for (index in 0 until added) recent[recent.size - added + index] = lows[index * DECIMATION]
         nowSeconds = endSeconds
         level = levelOf(recent.size - LEVEL_SAMPLES, recent.size)
-        rememberLevel()
+        rememberLevel(isPlayersTurn)
     }
 
     override fun isSounding(midiNumber: Int): Boolean {
@@ -82,9 +84,14 @@ class BassListener(sampleRate: Int) : Hearing {
     private val isPlayerAudible: Boolean
         get() = level > maxOf(FAINTEST_LEVEL, minOf(quietLevel() * TIMES_ABOVE_QUIET, loudestLevel * SHARE_OF_LOUDEST))
 
-    /** @return Unit */
-    private fun rememberLevel() {
-        loudestLevel = maxOf(level, loudestLevel * LOUDEST_FADE_PER_READING)
+    /**
+     * @param isPlayersTurn False while the band's own bass plays. Type: Boolean
+     * @return Unit
+     */
+    private fun rememberLevel(isPlayersTurn: Boolean) {
+        readingsIntoPlayersTurn = if (isPlayersTurn) readingsIntoPlayersTurn + 1 else 0
+        // The band's last note is still dying away as the player's turn begins.
+        if (readingsIntoPlayersTurn > READINGS_UNTIL_BAND_IS_QUIET) loudestLevel = maxOf(level, loudestLevel * LOUDEST_FADE_PER_READING)
         blockLevels += level
         if (blockLevels.size < READINGS_PER_BLOCK) return
         quietLevels.addLast(blockLevels.sorted()[blockLevels.size / 2])
@@ -139,6 +146,7 @@ class BassListener(sampleRate: Int) : Hearing {
         private const val TIMES_ABOVE_QUIET = 5.0
         private const val SHARE_OF_LOUDEST = 0.15
         private const val LOUDEST_FADE_PER_READING = 0.9997
+        private const val READINGS_UNTIL_BAND_IS_QUIET = 8
         private const val READINGS_PER_BLOCK = 32
         private const val BLOCKS_REMEMBERED = 27
 

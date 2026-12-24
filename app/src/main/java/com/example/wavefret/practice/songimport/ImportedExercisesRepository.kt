@@ -43,6 +43,18 @@ class ImportedExercisesRepository(
     }
 
     /**
+     * Saves an exercise without touching any other: if its title is taken,
+     * it gets the next free number.
+     *
+     * @param exercise Exercise to store. Type: Exercise
+     * @return The exercise as stored. Type: Exercise
+     */
+    fun saveBeside(exercise: Exercise): Exercise {
+        val titles = sequenceOf(exercise.title) + generateSequence(2) { it + 1 }.map { "${exercise.title} $it" }
+        return exercise.copy(title = titles.first { !fileFor(it).exists() }).also(::save)
+    }
+
+    /**
      * @param title Title of the exercise to remove. Type: String
      * @return Unit
      */

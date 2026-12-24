@@ -91,7 +91,7 @@ class BassListenerTest {
     fun theBandsOwnBassDoesNotDrownOutASoftPlayer() {
         val listener = BassListener(sampleRate)
         fun hearNotes(level: Float, fromSeconds: Int, isPlayersTurn: Boolean) {
-            val sound = room(0.0 to lowE, 0.5 to lowA, 1.0 to lowE, 1.5 to lowA).map { it * level }.toFloatArray()
+            val sound = room(0.0 to lowE, 0.5 to lowA, 1.0 to lowE, 1.7 to lowA).map { it * level }.toFloatArray()
             sound.toList().chunked(BassListener.SAMPLES_PER_READING).filter { it.size == BassListener.SAMPLES_PER_READING }.forEachIndexed { index, samples ->
                 listener.hear(samples.toFloatArray(), fromSeconds + (index + 1.0) * BassListener.SAMPLES_PER_READING / sampleRate, isPlayersTurn)
             }

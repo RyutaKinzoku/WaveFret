@@ -1,5 +1,6 @@
 package com.example.wavefret.common.audio
 
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -25,10 +26,12 @@ import android.media.audiofx.AutomaticGainControl
  *
  * @param sampleRateHz The capture sample rate. Type: Int
  * @param samplesPerBufferCount How many samples to emit per buffer. Type: Int
+ * @param preferredMicrophone Microphone to use if possible, or null for the system's choice. Type: AudioDeviceInfo?
  */
 class AudioRecordPcmSource(
     override val sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ,
-    private val samplesPerBufferCount: Int = DEFAULT_SAMPLES_PER_BUFFER_COUNT
+    private val samplesPerBufferCount: Int = DEFAULT_SAMPLES_PER_BUFFER_COUNT,
+    private val preferredMicrophone: AudioDeviceInfo? = null
 ) : PcmAudioSource {
 
     /**
@@ -40,6 +43,7 @@ class AudioRecordPcmSource(
     override fun audioBufferStream(): Flow<FloatArray> = callbackFlow {
         val audioRecord = createAudioRecord()
         val automaticGainControl = enableAutomaticGainControlIfAvailable(audioRecord.audioSessionId)
+        preferredMicrophone?.let { audioRecord.preferredDevice = it }
         audioRecord.startRecording()
         val pcmReadBuffer = ShortArray(samplesPerBufferCount)
         try {

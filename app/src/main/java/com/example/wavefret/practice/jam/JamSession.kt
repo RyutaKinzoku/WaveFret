@@ -68,7 +68,9 @@ class JamSession(
      */
     @Synchronized
     fun hear(samples: FloatArray, endSeconds: Double) {
-        listener.hear(samples, endSeconds - delay.seconds)
+        val playedSeconds = endSeconds - delay.seconds
+        val turn = placed.lastOrNull { it.startSeconds <= playedSeconds }?.turn
+        listener.hear(samples, playedSeconds, isPlayersTurn = turn?.isPlayersTurn != false)
         judges.entries.sortedBy { it.key }.forEach { (index, judge) ->
             val results = judge.judge(listener)
             if (results.isNotEmpty()) takeIn(index, results)
