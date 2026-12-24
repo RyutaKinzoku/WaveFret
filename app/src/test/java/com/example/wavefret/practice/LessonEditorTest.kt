@@ -116,4 +116,31 @@ class LessonEditorTest {
 
         assertEquals(LessonRhythm(noteBeats = listOf(1.0, 1.0, 0.5, 1.0), restBeatsBefore = listOf(0.0, 0.0, 0.5, 0.0)), edited.rhythm)
     }
+
+    @Test
+    fun tappingAPhraseChangesOnlyItsNotes() {
+        val lesson = Exercise("Riff", BassTunings.STANDARD, 100, List(4) { TabNote(0, it) }, rhythm = LessonRhythm(List(4) { 2.0 }, listOf(0.0, 1.0, 1.0, 1.0), 3.0, isGuess = true))
+
+        val edited = LessonEditor(lesson).applyTappedRhythm(1, LessonRhythm(listOf(0.5, 0.5), listOf(0.0, 0.25))).lesson.rhythm
+
+        assertEquals(LessonRhythm(listOf(2.0, 0.5, 0.5, 2.0), listOf(0.0, 1.0, 0.25, 1.0), 3.0, isGuess = true), edited)
+    }
+
+    @Test
+    fun tappingEveryNoteLeavesNothingGuessed() {
+        val lesson = Exercise("Riff", BassTunings.STANDARD, 100, List(2) { TabNote(0, it) }, rhythm = LessonRhythm(List(2) { 2.0 }, List(2) { 0.0 }, 3.0, isGuess = true))
+        val tapped = LessonRhythm(listOf(0.5, 1.0), listOf(0.0, 0.5))
+
+        assertEquals(tapped, LessonEditor(lesson).applyTappedRhythm(0, tapped).lesson.rhythm)
+    }
+
+    @Test
+    fun aLessonWithoutARhythmGetsOneByTapping() {
+        val lesson = Exercise("Riff", BassTunings.STANDARD, 100, List(3) { TabNote(0, it) })
+
+        val edited = LessonEditor(lesson).applyTappedRhythm(0, LessonRhythm(listOf(0.5, 0.5), listOf(0.0, 0.5))).lesson.rhythm!!
+
+        assertEquals(listOf(0.5, 0.5, 1.0), edited.noteBeats)
+        assertEquals(true, edited.isGuess)
+    }
 }

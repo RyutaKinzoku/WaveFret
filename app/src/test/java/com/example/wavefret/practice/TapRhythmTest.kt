@@ -86,4 +86,26 @@ class TapRhythmTest {
         assertEquals(listOf(0.0, 0.0, 0.0, 0.0), rhythm.restBeatsBefore)
         assertEquals(rhythm.noteBeats[0], rhythm.noteBeats[1] * 2, 0.0)
     }
+
+    @Test
+    fun tappingCanStopBeforeTheLastNote() {
+        val tap = TapRhythm(noteCount = 40)
+        tap.press(0)
+        tap.release(600)
+        tap.press(600)
+        tap.release(1_200)
+
+        assertEquals(2, tap.tappedCount)
+        assertEquals(2, tap.result().rhythm.noteBeats.size)
+    }
+
+    @Test
+    fun aLaterPhraseKeepsTheTempoOfTheLesson() {
+        val halfNotes = tapped(tempoBpm = 120, noteBeats = List(4) { 2.0 }, restBeatsBefore = List(4) { 0.0 })
+
+        val result = halfNotes.result(lessonTempoBpm = 118)
+
+        assertEquals(List(4) { 2.0 }, result.rhythm.noteBeats)
+        assertTrue("tempo ${result.tempoBpm}", result.tempoBpm in 112..128)
+    }
 }
