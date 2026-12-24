@@ -21,8 +21,11 @@ class TapRhythm(private val noteCount: Int) {
         require(noteCount > 0) { "There must be a note to tap" }
     }
 
+    /** Notes tapped and let go so far. Type: Int */
+    val tappedCount: Int get() = releasesMillis.size
+
     /** True once every note was tapped and let go. Type: Boolean */
-    val isComplete: Boolean get() = releasesMillis.size == noteCount
+    val isComplete: Boolean get() = tappedCount == noteCount
 
     /**
      * Starts the next note, ending the one before if it is still held.
@@ -46,16 +49,21 @@ class TapRhythm(private val noteCount: Int) {
     }
 
     /**
-     * Finds the tempo the taps fit best and writes them in beats.
+     * Finds the tempo the taps fit best and writes the notes tapped so far
+     * in beats.
      *
+     * @param lessonTempoBpm Tempo of the lesson when tapping a later phrase of
+     *   it, so its beats stay the same size; null to find it freely. Type: Int?
      * @return The tapped tempo and rhythm. Type: TappedRhythm
-     * @throws IllegalStateException If some notes were not tapped yet.
+     * @throws IllegalStateException If nothing was tapped yet.
      */
-    fun result(): TappedRhythm {
-        check(isComplete) { "Every note must be tapped first" }
+    fun result(lessonTempoBpm: Int? = null): TappedRhythm {
+        check(tappedCount > 0) { "At least one note must be tapped first" }
+        val pressesMillis = pressesMillis.take(tappedCount)
         val gapsMillis = pressesMillis.zipWithNext { earlier, later -> (later - earlier).coerceAtLeast(1L).toDouble() }
         val heldMillis = pressesMillis.indices.map { (releasesMillis[it] - pressesMillis[it]).coerceAtLeast(1L).toDouble() }
-        val roughTempoBpm = TEMPO_RANGE_BPM.minBy { tempoBpm -> misfit(gapsMillis, tempoBpm) }
+        val tempoRangeBpm = lessonTempoBpm?.let { (it * SLOWEST_SHARE).roundToInt()..(it * FASTEST_SHARE).roundToInt() } ?: TEMPO_RANGE_BPM
+        val roughTempoBpm = tempoRangeBpm.minBy { tempoBpm -> misfit(gapsMillis, tempoBpm) }
         val gapBeats = gapsMillis.map { snapAboveZero(it / beatMillis(roughTempoBpm)) }
         val tempoBpm = if (gapBeats.isEmpty()) roughTempoBpm else (gapBeats.sum() * MILLIS_PER_MINUTE / gapsMillis.sum()).roundToInt()
         val onlyTapped = gapsMillis.isNotEmpty() && heldMillis.max() < LONGEST_QUICK_TAP_MILLIS
@@ -103,6 +111,10 @@ class TapRhythm(private val noteCount: Int) {
     private companion object {
         const val MILLIS_PER_MINUTE = 60_000.0
         val TEMPO_RANGE_BPM = 60..160
+
+        /** How far from the lesson's tempo a later phrase may be tapped. Type: Double */
+        const val SLOWEST_SHARE = 0.75
+        const val FASTEST_SHARE = 1.33
         const val COMMON_TEMPO_BPM = 100.0
         const val UNCOMMON_TEMPO_COST = 0.02
         const val SHORTEST_NOTE_BEATS = 0.25

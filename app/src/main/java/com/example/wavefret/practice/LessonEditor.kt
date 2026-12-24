@@ -91,6 +91,27 @@ class LessonEditor(val lesson: Exercise) {
     }
 
     /**
+     * Gives a phrase the rhythm the player tapped; the notes around it and
+     * the rest leading into it stay as they were.
+     *
+     * @param fromNoteIndex First note tapped. Type: Int
+     * @param tapped Lengths and rests of the tapped notes. Type: LessonRhythm
+     * @return An editor with that rhythm; it stops being a guess once every note was tapped. Type: LessonEditor
+     */
+    fun applyTappedRhythm(fromNoteIndex: Int, tapped: LessonRhythm): LessonEditor {
+        val tappedCount = tapped.noteBeats.size
+        if (tappedCount == lesson.noteCount) return LessonEditor(lesson.copy(rhythm = tapped))
+        val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount).copy(isGuess = true)
+        val noteBeats = rhythm.noteBeats.toMutableList()
+        val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()
+        for (offset in 0 until tappedCount) {
+            noteBeats[fromNoteIndex + offset] = tapped.noteBeats[offset]
+            if (offset > 0) restBeatsBefore[fromNoteIndex + offset] = tapped.restBeatsBefore[offset]
+        }
+        return LessonEditor(lesson.copy(rhythm = rhythm.copy(noteBeats = noteBeats, restBeatsBefore = restBeatsBefore)))
+    }
+
+    /**
      * @param rhythm Rhythm of the lesson. Type: LessonRhythm
      * @param noteIndex Note being deleted. Type: Int
      * @return The rhythm without that note, its time and the rest before it added to the next rest. Type: LessonRhythm
