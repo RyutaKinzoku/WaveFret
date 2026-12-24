@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTimestamp
 import android.media.AudioTrack
+import kotlinx.coroutines.delay
 
 /**
  * Plays music that is still being made, without gaps, and knows which
@@ -20,7 +21,7 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
     private val clock = PlaybackClock(sampleRate)
     private val timestamp = AudioTimestamp()
 
-    @Volatile private var isClosed = false
+    private var isClosed = false
     private var writtenSamples = 0L
 
     private val audioTrack = AudioTrack.Builder()
@@ -48,15 +49,28 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
      * @param samples PCM samples in -1..1. Type: FloatArray
      * @return Unit
      */
-    fun write(samples: FloatArray) {
+    suspend fun write(samples: FloatArray) {
         var written = 0
-        while (written < samples.size && !isClosed) {
-            val count = audioTrack.write(samples, written, minOf(CHUNK_SAMPLES, samples.size - written), AudioTrack.WRITE_BLOCKING)
-            if (count <= 0) return
+        while (written < samples.size) {
+            val count = writeSome(samples, written) ?: return
             written += count
-            writtenSamples += count
-            readClock()
+            if (count == 0) delay(BUFFER_FULL_WAIT_MILLIS)
         }
+    }
+
+    /**
+     * @param samples PCM samples. Type: FloatArray
+     * @param from First one not written yet. Type: Int
+     * @return How many fitted in the buffer, or null if the stream is closed or broken. Type: Int?
+     */
+    @Synchronized
+    private fun writeSome(samples: FloatArray, from: Int): Int? {
+        if (isClosed) return null
+        val count = audioTrack.write(samples, from, minOf(CHUNK_SAMPLES, samples.size - from), AudioTrack.WRITE_NON_BLOCKING)
+        if (count < 0) return null
+        writtenSamples += count
+        readClock()
+        return count
     }
 
     /**
@@ -65,11 +79,19 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
      */
     fun secondsAt(nanos: Long): Double? = clock.secondsAt(nanos)
 
-    /** @return True once everything written has been heard. Type: Boolean */
-    fun hasPlayedOut(): Boolean = (secondsAt(System.nanoTime()) ?: 0.0) * sampleRate >= writtenSamples
+    /**
+     * Waits until everything written has been heard.
+     *
+     * @return Unit
+     */
+    suspend fun awaitPlayedOut() {
+        while (synchronized(this) { !isClosed && audioTrack.playbackHeadPosition < writtenSamples }) delay(PLAYED_OUT_CHECK_MILLIS)
+    }
 
     /** Silences the music at once. */
+    @Synchronized
     override fun close() {
+        if (isClosed) return
         isClosed = true
         audioTrack.pause()
         audioTrack.flush()
@@ -85,5 +107,7 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
     private companion object {
         const val BYTES_PER_SAMPLE = 4
         const val CHUNK_SAMPLES = 2_048
+        const val BUFFER_FULL_WAIT_MILLIS = 10L
+        const val PLAYED_OUT_CHECK_MILLIS = 50L
     }
 }

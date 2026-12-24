@@ -6,7 +6,11 @@
     <string name="open_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_greeting_new">Welcome! Tune up, then play your first exercise.</string>
+    <string name="home_jam_label">Jam · about 3 minutes</string>
+    <string name="home_jam_title">Level %1$d · %2$s</string>
+    <string name="home_jam_body">Pluck a string and a band starts. It plays a riff, you answer.</string>
+    <string name="home_jam_button">Start the band</string>
+    <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
     <string name="home_greeting_streak">Welcome back. Keep your %1$d-day streak going.</string>
     <string name="home_greeting_returning">Welcome back. Ready for today\'s practice?</string>
     <string name="home_progress_heading">Your progress</string>
@@ -363,4 +367,71 @@
     <string name="practice_syncing_audio">Lining the lesson up with the song…</string>
     <string name="practice_song_added">Song added. The lesson can now be played along.</string>
     <string name="listen_status_sync">Press Start and let the video play. WaveFret lines up %1$s with it; you don\'t need to play yet.</string>
+
+    <!-- Jam -->
+    <string name="jam_title">Jam</string>
+    <string name="jam_start_title">Pluck your open E</string>
+    <string name="jam_start_body">The thickest string, not fretted. The band comes in when it hears you.</string>
+    <string name="jam_start_other_string">That\'s another string. The E is the thickest one.</string>
+    <string name="jam_start_low">Your E is a little low. Tighten it, or open the tuner.</string>
+    <string name="jam_start_high">Your E is a little high. Loosen it, or open the tuner.</string>
+    <string name="jam_start_tap">Start without checking</string>
+    <string name="jam_open_tuner">Tuner</string>
+    <string name="jam_permission_needed">The band needs the microphone to hear you.</string>
+    <string name="jam_close">Stop the band</string>
+    <string name="jam_prompt_listen">Listen</string>
+    <string name="jam_prompt_play">You!</string>
+    <string name="jam_label_warm_up">Warm-up</string>
+    <string name="jam_label_new_skill">New: %1$s</string>
+    <string name="jam_label_rematch">Rematch: %1$s</string>
+    <string name="jam_label_again">Once more: %1$s</string>
+    <string name="jam_label_simpler">Just the bones</string>
+    <string name="jam_label_encore">Encore: %1$s</string>
+    <plurals name="jam_run">
+        <item quantity="one">%1$d note in a row</item>
+        <item quantity="other">%1$d notes in a row</item>
+    </plurals>
+    <string name="jam_progress_description">Riff %1$d of %2$d</string>
+    <string name="jam_band_description">Players in the band: %1$d of %2$d</string>
+    <string name="jam_riff_description">Riff: %1$s</string>
+    <string name="jam_recap_tight">That was tight.</string>
+    <string name="jam_recap_grooving">Now you\'re grooving.</string>
+    <string name="jam_recap_warming_up">Good start. It clicks with every set.</string>
+    <string name="jam_recap_lost_you">The band couldn\'t hear you</string>
+    <string name="jam_recap_lost_you_body">Put the phone closer to your bass, check your tuning, and pluck the open E to go again.</string>
+    <string name="jam_recap_run_record">Your longest run ever</string>
+    <string name="jam_recap_run">Longest run</string>
+    <string name="jam_recap_nailed">Riffs nailed</string>
+    <string name="jam_recap_pocket">On the beat</string>
+    <string name="jam_recap_percent">%1$d%%</string>
+    <string name="jam_recap_level">Level %1$d · %2$s</string>
+    <string name="jam_recap_next">Next up: %1$s</string>
+    <string name="jam_recap_new_skill">Unlocked: %1$s</string>
+    <string name="jam_recap_keep">Tap a riff to keep it in your library</string>
+    <string name="jam_recap_again">One more set</string>
+    <string name="jam_recap_again_hint">or pluck your open E</string>
+    <string name="jam_recap_done">Done for now</string>
+    <string name="jam_history_title">Jam</string>
+
+    <!-- What each jam level teaches, and the tip shown when it is new. -->
+    <string name="jam_skill_open_strings">Open strings</string>
+    <string name="jam_skill_silence">Silence</string>
+    <string name="jam_skill_third_fret">The 3rd fret</string>
+    <string name="jam_skill_second_fret">The 2nd fret</string>
+    <string name="jam_skill_off_beat">Off the beat</string>
+    <string name="jam_skill_octaves">Octaves</string>
+    <string name="jam_skill_moving_shapes">Moving shapes</string>
+    <string name="jam_skill_up_the_neck">Up the neck</string>
+    <string name="jam_skill_running_eighths">Running eighths</string>
+    <string name="jam_skill_walking">Walking</string>
+    <string name="jam_tip_open_strings">Just pluck. No fretting yet.</string>
+    <string name="jam_tip_silence">Touch the string to stop it. The gap is part of the riff.</string>
+    <string name="jam_tip_third_fret">Ring finger, right behind the fret.</string>
+    <string name="jam_tip_second_fret">Middle finger, right behind the fret.</string>
+    <string name="jam_tip_off_beat">Some notes land between the beats. Follow the hi-hat.</string>
+    <string name="jam_tip_octaves">Two strings up, two frets up: the same note, higher.</string>
+    <string name="jam_tip_moving_shapes">Same shape, one string over.</string>
+    <string name="jam_tip_up_the_neck">Shapes you know, from the 5th fret up.</string>
+    <string name="jam_tip_running_eighths">Alternate two fingers and stay light.</string>
+    <string name="jam_tip_walking">One note per beat, always going somewhere.</string>
 </resources>

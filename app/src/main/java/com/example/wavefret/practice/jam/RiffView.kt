@@ -1,0 +1,180 @@
+package com.example.wavefret.practice.jam
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.util.AttributeSet
+import android.view.View
+import androidx.annotation.AttrRes
+import androidx.core.graphics.ColorUtils
+import com.example.wavefret.R
+import com.google.android.material.color.MaterialColors
+import kotlin.math.floor
+
+/**
+ * Shows a whole riff at once as two rows of tab, big enough to read with
+ * the phone on a stand. Nothing scrolls, so the riff keeps its shape in the
+ * eye; only a line moves through it. Played notes light up and burst,
+ * missed ones just fade.
+ *
+ * Paints only; what to show comes from [JamFrame]. Verified in rendered
+ * screens and on-device.
+ */
+class RiffView @JvmOverloads constructor(context: Context, attributeSet: AttributeSet? = null) : View(context, attributeSet) {
+
+    private val density = resources.displayMetrics.density
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+
+    private var frame: JamFrame? = null
+    private var burstStarts = LongArray(0)
+
+    /**
+     * @param newFrame What to show. Type: JamFrame
+     * @param nowMillis The time, for the bursts. Type: Long
+     * @return Unit
+     */
+    fun show(newFrame: JamFrame, nowMillis: Long) {
+        val isSameTurn = frame?.turn === newFrame.turn
+        if (!isSameTurn) {
+            burstStarts = LongArray(newFrame.notes.size)
+            contentDescription = resources.getString(R.string.jam_riff_description, newFrame.turn.riff.name)
+        }
+        newFrame.notes.forEachIndexed { index, outcome -> if (outcome == true && burstStarts[index] == 0L) burstStarts[index] = nowMillis }
+        frame = newFrame
+        drawnAtMillis = nowMillis
+        invalidate()
+    }
+
+    private var drawnAtMillis = 0L
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val shown = frame ?: return
+        val rowHeight = height / ROWS.toFloat()
+        val stringGap = minOf(MOST_STRING_GAP_DP * density, rowHeight / (STRINGS + 0.7f))
+        val gutter = GUTTER_DP * density
+        val stepWidth = (width - gutter) / Riff.STEPS_PER_ROW
+        val radius = minOf(stepWidth * 0.5f, stringGap * 0.5f)
+        for (row in 0 until ROWS) {
+            val top = rowHeight * row + (rowHeight - stringGap * (STRINGS - 1)) / 2
+            drawStrings(canvas, top, stringGap, gutter)
+            drawPlayhead(canvas, shown, row, top - stringGap / 2, stringGap * STRINGS, gutter, stepWidth)
+            shown.turn.riff.notes.forEachIndexed { index, note ->
+                if (note.step / Riff.STEPS_PER_ROW == row) {
+                    val x = gutter + (note.step % Riff.STEPS_PER_ROW + 0.5f) * stepWidth
+                    val y = top + (STRINGS - 1 - note.tabNote.stringIndex) * stringGap
+                    drawNote(canvas, shown, index, x, y, radius, stepWidth)
+                }
+            }
+        }
+    }
+
+    /**
+     * @param canvas Canvas. Type: Canvas
+     * @param top Height of the highest string. Type: Float
+     * @param stringGap Distance between strings. Type: Float
+     * @param gutter Room for the strings' names. Type: Float
+     * @return Unit
+     */
+    private fun drawStrings(canvas: Canvas, top: Float, stringGap: Float, gutter: Float) {
+        text.textSize = STRING_NAME_DP * density
+        text.color = colorOf(com.google.android.material.R.attr.colorOnSurfaceVariant)
+        line.color = colorOf(com.google.android.material.R.attr.colorOutlineVariant)
+        STRING_NAMES.forEachIndexed { index, name ->
+            val y = top + index * stringGap
+            line.strokeWidth = (1f + index * 0.7f) * density
+            canvas.drawLine(gutter, y, width.toFloat(), y, line)
+            canvas.drawText(name, gutter / 2, y - (text.ascent() + text.descent()) / 2, text)
+        }
+    }
+
+    /**
+     * @param canvas Canvas. Type: Canvas
+     * @param shown What is happening. Type: JamFrame
+     * @param row Row being drawn. Type: Int
+     * @param top Top of the row. Type: Float
+     * @param rowHeight Height of the row. Type: Float
+     * @param gutter Room for the strings' names. Type: Float
+     * @param stepWidth Width of a half beat. Type: Float
+     * @return Unit
+     */
+    private fun drawPlayhead(canvas: Canvas, shown: JamFrame, row: Int, top: Float, rowHeight: Float, gutter: Float, stepWidth: Float) {
+        val stepInRow = shown.step - row * Riff.STEPS_PER_ROW
+        if (stepInRow < -0.5 || stepInRow >= Riff.STEPS_PER_ROW - 0.5) return
+        val x = gutter + (stepInRow + 0.5).toFloat() * stepWidth
+        line.color = colorOf(androidx.appcompat.R.attr.colorPrimary)
+        line.strokeWidth = PLAYHEAD_DP * density
+        canvas.drawLine(x, top, x, top + rowHeight, line)
+    }
+
+    /**
+     * @param canvas Canvas. Type: Canvas
+     * @param shown What is happening. Type: JamFrame
+     * @param index Which note. Type: Int
+     * @param x Its center. Type: Float
+     * @param y Its string. Type: Float
+     * @param radius Its size. Type: Float
+     * @param stepWidth Width of a half beat. Type: Float
+     * @return Unit
+     */
+    private fun drawNote(canvas: Canvas, shown: JamFrame, index: Int, x: Float, y: Float, radius: Float, stepWidth: Float) {
+        val note = shown.turn.riff.notes[index]
+        val isSounding = shown.step >= note.step - 0.1 && shown.step < note.step + note.lengthSteps
+        val (background, foreground) = when {
+            shown.notes[index] == true -> com.google.android.material.R.attr.colorSecondary to com.google.android.material.R.attr.colorOnSecondary
+            shown.notes[index] == false -> com.google.android.material.R.attr.colorOutlineVariant to com.google.android.material.R.attr.colorOnSurfaceVariant
+            isSounding -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
+            else -> com.google.android.material.R.attr.colorSurfaceContainerHighest to com.google.android.material.R.attr.colorOnSurface
+        }
+        drawBurst(canvas, index, x, y, radius)
+        fill.color = colorOf(background)
+        val tail = (note.lengthSteps - 1) * stepWidth
+        if (tail > 0) {
+            fill.alpha = TAIL_ALPHA
+            canvas.drawRoundRect(x, y - radius * 0.45f, x + tail + radius * 0.6f, y + radius * 0.45f, radius, radius, fill)
+        }
+        fill.color = colorOf(background)
+        canvas.drawCircle(x, y, radius, fill)
+        text.textSize = radius * 1.35f
+        text.color = colorOf(foreground)
+        canvas.drawText(note.tabNote.fret.toString(), x, y - (text.ascent() + text.descent()) / 2, text)
+    }
+
+    /**
+     * @param canvas Canvas. Type: Canvas
+     * @param index Which note. Type: Int
+     * @param x Its center. Type: Float
+     * @param y Its string. Type: Float
+     * @param radius Its size. Type: Float
+     * @return Unit
+     */
+    private fun drawBurst(canvas: Canvas, index: Int, x: Float, y: Float, radius: Float) {
+        val start = burstStarts.getOrElse(index) { 0L }
+        val progress = (drawnAtMillis - start) / BURST_MILLIS
+        if (start == 0L || progress >= 1f) return
+        line.color = ColorUtils.setAlphaComponent(colorOf(com.google.android.material.R.attr.colorSecondary), floor(255 * (1 - progress)).toInt())
+        line.strokeWidth = BURST_DP * density * (1 - progress)
+        canvas.drawCircle(x, y, radius * (1 + progress), line)
+    }
+
+    /**
+     * @param attribute Theme colour role. Type: Int
+     * @return The colour. Type: Int
+     */
+    private fun colorOf(@AttrRes attribute: Int): Int = MaterialColors.getColor(this, attribute)
+
+    private companion object {
+        const val ROWS = 2
+        const val STRINGS = 4
+        val STRING_NAMES = listOf("G", "D", "A", "E")
+        const val GUTTER_DP = 26f
+        const val STRING_NAME_DP = 15f
+        const val MOST_STRING_GAP_DP = 46f
+        const val PLAYHEAD_DP = 4f
+        const val BURST_DP = 6f
+        const val BURST_MILLIS = 320f
+        const val TAIL_ALPHA = 150
+    }
+}
