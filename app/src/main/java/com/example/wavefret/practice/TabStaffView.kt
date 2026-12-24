@@ -119,7 +119,7 @@ class TabStaffView @JvmOverloads constructor(
         val playheadX = width * PLAYHEAD_FRACTION_OF_WIDTH
         canvas.drawLine(playheadX, 0f, playheadX, height.toFloat(), playheadPaint)
 
-        val timeline = lessonTimeline ?: LessonTimeline(shownExercise).also { lessonTimeline = it }
+        val timeline = lessonTimeline ?: return
         val playheadSlot = timeline.slotAtNotePosition(playheadPosition)
         val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
         val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))

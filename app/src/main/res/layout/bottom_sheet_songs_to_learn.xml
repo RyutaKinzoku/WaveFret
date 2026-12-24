@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The song path: songs grouped by stage; each row opens the song finder for it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -25,7 +26,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/screen_gutter"
                 android:accessibilityHeading="true"
-                android:text="@string/add_song_to_learn_title" />
+                android:text="@string/add_song_to_learn_title"
+                tools:targetApi="28" />
 
             <TextView
                 style="@style/Widget.WaveFret.SecondaryText"

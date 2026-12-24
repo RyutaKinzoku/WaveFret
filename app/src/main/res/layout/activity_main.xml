@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home: progress at a glance, tools, and the next exercise pinned in the thumb zone. -->
+<!-- Home: the jam pinned in the thumb zone; above it progress, the next lesson, songs and tools. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -175,10 +175,61 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/homeLessonCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
+
+                    <TextView
+                        android:id="@+id/homeContinueLabelTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAllCaps="true"
+                        android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                        android:textColor="?attr/colorPrimary"
+                        tools:text="@string/home_continue_label" />
+
+                    <TextView
+                        android:id="@+id/homeContinueTitleTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Open strings" />
+
+                    <TextView
+                        android:id="@+id/homeContinueDetailTextView"
+                        style="@style/Widget.WaveFret.SecondaryText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        tools:text="Beginner · 60 BPM · 8 notes" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/homePracticeButton"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:minHeight="@dimen/touch_target"
+                        app:icon="@drawable/ic_play"
+                        app:iconGravity="textStart"
+                        tools:text="Practise Open strings" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/homeSongsCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl">
+                android:layout_marginTop="@dimen/space_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -390,7 +441,7 @@
 
     <!-- Thumb zone: the one thing to do next. -->
     <LinearLayout
-        android:id="@+id/homeContinueContainer"
+        android:id="@+id/homeJamContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurfaceContainerLow"
@@ -400,39 +451,37 @@
         android:paddingBottom="@dimen/space_m">
 
         <TextView
-            android:id="@+id/homeContinueLabelTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="@string/home_jam_label"
             android:textAllCaps="true"
             android:textAppearance="@style/TextAppearance.WaveFret.Label"
-            android:textColor="?attr/colorPrimary"
-            tools:text="@string/home_continue_label" />
+            android:textColor="?attr/colorPrimary" />
 
         <TextView
-            android:id="@+id/homeContinueTitleTextView"
+            android:id="@+id/homeJamTitleTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.WaveFret.Title"
             android:textColor="?attr/colorOnSurface"
-            tools:text="Open strings" />
+            tools:text="Level 3 · The 3rd fret" />
 
         <TextView
-            android:id="@+id/homeContinueDetailTextView"
             style="@style/Widget.WaveFret.SecondaryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            tools:text="Beginner · 60 BPM · 8 notes" />
+            android:text="@string/home_jam_body" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/homePracticeButton"
+            android:id="@+id/homeJamButton"
             style="@style/Widget.WaveFret.PrimaryAction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_m"
+            android:text="@string/home_jam_button"
             app:icon="@drawable/ic_play"
-            app:iconGravity="textStart"
-            tools:text="Practise Open strings" />
+            app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>
