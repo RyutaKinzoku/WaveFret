@@ -57,4 +57,17 @@ class BandRendererTest {
         assertTrue(hit.indexOfFirst { abs(it) > 0.001f } - sampleRate / 2 in 0..40)
     }
 
+
+    @Test
+    fun onThePhonesSpeakerTheRiffToCopyIsHeardOverTheKeys() {
+        /** What a phone's speaker can actually play. */
+        fun audible(parts: List<BandPart>) =
+            energy(BiquadFilter.highPass(300.0, sampleRate).process(BandRenderer(sampleRate, isOnSpeaker = true).render(parts, pulse)))
+        val parts = BandArranger.arrange(riff, Groove.ROCK, BandCue(layers = 1, playsRiff = true))
+
+        val bass = audible(parts.filterIsInstance<BandPart.Bass>())
+        val keys = audible(parts.filterIsInstance<BandPart.Keys>())
+
+        assertTrue("bass $bass, keys $keys", bass > keys)
+    }
 }

@@ -84,4 +84,17 @@ class ImportedExercisesRepositoryTest {
 
         assertEquals(listOf("Good"), importedExercisesRepository.listExercises().map { it.title })
     }
+
+    @Test
+    fun aLessonSavedBesideAnotherOfTheSameNameGetsItsOwn() {
+        val repository = repository()
+        val song = exerciseTitled("Riff")
+        repository.save(song)
+
+        val kept = repository.saveBeside(song.copy(tempoBpm = 99))
+        val keptAgain = repository.saveBeside(song.copy(tempoBpm = 101))
+
+        assertEquals(listOf("${song.title} 2", "${song.title} 3"), listOf(kept.title, keptAgain.title))
+        assertEquals(setOf(song.tempoBpm, 99, 101), repository.listExercises().map { it.tempoBpm }.toSet())
+    }
 }

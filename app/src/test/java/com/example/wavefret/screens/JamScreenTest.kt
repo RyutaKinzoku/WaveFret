@@ -187,4 +187,18 @@ class JamScreenTest {
             }
         }
     }
+
+    @Test
+    fun changingYourMindAboutARiffNeverRemovesAnOlderOne() = onJam { activity ->
+        val repository = AppContainer(activity).importedExercisesRepository
+        repository.save(riff.toLesson(tempoBpm = 70))
+        activity.showRecap(JamRecap(91, 38, false, 60, 80, listOf(turn(TurnLabel.ANSWER, true)), 2.6, 2.7, isAbandoned = false))
+        val chip = activity.findViewById<ViewGroup>(R.id.jamRecapRiffsGroup).getChildAt(0)
+
+        chip.performClick()
+        assertEquals(setOf("Velvet Elevator", "Velvet Elevator 2"), repository.listExercises().map { it.title }.toSet())
+
+        chip.performClick()
+        assertEquals(listOf(70), repository.listExercises().map { it.tempoBpm })
+    }
 }
