@@ -96,4 +96,16 @@ class RiffComposerTest {
     fun theSameSeedComposesTheSameRiff() {
         assertEquals(RiffComposer(Random(9)).compose(6), RiffComposer(Random(9)).compose(6))
     }
+
+    @Test
+    fun noRiffIsStuckOnOneNote() = forEverySkill { skill, riff ->
+        assertTrue("$skill", riff.notes.map { it.midiNumber }.distinct().size > 1)
+    }
+
+    @Test
+    fun aWalkingLineKeepsMovingAndLeadsBackHome() = riffs(JamSkill.WALKING).forEach { riff ->
+        val pitches = riff.notes.map { it.midiNumber }
+        assertTrue("$pitches", pitches.zipWithNext().all { (note, next) -> note != next })
+        assertEquals(1, kotlin.math.abs(pitches.last() - pitches.first()))
+    }
 }
