@@ -544,7 +544,7 @@
 
     <!-- Why something did not become a lesson; follows "Couldn't read that:". -->
     <string name="problem_unsupported_file">this file type isn\'t supported</string>
-    <string name="problem_old_guitar_pro">Guitar Pro 3-6 files aren\'t supported. Save it as .gp (Guitar Pro 7+) or MusicXML</string>
+    <string name="problem_old_guitar_pro">Guitar Pro 3 to 6 files aren\'t supported. Save it as .gp (Guitar Pro 7+) or MusicXML</string>
     <string name="problem_no_bass_notes">it is damaged or has no bass notes</string>
     <string name="problem_no_tab_in_text">it isn\'t a four-line bass tab</string>
     <string name="problem_no_notes_heard">no bass notes could be heard</string>
@@ -594,7 +594,7 @@
     <string name="focus_loser_baby">Swing-blues groove</string>
     <string name="focus_autumn_leaves">Essential walking bass workout</string>
     <string name="focus_under_the_bridge">Melodic 90s phrasing</string>
-    <string name="focus_heartache">Navigating fast 3/4 time</string>
+    <string name="focus_heartache">Navigating a fast three-beat waltz time</string>
     <string name="focus_perry_the_platypus">Blues scales and spy-jazz walks</string>
     <string name="focus_smells_like_teen_spirit">Dynamic control between quiet verses and loud choruses</string>
     <string name="focus_disobedient">Punk-rock attitude and aggressive plucking</string>

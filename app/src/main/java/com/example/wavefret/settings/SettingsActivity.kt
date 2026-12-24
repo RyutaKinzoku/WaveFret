@@ -67,6 +67,8 @@ class SettingsActivity : WaveFretActivity() {
             AppLanguage.ENGLISH to R.id.settingsLanguageEnglishRadioButton,
             AppLanguage.SPANISH to R.id.settingsLanguageSpanishRadioButton
         )
+        // The language can also change in the phone's settings: restoring the old button would undo it.
+        languageRadioGroup.isSaveFromParentEnabled = false
         languageRadioGroup.check(buttonIdsByLanguage.getValue(chosenLanguage()))
         languageRadioGroup.setOnCheckedChangeListener { _, checkedId ->
             val language = buttonIdsByLanguage.entries.first { it.value == checkedId }.key
