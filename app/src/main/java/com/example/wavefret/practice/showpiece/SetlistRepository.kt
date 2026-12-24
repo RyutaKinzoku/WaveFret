@@ -28,7 +28,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         file().writeText(setlist.pieces.joinToString("") { piece ->
             listOf(
                 URLEncoder.encode(piece.title, Charsets.UTF_8.name()), piece.stepsDone,
-                piece.firstPercent ?: NOTHING, piece.bestPercent ?: NOTHING, piece.roughRuns
+                piece.firstPercent ?: NOTHING, piece.bestPercent ?: NOTHING, piece.roughRuns,
+                piece.part?.first ?: NOTHING, piece.part?.last ?: NOTHING
             ).joinToString(FIELD_SEPARATOR, postfix = "\n")
         })
     }
@@ -40,12 +41,15 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
     private fun pieceOrNull(line: String): Showpiece? {
         val fields = line.split(FIELD_SEPARATOR)
         if (fields.size != FIELD_COUNT) return null
+        val firstNote = fields[5].toIntOrNull()
+        val lastNote = fields[6].toIntOrNull()
         return Showpiece(
             title = runCatching { URLDecoder.decode(fields[0], Charsets.UTF_8.name()) }.getOrNull() ?: return null,
             stepsDone = fields[1].toIntOrNull()?.coerceIn(0, ShowStep.entries.size) ?: return null,
             firstPercent = fields[2].toIntOrNull(),
             bestPercent = fields[3].toIntOrNull(),
-            roughRuns = fields[4].toIntOrNull() ?: 0
+            roughRuns = fields[4].toIntOrNull() ?: 0,
+            part = if (firstNote != null && lastNote != null && firstNote in 0..lastNote) firstNote..lastNote else null
         )
     }
 
@@ -55,7 +59,7 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
     private companion object {
         const val FILE_NAME = "setlist.tsv"
         const val FIELD_SEPARATOR = "\t"
-        const val FIELD_COUNT = 5
+        const val FIELD_COUNT = 7
         const val NOTHING = "-"
     }
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picks the riff out of a long song. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_l"
+    android:paddingTop="@dimen/space_m">
+
+    <TextView
+        android:id="@+id/riffPartLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.WaveFret.Label"
+        tools:text="Notes 1 to 16 of 120" />
+
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/riffPartSlider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/riff_part_title"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/riffPartHearButton"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_target"
+        android:text="@string/riff_part_hear"
+        app:icon="@drawable/ic_hear" />
+</LinearLayout>

@@ -19,6 +19,9 @@ import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.SetlistActivity
+import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
@@ -96,6 +99,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<MaterialCardView>(R.id.homeHabitCard).setOnClickListener {
             startActivity(Intent(this, HabitActivity::class.java))
         }
+        findViewById<Button>(R.id.homeSetlistButton).setOnClickListener {
+            startActivity(Intent(this, SetlistActivity::class.java))
+        }
         findViewById<Button>(R.id.homeJamButton).setOnClickListener {
             startActivity(Intent(this, JamActivity::class.java))
         }
@@ -118,6 +124,7 @@ class MainActivity : WaveFretActivity() {
             results, exercises, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
+        renderSetlist(appContainer.setlistRepository.load())
         val jamSkill = JamSkill.forLevel(appContainer.jamProfileRepository.load().level.toInt())
         findViewById<TextView>(R.id.homeJamTitleTextView).text = getString(R.string.home_jam_title, jamSkill.level, getString(JamTexts.nameOf(jamSkill)))
 
@@ -143,6 +150,23 @@ class MainActivity : WaveFretActivity() {
             ).joinToString(DETAIL_SEPARATOR)
             practiceButton.text = getString(R.string.home_practice_button, recommendedExercise.title)
         }
+    }
+
+    /**
+     * Says what the player can already play for someone, and what is next.
+     *
+     * @param setlist The player's riffs. Type: Setlist
+     * @return Unit
+     */
+    private fun renderSetlist(setlist: Setlist) {
+        val readyCount = setlist.ready.size
+        val next = setlist.next
+        findViewById<TextView>(R.id.homeSetlistTitleTextView).text =
+            if (readyCount == 0) getString(R.string.home_setlist_none_yet)
+            else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
+        findViewById<TextView>(R.id.homeSetlistDetailTextView).text =
+            if (next == null) getString(R.string.home_setlist_choose)
+            else getString(R.string.home_setlist_next, next.title, next.attempt().step.ordinal + 1, ShowStep.entries.size)
     }
 
     /**

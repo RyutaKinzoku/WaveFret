@@ -11,6 +11,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -38,6 +39,12 @@ import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.progression.PracticeSummary
 import com.example.wavefret.practice.progression.PracticeSummaryBuilder
 import com.example.wavefret.practice.progression.TimingSummary
+import com.example.wavefret.practice.showpiece.ShowStep
+import com.example.wavefret.practice.showpiece.Showpiece
+import com.example.wavefret.practice.showpiece.ShowpieceAttempt
+import com.example.wavefret.practice.showpiece.ShowpieceOutcome
+import com.example.wavefret.practice.showpiece.ShowpieceResult
+import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.example.wavefret.practice.songimport.LessonSynchronizer
 import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
@@ -98,6 +105,9 @@ class PracticeActivity : WaveFretActivity() {
 
     private var exercisePickerItems: List<ExercisePickerItem> = emptyList()
     private var selectedExercise: Exercise? = null
+
+    /** The step of a riff being learned to play for people, or null in ordinary practice. */
+    private var showpieceAttempt: ShowpieceAttempt? = null
 
     private val syncAudioPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { audioUri ->
         audioUri?.let(::syncLessonWithAudio)
@@ -164,8 +174,19 @@ class PracticeActivity : WaveFretActivity() {
         startStopButton.setOnClickListener { onStartStopClicked() }
         findViewById<View>(R.id.practiceHearButton).setOnClickListener { onHearClicked() }
 
+        if (isShowpiece()) {
+            topAppBar.setTitle(R.string.setlist_title)
+            topAppBar.menu.clear()
+            exerciseCard.isClickable = false
+            exerciseCard.isFocusable = false
+            findViewById<View>(R.id.practiceExerciseChevron).isVisible = false
+            practiceModeToggleGroup.isVisible = false
+        }
         refreshExercises(preferredTitle = intent.getStringExtra(EXTRA_EXERCISE_TITLE))
     }
+
+    /** @return Whether the screen was opened to learn a riff step by step. Type: Boolean */
+    private fun isShowpiece(): Boolean = intent.getBooleanExtra(EXTRA_IS_SHOWPIECE, false)
 
     /**
      * Stops listening and the metronome when the screen is no longer visible.
@@ -217,7 +238,34 @@ class PracticeActivity : WaveFretActivity() {
         listOf(R.id.practiceEditLessonMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
             practiceMenu.findItem(itemId)?.isVisible = pickerItem.isImported
         }
-        showPreview(pickerItem.exercise)
+        if (isShowpiece()) prepareShowStep(pickerItem.exercise)
+        selectedExercise?.let(::showPreview)
+    }
+
+    /**
+     * Sets the screen up for the riff's current step: its mode, its tempo
+     * and whether the tab is there to help.
+     *
+     * @param lesson The riff's whole lesson. Type: Exercise
+     * @return Unit
+     */
+    private fun prepareShowStep(lesson: Exercise) {
+        val piece = appContainer.setlistRepository.load().pieceNamed(lesson.title) ?: Showpiece(lesson.title)
+        val attempt = piece.attempt()
+        showpieceAttempt = attempt
+        val riff = piece.lessonFrom(lesson).let { it.copy(tempoBpm = attempt.tempoBpm(it.tempoBpm)) }
+        selectedExercise = riff
+        practiceModeToggleGroup.check(
+            if (attempt.step.practiceMode == PracticeMode.TEMPO) R.id.practiceTempoModeButton else R.id.practiceWaitModeButton
+        )
+        exerciseDetailTextView.text = listOf(
+            getString(R.string.setlist_step, attempt.step.ordinal + 1, ShowStep.entries.size, getString(ShowpieceTexts.nameOf(attempt.step))),
+            getString(R.string.practice_exercise_tempo, riff.tempoBpm)
+        ).joinToString(DETAIL_SEPARATOR)
+        exerciseCard.contentDescription = null
+        modeHelpTextView.setText(ShowpieceTexts.helpFor(attempt))
+        tabStaffView.isInvisible = attempt.step.hidesTab
+        findViewById<View>(R.id.practicePlayAlongButton).isVisible = false
     }
 
     /**
@@ -546,7 +594,8 @@ class PracticeActivity : WaveFretActivity() {
         progressIndicator.max = displayState.noteCount
         progressIndicator.setProgressCompat(progress.hitCount + progress.missCount, true)
 
-        val currentStringName = displayState.currentStringName
+        val isFromMemory = showpieceAttempt?.step?.hidesTab == true && !progress.isComplete
+        val currentStringName = displayState.currentStringName.takeUnless { isFromMemory }
         val currentFret = displayState.currentFret
         if (currentStringName != null && currentFret != null) {
             val isOpenString = currentFret == 0
@@ -560,6 +609,9 @@ class PracticeActivity : WaveFretActivity() {
             } else {
                 getString(R.string.practice_current_note_description, currentStringName, currentFret)
             }
+        } else if (isFromMemory) {
+            currentNoteTextView.text = ShowpieceTexts.startOf(resources, exercise)
+            currentNoteTextView.contentDescription = null
         } else {
             currentNoteTextView.text = getString(R.string.summary_score, displayState.scorePercent ?: 0)
             currentNoteTextView.contentDescription = null
@@ -602,8 +654,12 @@ class PracticeActivity : WaveFretActivity() {
     private fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
         stopPractice()
         val earlierResults = appContainer.practiceResultsRepository.listResults()
+        val attempt = showpieceAttempt
+        val wholeLesson = exercisePickerItems.lastOrNull { it.exercise.title == exercise.title }?.exercise
+        val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
         val finishedResult = PracticeResult(
-            exerciseTitle = exercise.title,
+            // A part or a slow run counts as practice, but not towards mastering the lesson.
+            exerciseTitle = if (isWholeLessonAtTempo) exercise.title else exercise.title + PARTIAL_RUN_SUFFIX,
             practiceMode = practiceMode,
             scorePercent = practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0,
             hitCount = progress.hitCount,
@@ -614,15 +670,66 @@ class PracticeActivity : WaveFretActivity() {
         val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises())
         refreshExercises(preferredTitle = exercise.title)
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
-        showSummary(practiceSummary, timingSummary)
+        if (attempt == null) {
+            showSummary(practiceSummary, timingSummary)
+            return
+        }
+        val showpieceResult = attempt.finish(finishedResult.scorePercent)
+        appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
+        refreshExercises(preferredTitle = exercise.title)
+        showSummary(practiceSummary, timingSummary, showpieceResult)
+    }
+
+    /**
+     * Rewords the summary for a riff learned step by step: what changed,
+     * the player's own numbers as proof, and the one thing to do next.
+     *
+     * @param summarySheet The summary. Type: BottomSheetDialog
+     * @param sheetView Its contents. Type: View
+     * @param result The riff after the run and what changed. Type: ShowpieceResult
+     * @return Unit
+     */
+    private fun bindShowpieceSummary(summarySheet: BottomSheetDialog, sheetView: View, result: ShowpieceResult) {
+        val (piece, outcome) = result
+        sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text =
+            ShowpieceTexts.headlineFor(resources, piece, piece.title, outcome)
+        sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
+            isVisible = true
+            text = ShowpieceTexts.messageFor(resources, piece, outcome)
+        }
+        sheetView.findViewById<View>(R.id.practiceSummaryBadgeGroup).isVisible = false
+        val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
+        val againButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
+        againButton.isVisible = piece.isReady
+        when {
+            piece.isReady -> {
+                nextButton.setText(R.string.summary_done)
+                nextButton.setOnClickListener {
+                    summarySheet.dismiss()
+                    finish()
+                }
+            }
+            outcome == ShowpieceOutcome.STEP_DONE -> {
+                nextButton.setText(R.string.show_next_step)
+                nextButton.setOnClickListener { summarySheet.dismiss() }
+            }
+            else -> {
+                nextButton.setText(R.string.summary_try_again)
+                nextButton.setOnClickListener {
+                    summarySheet.dismiss()
+                    startPractice()
+                }
+            }
+        }
     }
 
     /**
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
+     * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
      * @return Unit
      */
-    private fun showSummary(practiceSummary: PracticeSummary, timingSummary: TimingSummary?) {
+    private fun showSummary(practiceSummary: PracticeSummary, timingSummary: TimingSummary?, showpieceResult: ShowpieceResult? = null) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).setText(ratingTextFor(practiceSummary.rating))
@@ -652,6 +759,7 @@ class PracticeActivity : WaveFretActivity() {
             summarySheet.dismiss()
             startPractice()
         }
+        showpieceResult?.let { bindShowpieceSummary(summarySheet, sheetView, it) }
         summarySheet.setContentView(sheetView)
         summarySheet.show()
     }
@@ -710,6 +818,8 @@ class PracticeActivity : WaveFretActivity() {
 
     companion object {
         private const val EXTRA_EXERCISE_TITLE = "com.example.wavefret.practice.EXERCISE_TITLE"
+        private const val EXTRA_IS_SHOWPIECE = "com.example.wavefret.practice.IS_SHOWPIECE"
+        private const val PARTIAL_RUN_SUFFIX = " (part)"
         private const val DETAIL_SEPARATOR = " · "
 
         private const val TEMPO_MODE_REQUIRED_MATCHES = 1
@@ -723,5 +833,12 @@ class PracticeActivity : WaveFretActivity() {
         fun intentFor(context: Context, exerciseTitle: String?): Intent {
             return Intent(context, PracticeActivity::class.java).putExtra(EXTRA_EXERCISE_TITLE, exerciseTitle)
         }
+
+        /**
+         * @param context Context starting the screen. Type: Context
+         * @param title Riff to learn to play for people. Type: String
+         * @return An intent that opens the riff's next step. Type: Intent
+         */
+        fun intentToShow(context: Context, title: String): Intent = intentFor(context, title).putExtra(EXTRA_IS_SHOWPIECE, true)
     }
 }

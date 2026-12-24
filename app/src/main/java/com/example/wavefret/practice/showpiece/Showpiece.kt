@@ -1,5 +1,6 @@
 package com.example.wavefret.practice.showpiece
 
+import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.progression.PracticeMode
 import kotlin.math.roundToInt
 
@@ -12,13 +13,15 @@ import kotlin.math.roundToInt
  * @property firstPercent Score of the first run played in time, to compare with; null before it. Type: Int?
  * @property bestPercent Best score played in time, or null. Type: Int?
  * @property roughRuns Runs in a row that did not complete the current step. Type: Int
+ * @property part First and last note to learn, or null for the whole lesson. Type: IntRange?
  */
 data class Showpiece(
     val title: String,
     val stepsDone: Int = 0,
     val firstPercent: Int? = null,
     val bestPercent: Int? = null,
-    val roughRuns: Int = 0
+    val roughRuns: Int = 0,
+    val part: IntRange? = null
 ) {
     /** The step to practise now, or null once all are done. Type: ShowStep? */
     val nextStep: ShowStep? get() = ShowStep.entries.getOrNull(stepsDone)
@@ -32,7 +35,20 @@ data class Showpiece(
     /** @return The next run at it; one from memory if it is ready. Type: ShowpieceAttempt */
     fun attempt(): ShowpieceAttempt = ShowpieceAttempt(this, nextStep ?: ShowStep.FROM_MEMORY)
 
+    /**
+     * @param lesson The riff's lesson. Type: Exercise
+     * @return Whether it is too long to play for someone, so the player should pick a part first. Type: Boolean
+     */
+    fun needsPart(lesson: Exercise): Boolean = part == null && lesson.noteCount > LONGEST_RIFF_NOTES
+
+    /**
+     * @param lesson The riff's lesson. Type: Exercise
+     * @return What to practise of it; all of it if the part no longer fits. Type: Exercise
+     */
+    fun lessonFrom(lesson: Exercise): Exercise = if (part != null && part.last < lesson.noteCount) lesson.excerpt(part) else lesson
+
     private companion object {
+        const val LONGEST_RIFF_NOTES = 40
         const val ROUGH_RUNS_UNTIL_STUCK = 3
     }
 }

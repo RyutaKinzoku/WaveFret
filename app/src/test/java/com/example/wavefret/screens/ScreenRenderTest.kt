@@ -26,6 +26,9 @@ import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.SetlistActivity
+import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.songsearch.SongFinderActivity
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
@@ -174,6 +177,46 @@ class ScreenRenderTest {
             scenario.onActivity { activity ->
                 saveScreenshot(activity.window.decorView, "lesson_editor_rests_dark")
                 assertTrue(activity.findViewById<View>(R.id.lessonEditorSaveButton).isShown)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun playSomethingShowsWhatThePlayerCanPlayAndWhatIsNext() {
+        ActivityScenario.launch(SetlistActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertTrue("Shave and a Haircut" in textsIn(activity.window.decorView as ViewGroup))
+                saveScreenshot(activity.window.decorView, "setlist_new_dark")
+                AppContainer(activity).setlistRepository.save(
+                    Setlist().add("Jingle Bells").add("Beat It").update(Showpiece("Jingle Bells", stepsDone = 1)).update(Showpiece("Shave and a Haircut", stepsDone = 4))
+                )
+            }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                val shownTexts = textsIn(activity.window.decorView as ViewGroup)
+                assertTrue(activity.getString(R.string.show_starts_on, "A", 3) in shownTexts)
+                assertTrue(activity.getString(R.string.setlist_find_tab) in shownTexts)
+                saveScreenshot(activity.window.decorView, "setlist_dark")
+            }
+        }
+        renderAndCheck(MainActivity::class.java, "home_setlist_dark", R.id.homeSetlistButton)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theLastStepHidesTheTab() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        AppContainer(context).setlistRepository.save(Setlist().update(Showpiece("Ode to Joy", stepsDone = 3)))
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentToShow(context, "Ode to Joy")).use { scenario ->
+            scenario.onActivity { activity ->
+                assertFalse(activity.findViewById<View>(R.id.practiceTabStaffView).isShown)
+                assertFalse(activity.findViewById<View>(R.id.practiceModeToggleGroup).isShown)
+                assertEquals(
+                    activity.getString(R.string.show_starts_on, "A", 2),
+                    activity.findViewById<android.widget.TextView>(R.id.practiceCurrentNoteTextView).text
+                )
+                saveScreenshot(activity.window.decorView, "show_from_memory_dark")
             }
         }
     }
