@@ -40,9 +40,10 @@ data class SongLibraryQuery(
 
     /**
      * @param libraryItems Every song in the library. Type: List<ExercisePickerItem>
+     * @param shownTitle A stored title in the player's language. Type: (String) -> String
      * @return The songs matching this query, in its order. Type: List<ExercisePickerItem>
      */
-    fun apply(libraryItems: List<ExercisePickerItem>): List<ExercisePickerItem> {
+    fun apply(libraryItems: List<ExercisePickerItem>, shownTitle: (String) -> String = { it }): List<ExercisePickerItem> {
         val normalizedSearchText = searchText.trim()
         val matchingItems = libraryItems.filter { libraryItem ->
             val isFromSource = when (source) {
@@ -51,12 +52,12 @@ data class SongLibraryQuery(
                 SongSource.BUILT_IN -> !libraryItem.isImported
                 SongSource.TO_LEARN -> false
             }
-            isFromSource && libraryItem.exercise.title.contains(normalizedSearchText, ignoreCase = true)
+            isFromSource && shownTitle(libraryItem.exercise.title).contains(normalizedSearchText, ignoreCase = true)
         }
         return when (sortOrder) {
             SongSortOrder.EASIEST_FIRST -> matchingItems.sortedBy { it.difficultyScore }
             SongSortOrder.HARDEST_FIRST -> matchingItems.sortedByDescending { it.difficultyScore }
-            SongSortOrder.TITLE -> matchingItems.sortedBy { it.exercise.title.lowercase() }
+            SongSortOrder.TITLE -> matchingItems.sortedBy { shownTitle(it.exercise.title).lowercase() }
         }
     }
 

@@ -75,13 +75,25 @@ class LanguageScreenTest {
 
     @Test
     @Config(sdk = [30])
-    fun spanishCanBeChosenOnOlderAndroidAndKeepsTheTextSize() = chooseSpanishWithLargeText()
+    fun spanishCanBeChosenOnOlderAndroidAndKeepsTheTextSize() {
+        AppearancePreferencesStore(ApplicationProvider.getApplicationContext()).textSize = TextSize.LARGE
+        chooseSpanish()
+        checkSpanishWithLargeText()
+    }
+
+    /** Robolectric's newer Android remembers the choice but, unlike a phone, does not apply it. */
+    @Test
+    fun spanishCanBeChosenOnNewAndroid() = chooseSpanish()
 
     @Test
-    fun spanishCanBeChosenOnNewAndroidAndKeepsTheTextSize() = chooseSpanishWithLargeText()
-
-    private fun chooseSpanishWithLargeText() {
+    @Config(qualifiers = "es-rMX-w411dp-h891dp-night-xxhdpi")
+    fun aNewAndroidThatAppliedSpanishKeepsTheTextSize() {
         AppearancePreferencesStore(ApplicationProvider.getApplicationContext()).textSize = TextSize.LARGE
+        chooseSpanish()
+        checkSpanishWithLargeText()
+    }
+
+    private fun chooseSpanish() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertTrue(activity.findViewById<RadioButton>(R.id.settingsLanguageSystemRadioButton).isChecked)
@@ -90,6 +102,9 @@ class LanguageScreenTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(AppLanguage.SPANISH, chosenLanguage())
         }
+    }
+
+    private fun checkSpanishWithLargeText() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertEquals("Idioma", activity.getString(R.string.settings_language_heading))

@@ -95,7 +95,8 @@ class ExercisePickerAdapter(
             onEdit: (() -> Unit)?
         ) {
             val context = rowView.context
-            titleTextView.text = pickerItem.exercise.title
+            val shownTitle = ShownNames.of(context.resources, pickerItem.exercise.title)
+            titleTextView.text = shownTitle
             detailTextView.text = detailText
             recommendedTextView.isVisible = pickerItem.isRecommended
             val statusIconResource = when {
@@ -120,11 +121,11 @@ class ExercisePickerAdapter(
             statusImageView.importantForAccessibility =
                 if (statusDescription != null) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
             deleteButton.isVisible = isDeletable
-            deleteButton.contentDescription = context.getString(R.string.exercise_picker_delete_description, pickerItem.exercise.title)
+            deleteButton.contentDescription = context.getString(R.string.exercise_picker_delete_description, shownTitle)
             rowView.setOnClickListener { onChosen() }
             deleteButton.setOnClickListener { onDelete() }
             editButton.isVisible = isDeletable && onEdit != null
-            editButton.contentDescription = context.getString(R.string.edit_song_description, pickerItem.exercise.title)
+            editButton.contentDescription = context.getString(R.string.edit_song_description, shownTitle)
             editButton.setOnClickListener { onEdit?.invoke() }
         }
     }

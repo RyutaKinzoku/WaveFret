@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Looper
+import androidx.core.app.LocaleManagerCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
@@ -87,7 +88,12 @@ class DailyReminderTest {
     fun itSpeaksTheLanguageChosenInTheApp() {
         ActivityScenario.launch(SettingsActivity::class.java).use {
             applyLanguage(AppLanguage.SPANISH)
-            shadowOf(Looper.getMainLooper()).idle()
+            // AppCompat stores the choice on a thread of its own.
+            val deadline = System.nanoTime() + 5_000_000_000
+            while (LocaleManagerCompat.getApplicationLocales(app).isEmpty && System.nanoTime() < deadline) {
+                shadowOf(Looper.getMainLooper()).idle()
+                Thread.sleep(10)
+            }
 
             alarmGoesOff()
         }

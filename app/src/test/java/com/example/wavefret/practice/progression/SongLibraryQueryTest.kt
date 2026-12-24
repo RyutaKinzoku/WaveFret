@@ -70,9 +70,9 @@ class SongLibraryQueryTest {
     }
 
     private val songsToLearn = listOf(
-        SongToLearn("Stand By Me", "Ben E. King", "Circular pattern", LearningStage.FOUNDATIONS),
-        SongToLearn("Another One Bites the Dust", "Queen", "Staccato", LearningStage.FOUNDATIONS),
-        SongToLearn("Autumn Leaves", "Jazz standard", "Walking bass", LearningStage.SWING_AND_WALKING_BASS)
+        SongToLearn("Stand By Me", "Ben E. King", focus = 0, stage = LearningStage.FOUNDATIONS),
+        SongToLearn("Another One Bites the Dust", "Queen", focus = 0, stage = LearningStage.FOUNDATIONS),
+        SongToLearn("Autumn Leaves", "Jazz standard", focus = 0, stage = LearningStage.SWING_AND_WALKING_BASS)
     )
 
     @Test

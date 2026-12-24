@@ -24,12 +24,12 @@ class LessonSynchronizer(private val fretboardPositionFinder: FretboardPositionF
      * @throws IllegalArgumentException If too few notes of the lesson were heard in the song.
      */
     fun synchronize(lesson: Exercise, heardNotes: List<NoteEvent>, mediaSource: LessonMediaSource): Exercise {
-        require(heardNotes.isNotEmpty()) { NOTHING_HEARD_REASON }
+        if (heardNotes.isEmpty()) throw LessonProblemException(LessonProblem.NO_NOTES_HEARD)
         val openStrings = fretboardPositionFinder.openStringMidiNumbers()
         val lessonPitches = lesson.notes.map { openStrings[it.stringIndex] + it.fret }
         val heard = heardNotes.sortedBy { it.onsetMillis }
         val matches = bestMatches(lessonPitches, heard.map { it.midiNumber })
-        require(matches.size >= maxOf(MINIMUM_MATCHES, lessonPitches.size / MATCH_SHARE_DIVISOR)) { NOT_ENOUGH_MATCHES_REASON }
+        if (matches.size < maxOf(MINIMUM_MATCHES, lessonPitches.size / MATCH_SHARE_DIVISOR)) throw LessonProblemException(LessonProblem.DIFFERENT_SONG)
 
         val matchedOnsets = matches.associate { (lessonIndex, heardIndex) -> lessonIndex to heard[heardIndex].onsetMillis }
         return lesson.copy(noteOnsetsMillis = fillMissingOnsets(lessonPitches.size, matchedOnsets), mediaSource = mediaSource)
@@ -112,12 +112,6 @@ class LessonSynchronizer(private val fretboardPositionFinder: FretboardPositionF
     }
 
     companion object {
-        /** Why a song with no notes can't be used. Type: String */
-        const val NOTHING_HEARD_REASON = "No notes were heard in the song"
-
-        /** Why a song that doesn't match the lesson can't be used. Type: String */
-        const val NOT_ENOUGH_MATCHES_REASON = "The song's notes don't match this lesson"
-
         private const val EXACT_MATCH_WEIGHT = 3
         private const val OCTAVE_MATCH_WEIGHT = 2
         private const val SEMITONES_PER_OCTAVE = 12

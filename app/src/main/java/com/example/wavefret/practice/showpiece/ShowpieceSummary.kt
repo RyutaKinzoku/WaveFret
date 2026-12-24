@@ -5,6 +5,7 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import com.example.wavefret.R
+import com.example.wavefret.practice.ShownNames
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -25,7 +26,7 @@ object ShowpieceSummary {
         val (piece, outcome) = result
         val resources = sheetView.resources
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text =
-            ShowpieceTexts.headlineFor(resources, piece, piece.title, outcome)
+            ShowpieceTexts.headlineFor(resources, piece, ShownNames.of(resources, piece.title), outcome)
         sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
             isVisible = true
             text = ShowpieceTexts.messageFor(resources, piece, outcome)

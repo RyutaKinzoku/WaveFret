@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.R
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.ShownNames
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
@@ -147,9 +148,9 @@ class SetlistAdapter(
             RiffEffort.MEDIUM -> R.string.riff_effort_medium
             RiffEffort.HARD -> R.string.riff_effort_hard
         }
-        view.findViewById<TextView>(R.id.librarySongToLearnTitle).text = riff.title
+        view.findViewById<TextView>(R.id.librarySongToLearnTitle).text = ShownNames.of(resources, riff.title)
         view.findViewById<TextView>(R.id.librarySongToLearnDetails).text = listOfNotNull(
-            riff.artist,
+            ShownNames.of(resources, riff.artist),
             resources.getString(effort),
             if (riff.isBuiltIn) resources.getString(R.string.riff_built_in) else null,
             if (riff.impressedListeners) resources.getString(R.string.riff_impressed) else null
@@ -165,11 +166,12 @@ class SetlistAdapter(
      * @return Unit
      */
     private fun bindCard(view: View, piece: Showpiece, detail: String) {
-        view.findViewById<TextView>(R.id.showpieceTitle).text = piece.title
+        val shownTitle = ShownNames.of(view.resources, piece.title)
+        view.findViewById<TextView>(R.id.showpieceTitle).text = shownTitle
         view.findViewById<TextView>(R.id.showpieceDetail).text = detail
         view.findViewById<View>(R.id.showpieceOptionsButton).apply {
             isVisible = true
-            contentDescription = resources.getString(R.string.setlist_options, piece.title)
+            contentDescription = resources.getString(R.string.setlist_options, shownTitle)
             setOnClickListener { actions.showOptions(this, piece) }
         }
     }

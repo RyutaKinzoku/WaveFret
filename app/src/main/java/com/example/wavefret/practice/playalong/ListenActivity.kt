@@ -39,6 +39,7 @@ import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonMediaSource
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
+import com.example.wavefret.practice.songimport.LessonProblem
 import com.example.wavefret.practice.songimport.LessonSynchronizer
 import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
 import com.example.wavefret.practice.songimport.scan.ScoreImageReader
@@ -457,7 +458,7 @@ class ListenActivity : WaveFretActivity() {
                 finish()
             } catch (transcriptionFailure: IllegalArgumentException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, getString(R.string.transcription_failed, transcriptionFailure.message), Snackbar.LENGTH_LONG)
+                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(transcriptionFailure, otherwise = LessonProblem.NO_NOTES_HEARD).text)), Snackbar.LENGTH_LONG)
                     .setAnchorView(toggleButton)
                     .show()
             }

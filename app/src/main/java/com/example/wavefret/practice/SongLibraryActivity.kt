@@ -39,6 +39,7 @@ import com.example.wavefret.practice.progression.SongSource
 import com.example.wavefret.practice.songimport.AsciiTabParser
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.example.wavefret.practice.songimport.GuitarProFileParser
+import com.example.wavefret.practice.songimport.LessonProblem
 import com.example.wavefret.practice.songimport.MidiFileParser
 import com.example.wavefret.practice.songimport.MusicXmlBassParser
 import com.example.wavefret.practice.songimport.MusicXmlFileReader
@@ -223,7 +224,7 @@ class SongLibraryActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun renderLibrary() {
-        val visibleItems = songLibraryQuery.apply(libraryItems)
+        val visibleItems = songLibraryQuery.apply(libraryItems) { ShownNames.of(resources, it) }
         val visibleSongsToLearn = songLibraryQuery.songsToLearnShown(SongsToLearn.all, libraryItems)
         val lessonsAdapter = ExercisePickerAdapter(
             pickerItems = visibleItems,
@@ -237,7 +238,7 @@ class SongLibraryActivity : WaveFretActivity() {
         val songsToLearnAdapter = SongsToLearnAdapter(
             songs = visibleSongsToLearn,
             stageName = { stage -> getString(stageNameFor(stage)) },
-            songDetails = { song -> getString(R.string.songs_to_learn_song_details, song.artist, song.focus) },
+            songDetails = ::describeSongToLearn,
             onSongChosen = ::askHowToFindSong
         )
         songsRecyclerView.adapter = ConcatAdapter(lessonsAdapter, songsToLearnAdapter)
@@ -375,7 +376,7 @@ class SongLibraryActivity : WaveFretActivity() {
                         )
                     )
                 } catch (unreadableTab: IllegalArgumentException) {
-                    showImportFailure(unreadableTab.message.orEmpty())
+                    showImportFailure(LessonProblem.of(unreadableTab, otherwise = LessonProblem.NO_TAB_IN_TEXT))
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -437,7 +438,7 @@ class SongLibraryActivity : WaveFretActivity() {
                 val songRow = layoutInflater.inflate(R.layout.item_song_to_learn, songList, false)
                 songRow.findViewById<TextView>(R.id.songToLearnTitle).text = song.title
                 songRow.findViewById<TextView>(R.id.songToLearnDetails).text =
-                    getString(R.string.songs_to_learn_song_details, song.artist, song.focus)
+                    describeSongToLearn(song)
                 songRow.setOnClickListener {
                     songsSheet.dismiss()
                     askHowToFindSong(song)
@@ -454,7 +455,14 @@ class SongLibraryActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun askHowToFindSong(song: SongToLearn) =
-        askHowToFind(song.title, getString(R.string.songs_to_learn_song_details, song.artist, song.focus), song.searchTitle)
+        askHowToFind(song.title, describeSongToLearn(song), song.searchTitle)
+
+    /**
+     * @param song Song from the path. Type: SongToLearn
+     * @return Who plays it and what it teaches. Type: String
+     */
+    private fun describeSongToLearn(song: SongToLearn): String =
+        getString(R.string.songs_to_learn_song_details, ShownNames.of(resources, song.artist), getString(song.focus))
 
     /**
      * @param title Title its lesson will have. Type: String
@@ -552,7 +560,7 @@ class SongLibraryActivity : WaveFretActivity() {
             val suggestedTitle = fileName.substringBeforeLast('.')
             val tabText = scannedSong?.tabText
             when {
-                scannedSong == null -> showImportFailure(getString(R.string.import_song_unreadable_file))
+                scannedSong == null -> showImportFailure(LessonProblem.UNREADABLE_FILE)
                 tabText == null -> showNoTabFoundDialog(scannedSong.recognizedText, suggestedTitle)
                 scannedSong.source == ScannedSong.Source.SHEET_MUSIC -> MaterialAlertDialogBuilder(this@SongLibraryActivity)
                     .setIcon(R.drawable.ic_music_note)
@@ -617,12 +625,12 @@ class SongLibraryActivity : WaveFretActivity() {
             val importOutcome = withContext(Dispatchers.IO) {
                 try {
                     val fileBytes = contentResolver.openInputStream(songFileUri)?.use { it.readBytes() }
-                        ?: return@withContext SongImportOutcome.Failed(getString(R.string.import_song_unreadable_file))
+                        ?: return@withContext SongImportOutcome.Failed(LessonProblem.UNREADABLE_FILE)
                     songFileImporter.import(fileName, mimeType, fileBytes, titleOverride = "")
                 } catch (unreadableFile: IOException) {
-                    SongImportOutcome.Failed(getString(R.string.import_song_unreadable_file))
+                    SongImportOutcome.Failed(LessonProblem.UNREADABLE_FILE)
                 } catch (deniedFile: SecurityException) {
-                    SongImportOutcome.Failed(getString(R.string.import_song_unreadable_file))
+                    SongImportOutcome.Failed(LessonProblem.UNREADABLE_FILE)
                 }
             }
             importingSnackbar.dismiss()
@@ -630,7 +638,7 @@ class SongLibraryActivity : WaveFretActivity() {
                 is SongImportOutcome.Imported -> saveImportedSong(importOutcome.exercise)
                 SongImportOutcome.NeedsTextRecognition -> readTabFromDocument(songFileUri, fileName, mimeType)
                 SongImportOutcome.NeedsAudioTranscription -> askWhatIsInTheAudio(songFileUri, fileName)
-                is SongImportOutcome.Failed -> showImportFailure(importOutcome.reason)
+                is SongImportOutcome.Failed -> showImportFailure(importOutcome.problem)
             }
         }
     }
@@ -690,10 +698,10 @@ class SongLibraryActivity : WaveFretActivity() {
                 startActivity(LessonEditorActivity.intentFor(this@SongLibraryActivity, playableDraft, originalTitle = null))
             } catch (transcriptionFailure: IllegalArgumentException) {
                 progressDialog.dismiss()
-                showTranscriptionFailure(transcriptionFailure.message.orEmpty())
+                showTranscriptionFailure(LessonProblem.of(transcriptionFailure, otherwise = LessonProblem.UNREADABLE_AUDIO))
             } catch (securityFailure: SecurityException) {
                 progressDialog.dismiss()
-                showTranscriptionFailure(getString(R.string.import_song_unreadable_file))
+                showTranscriptionFailure(LessonProblem.UNREADABLE_FILE)
             }
         }
         progressDialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, getString(R.string.cancel)) { _, _ ->
@@ -703,11 +711,11 @@ class SongLibraryActivity : WaveFretActivity() {
     }
 
     /**
-     * @param reason Why transcription failed. Type: String
+     * @param problem Why transcription failed. Type: LessonProblem
      * @return Unit
      */
-    private fun showTranscriptionFailure(reason: String) {
-        Snackbar.make(rootView, getString(R.string.transcription_failed, reason), Snackbar.LENGTH_LONG)
+    private fun showTranscriptionFailure(problem: LessonProblem) {
+        Snackbar.make(rootView, getString(R.string.transcription_failed, getString(problem.text)), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
             .show()
     }
@@ -732,7 +740,7 @@ class SongLibraryActivity : WaveFretActivity() {
         reloadLibrary()
         val hasKnownRhythm = importedSong.rhythm?.isGuess == false || importedSong.noteOnsetsMillis != null
         if (!hasKnownRhythm) {
-            Snackbar.make(rootView, getString(R.string.import_song_saved_rhythm_unsure, importedSong.title), Snackbar.LENGTH_LONG)
+            Snackbar.make(rootView, getString(R.string.import_song_saved_rhythm_unsure, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
                 .setAnchorView(addSongButton)
                 .setAction(R.string.import_song_check_rhythm) {
                     startActivity(LessonEditorActivity.intentFor(this, importedSong, originalTitle = importedSong.title))
@@ -740,18 +748,18 @@ class SongLibraryActivity : WaveFretActivity() {
                 .show()
             return
         }
-        Snackbar.make(rootView, getString(R.string.import_song_saved, importedSong.title), Snackbar.LENGTH_LONG)
+        Snackbar.make(rootView, getString(R.string.import_song_saved, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
             .setAction(R.string.practice_start) { startActivity(PracticeActivity.intentFor(this, importedSong.title)) }
             .show()
     }
 
     /**
-     * @param reason Why the import failed. Type: String
+     * @param problem Why the import failed. Type: LessonProblem
      * @return Unit
      */
-    private fun showImportFailure(reason: String) {
-        Snackbar.make(rootView, getString(R.string.import_song_failed, reason), Snackbar.LENGTH_LONG)
+    private fun showImportFailure(problem: LessonProblem) {
+        Snackbar.make(rootView, getString(R.string.import_song_failed, getString(problem.text)), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
             .show()
     }
@@ -766,7 +774,7 @@ class SongLibraryActivity : WaveFretActivity() {
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_delete)
             .setTitle(R.string.delete_song_title)
-            .setMessage(getString(R.string.delete_song_message, song.title))
+            .setMessage(getString(R.string.delete_song_message, ShownNames.of(resources, song.title)))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 appContainer.importedExercisesRepository.delete(song.title)
