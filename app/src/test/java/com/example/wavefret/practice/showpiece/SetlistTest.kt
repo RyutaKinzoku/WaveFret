@@ -1,5 +1,8 @@
 package com.example.wavefret.practice.showpiece
 
+import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.progression.PracticeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,4 +117,26 @@ class SetlistTest {
     fun updatingAPieceThatIsNotListedAddsIt() {
         assertEquals(1, Setlist().update(Showpiece("A", stepsDone = 1)).learning.single().stepsDone)
     }
+
+    @Test
+    fun onlyTheRiffOfALongSongIsLearned() {
+        val song = lessonOf(noteCount = 100)
+
+        assertTrue(Showpiece("Song").needsPart(song))
+        assertFalse(Showpiece("Song").needsPart(lessonOf(noteCount = 20)))
+        val piece = Showpiece("Song", part = 8..23)
+        assertFalse(piece.needsPart(song))
+        assertEquals(16, piece.lessonFrom(song).noteCount)
+        assertEquals(song, Showpiece("Song").lessonFrom(song))
+    }
+
+    @Test
+    fun aPartOutsideAnEditedLessonIsIgnored() {
+        val shortened = lessonOf(noteCount = 10)
+
+        assertEquals(shortened, Showpiece("Song", part = 8..23).lessonFrom(shortened))
+    }
+
+    private fun lessonOf(noteCount: Int) =
+        Exercise("Song", BassTunings.STANDARD, 100, List(noteCount) { TabNote(0, it % 5) })
 }
