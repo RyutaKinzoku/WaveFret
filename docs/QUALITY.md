@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.23.0**.
+open. It is updated with every release; the current state is **0.24.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -32,6 +32,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.21.1) | On the phone's speaker the riff to copy is louder than the keyboards in the range such a speaker can play, a player 15 times softer than the band's bass is still heard, and a kept riff never overwrites another lesson. | UT (`BandRenderer`, `BassListener`, `ImportedExercisesRepository`), RT (`JamScreenTest`) |
 | Functional correctness (0.22.0) | An ASCII tab gets its note lengths and silences from letters, a count or bar spacing; a guess is marked as one, and a tab without bar lines gets no invented rhythm. A tapped rhythm (20 ms unsteady, 66-128 BPM) comes back as the lengths and rests that were meant. | UT (`AsciiTabRhythmReader`, `TapRhythm`, `LessonEditor`), RT (`ScreenRenderTest`) |
 | Functional correctness (0.23.0) | A riff only counts as yours after a run from memory at full speed; steps done are never lost, a stalled step slows down after three rough runs, and practising a part or a slow run never counts towards mastering the whole lesson. The bundled melodies are checked note for note. | UT (`Showpiece`, `Setlist`, `SetlistRows`, `PartyRiffs`, `Exercise.excerpt`), RT (`ScreenRenderTest`) |
+| Functional correctness (0.24.0) | The synthesized bass keeps its pitch, loses half to 95% of its loudness in two seconds and its brightness sooner, is damped rather than cut, never repeats a stroke exactly, and keeps the overtones a phone speaker can play. Whole simulated jams still pass with it. | UT (`PluckedStringSynthesizer`), jam simulations |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -127,7 +128,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - A rhythm guessed from a tab's spacing (0.22) is only as good as the spacing: triplets, pickup bars and changes of time signature are read wrong, and lessons imported before 0.22 keep one beat per note until their rhythm is tapped.
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
-- The synthesized bass (lessons and ear training) has only been checked by measuring its pitch and tone, not listened to on a phone.
+- The synthesized bass (lessons and ear training) has only been checked by measuring its pitch, tone and fading, not listened to on a phone.
 - The jam has not been played on a phone: the simulated strings and microphone are cleaner than real ones, and nobody has yet judged how the band sounds.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
 - Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
