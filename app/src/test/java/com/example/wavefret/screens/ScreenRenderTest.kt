@@ -237,6 +237,7 @@ class ScreenRenderTest {
                     summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text
                 )
                 activity.setContentView(summary)
+                shadowOf(Looper.getMainLooper()).idle()
                 saveScreenshot(activity.window.decorView, "show_ready_summary_dark")
             }
         }

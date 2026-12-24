@@ -41,7 +41,7 @@ import java.util.TimeZone
 class MainActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
-    private val practiceStatsCalculator by lazy { PracticeStatsCalculator(appContainer.exerciseProgression) }
+    private val practiceStatsCalculator = PracticeStatsCalculator()
     private val difficultyScorer = DifficultyScorer()
 
     private lateinit var greetingTextView: TextView
@@ -116,7 +116,7 @@ class MainActivity : WaveFretActivity() {
         val results = appContainer.practiceResultsRepository.listResults()
         val nowMillis = appContainer.clock.currentTimeMillis()
         val practiceStats = practiceStatsCalculator.calculate(
-            results, exercises, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
+            results, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
         renderSetlist(appContainer.setlistRepository.load())

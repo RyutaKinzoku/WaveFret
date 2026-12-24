@@ -1,26 +1,21 @@
 package com.example.wavefret.practice.progression
 
-import com.example.wavefret.practice.Exercise
 
 /**
  * Derives the home screen's progress numbers from practice history. Days
  * are counted in the player's local time zone, passed as a UTC offset so
  * the calculation stays deterministic in tests.
- *
- * @property exerciseProgression Decides which exercises are mastered. Type: ExerciseProgression
  */
-class PracticeStatsCalculator(private val exerciseProgression: ExerciseProgression) {
+class PracticeStatsCalculator {
 
     /**
      * @param results Practice history. Type: List<PracticeResult>
-     * @param exercises Exercises available. Type: List<Exercise>
      * @param nowMillis Current wall-clock time. Type: Long
      * @param utcOffsetMillis Local time zone's offset from UTC at nowMillis. Type: Int
      * @return The headline numbers. Type: PracticeStats
      */
     fun calculate(
         results: List<PracticeResult>,
-        exercises: List<Exercise>,
         nowMillis: Long,
         utcOffsetMillis: Int
     ): PracticeStats {
@@ -29,9 +24,7 @@ class PracticeStatsCalculator(private val exerciseProgression: ExerciseProgressi
         return PracticeStats(
             totalRuns = results.size,
             runsInLastSevenDays = results.count { today - localDayOf(it.completedAtMillis, utcOffsetMillis) in 0 until DAYS_PER_WEEK },
-            currentStreakDays = streakEndingAt(today, practiceDays),
-            masteredExerciseCount = exercises.count { exerciseProgression.isMastered(it.title, results) },
-            exerciseCount = exercises.size
+            currentStreakDays = streakEndingAt(today, practiceDays)
         )
     }
 

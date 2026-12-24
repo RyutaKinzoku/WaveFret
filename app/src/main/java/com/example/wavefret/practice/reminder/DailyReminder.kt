@@ -49,8 +49,8 @@ class DailyReminder : BroadcastReceiver() {
         val timeZone = TimeZone.getDefault()
         if (!ReminderPlanner.isNeeded(results.map { it.completedAtMillis }, nowMillis, timeZone)) return
         val utcOffsetMillis = timeZone.getOffset(nowMillis)
-        val streakDays = PracticeStatsCalculator(appContainer.exerciseProgression)
-            .calculate(results, emptyList(), nowMillis, utcOffsetMillis).currentStreakDays
+        val streakDays = PracticeStatsCalculator()
+            .calculate(results, nowMillis, utcOffsetMillis).currentStreakDays
         val message = ReminderPlanner.messageFor(TimeUnit.MILLISECONDS.toDays(nowMillis + utcOffsetMillis), streakDays)
         show(context, textOf(context, message, streakDays))
     }
