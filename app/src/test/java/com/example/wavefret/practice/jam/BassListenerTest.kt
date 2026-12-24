@@ -15,13 +15,14 @@ class BassListenerTest {
     private val lowE = 28
     private val lowA = 33
 
-    /** Two seconds of a quiet room with notes plucked at the given times. */
+    /** Two seconds of a quiet room with notes plucked at the given times; a new pluck stops the one before. */
     private fun room(vararg plucks: Pair<Double, Int>): FloatArray {
         val random = Random(1)
         val sound = FloatArray(2 * sampleRate) { random.nextDouble(-0.001, 0.001).toFloat() }
-        plucks.forEach { (seconds, midi) ->
+        plucks.forEachIndexed { pluckIndex, (seconds, midi) ->
             val start = (seconds * sampleRate).toInt()
-            PluckedStringSynthesizer().pluck(NoteMapper.frequencyOf(midi), sampleRate / 3, sampleRate)
+            val ringSeconds = plucks.getOrNull(pluckIndex + 1)?.let { it.first - seconds } ?: 0.4
+            PluckedStringSynthesizer().pluck(NoteMapper.frequencyOf(midi), (ringSeconds * sampleRate).toInt(), sampleRate)
                 .forEachIndexed { index, sample -> if (start + index < sound.size) sound[start + index] += sample * 0.1f }
         }
         return sound
