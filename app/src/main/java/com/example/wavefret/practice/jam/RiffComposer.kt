@@ -24,6 +24,13 @@ class RiffComposer(private val random: Random = Random.Default) {
         return composeFor(if (isReview) earlierSkills.random(random) else newSkill)
     }
 
+    /** @return The riff every set opens with: open E on the beat, easy enough to settle in with. Type: Riff */
+    fun warmUp(): Riff {
+        val openE = TabNote(0, 0)
+        val chord = Chord(RiffNote(0, 1, openE).midiNumber, ChordQuality.MINOR_SEVENTH)
+        return Riff("Wake Up", JamSkill.OPEN_STRINGS, listOf(chord, chord), WARM_UP_STEPS.map { RiffNote(it, Riff.STEPS_PER_BEAT, openE) })
+    }
+
     /**
      * @param skill What to practise. Type: JamSkill
      * @return A new riff for it. Type: Riff
@@ -143,6 +150,7 @@ class RiffComposer(private val random: Random = Random.Default) {
         const val LONGEST_NOTE_STEPS = 3
         const val FOURTH_SEMITONES = 5
         const val HIGHEST_STRING = 3
+        val WARM_UP_STEPS = listOf(0, 2, 4, 6, 8, 10, 12)
 
         val ADJECTIVES = listOf(
             "Velvet", "Rusty", "Midnight", "Electric", "Lazy", "Crooked", "Golden", "Restless", "Smoky", "Lucky", "Heavy", "Salty",
