@@ -1,0 +1,163 @@
+package com.example.wavefret.practice.jam
+
+import kotlin.random.Random
+
+/**
+ * One set, start to finish, with no Android in it: it hands out the band's
+ * sound piece by piece, takes in what the microphone hears, and can say
+ * what is happening at any moment.
+ *
+ * Every time is in seconds on the jam's timeline, which starts with the
+ * first sample of the band. Three threads use it: one plays, one listens
+ * and one draws. Drawing only reads finished snapshots, so it never waits.
+ *
+ * @property startingProfile What is known about the player and phone. Type: JamProfile
+ * @param isOnSpeaker True if the band plays through the phone's speaker, false for headphones. Type: Boolean
+ * @property sampleRate Samples per second of both speaker and microphone. Type: Int
+ * @param random Composes and chooses; seeded in tests. Type: Random
+ */
+class JamSession(
+    private val startingProfile: JamProfile,
+    isOnSpeaker: Boolean,
+    private val sampleRate: Int,
+    random: Random = Random.Default
+) {
+    /**
+     * A turn with its place in time and how its notes turned out so far.
+     *
+     * @property turn The turn. Type: Turn
+     * @property startSeconds When it starts. Type: Double
+     * @property notes Each note's outcome; null until decided. Type: List<Boolean?>
+     */
+    private data class PlacedTurn(val turn: Turn, val startSeconds: Double, val notes: List<Boolean?>)
+
+    private val route = if (isOnSpeaker) "speaker" else "headphones"
+    private val conductor = JamConductor(RiffComposer(random), random, startingProfile.level)
+    private val renderer = BandRenderer(sampleRate, isOnSpeaker)
+    private val listener = BassListener(sampleRate)
+    private val delay = DelayEstimator(startingProfile.delaySeconds[route] ?: 0.0)
+    private val tally = JamTally()
+    private val judges = HashMap<Int, RiffJudge>()
+
+    @Volatile private var placed: List<PlacedTurn> = emptyList()
+    @Volatile private var run = 0
+    private var writtenSamples = 0L
+    private var emptyTurns = 0
+    private var hasEnded = false
+    private var isAbandoned = false
+
+    /**
+     * @return The next piece of music, or null when the jam is over. Type: JamAudio?
+     */
+    fun nextAudio(): JamAudio? {
+        val turn = synchronized(this) {
+            if (hasEnded) return null
+            nextTurn()?.also(::place)
+        }
+        val parts = turn?.let { BandArranger.arrange(it.riff, it.groove, it.cue) } ?: closing()
+        val pulse = (turn ?: placed.last().turn).pulse
+        val samples = renderer.render(parts, pulse).let { if (turn == null) it.copyOf(minOf(it.size, (CLOSING_SECONDS * sampleRate).toInt())) else it }
+        writtenSamples += samples.size
+        return JamAudio(samples, turn)
+    }
+
+    /**
+     * @param samples The microphone's next [BassListener.SAMPLES_PER_READING] samples. Type: FloatArray
+     * @param endSeconds When the last of them was recorded, on the jam's timeline. Type: Double
+     * @return Unit
+     */
+    @Synchronized
+    fun hear(samples: FloatArray, endSeconds: Double) {
+        listener.hear(samples, endSeconds - delay.seconds)
+        judges.entries.sortedBy { it.key }.forEach { (index, judge) ->
+            val results = judge.judge(listener)
+            if (results.isNotEmpty()) takeIn(index, results)
+        }
+    }
+
+    /**
+     * @param seconds A moment on the jam's timeline. Type: Double
+     * @return What the screen shows then, or null if nothing is playing. Type: JamFrame?
+     */
+    fun frameAt(seconds: Double): JamFrame? {
+        val now = placed.lastOrNull { it.startSeconds <= seconds } ?: return null
+        val step = now.turn.pulse.stepAt(seconds - now.startSeconds)
+        return JamFrame(now.turn, step.coerceAtMost(Riff.STEPS.toDouble()), now.notes, run)
+    }
+
+    /** @return How the set went. Type: JamRecap */
+    @Synchronized
+    fun recap(): JamRecap = JamRecap(
+        hitPercent = tally.hitPercent,
+        bestRun = tally.bestRun,
+        isRecordRun = tally.bestRun > startingProfile.bestRun,
+        inThePocket = tally.inThePocket,
+        hits = tally.hits,
+        nailed = conductor.nailed.toList(),
+        levelBefore = startingProfile.level,
+        levelAfter = conductor.level,
+        isAbandoned = isAbandoned
+    )
+
+    /** @return What to remember about the player and phone after this set. Type: JamProfile */
+    @Synchronized
+    fun profile(): JamProfile = JamProfile(
+        level = conductor.level,
+        bestRun = maxOf(startingProfile.bestRun, tally.bestRun),
+        setsPlayed = startingProfile.setsPlayed + if (hasEnded && !isAbandoned) 1 else 0,
+        delaySeconds = startingProfile.delaySeconds + (route to delay.seconds)
+    )
+
+    /** @return The turn that follows, or null when the set is over or nobody can be heard playing. Type: Turn? */
+    private fun nextTurn(): Turn? {
+        val lastIndex = placed.lastIndex
+        val playersScore = judges[lastIndex]?.score
+        if (playersScore != null) emptyTurns = if (playersScore.hits == 0) emptyTurns + 1 else 0
+        isAbandoned = emptyTurns >= EMPTY_TURNS_UNTIL_LEAVING
+        val turn = if (isAbandoned) null else conductor.nextTurn(playersScore)
+        if (turn == null) hasEnded = true
+        // Only between riffs: the player's timing must not jump under their fingers.
+        if (turn?.isPlayersTurn != true) delay.settle()
+        return turn
+    }
+
+    /**
+     * @param turn The next turn. Type: Turn
+     * @return Unit
+     */
+    private fun place(turn: Turn) {
+        val startSeconds = writtenSamples.toDouble() / sampleRate
+        placed = placed + PlacedTurn(turn, startSeconds, List(turn.riff.notes.size) { null })
+        judges.values.removeAll { it.isFinished }
+        if (!turn.isPlayersTurn) return
+        val isLearningDelay = turn.label == TurnLabel.ANSWER && turn.card == 1 && startingProfile.delaySeconds[route] == null
+        val reach = if (isLearningDelay) RiffJudge.WARM_UP_REACH_SECONDS else RiffJudge.USUAL_REACH_SECONDS
+        judges[placed.lastIndex] = RiffJudge(turn.riff, turn.pulse, startSeconds, reach)
+    }
+
+    /**
+     * @param index Which turn the notes belong to. Type: Int
+     * @param results Notes just decided. Type: List<NoteResult>
+     * @return Unit
+     */
+    private fun takeIn(index: Int, results: List<NoteResult>) {
+        results.forEach { result ->
+            tally.onNote(result)
+            result.offsetSeconds?.let(delay::onHit)
+        }
+        run = tally.run
+        val notes = placed[index].notes.toMutableList()
+        results.forEach { notes[it.noteIndex] = it.isHit }
+        placed = placed.toMutableList().also { it[index] = it[index].copy(notes = notes) }
+    }
+
+    /** @return The last chord, or nothing if there was nobody to end it with. Type: List<BandPart> */
+    private fun closing(): List<BandPart> = if (isAbandoned) emptyList() else BandArranger.ending(placed.last().turn.riff)
+
+    private companion object {
+        const val CLOSING_SECONDS = 2.5
+
+        /** Turns in a row without one right note: the player left, or the microphone can't hear the bass. */
+        const val EMPTY_TURNS_UNTIL_LEAVING = 3
+    }
+}

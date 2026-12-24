@@ -48,7 +48,7 @@ class BassListener(sampleRate: Int) : Hearing {
     }
 
     override fun isSounding(midiNumber: Int): Boolean {
-        if (!isPlayerAudible()) return false
+        if (!isPlayerAudible) return false
         val expectedHz = NoteMapper.frequencyOf(midiNumber)
         val heardHz = noteCheck.detectNear(latestWindow(), lowRate, expectedHz) ?: return false
         return abs(centsBetween(expectedHz, heardHz)) <= CENTS_TOLERANCE
@@ -70,17 +70,17 @@ class BassListener(sampleRate: Int) : Hearing {
     }
 
     /** @return The pitch of whatever note is sounding, in Hz, or null for none. Type: Double? */
-    fun pitchHz(): Double? = if (isPlayerAudible()) pitchDetector.detectPitch(latestWindow(), lowRate) else null
+    fun pitchHz(): Double? = if (isPlayerAudible) pitchDetector.detectPitch(latestWindow(), lowRate) else null
 
     /**
      * The player must be clearly louder than the band's own lows. Someone who
      * never stops playing would raise that bar against themselves, so it
      * never goes above a small share of their loudest note.
      *
-     * @return True if the lows are loud enough to be the player. Type: Boolean
+     * True if the lows are loud enough to be the player. Type: Boolean
      */
-    private fun isPlayerAudible(): Boolean =
-        level > maxOf(FAINTEST_LEVEL, minOf(quietLevel() * TIMES_ABOVE_QUIET, loudestLevel * SHARE_OF_LOUDEST))
+    private val isPlayerAudible: Boolean
+        get() = level > maxOf(FAINTEST_LEVEL, minOf(quietLevel() * TIMES_ABOVE_QUIET, loudestLevel * SHARE_OF_LOUDEST))
 
     /** @return Unit */
     private fun rememberLevel() {

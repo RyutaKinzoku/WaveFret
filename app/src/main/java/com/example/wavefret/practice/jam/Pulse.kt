@@ -1,5 +1,7 @@
 package com.example.wavefret.practice.jam
 
+import kotlin.math.floor
+
 /**
  * Turns places in a riff into time. Drums use a finer grid than riffs: a
  * step is half a beat, a slot a quarter of one. In a swung groove the
@@ -31,6 +33,18 @@ data class Pulse(val tempoBpm: Int, val swing: Double) {
         val halfSlots = SLOTS_PER_BEAT / 2
         val placeInBeat = if (slotInBeat <= halfSlots) swing * slotInBeat / halfSlots else swing + (1 - swing) * (slotInBeat - halfSlots) / halfSlots
         return (Math.floorDiv(slot, SLOTS_PER_BEAT) + placeInBeat) * beatSeconds
+    }
+
+    /**
+     * @param seconds Time from the riff's start. Type: Double
+     * @return Where that is, in steps, moving evenly between one step and the next. Type: Double
+     */
+    fun stepAt(seconds: Double): Double {
+        val beats = seconds / beatSeconds
+        val beat = floor(beats)
+        val placeInBeat = beats - beat
+        val placeInSteps = if (placeInBeat < swing) placeInBeat / swing else 1 + (placeInBeat - swing) / (1 - swing)
+        return beat * Riff.STEPS_PER_BEAT + placeInSteps
     }
 
     companion object {

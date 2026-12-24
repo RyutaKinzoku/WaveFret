@@ -1,0 +1,47 @@
+package com.example.wavefret.practice.jam
+
+/**
+ * A piece of the jam's sound, to be played right after the previous one.
+ *
+ * @property samples The band as PCM samples. Type: FloatArray
+ * @property turn The turn it belongs to, or null for the closing chord. Type: Turn?
+ */
+class JamAudio(val samples: FloatArray, val turn: Turn?)
+
+/**
+ * What the screen shows at one moment.
+ *
+ * @property turn The turn being played. Type: Turn
+ * @property step Where in its riff the music is, in half beats. Type: Double
+ * @property notes Each note's outcome: true played, false missed, null not decided yet. Type: List<Boolean?>
+ * @property run Notes played in a row. Type: Int
+ */
+data class JamFrame(val turn: Turn, val step: Double, val notes: List<Boolean?>, val run: Int)
+
+/**
+ * How a set went.
+ *
+ * @property hitPercent Share of the notes that were played. Type: Int
+ * @property bestRun Most notes in a row. Type: Int
+ * @property isRecordRun True if that is the player's best ever. Type: Boolean
+ * @property inThePocket Notes played right on the beat. Type: Int
+ * @property hits Notes played. Type: Int
+ * @property nailed Riffs nailed, in order. Type: List<Turn>
+ * @property levelBefore Level at the start. Type: Double
+ * @property levelAfter Level at the end. Type: Double
+ * @property isAbandoned True if no right note was heard for a while and the band stopped by itself. Type: Boolean
+ */
+data class JamRecap(
+    val hitPercent: Int,
+    val bestRun: Int,
+    val isRecordRun: Boolean,
+    val inThePocket: Int,
+    val hits: Int,
+    val nailed: List<Turn>,
+    val levelBefore: Double,
+    val levelAfter: Double,
+    val isAbandoned: Boolean
+) {
+    /** The skill unlocked in this set, or null. Type: JamSkill? */
+    val newSkill: JamSkill? get() = if (levelAfter.toInt() > levelBefore.toInt()) JamSkill.forLevel(levelAfter.toInt()) else null
+}

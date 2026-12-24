@@ -49,6 +49,20 @@ object BandArranger {
     }
 
     /**
+     * @param riff The set's last riff. Type: Riff
+     * @return Everybody on one last chord. Type: List<BandPart>
+     */
+    fun ending(riff: Riff): List<BandPart> = buildList {
+        add(BandPart.Drum(0, DrumSound.CRASH, CRASH_LEVEL))
+        add(BandPart.Drum(0, DrumSound.KICK, DRUM_MIX.getValue(DrumSound.KICK)))
+        voicing(riff.chords.first()).forEach {
+            add(BandPart.Keys(0, KeysSound.ELECTRIC_PIANO, it, SLOTS_PER_BAR, STAB_LEVEL))
+            add(BandPart.Keys(0, KeysSound.PAD, it, SLOTS_PER_BAR / 2, PAD_LEVEL))
+        }
+        add(BandPart.Bass(riff.notes.first().copy(lengthSteps = Riff.STEPS_PER_ROW)))
+    }
+
+    /**
      * @param patterns One bar for each drum. Type: Map<DrumSound, String>
      * @return Their hits over the whole riff. Type: List<BandPart>
      */
