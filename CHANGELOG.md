@@ -354,6 +354,30 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.22.0] - 2026-12-24 - A rhythm for any tab
+
+### Added
+- Pasted and found ASCII tabs get a rhythm, with silences: from note-length
+  letters above the tab (`Q E E H`), from a count next to it
+  (`1 + 2 + 3 + 4 +`), or from the spacing of the notes inside each bar. A
+  rhythm from spacing is marked as a guess, dead notes (x) stop the note
+  before them, and `3/4` or another time signature is respected.
+- Tap the rhythm in the lesson editor: hold the pad while a note sounds,
+  lift for silence, stop after any note. It finds the tempo, and plays the
+  result back at once.
+- After saving a tab whose rhythm is unsure, one tap opens it to check.
+
+### Changed
+- A chord in a pasted tab becomes its lowest note, as in Guitar Pro and
+  MIDI imports, instead of its notes one after another.
+- Tabs read from pictures and videos are written without bar lines, since
+  their spacing says nothing about time.
+
+### Architecture
+- `practice`: `BeatGrid`, `TapRhythm`, `TapPadView`, `TapRhythmSheet`;
+  `LessonRhythm.isGuess`. `practice.songimport`: `AsciiTabRhythmReader`,
+  `AsciiTabSystem`.
+
 ## [0.21.1] - 2026-12-24 - Hear the riff on the phone's speaker
 
 ### Fixed

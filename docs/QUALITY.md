@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.21.1**.
+open. It is updated with every release; the current state is **0.22.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -30,6 +30,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.20) | Whole jams are played in tests with simulated bassists on a phone with a hidden 160 ms delay and the band in the microphone: a good player has at least 93% of their notes heard, the delay is learned to within 30 ms, someone a semitone off is credited at most 8% and never moves up, and players of three abilities settle at the edge of theirs. Every composed riff is checked for playability over 4,000 riffs. | UT (`JamSession`, `JamConductor`, `RiffComposer`, `RiffJudge`, `BassListener`, `BandArranger`, `BandRenderer`, `DelayEstimator`), RT (`JamScreenTest`) |
 | Functional correctness (0.21) | The daily reminder comes at the chosen clock time, across midnight and clock changes, once a day, never on a day already played; it survives a restart and leaves nothing behind when turned off. | UT (`ReminderPlanner`), RT (`DailyReminder` with real alarms and notifications, `JamScreenTest`) |
 | Functional correctness (0.21.1) | On the phone's speaker the riff to copy is louder than the keyboards in the range such a speaker can play, a player 15 times softer than the band's bass is still heard, and a kept riff never overwrites another lesson. | UT (`BandRenderer`, `BassListener`, `ImportedExercisesRepository`), RT (`JamScreenTest`) |
+| Functional correctness (0.22.0) | An ASCII tab gets its note lengths and silences from letters, a count or bar spacing; a guess is marked as one, and a tab without bar lines gets no invented rhythm. A tapped rhythm (20 ms unsteady, 66-128 BPM) comes back as the lengths and rests that were meant. | UT (`AsciiTabRhythmReader`, `TapRhythm`, `LessonEditor`), RT (`ScreenRenderTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -120,7 +121,8 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - Play-along and Listen mode with YouTube have only been checked with rendered screens and unit tests, not on a phone with network access.
 - Tablet / landscape layouts are not specialised yet (content stretches full width).
 - English only; strings are externalized, so translation is possible but not done.
-- Rhythm is now part of lessons (0.16) but doesn't count towards difficulty yet; ASCII tabs, recordings and videos give no rests (add them in the editor).
+- Rhythm is now part of lessons (0.16) but doesn't count towards difficulty yet; recordings and videos give no rests (tap the rhythm or add them in the editor).
+- A rhythm guessed from a tab's spacing (0.22) is only as good as the spacing: triplets, pickup bars and changes of time signature are read wrong, and lessons imported before 0.22 keep one beat per note until their rhythm is tapped.
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
 - The synthesized bass (lessons and ear training) has only been checked by measuring its pitch and tone, not listened to on a phone.

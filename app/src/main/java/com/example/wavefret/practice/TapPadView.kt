@@ -21,6 +21,8 @@ class TapPadView(context: Context, attributes: AttributeSet?) : MaterialButton(c
     /** Called with the time the press ended, in uptime milliseconds. Type: (Long) -> Unit */
     var onLift: (Long) -> Unit = {}
 
+    private var isTouched = false
+
     /**
      * @param event Touch on the pad. Type: MotionEvent
      * @return True, since the pad uses every touch. Type: Boolean
@@ -30,11 +32,14 @@ class TapPadView(context: Context, attributes: AttributeSet?) : MaterialButton(c
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 isPressed = true
+                isTouched = true
                 onPress(event.eventTime)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isPressed = false
                 onLift(event.eventTime)
+                performClick()
+                isTouched = false
             }
         }
         return true
@@ -46,9 +51,11 @@ class TapPadView(context: Context, attributes: AttributeSet?) : MaterialButton(c
      * @return Whether the click was handled. Type: Boolean
      */
     override fun performClick(): Boolean {
-        val nowMillis = SystemClock.uptimeMillis()
-        onPress(nowMillis)
-        onLift(nowMillis)
+        if (!isTouched) {
+            val nowMillis = SystemClock.uptimeMillis()
+            onPress(nowMillis)
+            onLift(nowMillis)
+        }
         return super.performClick()
     }
 }
