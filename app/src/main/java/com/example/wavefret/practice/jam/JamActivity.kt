@@ -4,14 +4,17 @@ import android.Manifest
 import android.animation.ArgbEvaluator
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.Choreographer
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
@@ -31,7 +35,7 @@ import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
-import com.google.android.material.button.MaterialButton
+import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
@@ -68,6 +72,7 @@ class JamActivity : WaveFretActivity() {
     private var microphoneJob: Job? = null
     private var bandJob: Job? = null
     private var tuneUpCheck = TuneUpCheck()
+    private var hasAskedForMicrophone = false
 
     @Volatile private var session: JamSession? = null
     @Volatile private var music: MusicStream? = null
@@ -111,6 +116,7 @@ class JamActivity : WaveFretActivity() {
 
         findViewById<View>(R.id.jamCloseButton).setOnClickListener { finish() }
         findViewById<View>(R.id.jamRecapDoneButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.jamRecapHabitButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         findViewById<View>(R.id.jamRecapAgainButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamStartAnywayButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamTunerButton).setOnClickListener {
@@ -119,15 +125,30 @@ class JamActivity : WaveFretActivity() {
     }
 
     /**
+     * Turning the phone doesn't stop the music, so the screen adapts in place.
+     *
+     * @param newConfig The new shape of the screen. Type: Configuration
+     * @return Unit
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        promptTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.jam_prompt_text))
+        promptTextView.updateLayoutParams { height = resources.getDimensionPixelSize(R.dimen.jam_prompt_height) }
+        labelTextView.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = resources.getDimensionPixelSize(R.dimen.jam_label_margin) }
+    }
+
+    /**
      * @return Unit
      */
     override fun onResume() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (appContainer.microphonePermissionManager.needsPermissionRequest()) {
-            requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        } else {
+        if (!appContainer.microphonePermissionManager.needsPermissionRequest()) {
             startListening()
+        } else if (!hasAskedForMicrophone) {
+            // Once per visit: the answer itself brings the screen back here, and asking again would never end.
+            hasAskedForMicrophone = true
+            requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -204,14 +225,17 @@ class JamActivity : WaveFretActivity() {
     private fun startBand() {
         if (bandJob != null) return
         requestAudioFocus()
-        val newSession = JamSession(appContainer.jamProfileRepository.load(), OutputRoute.current(this), SAMPLE_RATE_HZ)
         val newMusic = MusicStream(SAMPLE_RATE_HZ, BUFFER_SECONDS)
-        session = newSession
         music = newMusic
         shownTurn = null
         shownPrompt = null
         show(playGroup)
         bandJob = lifecycleScope.launch {
+            // Making the band's instruments takes a moment, so it is not done on the main thread.
+            val newSession = withContext(Dispatchers.Default) {
+                JamSession(appContainer.jamProfileRepository.load(), OutputRoute.current(this@JamActivity), SAMPLE_RATE_HZ)
+            }
+            session = newSession
             withContext(Dispatchers.Default) {
                 while (true) newMusic.write((newSession.nextAudio() ?: break).samples)
                 newMusic.awaitPlayedOut()
@@ -227,7 +251,8 @@ class JamActivity : WaveFretActivity() {
      */
     private fun finishSet(finished: JamSession) {
         val recap = finished.recap()
-        appContainer.jamProfileRepository.save(finished.profile())
+        val profile = finished.profile()
+        appContainer.jamProfileRepository.save(profile)
         if (!recap.isAbandoned) {
             appContainer.practiceResultsRepository.record(
                 PracticeResult(
@@ -241,7 +266,7 @@ class JamActivity : WaveFretActivity() {
             )
         }
         stopBand()
-        showRecap(recap)
+        showRecap(recap, profile.setsPlayed)
     }
 
     /** @return Unit */
@@ -307,10 +332,11 @@ class JamActivity : WaveFretActivity() {
 
     /**
      * @param recap How the set went. Type: JamRecap
+     * @param setsPlayed Sets finished so far, this one included. Type: Int
      * @return Unit
      */
     @VisibleForTesting
-    internal fun showRecap(recap: JamRecap) {
+    internal fun showRecap(recap: JamRecap, setsPlayed: Int = 0) {
         stageColor = null
         show(recapGroup)
         findViewById<TextView>(R.id.jamRecapHeadlineTextView).setText(JamTexts.headlineFor(recap.mood))
@@ -319,6 +345,8 @@ class JamActivity : WaveFretActivity() {
         showStat(R.id.jamRecapRunStat, recap.bestRun.toString(), if (recap.isRecordRun) R.string.jam_recap_run_record else R.string.jam_recap_run)
         showStat(R.id.jamRecapNailedStat, recap.nailed.size.toString(), R.string.jam_recap_nailed)
         showStat(R.id.jamRecapPocketStat, getString(R.string.jam_recap_percent, recap.pocketPercent), R.string.jam_recap_pocket)
+        // Offered once, while the first set is still ringing.
+        findViewById<View>(R.id.jamRecapHabitButton).isVisible = setsPlayed == 1 && !recap.isAbandoned
         showLevel(recap)
         showNailedRiffs(recap.nailed)
     }

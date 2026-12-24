@@ -354,6 +354,27 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.21.0] - 2026-12-24 - Swap the scroll
+
+### Added
+- Swap the scroll (on the home screen, and offered once after your first
+  set): add a Jam icon to your phone's home screen, to leave in your feed
+  app's place, and get one reminder a day around the time you usually
+  start scrolling. It is off until you turn it on, stays quiet on days you
+  already played, and says something different each day.
+- The jam works with the phone on its side, with the riff in one line.
+
+### Fixed
+- Refusing the microphone in the jam no longer asks again and again.
+- The band's instruments are made away from the main thread, so starting
+  a set doesn't stutter.
+
+### Architecture
+- `practice.reminder`: `ReminderPlanner`, `DailyReminder` (one inexact
+  alarm a day; no exact-alarm permission, no reading of other apps' use),
+  `HabitActivity`. New permissions: notifications and start at boot, both
+  only for the reminder.
+
 ## [0.20.0] - 2026-12-24 - The jam
 
 ### Added
