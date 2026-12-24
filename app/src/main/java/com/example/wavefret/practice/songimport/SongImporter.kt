@@ -21,12 +21,12 @@ class SongImporter(
      * @param title Title to use, or blank to keep the text's own/default title. Type: String
      * @param tempoBpm Tempo to use, or null to keep the text's own/default tempo. Type: Int?
      * @return The imported exercise. Type: Exercise
-     * @throws IllegalArgumentException If the text is in neither supported format.
+     * @throws LessonProblemException If the text is in neither supported format.
      */
     fun import(pastedText: String, title: String, tempoBpm: Int?): Exercise {
         val parsedExercise = parseAsciiTabOrNull(pastedText)
             ?: parseTabTextOrNull(pastedText)
-            ?: throw IllegalArgumentException("Text is neither an ASCII bass tab nor WaveFret tab text")
+            ?: throw LessonProblemException(LessonProblem.NO_TAB_IN_TEXT)
         return parsedExercise.copy(
             title = title.trim().ifEmpty { parsedExercise.title },
             tempoBpm = tempoBpm ?: parsedExercise.tempoBpm

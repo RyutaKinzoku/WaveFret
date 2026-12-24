@@ -10,6 +10,7 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.jam.JamActivity
 import com.example.wavefret.practice.jam.JamSkill
@@ -134,7 +135,7 @@ class MainActivity : WaveFretActivity() {
             continueLabelTextView.setText(
                 if (practiceStats.isNewPlayer) R.string.home_continue_label_new else R.string.home_continue_label
             )
-            continueTitleTextView.text = recommendedExercise.title
+            continueTitleTextView.text = ShownNames.of(resources, recommendedExercise.title)
             continueDetailTextView.isVisible = true
             continueDetailTextView.text = listOf(
                 getString(labelResourceFor(difficultyScorer.score(recommendedExercise).level)),
@@ -143,7 +144,7 @@ class MainActivity : WaveFretActivity() {
                     R.plurals.practice_exercise_notes, recommendedExercise.noteCount, recommendedExercise.noteCount
                 )
             ).joinToString(DETAIL_SEPARATOR)
-            practiceButton.text = getString(R.string.home_practice_button, recommendedExercise.title)
+            practiceButton.text = getString(R.string.home_practice_button, ShownNames.of(resources, recommendedExercise.title))
         }
     }
 
@@ -162,7 +163,7 @@ class MainActivity : WaveFretActivity() {
             else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
         findViewById<TextView>(R.id.homeSetlistDetailTextView).text =
             if (next == null) getString(R.string.home_setlist_choose)
-            else getString(R.string.home_setlist_next, next.title, next.attempt().step.ordinal + 1, ShowStep.entries.size)
+            else getString(R.string.home_setlist_next, ShownNames.of(resources, next.title), next.attempt().step.ordinal + 1, ShowStep.entries.size)
     }
 
     /**

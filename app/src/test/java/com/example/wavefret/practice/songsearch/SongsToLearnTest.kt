@@ -24,7 +24,7 @@ class SongsToLearnTest {
 
     @Test
     fun everySongSaysWhatItTeaches() {
-        assertTrue(SongsToLearn.all.all { song -> song.title.isNotBlank() && song.artist.isNotBlank() && song.focus.isNotBlank() })
+        assertTrue(SongsToLearn.all.all { song -> song.title.isNotBlank() && song.artist.isNotBlank() && song.focus != 0 })
     }
 
     @Test

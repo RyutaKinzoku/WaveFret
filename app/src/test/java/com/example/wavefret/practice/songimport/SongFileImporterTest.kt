@@ -4,7 +4,6 @@ import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -70,13 +69,27 @@ class SongFileImporterTest {
     fun unreadableFileGivesAReason() {
         val outcome = songFileImporter.import("broken.mid", "audio/midi", "MThd-broken".toByteArray(), "")
 
-        assertTrue((outcome as SongImportOutcome.Failed).reason.isNotBlank())
+        assertEquals(SongImportOutcome.Failed(LessonProblem.NO_BASS_NOTES), outcome)
     }
 
     @Test
     fun oldGuitarProFilesAreExplained() {
         val outcome = songFileImporter.import("song.gp5", null, byteArrayOf(0x18), "")
 
-        assertEquals(SongImportOutcome.Failed(SongFileImporter.OLD_GUITAR_PRO_REASON), outcome)
+        assertEquals(SongImportOutcome.Failed(LessonProblem.OLD_GUITAR_PRO), outcome)
+    }
+
+    @Test
+    fun aTextFileThatIsNoTabSaysSo() {
+        val outcome = songFileImporter.import("lyrics.txt", "text/plain", "Am G C F, sing along".toByteArray(), "")
+
+        assertEquals(SongImportOutcome.Failed(LessonProblem.NO_TAB_IN_TEXT), outcome)
+    }
+
+    @Test
+    fun otherFilesAreNotSupported() {
+        val outcome = songFileImporter.import("letter.docx", null, byteArrayOf(0x18, 0x02), "")
+
+        assertEquals(SongImportOutcome.Failed(LessonProblem.UNSUPPORTED_FILE), outcome)
     }
 }

@@ -65,13 +65,17 @@ class LessonSynchronizerTest {
 
     @Test
     fun aLessonCannotBeSyncedWithNothingHeard() {
-        assertThrows(IllegalArgumentException::class.java) { lessonSynchronizer.synchronize(tabLesson, emptyList(), video) }
+        val failure = assertThrows(LessonProblemException::class.java) { lessonSynchronizer.synchronize(tabLesson, emptyList(), video) }
+
+        assertEquals(LessonProblem.NO_NOTES_HEARD, failure.problem)
     }
 
     @Test
     fun aLessonWithNoMatchingNotesCannotBeSynced() {
-        assertThrows(IllegalArgumentException::class.java) {
+        val failure = assertThrows(LessonProblemException::class.java) {
             lessonSynchronizer.synchronize(tabLesson, heard(60 to 100, 61 to 200, 62 to 300, 63 to 400), video)
         }
+
+        assertEquals(LessonProblem.DIFFERENT_SONG, failure.problem)
     }
 }

@@ -45,6 +45,8 @@ import com.example.wavefret.practice.showpiece.ShowpieceResult
 import com.example.wavefret.practice.showpiece.ShowpieceSummary
 import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
+import com.example.wavefret.practice.songimport.LessonProblem
+import com.example.wavefret.practice.songimport.LessonProblemException
 import com.example.wavefret.practice.songimport.LessonSynchronizer
 import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
 import com.google.android.material.appbar.MaterialToolbar
@@ -227,10 +229,11 @@ class PracticeActivity : WaveFretActivity() {
         stopHearing()
         stopPractice()
         selectedExercise = pickerItem.exercise
-        exerciseTitleTextView.text = pickerItem.exercise.title
+        val shownTitle = ShownNames.of(resources, pickerItem.exercise.title)
+        exerciseTitleTextView.text = shownTitle
         exerciseDetailTextView.text = describeExercise(pickerItem)
-        exerciseCard.contentDescription = getString(R.string.practice_choose_exercise_description, pickerItem.exercise.title)
-        tabStaffView.contentDescription = getString(R.string.practice_tab_description, pickerItem.exercise.title)
+        exerciseCard.contentDescription = getString(R.string.practice_choose_exercise_description, shownTitle)
+        tabStaffView.contentDescription = getString(R.string.practice_tab_description, shownTitle)
         findViewById<View>(R.id.practicePlayAlongButton).isVisible =
             pickerItem.exercise.noteOnsetsMillis != null && pickerItem.exercise.mediaSource != null
         val practiceMenu = findViewById<MaterialToolbar>(R.id.topAppBar).menu
@@ -324,7 +327,7 @@ class PracticeActivity : WaveFretActivity() {
                         .transcribeNotes(decodedAudio.samples, decodedAudio.sampleRateHz, isFullSong = true)
                     val storedAudioName = contentResolver.openInputStream(audioUri)?.use { audioStream ->
                         LessonAudioStore(appContainer.appStorageDirectoryProvider).store(lesson.title + AUDIO_FILE_SUFFIX, audioStream)
-                    } ?: throw IllegalArgumentException(getString(R.string.import_song_unreadable_file))
+                    } ?: throw LessonProblemException(LessonProblem.UNREADABLE_FILE)
                     LessonSynchronizer(FretboardPositionFinder(lesson.tuning))
                         .synchronize(lesson, heardNotes, LessonMediaSource.StoredAudio(storedAudioName))
                 }
@@ -337,12 +340,12 @@ class PracticeActivity : WaveFretActivity() {
                     .show()
             } catch (syncFailure: IllegalArgumentException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, getString(R.string.transcription_failed, syncFailure.message), Snackbar.LENGTH_LONG)
+                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(syncFailure, otherwise = LessonProblem.UNREADABLE_AUDIO).text)), Snackbar.LENGTH_LONG)
                     .setAnchorView(startStopButton)
                     .show()
             } catch (deniedFile: SecurityException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, R.string.import_song_unreadable_file, Snackbar.LENGTH_LONG).setAnchorView(startStopButton).show()
+                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.UNREADABLE_FILE.text)), Snackbar.LENGTH_LONG).setAnchorView(startStopButton).show()
             }
         }
         progressDialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, getString(R.string.cancel)) { _, _ -> syncJob.cancel() }
@@ -432,7 +435,7 @@ class PracticeActivity : WaveFretActivity() {
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_delete)
             .setTitle(R.string.delete_song_title)
-            .setMessage(getString(R.string.delete_song_message, song.title))
+            .setMessage(getString(R.string.delete_song_message, ShownNames.of(resources, song.title)))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 appContainer.importedExercisesRepository.delete(song.title)
@@ -703,7 +706,7 @@ class PracticeActivity : WaveFretActivity() {
         val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
         val nextExercise = practiceSummary.nextExercise
         if (nextExercise != null) {
-            nextButton.text = getString(R.string.summary_next, nextExercise.title)
+            nextButton.text = getString(R.string.summary_next, ShownNames.of(resources, nextExercise.title))
             nextButton.setOnClickListener {
                 summarySheet.dismiss()
                 refreshExercises(preferredTitle = nextExercise.title)

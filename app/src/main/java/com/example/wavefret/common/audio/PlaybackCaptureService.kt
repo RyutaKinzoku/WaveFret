@@ -84,14 +84,16 @@ class PlaybackCaptureService : Service() {
      * @return The ongoing notification Android shows while playback is heard. Type: android.app.Notification
      */
     private fun buildNotification(): android.app.Notification {
+        // Before Android 13 only screens know the language chosen in the app.
+        val localized = ContextCompat.getContextForLanguage(this)
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, getString(R.string.playback_capture_channel), NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_ID, localized.getString(R.string.playback_capture_channel), NotificationManager.IMPORTANCE_LOW)
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_mic)
-            .setContentTitle(getString(R.string.playback_capture_notification_title))
-            .setContentText(getString(R.string.playback_capture_notification_body))
+            .setContentTitle(localized.getString(R.string.playback_capture_notification_title))
+            .setContentText(localized.getString(R.string.playback_capture_notification_body))
             .setOngoing(true)
             .build()
     }

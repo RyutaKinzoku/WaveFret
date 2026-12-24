@@ -39,10 +39,10 @@ class AudioLessonBuilderTest {
             override fun transcribe(samples: FloatArray, sampleRateHz: Int) = emptyList<NoteEvent>()
         }
 
-        val failure = assertThrows(IllegalArgumentException::class.java) {
+        val failure = assertThrows(LessonProblemException::class.java) {
             builderWith(silentTranscriber).build("Nothing", FloatArray(10), 22_050)
         }
-        assertEquals(AudioLessonBuilder.NO_NOTES_REASON, failure.message)
+        assertEquals(LessonProblem.NO_NOTES_HEARD, failure.problem)
     }
 
     @Test

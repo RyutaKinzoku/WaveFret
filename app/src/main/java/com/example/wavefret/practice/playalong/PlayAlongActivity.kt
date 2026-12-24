@@ -26,6 +26,7 @@ import com.example.wavefret.practice.NoteMatcher
 import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeListeningPipeline
 import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.TabStaffView
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
@@ -103,7 +104,7 @@ class PlayAlongActivity : WaveFretActivity() {
             return
         }
         lesson = foundLesson
-        topAppBar.title = lesson.title
+        topAppBar.title = ShownNames.of(resources, lesson.title)
         playAlongSession = PlayAlongSession(lesson, NoteMatcher(), HitConfirmer())
         feedbackTextView.setText(R.string.play_along_loading)
         mediaPlayer = createMediaPlayer(requireNotNull(lesson.mediaSource))

@@ -21,9 +21,9 @@ sealed class SongImportOutcome {
     /**
      * The file could not be read.
      *
-     * @property reason Why, in words the player can act on. Type: String
+     * @property problem Why. Type: LessonProblem
      */
-    data class Failed(val reason: String) : SongImportOutcome()
+    data class Failed(val problem: LessonProblem) : SongImportOutcome()
 }
 
 /**
@@ -64,8 +64,8 @@ class SongFileImporter(
                 SongFileFormat.AUDIO -> SongImportOutcome.NeedsAudioTranscription
                 SongFileFormat.DOCUMENT_IMAGE -> SongImportOutcome.NeedsTextRecognition
                 SongFileFormat.UNSUPPORTED -> SongImportOutcome.Failed(
-                    if (fileName.substringAfterLast('.').lowercase() in OLD_GUITAR_PRO_EXTENSIONS) OLD_GUITAR_PRO_REASON
-                    else UNSUPPORTED_REASON
+                    if (fileName.substringAfterLast('.').lowercase() in OLD_GUITAR_PRO_EXTENSIONS) LessonProblem.OLD_GUITAR_PRO
+                    else LessonProblem.UNSUPPORTED_FILE
                 )
                 SongFileFormat.TAB_TEXT -> SongImportOutcome.Imported(
                     songImporter.import(fileBytes.toString(Charsets.UTF_8), titleOverride.ifBlank { nameWithoutExtension }, null)
@@ -77,7 +77,7 @@ class SongFileImporter(
                 SongFileFormat.GUITAR_PRO -> importTimedScore(guitarProFileParser.parse(fileBytes), titleOverride, nameWithoutExtension)
             }
         } catch (unreadableFile: IllegalArgumentException) {
-            SongImportOutcome.Failed(unreadableFile.message ?: UNSUPPORTED_REASON)
+            SongImportOutcome.Failed(LessonProblem.of(unreadableFile, otherwise = LessonProblem.NO_BASS_NOTES))
         }
     }
 
@@ -103,11 +103,7 @@ class SongFileImporter(
         return exercise.copy(title = titleOverride.trim().ifEmpty { scoreTitle ?: fileTitle.ifEmpty { exercise.title } })
     }
 
-    companion object {
-        /** Why Guitar Pro 3-6 files can't be read. Type: String */
-        const val OLD_GUITAR_PRO_REASON = "Guitar Pro 3-6 files aren't supported. Save it as .gp (Guitar Pro 7+) or MusicXML."
-
-        private const val UNSUPPORTED_REASON = "This file type isn't supported"
-        private val OLD_GUITAR_PRO_EXTENSIONS = setOf("gp3", "gp4", "gp5", "gpx")
+    private companion object {
+        val OLD_GUITAR_PRO_EXTENSIONS = setOf("gp3", "gp4", "gp5", "gpx")
     }
 }

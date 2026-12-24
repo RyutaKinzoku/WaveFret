@@ -50,4 +50,21 @@ class AppearanceSettingsTest {
 
         assertEquals(multipliers.sorted(), multipliers)
     }
+
+    @Test
+    fun theLanguageIsReadBackFromItsTag() {
+        AppLanguage.entries.forEach { assertEquals(it, AppLanguage.fromTag(it.tag)) }
+    }
+
+    @Test
+    fun aRegionalVariantCountsAsItsLanguage() {
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromTag("es-MX"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromTag("en-GB"))
+    }
+
+    @Test
+    fun noLanguageOrOneWeDoNotSpeakFollowsThePhone() {
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag(""))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("fr-FR"))
+    }
 }

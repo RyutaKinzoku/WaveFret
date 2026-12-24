@@ -24,17 +24,12 @@ class AudioLessonBuilder(
      * @param samples Mono audio samples in -1..1. Type: FloatArray
      * @param sampleRateHz Their sample rate. Type: Int
      * @return The draft lesson, ready for the editor. Type: Exercise
-     * @throws IllegalArgumentException If no notes are heard.
+     * @throws LessonProblemException If no notes are heard.
      */
     fun build(title: String, samples: FloatArray, sampleRateHz: Int): Exercise {
         val noteEvents = noteTranscriber.transcribe(samples, sampleRateHz)
-        require(noteEvents.isNotEmpty()) { NO_NOTES_REASON }
+        if (noteEvents.isEmpty()) throw LessonProblemException(LessonProblem.NO_NOTES_HEARD)
         val tempoBpm = tempoEstimator.estimateBpm(noteEvents.map { it.onsetMillis })
         return noteEventsLessonBuilder.build(title, tempoBpm, noteEvents)
-    }
-
-    companion object {
-        /** Why audio produced no lesson. Type: String */
-        const val NO_NOTES_REASON = "No notes could be heard in this audio"
     }
 }

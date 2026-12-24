@@ -91,7 +91,7 @@ class LessonEditorActivity : WaveFretActivity() {
         tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         headerView.findViewById<View>(R.id.lessonEditorHearButton).setOnClickListener { onHearClicked() }
         headerView.findViewById<View>(R.id.lessonEditorTapRhythmButton).setOnClickListener { showTapRhythm() }
-        titleEditText.setText(lessonEditor.lesson.title)
+        titleEditText.setText(ShownNames.of(resources, lessonEditor.lesson.title))
         // Plain ASCII digits, so the value parses back with toIntOrNull() in every locale.
         tempoEditText.setText(String.format(Locale.ROOT, "%d", lessonEditor.lesson.tempoBpm))
         titleEditText.addTextChangedListener(markChangedWatcher())
@@ -364,7 +364,9 @@ class LessonEditorActivity : WaveFretActivity() {
     private fun saveLesson() {
         val titleLayout = headerView.findViewById<TextInputLayout>(R.id.lessonEditorTitleLayout)
         val tempoLayout = headerView.findViewById<TextInputLayout>(R.id.lessonEditorTempoLayout)
-        val title = titleEditText.text?.toString().orEmpty()
+        val typedTitle = titleEditText.text?.toString().orEmpty()
+        val storedTitle = lessonEditor.lesson.title
+        val title = if (typedTitle == ShownNames.of(resources, storedTitle)) storedTitle else typedTitle
         val tempoBpm = tempoEditText.text?.toString()?.toIntOrNull()
         titleLayout.error = if (title.isBlank()) getString(R.string.lesson_editor_title_required) else null
         tempoLayout.error = if (tempoBpm == null || tempoBpm !in TEMPO_RANGE_BPM) getString(R.string.lesson_editor_tempo_invalid) else null
@@ -376,7 +378,7 @@ class LessonEditorActivity : WaveFretActivity() {
         appContainer.importedExercisesRepository.save(savedLesson)
         originalTitle?.takeIf { it != savedLesson.title }?.let(appContainer.importedExercisesRepository::delete)
         hasUnsavedChanges = false
-        Toast.makeText(this, getString(R.string.lesson_editor_saved, savedLesson.title), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.lesson_editor_saved, ShownNames.of(resources, savedLesson.title)), Toast.LENGTH_SHORT).show()
         val canPlayAlong = savedLesson.mediaSource != null && savedLesson.noteOnsetsMillis != null
         startActivity(
             if (canPlayAlong) PlayAlongActivity.intentFor(this, savedLesson.title)

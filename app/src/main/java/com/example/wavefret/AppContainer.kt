@@ -1,6 +1,7 @@
 package com.example.wavefret
 
 import android.content.Context
+import androidx.core.os.ConfigurationCompat
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
@@ -21,6 +22,7 @@ import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.PracticeResultsRepository
 import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
+import java.util.Locale
 
 /**
  * Composition root: builds the app's shared dependencies exactly once per
@@ -40,7 +42,9 @@ class AppContainer(private val context: Context) {
     val clock: Clock by lazy { SystemClock() }
 
     /** Shared date formatter, used anywhere a timestamp is displayed. Type: DateFormatter */
-    val dateFormatter: DateFormatter by lazy { SystemDateFormatter() }
+    val dateFormatter: DateFormatter by lazy {
+        SystemDateFormatter(ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault())
+    }
 
     /** Shared duration formatter, used anywhere a length of time is displayed. Type: DurationFormatter */
     val durationFormatter: DurationFormatter by lazy { DurationFormatter() }

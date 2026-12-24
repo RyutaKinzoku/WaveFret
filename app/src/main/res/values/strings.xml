@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">WaveFret</string>
+    <string name="app_name" translatable="false">WaveFret</string>
     <string name="navigate_up">Back</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
@@ -140,7 +140,7 @@
     <string name="import_song_tab_hint">Paste an ASCII bass tab or WaveFret tab text</string>
     <string name="import_song_confirm">Import</string>
     <string name="import_song_saved">Imported \"%1$s\"</string>
-    <string name="import_song_failed">Couldn\'t read that tab: %1$s</string>
+    <string name="import_song_failed">Couldn\'t read that: %1$s</string>
     <string name="import_song_unreadable_file">the file could not be opened</string>
     <plurals name="practice_exercise_notes">
         <item quantity="one">%1$d note</item>
@@ -488,7 +488,7 @@
     <string name="jam_recap_again">One more set</string>
     <string name="jam_recap_again_hint">or pluck your open E</string>
     <string name="jam_recap_done">Done for now</string>
-    <string name="jam_history_title">Jam</string>
+    <string name="jam_history_title" translatable="false">Jam</string>
 
     <!-- What each jam level teaches, and the tip shown when it is new. -->
     <string name="jam_skill_open_strings">Open strings</string>
@@ -535,4 +535,69 @@
         <item quantity="one">%1$d day in a row. The band noticed.</item>
         <item quantity="other">%1$d days in a row. The band noticed.</item>
     </plurals>
+
+    <!-- Language -->
+    <string name="settings_language_heading">Language</string>
+    <string name="settings_language_system">Same as my phone</string>
+    <string name="settings_language_english" translatable="false">English</string>
+    <string name="settings_language_spanish" translatable="false">Español</string>
+
+    <!-- Why something did not become a lesson; follows "Couldn't read that:". -->
+    <string name="problem_unsupported_file">this file type isn\'t supported</string>
+    <string name="problem_old_guitar_pro">Guitar Pro 3 to 6 files aren\'t supported. Save it as .gp (Guitar Pro 7+) or MusicXML</string>
+    <string name="problem_no_bass_notes">it is damaged or has no bass notes</string>
+    <string name="problem_no_tab_in_text">it isn\'t a four-line bass tab</string>
+    <string name="problem_no_notes_heard">no bass notes could be heard</string>
+    <string name="problem_different_song">the song\'s notes don\'t match this lesson</string>
+    <string name="problem_unreadable_audio">this audio can\'t be read on this phone</string>
+
+    <!-- Names of WaveFret's own lessons; see ShownNames. -->
+    <string name="title_open_strings">Open strings</string>
+    <string name="title_e_minor_pentatonic">E minor pentatonic</string>
+    <string name="title_c_major_scale">C major scale</string>
+    <string name="title_root_fifth_groove">Root-fifth groove</string>
+    <string name="title_counting_rests">Counting rests</string>
+    <string name="title_staccato_eighths">Staccato eighths</string>
+    <string name="title_octave_jumps">Octave jumps</string>
+    <string name="title_beethovens_fifth">Beethoven\'s Fifth</string>
+    <string name="title_jingle_bells">Jingle Bells</string>
+    <string name="title_ode_to_joy">Ode to Joy</string>
+    <string name="title_habanera">Habanera</string>
+    <string name="title_mountain_king">In the Hall of the Mountain King</string>
+    <string name="title_korobeiniki">Korobeiniki</string>
+    <string name="title_can_can">Can-can</string>
+    <string name="title_imported_song">Imported song</string>
+    <string name="title_untitled">Untitled</string>
+    <string name="artist_traditional">Traditional</string>
+    <string name="artist_russian_folk_song">Russian folk song</string>
+    <string name="artist_jazz_standard">Jazz standard</string>
+
+    <!-- What each song to learn teaches. -->
+    <string name="focus_stand_by_me">Foundational circular pattern and chord structure</string>
+    <string name="focus_seven_nation_army">Single-string movement and confidence builder</string>
+    <string name="focus_another_one_bites_the_dust">Staccato notes and using silence for groove</string>
+    <string name="focus_stayin_alive">Consistent disco pulse and hammer-ons</string>
+    <string name="focus_gravity">Sustaining long notes and controlling acoustic resonance</string>
+    <string name="focus_billie_jean">Pure endurance and steady tempo</string>
+    <string name="focus_love_in_a_bottle">Smooth groove and rhythmic feel</string>
+    <string name="focus_sunshine_of_your_love">Classic blues-rock riff and finger stretching</string>
+    <string name="focus_independent_together">Fluid melodic line</string>
+    <string name="focus_just_your_problem">String skipping and rhythmic phrasing</string>
+    <string name="focus_come_together">Mastering slides on acoustic strings</string>
+    <string name="focus_bonetrousle">Fast, short staccato notes</string>
+    <string name="focus_losin_streak">Showtune tempo shifts</string>
+    <string name="focus_what_am_i_to_you">Bouncy rhythm and agility</string>
+    <string name="focus_fry_song">Introduces double-stops and chords</string>
+    <string name="focus_why_dont_you_do_right">Gateway to swing and jazz blues</string>
+    <string name="focus_fly_me_to_the_moon">Introductory walking bass</string>
+    <string name="focus_its_over_isnt_it">Broadway and jazz chord arpeggios and dynamics</string>
+    <string name="focus_loser_baby">Swing-blues groove</string>
+    <string name="focus_autumn_leaves">Essential walking bass workout</string>
+    <string name="focus_under_the_bridge">Melodic 90s phrasing</string>
+    <string name="focus_heartache">Navigating a fast three-beat waltz time</string>
+    <string name="focus_perry_the_platypus">Blues scales and spy-jazz walks</string>
+    <string name="focus_smells_like_teen_spirit">Dynamic control between quiet verses and loud choruses</string>
+    <string name="focus_disobedient">Punk-rock attitude and aggressive plucking</string>
+    <string name="focus_beat_it">Fast, technical riff requiring strict string muting</string>
+    <string name="focus_death_by_glamour">High-speed disco and funk agility test</string>
 </resources>

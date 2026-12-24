@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.core.content.ContextCompat
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.practice.jam.JamActivity
@@ -52,7 +53,9 @@ class DailyReminder : BroadcastReceiver() {
         val streakDays = PracticeStatsCalculator()
             .calculate(results, nowMillis, utcOffsetMillis).currentStreakDays
         val message = ReminderPlanner.messageFor(TimeUnit.MILLISECONDS.toDays(nowMillis + utcOffsetMillis), streakDays)
-        show(context, textOf(context, message, streakDays))
+        // Before Android 13 only screens know the language chosen in the app.
+        val localized = ContextCompat.getContextForLanguage(context)
+        show(localized, textOf(localized, message, streakDays))
     }
 
     /**

@@ -6,16 +6,19 @@ import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.activity.enableEdgeToEdge
 import com.example.wavefret.R
+import com.example.wavefret.common.appearance.AppLanguage
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.appearance.ThemeMode
+import com.example.wavefret.common.appearance.applyLanguage
 import com.example.wavefret.common.appearance.applyThemeMode
+import com.example.wavefret.common.appearance.chosenLanguage
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.google.android.material.appbar.MaterialToolbar
 
 /**
- * Lets the player choose the theme (follow the phone, light or dark) and
+ * Lets the player choose the language, the theme (follow the phone, light or dark) and
  * the text size used inside WaveFret, and shows the installed version so a
  * tester knows which build they have. Changes apply at once.
  *
@@ -39,6 +42,7 @@ class SettingsActivity : WaveFretActivity() {
         topAppBar.setTitle(R.string.settings_title)
         topAppBar.setNavigationOnClickListener { finish() }
 
+        bindLanguageChoices(findViewById(R.id.settingsLanguageRadioGroup))
         bindThemeChoices(findViewById(R.id.settingsThemeRadioGroup))
         bindTextSizeChoices(findViewById(R.id.settingsTextSizeRadioGroup))
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
@@ -51,6 +55,25 @@ class SettingsActivity : WaveFretActivity() {
     private fun showInstalledVersion(versionTextView: TextView) {
         val packageInfo = packageManager.getPackageInfo(packageName, 0)
         versionTextView.text = getString(R.string.settings_version, packageInfo.versionName, PackageInfoCompat.getLongVersionCode(packageInfo))
+    }
+
+    /**
+     * @param languageRadioGroup Language choices. Type: RadioGroup
+     * @return Unit
+     */
+    private fun bindLanguageChoices(languageRadioGroup: RadioGroup) {
+        val buttonIdsByLanguage = mapOf(
+            AppLanguage.SYSTEM to R.id.settingsLanguageSystemRadioButton,
+            AppLanguage.ENGLISH to R.id.settingsLanguageEnglishRadioButton,
+            AppLanguage.SPANISH to R.id.settingsLanguageSpanishRadioButton
+        )
+        // The language can also change in the phone's settings: restoring the old button would undo it.
+        languageRadioGroup.isSaveFromParentEnabled = false
+        languageRadioGroup.check(buttonIdsByLanguage.getValue(chosenLanguage()))
+        languageRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+            val language = buttonIdsByLanguage.entries.first { it.value == checkedId }.key
+            if (language != chosenLanguage()) applyLanguage(language)
+        }
     }
 
     /**
