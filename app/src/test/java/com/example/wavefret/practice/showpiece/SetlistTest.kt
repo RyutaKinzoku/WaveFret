@@ -1,0 +1,117 @@
+package com.example.wavefret.practice.showpiece
+
+import com.example.wavefret.practice.progression.PracticeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SetlistTest {
+
+    /** Plays the piece's next step with a score. */
+    private fun Showpiece.play(percent: Int): Showpiece = attempt().finish(percent).piece
+
+    @Test
+    fun aPieceIsLearnedInFourSteps() {
+        val steps = generateSequence(Showpiece("Riff")) { it.play(100) }.take(5).map { it.nextStep }.toList()
+
+        assertEquals(listOf(ShowStep.NOTES, ShowStep.SLOWLY, ShowStep.FULL_SPEED, ShowStep.FROM_MEMORY, null), steps)
+    }
+
+    @Test
+    fun onlyPlayingFromMemoryMakesItReady() {
+        val beforeLast = generateSequence(Showpiece("Riff")) { it.play(100) }.elementAt(3)
+
+        assertFalse(beforeLast.isReady)
+        assertTrue(beforeLast.play(90).isReady)
+        assertTrue(ShowStep.FROM_MEMORY.hidesTab)
+        assertEquals(PracticeMode.TEMPO, ShowStep.FROM_MEMORY.practiceMode)
+    }
+
+    @Test
+    fun gettingThroughTheNotesIsEnoughForTheFirstStep() {
+        assertEquals(ShowStep.SLOWLY, Showpiece("Riff").play(30).nextStep)
+    }
+
+    @Test
+    fun aRoughRunKeepsTheStepAndNothingIsLost() {
+        val slowly = Showpiece("Riff").play(100)
+
+        val after = slowly.play(40)
+
+        assertEquals(ShowStep.SLOWLY, after.nextStep)
+        assertEquals(1, after.stepsDone)
+    }
+
+    @Test
+    fun aReadyPieceStaysReadyAfterABadDay() {
+        val ready = Showpiece("Riff", stepsDone = 4)
+
+        assertTrue(ready.play(20).isReady)
+        assertEquals(ShowStep.FROM_MEMORY, ready.attempt().step)
+    }
+
+    @Test
+    fun threeRoughRunsBringASlowerTempo() {
+        val stuck = generateSequence(Showpiece("Riff", stepsDone = 2)) { it.play(50) }.elementAt(3)
+
+        assertTrue(stuck.isStuck)
+        assertTrue(stuck.attempt().tempoBpm(100) < 100)
+        assertEquals(100, Showpiece("Riff", stepsDone = 2).attempt().tempoBpm(100))
+    }
+
+    @Test
+    fun playingItWellSlowerGoesBackToTheStepsOwnSpeed() {
+        val stuck = generateSequence(Showpiece("Riff", stepsDone = 2)) { it.play(50) }.elementAt(3)
+
+        val after = stuck.attempt().finish(100)
+
+        assertEquals(ShowpieceOutcome.UNSTUCK, after.outcome)
+        assertEquals(ShowStep.FULL_SPEED, after.piece.nextStep)
+        assertEquals(100, after.piece.attempt().tempoBpm(100))
+    }
+
+    @Test
+    fun theOutcomeSaysWhatChanged() {
+        val piece = Showpiece("Riff", stepsDone = 1)
+
+        assertEquals(ShowpieceOutcome.STEP_DONE, piece.attempt().finish(90).outcome)
+        assertEquals(ShowpieceOutcome.NOT_YET, piece.attempt().finish(50).outcome)
+        assertEquals(ShowpieceOutcome.STUCK, piece.play(50).play(50).attempt().finish(50).outcome)
+        assertEquals(ShowpieceOutcome.READY, Showpiece("Riff", stepsDone = 3).attempt().finish(90).outcome)
+        assertEquals(ShowpieceOutcome.STILL_READY, Showpiece("Riff", stepsDone = 4).attempt().finish(20).outcome)
+    }
+
+    @Test
+    fun theFirstTryInTimeIsRememberedToCompareWith() {
+        val piece = Showpiece("Riff").play(100).play(45).play(70)
+
+        assertEquals(45, piece.firstPercent)
+        assertEquals(70, piece.bestPercent)
+    }
+
+    @Test
+    fun thePlayerChoosesWhatComesFirst() {
+        val setlist = Setlist().add("A").add("B").add("C").moveToTop("C")
+
+        assertEquals(listOf("C", "A", "B"), setlist.learning.map { it.title })
+        assertEquals("C", setlist.next?.title)
+        assertEquals(setlist, setlist.add("A"))
+        assertEquals(listOf("C", "B"), setlist.remove("A").learning.map { it.title })
+    }
+
+    @Test
+    fun whatIsReadyLeavesTheLearningList() {
+        val setlist = Setlist().add("A").add("B").update(Showpiece("A", stepsDone = 4))
+
+        assertEquals(listOf("A"), setlist.ready.map { it.title })
+        assertEquals(listOf("B"), setlist.learning.map { it.title })
+        assertNull(Setlist().next)
+    }
+
+    @Test
+    fun updatingAPieceThatIsNotListedAddsIt() {
+        assertEquals(1, Setlist().update(Showpiece("A", stepsDone = 1)).learning.single().stepsDone)
+    }
+}
