@@ -31,7 +31,7 @@ import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
-import com.google.android.material.button.MaterialButton
+import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
@@ -111,6 +111,7 @@ class JamActivity : WaveFretActivity() {
 
         findViewById<View>(R.id.jamCloseButton).setOnClickListener { finish() }
         findViewById<View>(R.id.jamRecapDoneButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.jamRecapHabitButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         findViewById<View>(R.id.jamRecapAgainButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamStartAnywayButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamTunerButton).setOnClickListener {
@@ -227,7 +228,8 @@ class JamActivity : WaveFretActivity() {
      */
     private fun finishSet(finished: JamSession) {
         val recap = finished.recap()
-        appContainer.jamProfileRepository.save(finished.profile())
+        val profile = finished.profile()
+        appContainer.jamProfileRepository.save(profile)
         if (!recap.isAbandoned) {
             appContainer.practiceResultsRepository.record(
                 PracticeResult(
@@ -241,7 +243,7 @@ class JamActivity : WaveFretActivity() {
             )
         }
         stopBand()
-        showRecap(recap)
+        showRecap(recap, profile.setsPlayed)
     }
 
     /** @return Unit */
@@ -307,10 +309,11 @@ class JamActivity : WaveFretActivity() {
 
     /**
      * @param recap How the set went. Type: JamRecap
+     * @param setsPlayed Sets finished so far, this one included. Type: Int
      * @return Unit
      */
     @VisibleForTesting
-    internal fun showRecap(recap: JamRecap) {
+    internal fun showRecap(recap: JamRecap, setsPlayed: Int = 0) {
         stageColor = null
         show(recapGroup)
         findViewById<TextView>(R.id.jamRecapHeadlineTextView).setText(JamTexts.headlineFor(recap.mood))
@@ -319,6 +322,8 @@ class JamActivity : WaveFretActivity() {
         showStat(R.id.jamRecapRunStat, recap.bestRun.toString(), if (recap.isRecordRun) R.string.jam_recap_run_record else R.string.jam_recap_run)
         showStat(R.id.jamRecapNailedStat, recap.nailed.size.toString(), R.string.jam_recap_nailed)
         showStat(R.id.jamRecapPocketStat, getString(R.string.jam_recap_percent, recap.pocketPercent), R.string.jam_recap_pocket)
+        // Offered once, while the first set is still ringing.
+        findViewById<View>(R.id.jamRecapHabitButton).isVisible = setsPlayed == 1 && !recap.isAbandoned
         showLevel(recap)
         showNailedRiffs(recap.nailed)
     }

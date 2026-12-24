@@ -18,6 +18,7 @@ import com.example.wavefret.practice.labelResourceFor
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
+import com.example.wavefret.practice.reminder.HabitActivity
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
@@ -91,6 +92,9 @@ class MainActivity : WaveFretActivity() {
         }
         findViewById<Button>(R.id.homeOpenLibraryButton).setOnClickListener {
             startActivity(SongLibraryActivity.intentFor(this, showAddSong = false))
+        }
+        findViewById<MaterialCardView>(R.id.homeHabitCard).setOnClickListener {
+            startActivity(Intent(this, HabitActivity::class.java))
         }
         findViewById<Button>(R.id.homeJamButton).setOnClickListener {
             startActivity(Intent(this, JamActivity::class.java))

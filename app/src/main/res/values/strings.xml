@@ -434,4 +434,28 @@
     <string name="jam_tip_up_the_neck">Shapes you know, from the 5th fret up.</string>
     <string name="jam_tip_running_eighths">Alternate two fingers and stay light.</string>
     <string name="jam_tip_walking">One note per beat, always going somewhere.</string>
+
+    <!-- Swap the scroll -->
+    <string name="habit_title">Swap the scroll</string>
+    <string name="habit_home_body">Put the band where your feed is</string>
+    <string name="habit_from_recap">Make this easier than scrolling</string>
+    <string name="habit_pin_title">Put the band where your feed is</string>
+    <string name="habit_pin_body">Your thumb knows where the feed lives. Move that app off your home screen and leave this in its place: one tap, one pluck, music.</string>
+    <string name="habit_pin_button">Add Jam to my home screen</string>
+    <string name="habit_pin_unsupported">Your home screen app can\'t add it. Hold the WaveFret icon and drag Jam out instead.</string>
+    <string name="habit_reminder_title">One reminder a day</string>
+    <string name="habit_reminder_body">Remind me around the time I usually start scrolling. Not on days I\'ve already played.</string>
+    <string name="habit_reminder_time">Around %1$s</string>
+    <string name="habit_reminder_time_title">When do you usually start scrolling?</string>
+    <string name="habit_notifications_needed">Allow notifications for WaveFret in your phone\'s settings to get the reminder.</string>
+    <string name="reminder_channel">Daily reminder</string>
+    <string name="reminder_title">Riff before you scroll?</string>
+    <string name="reminder_band_is_ready">The band is set up. It only needs a bass.</string>
+    <string name="reminder_never_played">There\'s a riff waiting that nobody has ever played.</string>
+    <string name="reminder_three_minutes">Three minutes. Then the feed, if you still want it.</string>
+    <string name="reminder_fingers_remember">Your fingers remember more than you think. One set.</string>
+    <plurals name="reminder_streak">
+        <item quantity="one">%1$d day in a row. The band noticed.</item>
+        <item quantity="other">%1$d days in a row. The band noticed.</item>
+    </plurals>
 </resources>
