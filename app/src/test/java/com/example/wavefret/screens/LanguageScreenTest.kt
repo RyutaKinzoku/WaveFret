@@ -93,6 +93,39 @@ class LanguageScreenTest {
         checkSpanishWithLargeText()
     }
 
+    @Test
+    fun aLanguagePickedInThePhonesSettingsIsNotUndoneBySettings() = languagePickedOutsideSurvives()
+
+    @Test
+    @Config(sdk = [30])
+    fun aLanguageAppliedWhileSettingsIsOpenIsNotUndoneOnOlderAndroid() = languagePickedOutsideSurvives()
+
+    private fun languagePickedOutsideSurvives() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { applyLanguage(AppLanguage.SPANISH) }
+            shadowOf(Looper.getMainLooper()).idle()
+            scenario.recreate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals(AppLanguage.SPANISH, chosenLanguage())
+            scenario.onActivity { assertTrue(it.findViewById<RadioButton>(R.id.settingsLanguageSpanishRadioButton).isChecked) }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h740dp-notnight-xxhdpi")
+    fun theLargestSpanishTextFitsTheMainScreens() {
+        AppearancePreferencesStore(ApplicationProvider.getApplicationContext()).textSize = TextSize.entries.last()
+        val screens: List<Class<out Activity>> = listOf(
+            MainActivity::class.java, SetlistActivity::class.java, PracticeActivity::class.java, JamActivity::class.java, SettingsActivity::class.java
+        )
+        screens.forEach { screen ->
+            ActivityScenario.launch(screen).use { scenario ->
+                scenario.onActivity { saveScreenshot(it.window.decorView, "es_large_${screen.simpleName}") }
+            }
+        }
+    }
+
     private fun chooseSpanish() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
