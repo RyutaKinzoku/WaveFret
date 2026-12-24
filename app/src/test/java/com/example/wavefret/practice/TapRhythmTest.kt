@@ -72,4 +72,18 @@ class TapRhythmTest {
 
         assertEquals(listOf(0.0, 0.0, 0.0), tap.result().rhythm.restBeatsBefore)
     }
+
+    @Test
+    fun quickTapsWithoutHoldingRingUntilTheNext() {
+        val tap = TapRhythm(noteCount = 4)
+        listOf(0L, 600L, 900L, 1_200L).forEach { pressMillis ->
+            tap.press(pressMillis)
+            tap.release(pressMillis + 70)
+        }
+
+        val rhythm = tap.result().rhythm
+
+        assertEquals(listOf(0.0, 0.0, 0.0, 0.0), rhythm.restBeatsBefore)
+        assertEquals(rhythm.noteBeats[0], rhythm.noteBeats[1] * 2, 0.0)
+    }
 }

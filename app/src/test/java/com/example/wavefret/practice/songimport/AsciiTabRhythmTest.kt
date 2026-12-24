@@ -129,4 +129,40 @@ class AsciiTabRhythmTest {
 
         assertEquals(listOf(1.0, 0.5, 1.0, 0.5, 1.0), lesson.rhythm!!.noteBeats)
     }
+
+    @Test
+    fun aWaltzHasThreeBeatsInABar() {
+        val rhythm = rhythmOf("Time signature: 3/4\n" + tab("|0---3---5---|"))
+
+        assertEquals(listOf(1.0, 1.0, 1.0), rhythm.noteBeats)
+    }
+
+    @Test
+    fun oneEndlessBarIsNotABar() {
+        assertNull(parser.parse(tab("|" + "0--".repeat(20) + "|")).rhythm)
+    }
+
+    @Test
+    fun repeatSignsAreNotTime() {
+        val rhythm = rhythmOf(tab("||:0---0-0---0-3---:||"))
+
+        assertEquals(listOf(1.0, 0.5, 1.0, 0.5, 1.0), rhythm.noteBeats)
+    }
+
+    @Test
+    fun cuttingATabOutOfAPageKeepsItsRhythmLines() {
+        val lettered = tab("|-0-0-3-5-|", above = "  Q E E H")
+        val counted = tab("|-0-----3-0-----5---|", below = "  1 + 2 + 3 + 4 + ")
+
+        val cut = parser.extractTab("Menu\nLogin\n\n$lettered\n\n$counted\nComments (3)")!!
+
+        assertEquals("$lettered\n\n$counted", cut)
+    }
+
+    @Test
+    fun aTabReadFromAPictureHasNoRhythmToOffer() {
+        val written = AsciiTabWriter(BassTunings.STANDARD).write(listOf(List(4) { listOf(com.example.wavefret.practice.TabNote(0, it)) }))
+
+        assertNull(parser.parse(written).rhythm)
+    }
 }
