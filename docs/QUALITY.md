@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.24.0**.
+open. It is updated with every release; the current state is **0.25.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -33,6 +33,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.22.0) | An ASCII tab gets its note lengths and silences from letters, a count or bar spacing; a guess is marked as one, and a tab without bar lines gets no invented rhythm. A tapped rhythm (20 ms unsteady, 66-128 BPM) comes back as the lengths and rests that were meant. | UT (`AsciiTabRhythmReader`, `TapRhythm`, `LessonEditor`), RT (`ScreenRenderTest`) |
 | Functional correctness (0.23.0) | A riff only counts as yours after a run from memory at full speed; steps done are never lost, a stalled step slows down after three rough runs, and practising a part or a slow run never counts towards mastering the whole lesson. The bundled melodies are checked note for note. | UT (`Showpiece`, `Setlist`, `SetlistRows`, `PartyRiffs`, `Exercise.excerpt`), RT (`ScreenRenderTest`) |
 | Functional correctness (0.24.0) | The synthesized bass keeps its pitch, loses half to 95% of its loudness in two seconds and its brightness sooner, is damped rather than cut, never repeats a stroke exactly, and keeps the overtones a phone speaker can play. Whole simulated jams still pass with it. | UT (`PluckedStringSynthesizer`), jam simulations |
+| Functional correctness (0.25.0) | The app follows a Spanish phone, falls back to English for other languages, and keeps a language chosen in Settings together with the text size; every text exists in both languages (lint), and titles stored in English keep the player's progress. | UT (`AppLanguage`, `ShownNames`, `SongLibraryQuery`), RT (`LanguageScreenTest`, `DailyReminderTest`), lint |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -122,7 +123,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
   walk-through) still need a manual pass on a phone.
 - Play-along and Listen mode with YouTube have only been checked with rendered screens and unit tests, not on a phone with network access.
 - Tablet / landscape layouts are not specialised yet (content stretches full width).
-- English only; strings are externalized, so translation is possible but not done.
+- English and Spanish (0.25); names of jam riffs stay in English, and the Spanish has not been read by anyone else yet.
 - Rhythm is now part of lessons (0.16) but doesn't count towards difficulty yet; recordings and videos give no rests (tap the rhythm or add them in the editor).
 - The riff steps (0.23) are checked with unit tests and rendered screens; nobody has yet learned a riff with them on a phone.
 - A rhythm guessed from a tab's spacing (0.22) is only as good as the spacing: triplets, pickup bars and changes of time signature are read wrong, and lessons imported before 0.22 keep one beat per note until their rhythm is tapped.

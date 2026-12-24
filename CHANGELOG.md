@@ -354,6 +354,24 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.25.0] - 2026-12-24 - En español
+
+### Added
+- WaveFret in Spanish. It follows the phone's language; Settings has a new
+  Language choice: same as my phone, English or Español. On Android 13 and
+  later the choice also shows in the phone's own app settings.
+- Exercise names, skills, problems with a file and the daily reminder are
+  translated too. Progress is kept when the language changes.
+
+### Changed
+- When a file or recording can't become a lesson, the reason is a plain
+  sentence instead of a technical one.
+
+### Architecture
+- `common.appearance`: `AppLanguage`, `applyLanguage`. `practice`:
+  `ShownNames` translates stored titles only when shown.
+  `practice.songimport`: `LessonProblem`, `LessonProblemException`.
+
 ## [0.24.0] - 2026-12-24 - A bass that sounds like a bass
 
 ### Changed
