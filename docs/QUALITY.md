@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.21.0**.
+open. It is updated with every release; the current state is **0.21.1**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -29,6 +29,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.19) | Each tempo-mode hit is timed from the first matching reading (not the one that confirms it), less the detection delay, against its beat in the written rhythm; a repeated note is timed from its new pluck; ±60 ms counts as on time; the summary gives the median offset and the median spread around it. | UT (`TempoModePracticeSession`, `HitTiming`, `TimingSummary`, `PracticeDisplayFormatter`) |
 | Functional correctness (0.20) | Whole jams are played in tests with simulated bassists on a phone with a hidden 160 ms delay and the band in the microphone: a good player has at least 93% of their notes heard, the delay is learned to within 30 ms, someone a semitone off is credited at most 8% and never moves up, and players of three abilities settle at the edge of theirs. Every composed riff is checked for playability over 4,000 riffs. | UT (`JamSession`, `JamConductor`, `RiffComposer`, `RiffJudge`, `BassListener`, `BandArranger`, `BandRenderer`, `DelayEstimator`), RT (`JamScreenTest`) |
 | Functional correctness (0.21) | The daily reminder comes at the chosen clock time, across midnight and clock changes, once a day, never on a day already played; it survives a restart and leaves nothing behind when turned off. | UT (`ReminderPlanner`), RT (`DailyReminder` with real alarms and notifications, `JamScreenTest`) |
+| Functional correctness (0.21.1) | On the phone's speaker the riff to copy is louder than the keyboards in the range such a speaker can play, a player 15 times softer than the band's bass is still heard, and a kept riff never overwrites another lesson. | UT (`BandRenderer`, `BassListener`, `ImportedExercisesRepository`), RT (`JamScreenTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

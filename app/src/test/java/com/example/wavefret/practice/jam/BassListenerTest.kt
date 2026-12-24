@@ -21,7 +21,7 @@ class BassListenerTest {
         val sound = FloatArray(2 * sampleRate) { random.nextDouble(-0.001, 0.001).toFloat() }
         plucks.forEachIndexed { pluckIndex, (seconds, midi) ->
             val start = (seconds * sampleRate).toInt()
-            val ringSeconds = plucks.getOrNull(pluckIndex + 1)?.let { it.first - seconds } ?: 0.4
+            val ringSeconds = plucks.getOrNull(pluckIndex + 1)?.let { it.first - seconds } ?: 0.5
             PluckedStringSynthesizer().pluck(NoteMapper.frequencyOf(midi), (ringSeconds * sampleRate).toInt(), sampleRate)
                 .forEachIndexed { index, sample -> if (start + index < sound.size) sound[start + index] += sample * 0.1f }
         }
@@ -85,5 +85,21 @@ class BassListenerTest {
 
         assertEquals(41.2, pitch!!, 0.5)
         assertNull(listenerAt(0.9, room()).pitchHz())
+    }
+
+    @Test
+    fun theBandsOwnBassDoesNotDrownOutASoftPlayer() {
+        val listener = BassListener(sampleRate)
+        fun hearNotes(level: Float, fromSeconds: Int, isPlayersTurn: Boolean) {
+            val sound = room(0.0 to lowE, 0.5 to lowA, 1.0 to lowE, 1.7 to lowA).map { it * level }.toFloatArray()
+            sound.toList().chunked(BassListener.SAMPLES_PER_READING).filter { it.size == BassListener.SAMPLES_PER_READING }.forEachIndexed { index, samples ->
+                listener.hear(samples.toFloatArray(), fromSeconds + (index + 1.0) * BassListener.SAMPLES_PER_READING / sampleRate, isPlayersTurn)
+            }
+        }
+        repeat(4) { hearNotes(level = 6f, fromSeconds = it * 2, isPlayersTurn = false) }
+
+        hearNotes(level = 0.4f, fromSeconds = 8, isPlayersTurn = true)
+
+        assertTrue(listener.isSounding(lowA))
     }
 }

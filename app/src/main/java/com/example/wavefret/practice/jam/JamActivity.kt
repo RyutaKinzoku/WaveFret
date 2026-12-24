@@ -6,6 +6,7 @@ import android.animation.ObjectAnimator
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
@@ -181,7 +182,7 @@ class JamActivity : WaveFretActivity() {
         microphoneJob = lifecycleScope.launch(Dispatchers.Default) {
             val captureClock = CaptureClock(SAMPLE_RATE_HZ)
             val tuneUpListener = BassListener(SAMPLE_RATE_HZ)
-            AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING).audioBufferStream().collect { samples ->
+            AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING, phoneMicrophone()).audioBufferStream().collect { samples ->
                 val recordedAtNanos = captureClock.onSamples(samples.size, System.nanoTime())
                 val playing = session
                 if (playing != null) {
@@ -194,6 +195,15 @@ class JamActivity : WaveFretActivity() {
             }
         }
     }
+
+    /**
+     * With a headset plugged in, the system would listen through the headset
+     * instead, next to the player's mouth and far from the bass.
+     *
+     * @return The phone's own microphone, or null if it isn't listed. Type: AudioDeviceInfo?
+     */
+    private fun phoneMicrophone(): AudioDeviceInfo? = getSystemService(AudioManager::class.java)
+        .getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
 
     /**
      * @param tuneUp What the pluck showed. Type: TuneUp
@@ -393,9 +403,14 @@ class JamActivity : WaveFretActivity() {
         worthKeeping.forEach { turn ->
             val chip = layoutInflater.inflate(R.layout.item_string_chip, riffsGroup, false) as Chip
             chip.text = turn.riff.name
+            var keptTitle: String? = null
             chip.setOnCheckedChangeListener { _, isKept ->
-                val lesson = turn.riff.toLesson(turn.pulse.tempoBpm)
-                if (isKept) appContainer.importedExercisesRepository.save(lesson) else appContainer.importedExercisesRepository.delete(lesson.title)
+                keptTitle = if (isKept) {
+                    appContainer.importedExercisesRepository.saveBeside(turn.riff.toLesson(turn.pulse.tempoBpm)).title
+                } else {
+                    keptTitle?.let(appContainer.importedExercisesRepository::delete)
+                    null
+                }
             }
             riffsGroup.addView(chip)
         }
