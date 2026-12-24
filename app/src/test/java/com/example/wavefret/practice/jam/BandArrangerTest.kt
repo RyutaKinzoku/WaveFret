@@ -68,4 +68,12 @@ class BandArrangerTest {
         assertFalse(parts().any { it is BandPart.Drum && it.sound == DrumSound.CRASH })
         assertTrue(drumsAt(28..31, parts(endsWithFill = true)).size > drumsAt(28..31, parts()).size)
     }
+
+    @Test
+    fun aSetEndsOnOneLastChordTogether() {
+        val ending = BandArranger.ending(riff)
+
+        assertTrue(ending.all { it.slot == 0 })
+        assertTrue(ending.any { it is BandPart.Keys } && ending.any { it is BandPart.Bass } && ending.any { it is BandPart.Drum && it.sound == DrumSound.CRASH })
+    }
 }

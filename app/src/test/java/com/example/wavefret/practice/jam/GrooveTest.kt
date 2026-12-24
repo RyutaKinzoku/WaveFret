@@ -30,4 +30,11 @@ class GrooveTest {
         assertTrue("$groove starts at ${tempos.first()}", tempos.first() in 60..92)
         assertTrue(tempos.last() <= 124)
     }
+
+    @Test
+    fun aMomentIsPlacedOnTheGridEvenInASwungGroove() {
+        val pulse = Pulse(tempoBpm = 60, swing = 0.65)
+
+        assertEquals(listOf(0.0, 1.0, 1.5, 2.0), listOf(0.0, 0.65, 0.825, 1.0).map(pulse::stepAt).map { Math.round(it * 1_000) / 1_000.0 })
+    }
 }

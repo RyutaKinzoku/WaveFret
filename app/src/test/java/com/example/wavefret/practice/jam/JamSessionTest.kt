@@ -1,0 +1,85 @@
+package com.example.wavefret.practice.jam
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+/** Whole jams, from the band's sound to the player's level, with simulated bassists. */
+class JamSessionTest {
+
+    private val sampleRate = 44_100
+
+    private fun session(profile: JamProfile = JamProfile(), isOnSpeaker: Boolean = true) =
+        JamSession(profile, isOnSpeaker, sampleRate, Random(4))
+
+    @Test
+    fun someoneWhoPlaysWellIsHeardAndMovesUpWhateverThePhonesDelay() {
+        val session = session()
+        val phone = SimulatedPhone(session, sampleRate, delaySeconds = 0.16, bandLoudness = 0.2) { note, _ -> note.midiNumber }
+
+        val seconds = phone.playToTheEnd()
+
+        val recap = session.recap()
+        assertTrue("heard ${recap.hitPercent}% of the notes", recap.hitPercent >= 93)
+        assertTrue("reached ${recap.levelAfter}", recap.levelAfter >= 3.0)
+        assertTrue("nailed ${recap.nailed.size}", recap.nailed.size >= 7)
+        assertEquals(0.16, session.profile().delaySeconds.getValue("speaker"), 0.03)
+        assertEquals(TurnLabel.ENCORE, phone.turns.last().label)
+        assertTrue("lasted $seconds s", seconds in 90.0..300.0)
+    }
+
+    @Test
+    fun playingAnythingAtAllIsNotEnoughToMoveUp() {
+        val session = session()
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.05, bandLoudness = 0.2) { note, _ -> note.midiNumber + 1 }.playToTheEnd()
+
+        val recap = session.recap()
+        assertTrue("credited ${recap.hitPercent}%", recap.hitPercent <= 8)
+        assertEquals(1.0, recap.levelAfter, 0.0)
+    }
+
+    @Test
+    fun theBandDoesNotPlayForSomeoneWhoLeft() {
+        val session = session()
+        val phone = SimulatedPhone(session, sampleRate, delaySeconds = 0.1, bandLoudness = 0.2) { _, _ -> null }
+
+        val seconds = phone.playToTheEnd()
+
+        assertTrue("went on for $seconds s", seconds < 60)
+        assertTrue(session.recap().isAbandoned)
+        assertEquals(0, session.profile().setsPlayed)
+    }
+
+    @Test
+    fun theScreenKnowsWhatIsHappeningAtEveryMoment() {
+        val session = session()
+        val first = session.nextAudio()!!
+        val beat = first.turn!!.pulse.beatSeconds
+
+        val frame = session.frameAt(beat * 1.5)!!
+
+        assertFalse(frame.turn.isPlayersTurn)
+        assertEquals(3.0, frame.step, 0.35)
+        assertEquals(first.turn!!.riff.notes.size, frame.notes.size)
+        assertTrue(frame.notes.all { it == null })
+        assertNull(session.frameAt(-1.0))
+    }
+
+    @Test
+    fun aFinishedSetIsRemembered() {
+        val session = session(JamProfile(level = 2.0, bestRun = 500, setsPlayed = 3))
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.0, bandLoudness = 0.1) { note, _ -> note.midiNumber }.playToTheEnd()
+
+        val profile = session.profile()
+        assertEquals(4, profile.setsPlayed)
+        assertEquals(500, profile.bestRun)
+        assertTrue(profile.level > 2.0)
+        assertNotNull(session.recap().nailed.firstOrNull())
+    }
+}
