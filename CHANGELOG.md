@@ -354,6 +354,17 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.24.0] - 2026-12-24 - A bass that sounds like a bass
+
+### Changed
+- The synthesized bass is rebuilt from the string's overtones, each fading
+  at its own speed: bright at the pluck, then round and warm, dying away
+  over seconds. The old one stayed equally bright and barely faded, like an
+  organ. It is used for hearing lessons, ear training and the jam.
+- A stopped note is damped like a hand on the string instead of cut off.
+- Repeated notes differ slightly from each other, as real strokes do.
+- Lesson notes are prepared ahead, so long notes don't leave gaps.
+
 ## [0.23.0] - 2026-12-24 - Play something
 
 ### Added
