@@ -2,12 +2,18 @@ package com.example.wavefret.practice.reminder
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
+import android.os.Looper
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
+import com.example.wavefret.common.appearance.AppLanguage
+import com.example.wavefret.common.appearance.applyLanguage
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
+import com.example.wavefret.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -74,5 +80,20 @@ class DailyReminderTest {
         DailyReminder.schedule(app)
 
         assertNull(alarms.peekNextScheduledAlarm())
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun itSpeaksTheLanguageChosenInTheApp() {
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            applyLanguage(AppLanguage.SPANISH)
+            shadowOf(Looper.getMainLooper()).idle()
+
+            alarmGoesOff()
+        }
+
+        val title = notifications.allNotifications.single().extras.getString(Notification.EXTRA_TITLE)
+        assertEquals("¿Un riff antes del scroll?", title)
+        applyLanguage(AppLanguage.SYSTEM)
     }
 }

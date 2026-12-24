@@ -110,4 +110,15 @@ class SongLibraryQueryTest {
         assertEquals(listOf("Autumn Leaves"), SongLibraryQuery(searchText = "jazz").songsToLearnShown(songsToLearn, library).map { it.title })
         assertEquals(listOf("Stand By Me"), SongLibraryQuery(searchText = "stand by").songsToLearnShown(songsToLearn, library).map { it.title })
     }
+
+    @Test
+    fun songsAreFoundAndSortedByTheTitleThePlayerSees() {
+        val inSpanish = { title: String -> if (title == "Open strings") "Cuerdas al aire" else title }
+
+        val found = SongLibraryQuery(searchText = "cuerdas").apply(library, inSpanish).map { it.exercise.title }
+        val sorted = SongLibraryQuery(sortOrder = SongSortOrder.TITLE).apply(library, inSpanish).map { it.exercise.title }
+
+        assertEquals(listOf("Open strings"), found)
+        assertEquals(listOf("Another One Bites the Dust", "Billie Jean", "Open strings", "Octave jumps"), sorted)
+    }
 }

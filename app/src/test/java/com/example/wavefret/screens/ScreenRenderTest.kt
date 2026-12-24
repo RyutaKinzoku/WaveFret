@@ -1,8 +1,6 @@
 package com.example.wavefret.screens
 
 import android.app.Activity
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -421,17 +419,5 @@ class ScreenRenderTest {
         is TextView -> listOf(view.text.toString())
         is ViewGroup -> (0 until view.childCount).flatMap { index -> textsIn(view.getChildAt(index)) }
         else -> emptyList()
-    }
-
-    /**
-     * @param rootView View to render. Type: View
-     * @param screenshotName File name, without extension. Type: String
-     * @return Unit
-     */
-    private fun saveScreenshot(rootView: View, screenshotName: String) {
-        val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
-        rootView.draw(Canvas(bitmap))
-        val screenshotFolder = File("build/screenshots").apply { mkdirs() }
-        File(screenshotFolder, "$screenshotName.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
