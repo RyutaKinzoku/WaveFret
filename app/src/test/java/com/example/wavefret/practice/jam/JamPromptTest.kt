@@ -1,0 +1,45 @@
+package com.example.wavefret.practice.jam
+
+import com.example.wavefret.practice.TabNote
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class JamPromptTest {
+
+    private val riff = riffOf(RiffNote(0, 2, TabNote(0, 0)))
+
+    private fun promptAt(step: Double, isPlayersTurn: Boolean) = JamPrompt.of(
+        JamFrame(
+            Turn(TurnLabel.NEW_RIFF, riff, Groove.ROCK, Pulse(90, 0.5), BandCue(1, playsRiff = !isPlayersTurn), card = 1), step, listOf(null), run = 0
+        )
+    )
+
+    @Test
+    fun listeningEndsInACountThatBringsYouIn() {
+        assertEquals(JamPrompt.Listen, promptAt(4.0, isPlayersTurn = false))
+        assertEquals(listOf(3, 2, 1).map(JamPrompt::CountIn), listOf(10.2, 12.0, 15.9).map { promptAt(it, isPlayersTurn = false) })
+    }
+
+    @Test
+    fun yourTurnIsYourTurnFromStartToEnd() {
+        assertEquals(listOf(JamPrompt.Play, JamPrompt.Play), listOf(0.0, 15.9).map { promptAt(it, isPlayersTurn = true) })
+    }
+
+    @Test
+    fun theRecapFindsSomethingTrueAndKindToSay() {
+        fun recap(hitPercent: Int, isAbandoned: Boolean = false) =
+            JamRecap(hitPercent, 5, false, 3, 10, emptyList(), 1.0, 1.0, isAbandoned)
+
+        assertEquals(listOf(SetMood.TIGHT, SetMood.GROOVING, SetMood.WARMING_UP), listOf(95, 75, 30).map { recap(it).mood })
+        assertEquals(SetMood.LOST_YOU, recap(95, isAbandoned = true).mood)
+    }
+
+    @Test
+    fun aSkillIsAnnouncedWhenTheSetUnlockedIt() {
+        fun recap(before: Double, after: Double) = JamRecap(90, 5, false, 3, 10, emptyList(), before, after, false)
+
+        assertEquals(JamSkill.THIRD_FRET, recap(2.6, 3.1).newSkill)
+        assertEquals(null, recap(3.1, 3.9).newSkill)
+        assertEquals(null, recap(3.1, 2.9).newSkill)
+    }
+}

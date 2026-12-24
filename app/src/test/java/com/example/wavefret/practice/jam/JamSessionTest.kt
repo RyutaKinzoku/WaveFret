@@ -1,5 +1,6 @@
 package com.example.wavefret.practice.jam
 
+import com.example.wavefret.common.audio.OutputRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -13,8 +14,8 @@ class JamSessionTest {
 
     private val sampleRate = 44_100
 
-    private fun session(profile: JamProfile = JamProfile(), isOnSpeaker: Boolean = true) =
-        JamSession(profile, isOnSpeaker, sampleRate, Random(4))
+    private fun session(profile: JamProfile = JamProfile()) =
+        JamSession(profile, OutputRoute.SPEAKER, sampleRate, Random(4))
 
     @Test
     fun someoneWhoPlaysWellIsHeardAndMovesUpWhateverThePhonesDelay() {
