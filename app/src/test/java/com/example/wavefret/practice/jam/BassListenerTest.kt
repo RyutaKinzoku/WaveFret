@@ -1,0 +1,88 @@
+package com.example.wavefret.practice.jam
+
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.NoteMapper
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class BassListenerTest {
+
+    private val sampleRate = 44_100
+    private val lowE = 28
+    private val lowA = 33
+
+    /** Two seconds of a quiet room with notes plucked at the given times. */
+    private fun room(vararg plucks: Pair<Double, Int>): FloatArray {
+        val random = Random(1)
+        val sound = FloatArray(2 * sampleRate) { random.nextDouble(-0.001, 0.001).toFloat() }
+        plucks.forEach { (seconds, midi) ->
+            val start = (seconds * sampleRate).toInt()
+            PluckedStringSynthesizer().pluck(NoteMapper.frequencyOf(midi), sampleRate / 3, sampleRate)
+                .forEachIndexed { index, sample -> if (start + index < sound.size) sound[start + index] += sample * 0.1f }
+        }
+        return sound
+    }
+
+    /** Feeds the sound up to a moment, in microphone-sized pieces. */
+    private fun listenerAt(seconds: Double, sound: FloatArray) = BassListener(sampleRate).apply {
+        var end = BassListener.SAMPLES_PER_READING
+        while (end <= seconds * sampleRate) {
+            hear(sound.copyOfRange(end - BassListener.SAMPLES_PER_READING, end), end.toDouble() / sampleRate)
+            end += BassListener.SAMPLES_PER_READING
+        }
+    }
+
+    @Test
+    fun theNoteBeingPlayedIsHeardAndItsNeighboursAreNot() {
+        val listener = listenerAt(1.2, room(1.0 to lowA))
+
+        assertTrue(listener.isSounding(lowA))
+        listOf(-2, -1, 1, 2, 5).forEach { assertFalse("$it semitones away", listener.isSounding(lowA + it)) }
+    }
+
+    @Test
+    fun theLowestStringIsHeardToo() {
+        assertTrue(listenerAt(1.2, room(1.0 to lowE)).isSounding(lowE))
+    }
+
+    @Test
+    fun aQuietRoomIsNotANote() {
+        val listener = listenerAt(1.2, room())
+
+        (28..50).forEach { assertFalse("$it", listener.isSounding(it)) }
+    }
+
+    @Test
+    fun aPluckIsPlacedInTimeWithinAFewHundredthsOfASecond() {
+        listOf(lowE, lowA, 43).forEach { midi ->
+            val pluck = listenerAt(1.25, room(1.0 to midi)).pluckBetween(0.85, 1.15)
+
+            assertEquals("$midi", 1.0, pluck!!.seconds, 0.025)
+            assertTrue(pluck.rise > 3)
+        }
+    }
+
+    @Test
+    fun pluckingARingingStringAgainIsANewPluck() {
+        val pluck = listenerAt(1.45, room(1.0 to lowA, 1.3 to lowA)).pluckBetween(1.15, 1.4)
+
+        assertEquals(1.3, pluck!!.seconds, 0.03)
+    }
+
+    @Test
+    fun timesNoLongerRememberedHoldNoPluck() {
+        assertNull(listenerAt(0.5, room()).pluckBetween(-3.0, -2.5))
+    }
+
+    @Test
+    fun anyNoteCanBeNamedByItsPitch() {
+        val pitch = listenerAt(1.2, room(1.0 to lowE)).pitchHz()
+
+        assertEquals(41.2, pitch!!, 0.5)
+        assertNull(listenerAt(0.9, room()).pitchHz())
+    }
+}
