@@ -19,18 +19,20 @@ import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.SetlistActivity
+import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.text.NumberFormat
 import java.util.TimeZone
 
 /**
  * Home: one tap from music. The jam is the primary action in the thumb
  * zone; above it are progress at a glance (streak, runs this week,
- * mastery), the next lesson, the player's songs and the tools.
+ * riffs ready to play), the next lesson, the player's songs and the tools.
  *
  * Android framework glue — the numbers come from the tested
  * [PracticeStatsCalculator] and [com.example.wavefret.practice.progression.ExerciseProgression]
@@ -39,14 +41,12 @@ import java.util.TimeZone
 class MainActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
-    private val practiceStatsCalculator by lazy { PracticeStatsCalculator(appContainer.exerciseProgression) }
+    private val practiceStatsCalculator = PracticeStatsCalculator()
     private val difficultyScorer = DifficultyScorer()
 
     private lateinit var greetingTextView: TextView
     private lateinit var streakValueTextView: TextView
     private lateinit var weekValueTextView: TextView
-    private lateinit var masteredValueTextView: TextView
-    private lateinit var masteryProgressIndicator: LinearProgressIndicator
     private lateinit var continueLabelTextView: TextView
     private lateinit var continueTitleTextView: TextView
     private lateinit var continueDetailTextView: TextView
@@ -68,8 +68,6 @@ class MainActivity : WaveFretActivity() {
         greetingTextView = findViewById(R.id.homeGreetingTextView)
         streakValueTextView = findViewById(R.id.homeStreakValueTextView)
         weekValueTextView = findViewById(R.id.homeWeekValueTextView)
-        masteredValueTextView = findViewById(R.id.homeMasteredValueTextView)
-        masteryProgressIndicator = findViewById(R.id.homeMasteryProgressIndicator)
         continueLabelTextView = findViewById(R.id.homeContinueLabelTextView)
         continueTitleTextView = findViewById(R.id.homeContinueTitleTextView)
         continueDetailTextView = findViewById(R.id.homeContinueDetailTextView)
@@ -96,6 +94,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<MaterialCardView>(R.id.homeHabitCard).setOnClickListener {
             startActivity(Intent(this, HabitActivity::class.java))
         }
+        findViewById<Button>(R.id.homeSetlistButton).setOnClickListener {
+            startActivity(Intent(this, SetlistActivity::class.java))
+        }
         findViewById<Button>(R.id.homeJamButton).setOnClickListener {
             startActivity(Intent(this, JamActivity::class.java))
         }
@@ -115,9 +116,10 @@ class MainActivity : WaveFretActivity() {
         val results = appContainer.practiceResultsRepository.listResults()
         val nowMillis = appContainer.clock.currentTimeMillis()
         val practiceStats = practiceStatsCalculator.calculate(
-            results, exercises, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
+            results, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
+        renderSetlist(appContainer.setlistRepository.load())
         val jamSkill = JamSkill.forLevel(appContainer.jamProfileRepository.load().level.toInt())
         findViewById<TextView>(R.id.homeJamTitleTextView).text = getString(R.string.home_jam_title, jamSkill.level, getString(JamTexts.nameOf(jamSkill)))
 
@@ -146,6 +148,24 @@ class MainActivity : WaveFretActivity() {
     }
 
     /**
+     * Says what the player can already play for someone, and what is next.
+     *
+     * @param setlist The player's riffs. Type: Setlist
+     * @return Unit
+     */
+    private fun renderSetlist(setlist: Setlist) {
+        val readyCount = setlist.ready.size
+        val next = setlist.next
+        findViewById<TextView>(R.id.homeRiffsValueTextView).text = NumberFormat.getIntegerInstance().format(readyCount)
+        findViewById<TextView>(R.id.homeSetlistTitleTextView).text =
+            if (readyCount == 0) getString(R.string.home_setlist_none_yet)
+            else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
+        findViewById<TextView>(R.id.homeSetlistDetailTextView).text =
+            if (next == null) getString(R.string.home_setlist_choose)
+            else getString(R.string.home_setlist_next, next.title, next.attempt().step.ordinal + 1, ShowStep.entries.size)
+    }
+
+    /**
      * @param practiceStats Numbers to show. Type: PracticeStats
      * @return Unit
      */
@@ -158,14 +178,6 @@ class MainActivity : WaveFretActivity() {
         val integerFormat = NumberFormat.getIntegerInstance()
         streakValueTextView.text = integerFormat.format(practiceStats.currentStreakDays)
         weekValueTextView.text = integerFormat.format(practiceStats.runsInLastSevenDays)
-        masteredValueTextView.text = getString(
-            R.string.home_stat_mastered_value, practiceStats.masteredExerciseCount, practiceStats.exerciseCount
-        )
-        masteryProgressIndicator.max = practiceStats.exerciseCount.coerceAtLeast(1)
-        masteryProgressIndicator.setProgressCompat(practiceStats.masteredExerciseCount, true)
-        masteryProgressIndicator.contentDescription = getString(
-            R.string.home_mastery_progress_description, practiceStats.masteredExerciseCount, practiceStats.exerciseCount
-        )
     }
 
     private companion object {

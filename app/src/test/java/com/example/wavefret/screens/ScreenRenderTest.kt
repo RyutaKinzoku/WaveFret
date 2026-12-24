@@ -7,8 +7,10 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +28,12 @@ import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.SetlistActivity
+import com.example.wavefret.practice.showpiece.Showpiece
+import com.example.wavefret.practice.showpiece.ShowpieceOutcome
+import com.example.wavefret.practice.showpiece.ShowpieceResult
+import com.example.wavefret.practice.showpiece.ShowpieceSummary
 import com.example.wavefret.practice.songsearch.SongFinderActivity
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
@@ -174,6 +182,85 @@ class ScreenRenderTest {
             scenario.onActivity { activity ->
                 saveScreenshot(activity.window.decorView, "lesson_editor_rests_dark")
                 assertTrue(activity.findViewById<View>(R.id.lessonEditorSaveButton).isShown)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun playSomethingShowsWhatThePlayerCanPlayAndWhatIsNext() {
+        ActivityScenario.launch(SetlistActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertTrue("Shave and a Haircut" in textsIn(activity.window.decorView as ViewGroup))
+                saveScreenshot(activity.window.decorView, "setlist_new_dark")
+                AppContainer(activity).setlistRepository.save(
+                    Setlist().add("Jingle Bells").add("Beat It").update(Showpiece("Jingle Bells", stepsDone = 1)).update(Showpiece("Shave and a Haircut", stepsDone = 4))
+                )
+            }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                val shownTexts = textsIn(activity.window.decorView as ViewGroup)
+                assertTrue(activity.getString(R.string.show_starts_on, "A", 3) in shownTexts)
+                assertTrue(activity.getString(R.string.setlist_find_tab) in shownTexts)
+                saveScreenshot(activity.window.decorView, "setlist_dark")
+            }
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("1", activity.findViewById<TextView>(R.id.homeRiffsValueTextView).text)
+                saveScreenshot(activity.window.decorView, "home_setlist_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun finishingARiffShowsTheProofAndOneWayOn() {
+        ActivityScenario.launch(SetlistActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val summary = activity.layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, FrameLayout(activity), false)
+                var pressed = ""
+                val stepDone = ShowpieceResult(Showpiece("Ode to Joy", stepsDone = 2, firstPercent = 60, bestPercent = 80), ShowpieceOutcome.STEP_DONE)
+                ShowpieceSummary.bind(summary, stepDone, onNextStep = { pressed = "next" }, onRunAgain = {}, onDone = {})
+                summary.findViewById<View>(R.id.practiceSummaryNextButton).performClick()
+                assertEquals("next", pressed)
+                assertFalse(summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+                assertTrue(activity.getString(R.string.show_proof, 60, 80) in summary.findViewById<TextView>(R.id.practiceSummaryMessageTextView).text)
+
+                val ready = ShowpieceResult(Showpiece("Ode to Joy", stepsDone = 4, firstPercent = 60, bestPercent = 90), ShowpieceOutcome.READY)
+                ShowpieceSummary.bind(summary, ready, onNextStep = {}, onRunAgain = {}, onDone = { pressed = "done" })
+                summary.findViewById<View>(R.id.practiceSummaryNextButton).performClick()
+                assertEquals("done", pressed)
+                assertTrue(summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+                assertEquals(
+                    activity.getString(R.string.show_headline_ready, "Ode to Joy"),
+                    summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text
+                )
+                activity.setContentView(summary)
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "show_ready_summary_dark")
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theLastStepHidesTheTab() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        AppContainer(context).setlistRepository.save(Setlist().update(Showpiece("Ode to Joy", stepsDone = 3)))
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentToShow(context, "Ode to Joy")).use { scenario ->
+            scenario.onActivity { activity ->
+                assertFalse(activity.findViewById<View>(R.id.practiceTabStaffView).isShown)
+                assertFalse(activity.findViewById<View>(R.id.practiceModeToggleGroup).isShown)
+                assertEquals(
+                    activity.getString(R.string.show_starts_on, "A", 2),
+                    activity.findViewById<android.widget.TextView>(R.id.practiceCurrentNoteTextView).text
+                )
+                assertEquals(
+                    activity.getString(R.string.show_feedback_from_memory),
+                    activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text
+                )
+                saveScreenshot(activity.window.decorView, "show_from_memory_dark")
             }
         }
     }

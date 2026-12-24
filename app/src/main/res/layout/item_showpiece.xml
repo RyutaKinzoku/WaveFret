@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A riff on the setlist with its steps and the one thing to do next. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/screen_gutter"
+    android:layout_marginTop="@dimen/space_s">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_m">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/showpieceTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Beethoven's Fifth" />
+
+                <TextView
+                    android:id="@+id/showpieceDetail"
+                    style="@style/Widget.WaveFret.SecondaryText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    tools:text="Step 2 of 4: slowly, in time" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/showpieceOptionsButton"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                app:icon="@drawable/ic_more"
+                tools:ignore="ContentDescription" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/showpieceSteps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:importantForAccessibility="no"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="8dp"
+            tools:max="4"
+            tools:progress="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/showpiecePrimaryButton"
+            style="@style/Widget.WaveFret.PrimaryAction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            tools:text="Continue" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/showpieceSecondaryButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:minHeight="@dimen/touch_target"
+            android:visibility="gone"
+            tools:text="Play it" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

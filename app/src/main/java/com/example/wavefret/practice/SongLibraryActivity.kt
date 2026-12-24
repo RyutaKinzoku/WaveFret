@@ -200,6 +200,11 @@ class SongLibraryActivity : WaveFretActivity() {
             }
             incomingIntent.action == Intent.ACTION_VIEW -> incomingIntent.data?.let(::importSongFile)
             incomingIntent.getBooleanExtra(EXTRA_SHOW_ADD_SONG, false) -> showAddSongSheet()
+            incomingIntent.hasExtra(EXTRA_FIND_TITLE) -> {
+                val title = incomingIntent.getStringExtra(EXTRA_FIND_TITLE).orEmpty()
+                val searchTitle = incomingIntent.getStringExtra(EXTRA_FIND_SEARCH_TITLE) ?: title
+                askHowToFind(title, getString(R.string.setlist_find_tab_message), searchTitle)
+            }
         }
     }
 
@@ -448,16 +453,25 @@ class SongLibraryActivity : WaveFretActivity() {
      * @param song Song from the path. Type: SongToLearn
      * @return Unit
      */
-    private fun askHowToFindSong(song: SongToLearn) {
+    private fun askHowToFindSong(song: SongToLearn) =
+        askHowToFind(song.title, getString(R.string.songs_to_learn_song_details, song.artist, song.focus), song.searchTitle)
+
+    /**
+     * @param title Title its lesson will have. Type: String
+     * @param message What to say about it. Type: String
+     * @param searchTitle Words to search for. Type: String
+     * @return Unit
+     */
+    private fun askHowToFind(title: String, message: String, searchTitle: String) {
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_library_music)
-            .setTitle(song.title)
-            .setMessage(getString(R.string.songs_to_learn_song_details, song.artist, song.focus))
+            .setTitle(title)
+            .setMessage(message)
             .setPositiveButton(R.string.find_song_tab) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.title, SongFinderActivity.SearchKind.TAB, song.searchTitle))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, SongFinderActivity.SearchKind.TAB, searchTitle))
             }
             .setNeutralButton(R.string.find_song_youtube) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, song.title, SongFinderActivity.SearchKind.VIDEO, song.searchTitle))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, SongFinderActivity.SearchKind.VIDEO, searchTitle))
             }
             .show()
     }
@@ -806,6 +820,8 @@ class SongLibraryActivity : WaveFretActivity() {
 
     companion object {
         private const val EXTRA_SHOW_ADD_SONG = "com.example.wavefret.practice.SHOW_ADD_SONG"
+        private const val EXTRA_FIND_TITLE = "com.example.wavefret.practice.FIND_TITLE"
+        private const val EXTRA_FIND_SEARCH_TITLE = "com.example.wavefret.practice.FIND_SEARCH_TITLE"
         private const val DETAIL_SEPARATOR = " · "
         private const val LEADING_BYTES_COUNT = 512
         private const val FULL_SONG_CHOICE = 1
@@ -817,6 +833,18 @@ class SongLibraryActivity : WaveFretActivity() {
          */
         fun intentFor(context: Context, showAddSong: Boolean): Intent {
             return Intent(context, SongLibraryActivity::class.java).putExtra(EXTRA_SHOW_ADD_SONG, showAddSong)
+        }
+
+        /**
+         * @param context Context starting the screen. Type: Context
+         * @param title Title the found lesson will have. Type: String
+         * @param searchTitle Words to search for. Type: String
+         * @return An intent that asks how to find a song's bass line. Type: Intent
+         */
+        fun intentToFind(context: Context, title: String, searchTitle: String): Intent {
+            return Intent(context, SongLibraryActivity::class.java)
+                .putExtra(EXTRA_FIND_TITLE, title)
+                .putExtra(EXTRA_FIND_SEARCH_TITLE, searchTitle)
         }
     }
 }

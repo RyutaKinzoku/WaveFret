@@ -46,6 +46,28 @@ data class Exercise(
     fun withTimingsShiftedBy(offsetMillis: Long): Exercise =
         copy(noteOnsetsMillis = noteOnsetsMillis?.map { onsetMillis -> onsetMillis + offsetMillis })
 
+    /**
+     * Cuts out a part to practise on its own, such as the riff of a song.
+     *
+     * @param noteRange First and last note of the part. Type: IntRange
+     * @return The part, with its rhythm and without the recording. Type: Exercise
+     */
+    fun excerpt(noteRange: IntRange): Exercise {
+        val onsetsMillis = noteOnsetsMillis?.slice(noteRange)
+        return copy(
+            notes = notes.slice(noteRange),
+            noteOnsetsMillis = onsetsMillis?.map { it - onsetsMillis.first() },
+            mediaSource = null,
+            rhythm = rhythm?.let { whole ->
+                whole.copy(
+                    noteBeats = whole.noteBeats.slice(noteRange),
+                    restBeatsBefore = listOf(0.0) + whole.restBeatsBefore.slice(noteRange).drop(1),
+                    restBeatsAtEnd = whole.restBeatsBefore.getOrNull(noteRange.last + 1) ?: whole.restBeatsAtEnd
+                )
+            }
+        )
+    }
+
     /** How many notes the exercise has. Type: Int */
     val noteCount: Int get() = notes.size
 }

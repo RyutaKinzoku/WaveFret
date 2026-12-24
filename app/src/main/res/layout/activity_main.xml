@@ -72,105 +72,138 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
                     android:padding="@dimen/space_l">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/homeStreakStat"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:focusable="true"
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:id="@+id/homeStreakStat"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/homeStreakValueTextView"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:focusable="true"
-                            android:orientation="vertical">
+                            android:drawablePadding="@dimen/space_xs"
+                            android:gravity="center_vertical"
+                            android:minHeight="24dp"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                            android:textColor="?attr/colorOnSurface"
+                            app:drawableStartCompat="@drawable/ic_streak"
+                            app:drawableTint="?attr/colorPrimary"
+                            tools:text="3" />
 
-                            <TextView
-                                android:id="@+id/homeStreakValueTextView"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:drawablePadding="@dimen/space_xs"
-                                android:gravity="center_vertical"
-                                android:minHeight="24dp"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Title"
-                                android:textColor="?attr/colorOnSurface"
-                                app:drawableStartCompat="@drawable/ic_streak"
-                                app:drawableTint="?attr/colorPrimary"
-                                tools:text="3" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_stat_streak"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Label"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/homeWeekStat"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:focusable="true"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/homeWeekValueTextView"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minHeight="24dp"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Title"
-                                android:textColor="?attr/colorOnSurface"
-                                tools:text="5" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_stat_week"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Label"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/homeMasteredStat"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:focusable="true"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/homeMasteredValueTextView"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minHeight="24dp"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Title"
-                                android:textColor="?attr/colorOnSurface"
-                                tools:text="1/5" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_stat_mastered"
-                                android:textAppearance="@style/TextAppearance.WaveFret.Label"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-                        </LinearLayout>
+                            android:text="@string/home_stat_streak"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/homeMasteryProgressIndicator"
+                    <LinearLayout
+                        android:id="@+id/homeWeekStat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/homeWeekValueTextView"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="24dp"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="5" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_week"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/homeRiffsStat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/homeRiffsValueTextView"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="24dp"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_riffs"
+                            android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/homeSetlistCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/setlist_title"
+                        android:textAllCaps="true"
+                        android:textAppearance="@style/TextAppearance.WaveFret.Label"
+                        android:textColor="?attr/colorPrimary" />
+
+                    <TextView
+                        android:id="@+id/homeSetlistTitleTextView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_l"
-                        app:indicatorColor="?attr/colorPrimary"
-                        app:trackColor="?attr/colorSurfaceContainerHighest"
-                        app:trackCornerRadius="4dp"
-                        app:trackStopIndicatorSize="0dp"
-                        app:trackThickness="8dp" />
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="You can play 2 riffs from memory" />
+
+                    <TextView
+                        android:id="@+id/homeSetlistDetailTextView"
+                        style="@style/Widget.WaveFret.SecondaryText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        tools:text="Next: Jingle Bells, step 2 of 4" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/homeSetlistButton"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/home_setlist_button"
+                        app:icon="@drawable/ic_music_note"
+                        app:iconGravity="textStart" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
