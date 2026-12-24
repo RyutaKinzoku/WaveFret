@@ -90,6 +90,7 @@ class LessonEditorActivity : WaveFretActivity() {
         titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
         tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         headerView.findViewById<View>(R.id.lessonEditorHearButton).setOnClickListener { onHearClicked() }
+        headerView.findViewById<View>(R.id.lessonEditorTapRhythmButton).setOnClickListener { showTapRhythm() }
         titleEditText.setText(lessonEditor.lesson.title)
         // Plain ASCII digits, so the value parses back with toIntOrNull() in every locale.
         tempoEditText.setText(String.format(Locale.ROOT, "%d", lessonEditor.lesson.tempoBpm))
@@ -139,6 +140,27 @@ class LessonEditorActivity : WaveFretActivity() {
             }
         }
     }
+
+    /**
+     * Lets the player tap the rhythm from the selected note on, then plays
+     * the result back so they hear at once whether it is right.
+     *
+     * @return Unit
+     */
+    private fun showTapRhythm() {
+        stopHearing()
+        val fromNoteIndex = selectedNoteIndex
+        TapRhythmSheet(this, lifecycleScope).show(lessonEditor.lesson, fromNoteIndex, onNote = ::selectNote) { tapped ->
+            if (fromNoteIndex == 0) tempoEditText.setText(String.format(Locale.ROOT, "%d", tapped.tempoBpm))
+            applyEdit(lessonEditor.applyTappedRhythm(fromNoteIndex, tapped.rhythm).changeTempo(tempoToPlay()))
+            selectNote(fromNoteIndex)
+            onHearClicked()
+        }
+    }
+
+    /** @return The tempo written on the screen, or the lesson's if it is not usable. Type: Int */
+    private fun tempoToPlay(): Int =
+        tempoEditText.text?.toString()?.toIntOrNull()?.takeIf { it in TEMPO_RANGE_BPM } ?: lessonEditor.lesson.tempoBpm
 
     /**
      * @return Unit
@@ -191,6 +213,15 @@ class LessonEditorActivity : WaveFretActivity() {
             }
         )
         tabStaffView.render(lesson, previewState)
+        val rhythm = lesson.rhythm
+        headerView.findViewById<TextView>(R.id.lessonEditorRhythmTextView).setText(
+            when {
+                rhythm == null && lesson.noteOnsetsMillis != null -> R.string.lesson_editor_rhythm_recorded
+                rhythm == null -> R.string.lesson_editor_rhythm_unknown
+                rhythm.isGuess -> R.string.lesson_editor_rhythm_guessed
+                else -> R.string.lesson_editor_rhythm_written
+            }
+        )
         headerView.findViewById<TextView>(R.id.lessonEditorNotesHeading).text =
             getString(R.string.lesson_editor_notes_heading, lesson.noteCount)
     }

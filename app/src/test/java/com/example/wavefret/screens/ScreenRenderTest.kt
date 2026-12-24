@@ -180,6 +180,32 @@ class ScreenRenderTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theRhythmOfATabCanBeTapped() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val draft = Exercise("My riff", BassTunings.STANDARD, 100, List(3) { TabNote(0, it) })
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(context, draft, originalTitle = null)).use { scenario ->
+            scenario.onActivity { activity ->
+                val rhythmText = activity.findViewById<android.widget.TextView>(R.id.lessonEditorRhythmTextView)
+                assertEquals(activity.getString(R.string.lesson_editor_rhythm_unknown), rhythmText.text)
+                saveScreenshot(activity.window.decorView, "lesson_editor_no_rhythm_dark")
+                activity.findViewById<View>(R.id.lessonEditorTapRhythmButton).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val sheet = ShadowDialog.getLatestDialog()
+                repeat(3) {
+                    sheet.findViewById<View>(R.id.tapRhythmPad).performClick()
+                    shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
+                    if (it == 0) saveScreenshot(sheet.window!!.decorView, "tap_rhythm_dark")
+                }
+                sheet.findViewById<View>(R.id.tapRhythmUseButton).performClick()
+                assertEquals(activity.getString(R.string.lesson_editor_rhythm_written), rhythmText.text)
+                val tempoBpm = activity.findViewById<android.widget.EditText>(R.id.lessonEditorTempoEditText).text.toString().toInt()
+                assertTrue("tempo $tempoBpm", tempoBpm in 95..105)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun lessonEditorShowsADraftWithItsNotes() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val draft = Exercise(
@@ -192,6 +218,10 @@ class ScreenRenderTest {
         ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(context, draft, originalTitle = null)).use { scenario ->
             scenario.onActivity { activity ->
                 saveScreenshot(activity.window.decorView, "lesson_editor_dark")
+                assertEquals(
+                    activity.getString(R.string.lesson_editor_rhythm_recorded),
+                    activity.findViewById<android.widget.TextView>(R.id.lessonEditorRhythmTextView).text
+                )
                 assertTrue(activity.findViewById<View>(R.id.lessonEditorSaveButton).isShown)
             }
         }

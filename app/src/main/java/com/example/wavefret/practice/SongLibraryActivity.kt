@@ -716,6 +716,16 @@ class SongLibraryActivity : WaveFretActivity() {
     private fun saveImportedSong(importedSong: Exercise) {
         appContainer.importedExercisesRepository.save(importedSong)
         reloadLibrary()
+        val hasKnownRhythm = importedSong.rhythm?.isGuess == false || importedSong.noteOnsetsMillis != null
+        if (!hasKnownRhythm) {
+            Snackbar.make(rootView, getString(R.string.import_song_saved_rhythm_unsure, importedSong.title), Snackbar.LENGTH_LONG)
+                .setAnchorView(addSongButton)
+                .setAction(R.string.import_song_check_rhythm) {
+                    startActivity(LessonEditorActivity.intentFor(this, importedSong, originalTitle = importedSong.title))
+                }
+                .show()
+            return
+        }
         Snackbar.make(rootView, getString(R.string.import_song_saved, importedSong.title), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
             .setAction(R.string.practice_start) { startActivity(PracticeActivity.intentFor(this, importedSong.title)) }

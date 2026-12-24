@@ -15,7 +15,8 @@ import com.example.wavefret.common.music.BassTuning
  * Optional `beats:` and `rests:` lines give the written rhythm, in beats
  * (a quarter note is 1): each note's length, then the rest before each
  * note followed by the rest after the last one, as in
- * `beats: 0.5 1` and `rests: 0 1.5 0.25`.
+ * `beats: 0.5 1` and `rests: 0 1.5 0.25`. A `rhythm: guessed` line marks
+ * a rhythm worked out from a tab's spacing.
  *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
@@ -44,6 +45,7 @@ class TabTextParser(private val tuning: BassTuning) {
         var noteBeats: List<Double>? = null
         var restBeats: List<Double>? = null
         var rhythmLineNumber = 0
+        var isRhythmGuess = false
 
         tabText.lines().forEachIndexed { lineIndex, rawLine ->
             val lineNumber = lineIndex + 1
@@ -64,6 +66,7 @@ class TabTextParser(private val tuning: BassTuning) {
                     restBeats = parseBeats(line.substring(RESTS_HEADER.length).trim(), lineNumber)
                     rhythmLineNumber = lineNumber
                 }
+                line.equals(GUESSED_RHYTHM_LINE, ignoreCase = true) -> isRhythmGuess = true
                 line.startsWith(SOURCE_HEADER, ignoreCase = true) ->
                     mediaSource = parseMediaSource(line.substring(SOURCE_HEADER.length).trim(), lineNumber)
                 line.startsWith(TEMPO_HEADER, ignoreCase = true) ->
@@ -76,7 +79,7 @@ class TabTextParser(private val tuning: BassTuning) {
         if (noteOnsetsMillis != null && noteOnsetsMillis.size != notes.size) {
             throw TabParseException(timingLineNumber, "Expected ${notes.size} timings, found ${noteOnsetsMillis.size}")
         }
-        val rhythm = rhythmOf(noteBeats, restBeats, notes.size, rhythmLineNumber)
+        val rhythm = rhythmOf(noteBeats, restBeats, notes.size, rhythmLineNumber)?.copy(isGuess = isRhythmGuess)
         return try {
             Exercise(
                 title = title,
@@ -194,6 +197,9 @@ class TabTextParser(private val tuning: BassTuning) {
         private const val TEMPO_HEADER = "tempo:"
         private const val TIMING_HEADER = "timing:"
         private const val SOURCE_HEADER = "source:"
+
+        /** Line that marks the rhythm as a guess. Type: String */
+        const val GUESSED_RHYTHM_LINE = "rhythm: guessed"
 
         /** Source kind for YouTube videos. Type: String */
         const val YOUTUBE_SOURCE = "youtube"
