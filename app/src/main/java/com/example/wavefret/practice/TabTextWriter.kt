@@ -25,6 +25,7 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
         exercise.rhythm?.let { rhythm ->
             append("beats: ").append(rhythm.noteBeats.joinToString(" ", transform = ::beatsText)).append('\n')
             append("rests: ").append((rhythm.restBeatsBefore + rhythm.restBeatsAtEnd).joinToString(" ", transform = ::beatsText)).append('\n')
+            if (rhythm.isGuess) append(TabTextParser.GUESSED_RHYTHM_LINE).append('\n')
         }
         exercise.noteOnsetsMillis?.let { noteOnsetsMillis ->
             append("timing: ").append(noteOnsetsMillis.joinToString(" ")).append('\n')

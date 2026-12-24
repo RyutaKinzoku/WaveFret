@@ -38,11 +38,13 @@ class SongImporter(
      * @return The exercise if the text is an ASCII tab, otherwise null. Type: Exercise?
      */
     private fun parseAsciiTabOrNull(pastedText: String): Exercise? = try {
+        val parsedTab = asciiTabParser.parse(pastedText)
         Exercise(
             title = DEFAULT_IMPORTED_TITLE,
             tuning = asciiTabParser.tuning,
             tempoBpm = TabTextParser.DEFAULT_TEMPO_BPM,
-            notes = asciiTabParser.parseNotes(pastedText)
+            notes = parsedTab.notes,
+            rhythm = parsedTab.rhythm
         )
     } catch (notAsciiTab: IllegalArgumentException) {
         null

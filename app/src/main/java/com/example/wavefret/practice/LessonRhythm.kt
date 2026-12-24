@@ -9,11 +9,13 @@ package com.example.wavefret.practice
  * @property noteBeats Length of each note, in beats (a quarter note is 1). Type: List<Double>
  * @property restBeatsBefore Rest just before each note, in beats; 0 for none. Type: List<Double>
  * @property restBeatsAtEnd Rest after the last note, in beats. Type: Double
+ * @property isGuess Whether it was worked out from a tab's spacing instead of read or played. Type: Boolean
  */
 data class LessonRhythm(
     val noteBeats: List<Double>,
     val restBeatsBefore: List<Double>,
-    val restBeatsAtEnd: Double = 0.0
+    val restBeatsAtEnd: Double = 0.0,
+    val isGuess: Boolean = false
 ) {
     init {
         require(noteBeats.size == restBeatsBefore.size) { "Every note needs a length and a rest before it" }

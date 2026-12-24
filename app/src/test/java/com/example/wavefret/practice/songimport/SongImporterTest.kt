@@ -13,7 +13,7 @@ class SongImporterTest {
         asciiTabParser = AsciiTabParser(BassTunings.STANDARD),
         tabTextParser = TabTextParser(BassTunings.STANDARD)
     )
-    private val asciiTab = "G|-----|\nD|-----|\nA|--2--|\nE|--0--|"
+    private val asciiTab = "G|------|\nD|------|\nA|----2-|\nE|--0---|"
 
     @Test
     fun importsAnAsciiTabWithTheGivenTitleAndTempo() {

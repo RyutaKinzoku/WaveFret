@@ -101,7 +101,7 @@ class LessonEditor(val lesson: Exercise) {
         var restBeatsAtEnd = rhythm.restBeatsAtEnd
         if (noteIndex + 1 < restBeatsBefore.size) restBeatsBefore[noteIndex + 1] += freedBeats else restBeatsAtEnd += freedBeats
         restBeatsBefore.removeAt(noteIndex)
-        return LessonRhythm(
+        return rhythm.copy(
             noteBeats = rhythm.noteBeats.filterIndexed { index, _ -> index != noteIndex },
             restBeatsBefore = restBeatsBefore,
             restBeatsAtEnd = restBeatsAtEnd
