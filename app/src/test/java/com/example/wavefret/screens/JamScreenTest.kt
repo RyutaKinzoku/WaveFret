@@ -26,6 +26,8 @@ import com.example.wavefret.practice.jam.RiffNote
 import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.jam.Turn
 import com.example.wavefret.practice.jam.TurnLabel
+import com.example.wavefret.practice.reminder.HabitActivity
+import com.google.android.material.materialswitch.MaterialSwitch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -153,5 +155,28 @@ class JamScreenTest {
         }
 
         assertFalse(stage(isPlayersTurn = false) == stage(isPlayersTurn = true))
+    }
+
+    @Test
+    fun theFirstSetOffersToTakeTheFeedsPlace() = onJam { activity ->
+        val recap = JamRecap(91, 38, true, 60, 80, emptyList(), 1.0, 1.4, isAbandoned = false)
+
+        activity.showRecap(recap, setsPlayed = 1)
+        assertTrue(activity.findViewById<View>(R.id.jamRecapHabitButton).isShown)
+
+        activity.showRecap(recap, setsPlayed = 2)
+        assertFalse(activity.findViewById<View>(R.id.jamRecapHabitButton).isShown)
+    }
+
+    @Test
+    fun theHabitScreenPutsTheJamWhereTheFeedIs() {
+        ActivityScenario.launch(HabitActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertTrue(activity.findViewById<View>(R.id.habitPinButton).isShown)
+                assertFalse("no reminder unless asked for", activity.findViewById<MaterialSwitch>(R.id.habitReminderSwitch).isChecked)
+                assertFalse(activity.findViewById<View>(R.id.habitTimeButton).isEnabled)
+                screenshot(activity, "habit_dark")
+            }
+        }
     }
 }
