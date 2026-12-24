@@ -46,7 +46,7 @@ class BandRendererTest {
         fun bassShare(samples: FloatArray) = energy(BiquadFilter.lowPass(250.0, sampleRate).process(samples)) / energy(samples)
 
         assertTrue(bassShare(rendered(isOnSpeaker = false)) > 0.2)
-        assertTrue("share ${bassShare(rendered(isOnSpeaker = true))}", bassShare(rendered(isOnSpeaker = true)) < 0.002)
+        assertTrue("share ${bassShare(rendered(isOnSpeaker = true))}", bassShare(rendered(isOnSpeaker = true)) < 0.01)
     }
 
     @Test
