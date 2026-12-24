@@ -62,4 +62,11 @@ class TabTextWriterTest {
 
         assertEquals("title: Round trip\ntempo: 95\nE3 A0\nbeats: 0.5 1\nrests: 0 1.5 0.25\n", tabText)
     }
+
+    @Test
+    fun aGuessedRhythmIsRememberedAsAGuess() {
+        val guessed = exercise.copy(rhythm = LessonRhythm.oneBeatPerNote(exercise.noteCount).copy(isGuess = true))
+
+        assertEquals(guessed, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(guessed)))
+    }
 }
