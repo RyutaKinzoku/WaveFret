@@ -1,5 +1,7 @@
 package com.example.wavefret.practice.jam
 
+import kotlin.math.roundToInt
+
 /**
  * A piece of the jam's sound, to be played right after the previous one.
  *
@@ -45,6 +47,9 @@ data class JamRecap(
     /** The skill unlocked in this set, or null. Type: JamSkill? */
     val newSkill: JamSkill? get() = if (levelAfter.toInt() > levelBefore.toInt()) JamSkill.forLevel(levelAfter.toInt()) else null
 
+    /** Share of the played notes that were right on the beat, in percent. Type: Int */
+    val pocketPercent: Int get() = if (hits == 0) 0 else (inThePocket * PERCENT / hits).roundToInt()
+
     /** How to greet the player. Type: SetMood */
     val mood: SetMood get() = when {
         isAbandoned -> SetMood.LOST_YOU
@@ -56,5 +61,6 @@ data class JamRecap(
     private companion object {
         const val TIGHT_PERCENT = 88
         const val GROOVING_PERCENT = 60
+        const val PERCENT = 100.0
     }
 }

@@ -35,4 +35,14 @@ class TuneUpCheckTest {
     fun anotherStringIsRecognisedAsSuch() {
         assertEquals(TuneUp.OtherString, after(55.0, 55.0, 55.0))
     }
+
+    @Test
+    fun aStringStillRingingFromTheLastSetDoesNotStartTheNext() {
+        val check = TuneUpCheck(needsQuietFirst = true)
+        val stillRinging = List(20) { check.onPitch(41.2) }
+        repeat(TuneUpCheck.QUIET_READINGS) { check.onPitch(null) }
+
+        assertEquals(setOf<TuneUp>(TuneUp.Waiting), stillRinging.toSet())
+        assertEquals(TuneUp.Ready, List(3) { check.onPitch(41.2) }.last())
+    }
 }

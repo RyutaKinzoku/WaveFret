@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The jam: waiting for the first pluck, playing, and the recap. Only one group shows at a time. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/jamRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    tools:context=".practice.jam.JamActivity">
+
+    <LinearLayout
+        android:id="@+id/jamStartGroup"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_l">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/jam_start_title"
+            android:textAppearance="@style/TextAppearance.WaveFret.Display"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.example.wavefret.practice.jam.OpenStringView
+            android:id="@+id/jamOpenStringView"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginVertical="@dimen/space_xl"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/jamStartBodyTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/jam_start_body"
+            android:textAppearance="@style/TextAppearance.WaveFret.Body"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jamTunerButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/jam_open_tuner"
+            app:icon="@drawable/ic_tuner" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jamStartAnywayButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/jam_start_tap" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/jamPlayGroup"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_gutter"
+        android:paddingBottom="@dimen/space_l"
+        android:visibility="gone">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/jamProgressIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="56dp"
+            android:layout_marginTop="@dimen/space_l"
+            app:trackColor="?attr/colorOutlineVariant"
+            app:trackCornerRadius="4dp"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="8dp" />
+
+        <TextView
+            android:id="@+id/jamLabelTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.WaveFret.Title"
+            android:textColor="?attr/colorPrimary"
+            tools:text="New: The 3rd fret" />
+
+        <TextView
+            android:id="@+id/jamPromptTextView"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="72dp"
+            android:textStyle="bold"
+            tools:ignore="SpUsage"
+            tools:text="Listen" />
+
+        <TextView
+            android:id="@+id/jamTipTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minHeight="24dp"
+            android:textAppearance="@style/TextAppearance.WaveFret.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Ring finger, right behind the fret." />
+
+        <com.example.wavefret.practice.jam.RiffView
+            android:id="@+id/jamRiffView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginVertical="@dimen/space_s"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/jamRunTextView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="14 notes in a row" />
+
+            <com.example.wavefret.practice.jam.BandView
+                android:id="@+id/jamBandView"
+                android:layout_width="120dp"
+                android:layout_height="56dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/jamRecapGroup"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_l"
+            android:paddingTop="72dp"
+            android:paddingBottom="@dimen/space_l">
+
+            <TextView
+                android:id="@+id/jamRecapHeadlineTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.WaveFret.Display"
+                android:textColor="?attr/colorOnSurface"
+                tools:targetApi="28"
+                tools:text="That was tight." />
+
+            <TextView
+                android:id="@+id/jamRecapBodyTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/jam_recap_lost_you_body" />
+
+            <LinearLayout
+                android:id="@+id/jamRecapStatsGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_l"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/jamRecapRunStat"
+                        layout="@layout/item_jam_stat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/jamRecapNailedStat"
+                        layout="@layout/item_jam_stat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/jamRecapPocketStat"
+                        layout="@layout/item_jam_stat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/jamRecapUnlockedTextView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                    android:textColor="?attr/colorSecondary"
+                    tools:text="Unlocked: The 3rd fret" />
+
+                <TextView
+                    android:id="@+id/jamRecapLevelTextView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Level 3 · The 3rd fret" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/jamRecapLevelIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:max="100"
+                    app:trackColor="?attr/colorSurfaceContainerHighest"
+                    app:trackCornerRadius="4dp"
+                    app:trackStopIndicatorSize="0dp"
+                    app:trackThickness="8dp" />
+
+                <TextView
+                    android:id="@+id/jamRecapNextTextView"
+                    style="@style/Widget.WaveFret.SecondaryText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    tools:text="Next up: The 2nd fret" />
+
+                <TextView
+                    android:id="@+id/jamRecapKeepTextView"
+                    style="@style/Widget.WaveFret.SecondaryText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:text="@string/jam_recap_keep" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/jamRecapRiffsGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    app:chipSpacingHorizontal="@dimen/space_s" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/jamRecapAgainButton"
+                style="@style/Widget.WaveFret.PrimaryAction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/jam_recap_again"
+                app:icon="@drawable/ic_replay"
+                app:iconGravity="textStart" />
+
+            <TextView
+                android:id="@+id/jamRecapHintTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:gravity="center"
+                android:text="@string/jam_recap_again_hint" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/jamRecapDoneButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/jam_recap_done" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/jamCloseButton"
+        style="?attr/materialIconButtonStyle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="@dimen/space_xs"
+        android:contentDescription="@string/jam_close"
+        app:icon="@drawable/ic_close"
+        app:iconTint="?attr/colorOnSurface" />
+</FrameLayout>

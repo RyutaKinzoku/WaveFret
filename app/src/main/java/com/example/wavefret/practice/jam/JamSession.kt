@@ -85,6 +85,9 @@ class JamSession(
         return JamFrame(now.turn, step.coerceAtMost(Riff.STEPS.toDouble()), now.notes, run)
     }
 
+    /** Notes asked for and not played. Type: Int */
+    val missCount: Int @Synchronized get() = tally.notes - tally.hits
+
     /** @return How the set went. Type: JamRecap */
     @Synchronized
     fun recap(): JamRecap = JamRecap(

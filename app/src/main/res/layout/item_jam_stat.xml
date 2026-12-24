@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One number of the jam's recap. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/jamStatValueTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.WaveFret.Display"
+        android:textColor="?attr/colorPrimary"
+        tools:text="38" />
+
+    <TextView
+        android:id="@+id/jamStatLabelTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.WaveFret.Label"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Longest run" />
+</LinearLayout>

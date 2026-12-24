@@ -11,6 +11,7 @@ import com.example.wavefret.common.time.DateFormatter
 import com.example.wavefret.common.time.DurationFormatter
 import com.example.wavefret.common.time.SystemClock
 import com.example.wavefret.common.time.SystemDateFormatter
+import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.TabTextParser
@@ -63,6 +64,9 @@ class AppContainer(private val context: Context) {
     val practiceResultsRepository: PracticeResultsRepository by lazy {
         PracticeResultsRepository(appStorageDirectoryProvider)
     }
+
+    /** What the jam remembers about the player and phone. Type: JamProfileRepository */
+    val jamProfileRepository: JamProfileRepository by lazy { JamProfileRepository(appStorageDirectoryProvider) }
 
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }

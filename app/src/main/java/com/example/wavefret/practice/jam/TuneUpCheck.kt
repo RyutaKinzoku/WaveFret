@@ -26,10 +26,13 @@ sealed interface TuneUp {
 /**
  * Starts a jam from the player's hands: plucking the open E shows that the
  * microphone hears the bass and that it is in tune, without a separate step.
+ *
+ * @param needsQuietFirst True right after a set, so a string still ringing doesn't start the next one. Type: Boolean
  */
-class TuneUpCheck {
+class TuneUpCheck(needsQuietFirst: Boolean = false) {
 
     private val recentPitches = ArrayDeque<Double>()
+    private var quietReadingsNeeded = if (needsQuietFirst) QUIET_READINGS else 0
 
     /**
      * @param pitchHz Pitch heard now, or null for none. Type: Double?
@@ -38,8 +41,10 @@ class TuneUpCheck {
     fun onPitch(pitchHz: Double?): TuneUp {
         if (pitchHz == null) {
             recentPitches.clear()
+            quietReadingsNeeded--
             return TuneUp.Waiting
         }
+        if (quietReadingsNeeded > 0) return TuneUp.Waiting
         recentPitches.addLast(pitchHz)
         if (recentPitches.size > STEADY_READINGS) recentPitches.removeFirst()
         val isSteady = recentPitches.size == STEADY_READINGS && recentPitches.all { abs(centsBetween(recentPitches.first(), it)) <= STEADY_CENTS }
@@ -55,12 +60,15 @@ class TuneUpCheck {
         }
     }
 
-    private companion object {
-        const val OPEN_E_MIDI = 28
-        const val SEMITONES_PER_OCTAVE = 12
-        const val STEADY_READINGS = 3
-        const val STEADY_CENTS = 30.0
-        const val IN_TUNE_CENTS = 30.0
-        const val SAME_STRING_CENTS = 180.0
+    companion object {
+        /** Readings without a note, about half a second, that count as quiet. Type: Int */
+        const val QUIET_READINGS = 20
+
+        private const val OPEN_E_MIDI = 28
+        private const val SEMITONES_PER_OCTAVE = 12
+        private const val STEADY_READINGS = 3
+        private const val STEADY_CENTS = 30.0
+        private const val IN_TUNE_CENTS = 30.0
+        private const val SAME_STRING_CENTS = 180.0
     }
 }

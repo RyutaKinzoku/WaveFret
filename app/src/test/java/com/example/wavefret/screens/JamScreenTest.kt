@@ -2,6 +2,8 @@ package com.example.wavefret.screens
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.ColorDrawable
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -30,9 +32,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Duration
 
 /** Shows every state of the jam under Robolectric and renders it to `app/build/screenshots/`; no sound is made. */
 @RunWith(RobolectricTestRunner::class)
@@ -53,9 +57,16 @@ class JamScreenTest {
 
     private fun JamActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
-    private fun onJam(check: (JamActivity) -> Unit) = ActivityScenario.launch(JamActivity::class.java).use { it.onActivity(check) }
+    private fun onJam(check: (JamActivity) -> Unit) {
+        ActivityScenario.launch(JamActivity::class.java).use { it.onActivity(check) }
+    }
+
+    private fun onHome(check: (MainActivity) -> Unit) {
+        ActivityScenario.launch(MainActivity::class.java).use { it.onActivity(check) }
+    }
 
     private fun screenshot(activity: android.app.Activity, name: String) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
         val decor = activity.window.decorView
         decor.measure(View.MeasureSpec.makeMeasureSpec(decor.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(decor.height, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, decor.width, decor.height)
@@ -65,17 +76,15 @@ class JamScreenTest {
     }
 
     @Test
-    fun homeIsOneTapFromMusic() = ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-        scenario.onActivity { activity ->
-            assertTrue(activity.findViewById<View>(R.id.homeJamButton).isShown)
-            assertEquals("Level 1 · Open strings", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
-            screenshot(activity, "home_dark")
-        }
+    fun homeIsOneTapFromMusic() = onHome { activity ->
+        assertTrue(activity.findViewById<View>(R.id.homeJamButton).isShown)
+        assertEquals("Level 1 · Open strings", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
+        screenshot(activity, "home_jam_dark")
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-xxhdpi")
-    fun homeInLightTheme() = ActivityScenario.launch(MainActivity::class.java).use { scenario -> scenario.onActivity { screenshot(it, "home_light") } }
+    fun homeInLightTheme() = onHome { screenshot(it, "home_jam_light") }
 
     @Test
     fun aJamStartsFromTheBassNotTheScreen() = onJam { activity ->
@@ -133,5 +142,16 @@ class JamScreenTest {
         assertEquals(activity.getString(R.string.jam_recap_lost_you), activity.text(R.id.jamRecapHeadlineTextView))
         assertFalse(activity.findViewById<View>(R.id.jamRecapStatsGroup).isShown)
         screenshot(activity, "jam_lost_dark")
+    }
+
+    @Test
+    fun theWholeScreenChangesColourWhenItIsYourTurn() = onJam { activity ->
+        fun stage(isPlayersTurn: Boolean): Int {
+            activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn), 0.5, List(7) { null }, run = 0))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            return (activity.findViewById<View>(R.id.jamRoot).background as ColorDrawable).color
+        }
+
+        assertFalse(stage(isPlayersTurn = false) == stage(isPlayersTurn = true))
     }
 }

@@ -1,0 +1,421 @@
+package com.example.wavefret.practice.jam
+
+import android.Manifest
+import android.animation.ArgbEvaluator
+import android.animation.ObjectAnimator
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.Choreographer
+import android.view.View
+import android.view.WindowManager
+import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import com.example.wavefret.AppContainer
+import com.example.wavefret.R
+import com.example.wavefret.common.audio.AudioRecordPcmSource
+import com.example.wavefret.common.audio.CaptureClock
+import com.example.wavefret.common.audio.MusicStream
+import com.example.wavefret.common.audio.OutputRoute
+import com.example.wavefret.common.ui.WaveFretActivity
+import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.progression.PracticeResult
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * The jam. Plucking the open E starts a band; from then on the bass, not
+ * the screen, moves things along, until the recap about three minutes later.
+ *
+ * Android framework glue: it carries sound between the phone and the
+ * tested [JamSession] and shows its [JamFrame]s. Verified on-device.
+ */
+class JamActivity : WaveFretActivity() {
+
+    private val appContainer = AppContainer(this)
+
+    private lateinit var rootView: View
+    private lateinit var startGroup: View
+    private lateinit var playGroup: View
+    private lateinit var recapGroup: View
+    private lateinit var startBodyTextView: TextView
+    private lateinit var labelTextView: TextView
+    private lateinit var promptTextView: TextView
+    private lateinit var tipTextView: TextView
+    private lateinit var runTextView: TextView
+    private lateinit var riffView: RiffView
+    private lateinit var bandView: BandView
+    private lateinit var progressIndicator: LinearProgressIndicator
+
+    private var microphoneJob: Job? = null
+    private var bandJob: Job? = null
+    private var tuneUpCheck = TuneUpCheck()
+
+    @Volatile private var session: JamSession? = null
+    @Volatile private var music: MusicStream? = null
+    private var shownTurn: Turn? = null
+    private var shownPrompt: JamPrompt? = null
+    private var focusRequest: AudioFocusRequest? = null
+
+    private val requestMicrophonePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+        if (isGranted) startListening() else showMicrophonePermissionNeeded(rootView, R.string.jam_permission_needed)
+    }
+
+    private val drawFrame = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            val seconds = music?.secondsAt(System.nanoTime())
+            if (seconds != null) session?.frameAt(seconds)?.let(::showFrame)
+            if (bandJob != null) Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    /**
+     * @param savedInstanceState Previously saved state, or null on first creation. Type: Bundle?
+     * @return Unit
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_jam)
+        rootView = findViewById(R.id.jamRoot)
+        rootView.applySystemBarPadding(applyTop = true, applyBottom = true)
+        startGroup = findViewById(R.id.jamStartGroup)
+        playGroup = findViewById(R.id.jamPlayGroup)
+        recapGroup = findViewById(R.id.jamRecapGroup)
+        startBodyTextView = findViewById(R.id.jamStartBodyTextView)
+        labelTextView = findViewById(R.id.jamLabelTextView)
+        promptTextView = findViewById(R.id.jamPromptTextView)
+        tipTextView = findViewById(R.id.jamTipTextView)
+        runTextView = findViewById(R.id.jamRunTextView)
+        riffView = findViewById(R.id.jamRiffView)
+        bandView = findViewById(R.id.jamBandView)
+        progressIndicator = findViewById<LinearProgressIndicator>(R.id.jamProgressIndicator).apply { max = JamConductor.CARDS }
+
+        findViewById<View>(R.id.jamCloseButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.jamRecapDoneButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.jamRecapAgainButton).setOnClickListener { startBand() }
+        findViewById<View>(R.id.jamStartAnywayButton).setOnClickListener { startBand() }
+        findViewById<View>(R.id.jamTunerButton).setOnClickListener {
+            startActivity(Intent().setClassName(this, TUNER_ACTIVITY))
+        }
+    }
+
+    /**
+     * @return Unit
+     */
+    override fun onResume() {
+        super.onResume()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (appContainer.microphonePermissionManager.needsPermissionRequest()) {
+            requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        } else {
+            startListening()
+        }
+    }
+
+    /**
+     * Silences the band and frees the microphone at once; a set cut short
+     * still counts towards the level.
+     *
+     * @return Unit
+     */
+    override fun onPause() {
+        super.onPause()
+        microphoneJob?.cancel()
+        microphoneJob = null
+        session?.let { appContainer.jamProfileRepository.save(it.profile()) }
+        if (bandJob != null) {
+            stopBand()
+            show(startGroup)
+        }
+    }
+
+    /**
+     * Listens from the moment the screen opens: first for the open E that
+     * starts the band, then for the player's riffs.
+     *
+     * @return Unit
+     */
+    private fun startListening() {
+        if (microphoneJob != null) return
+        tuneUpCheck = TuneUpCheck()
+        microphoneJob = lifecycleScope.launch(Dispatchers.Default) {
+            val captureClock = CaptureClock(SAMPLE_RATE_HZ)
+            val tuneUpListener = BassListener(SAMPLE_RATE_HZ)
+            AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING).audioBufferStream().collect { samples ->
+                val recordedAtNanos = captureClock.onSamples(samples.size, System.nanoTime())
+                val playing = session
+                if (playing != null) {
+                    music?.secondsAt(recordedAtNanos)?.let { playing.hear(samples, it) }
+                } else {
+                    tuneUpListener.hear(samples, recordedAtNanos / NANOS_PER_SECOND)
+                    val tuneUp = tuneUpCheck.onPitch(tuneUpListener.pitchHz())
+                    if (tuneUp != TuneUp.Waiting) withContext(Dispatchers.Main) { onTuneUp(tuneUp) }
+                }
+            }
+        }
+    }
+
+    /**
+     * @param tuneUp What the pluck showed. Type: TuneUp
+     * @return Unit
+     */
+    private fun onTuneUp(tuneUp: TuneUp) {
+        if (tuneUp == TuneUp.Ready) startBand() else if (startGroup.isVisible) showTuneUp(tuneUp)
+    }
+
+    /**
+     * @param tuneUp What the pluck showed. Type: TuneUp
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun showTuneUp(tuneUp: TuneUp) {
+        @StringRes val message = when (tuneUp) {
+            is TuneUp.OutOfTune -> if (tuneUp.isLow) R.string.jam_start_low else R.string.jam_start_high
+            TuneUp.OtherString -> R.string.jam_start_other_string
+            TuneUp.Ready, TuneUp.Waiting -> R.string.jam_start_body
+        }
+        startBodyTextView.setText(message)
+    }
+
+    /**
+     * Plays one set from the first beat to the last chord.
+     *
+     * @return Unit
+     */
+    private fun startBand() {
+        if (bandJob != null) return
+        requestAudioFocus()
+        val newSession = JamSession(appContainer.jamProfileRepository.load(), OutputRoute.current(this), SAMPLE_RATE_HZ)
+        val newMusic = MusicStream(SAMPLE_RATE_HZ, BUFFER_SECONDS)
+        session = newSession
+        music = newMusic
+        shownTurn = null
+        shownPrompt = null
+        show(playGroup)
+        bandJob = lifecycleScope.launch {
+            withContext(Dispatchers.Default) {
+                while (true) newMusic.write((newSession.nextAudio() ?: break).samples)
+                newMusic.awaitPlayedOut()
+            }
+            finishSet(newSession)
+        }
+        Choreographer.getInstance().postFrameCallback(drawFrame)
+    }
+
+    /**
+     * @param finished The set just played. Type: JamSession
+     * @return Unit
+     */
+    private fun finishSet(finished: JamSession) {
+        val recap = finished.recap()
+        appContainer.jamProfileRepository.save(finished.profile())
+        if (!recap.isAbandoned) {
+            appContainer.practiceResultsRepository.record(
+                PracticeResult(
+                    exerciseTitle = getString(R.string.jam_history_title),
+                    practiceMode = PracticeMode.TEMPO,
+                    scorePercent = recap.hitPercent,
+                    hitCount = recap.hits,
+                    missCount = finished.missCount,
+                    completedAtMillis = appContainer.clock.currentTimeMillis()
+                )
+            )
+        }
+        stopBand()
+        showRecap(recap)
+    }
+
+    /** @return Unit */
+    private fun stopBand() {
+        bandJob?.cancel()
+        bandJob = null
+        music?.close()
+        music = null
+        session = null
+        tuneUpCheck = TuneUpCheck(needsQuietFirst = true)
+        rootView.setBackgroundColor(colorOf(com.google.android.material.R.attr.colorSurface))
+        releaseAudioFocus()
+    }
+
+    /**
+     * @param frame What is happening right now. Type: JamFrame
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun showFrame(frame: JamFrame) {
+        if (!playGroup.isVisible) show(playGroup)
+        riffView.show(frame, SystemClock.uptimeMillis())
+        bandView.show(frame)
+        if (frame.turn !== shownTurn) showTurn(frame.turn)
+        val prompt = JamPrompt.of(frame)
+        if (prompt != shownPrompt) {
+            shownPrompt = prompt
+            promptTextView.text = when (prompt) {
+                JamPrompt.Listen -> getString(R.string.jam_prompt_listen)
+                JamPrompt.Play -> getString(R.string.jam_prompt_play)
+                is JamPrompt.CountIn -> prompt.beats.toString()
+            }
+        }
+        val run = if (frame.run > 0) resources.getQuantityString(R.plurals.jam_run, frame.run, frame.run) else ""
+        if (runTextView.text.toString() != run) runTextView.text = run
+    }
+
+    /**
+     * Changes the whole screen's colour with whose turn it is, so it shows
+     * even out of the corner of an eye.
+     *
+     * @param turn The turn that just started. Type: Turn
+     * @return Unit
+     */
+    private fun showTurn(turn: Turn) {
+        shownTurn = turn
+        labelTextView.text = JamTexts.labelOf(resources, turn)
+        val isIntroducing = turn.label == TurnLabel.NEW_SKILL || turn.label == TurnLabel.WARM_UP
+        tipTextView.text = if (isIntroducing) getString(JamTexts.tipFor(turn.riff.skill)) else ""
+        progressIndicator.setProgressCompat(turn.card, true)
+        progressIndicator.contentDescription = getString(R.string.jam_progress_description, turn.card, JamConductor.CARDS)
+        val stage = colorOf(
+            if (turn.isPlayersTurn) com.google.android.material.R.attr.colorPrimaryContainer else com.google.android.material.R.attr.colorSurface
+        )
+        ObjectAnimator.ofObject(rootView, "backgroundColor", ArgbEvaluator(), currentStage(), stage).setDuration(STAGE_CHANGE_MILLIS).start()
+        stageColor = stage
+    }
+
+    private var stageColor: Int? = null
+
+    /** @return The screen's colour now. Type: Int */
+    private fun currentStage(): Int = stageColor ?: colorOf(com.google.android.material.R.attr.colorSurface)
+
+    /**
+     * @param recap How the set went. Type: JamRecap
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun showRecap(recap: JamRecap) {
+        stageColor = null
+        show(recapGroup)
+        findViewById<TextView>(R.id.jamRecapHeadlineTextView).setText(JamTexts.headlineFor(recap.mood))
+        findViewById<View>(R.id.jamRecapBodyTextView).isVisible = recap.isAbandoned
+        findViewById<View>(R.id.jamRecapStatsGroup).isVisible = !recap.isAbandoned
+        showStat(R.id.jamRecapRunStat, recap.bestRun.toString(), if (recap.isRecordRun) R.string.jam_recap_run_record else R.string.jam_recap_run)
+        showStat(R.id.jamRecapNailedStat, recap.nailed.size.toString(), R.string.jam_recap_nailed)
+        showStat(R.id.jamRecapPocketStat, getString(R.string.jam_recap_percent, recap.pocketPercent), R.string.jam_recap_pocket)
+        showLevel(recap)
+        showNailedRiffs(recap.nailed)
+    }
+
+    /**
+     * @param statId Which number. Type: Int
+     * @param value It. Type: String
+     * @param label What it counts. Type: Int
+     * @return Unit
+     */
+    private fun showStat(statId: Int, value: String, @StringRes label: Int) {
+        val statView = findViewById<View>(statId)
+        statView.findViewById<TextView>(R.id.jamStatValueTextView).text = value
+        statView.findViewById<TextView>(R.id.jamStatLabelTextView).setText(label)
+    }
+
+    /**
+     * @param recap How the set went. Type: JamRecap
+     * @return Unit
+     */
+    private fun showLevel(recap: JamRecap) {
+        val level = recap.levelAfter.toInt()
+        val skill = JamSkill.forLevel(level)
+        val unlockedTextView = findViewById<TextView>(R.id.jamRecapUnlockedTextView)
+        unlockedTextView.isVisible = recap.newSkill != null
+        recap.newSkill?.let { unlockedTextView.text = getString(R.string.jam_recap_new_skill, getString(JamTexts.nameOf(it))) }
+        findViewById<TextView>(R.id.jamRecapLevelTextView).text = getString(R.string.jam_recap_level, level, getString(JamTexts.nameOf(skill)))
+        findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(((recap.levelAfter - level) * PERCENT).toInt(), true)
+        val nextSkill = JamSkill.forLevel(level + 1)
+        val nextTextView = findViewById<TextView>(R.id.jamRecapNextTextView)
+        nextTextView.isVisible = nextSkill != skill
+        nextTextView.text = getString(R.string.jam_recap_next, getString(JamTexts.nameOf(nextSkill)))
+    }
+
+    /**
+     * @param nailed Riffs nailed in the set. Type: List<Turn>
+     * @return Unit
+     */
+    private fun showNailedRiffs(nailed: List<Turn>) {
+        val worthKeeping = nailed.filter { it.card > 1 }.distinctBy { it.riff.name }
+        findViewById<View>(R.id.jamRecapKeepTextView).isVisible = worthKeeping.isNotEmpty()
+        val riffsGroup = findViewById<ChipGroup>(R.id.jamRecapRiffsGroup)
+        riffsGroup.removeAllViews()
+        worthKeeping.forEach { turn ->
+            val chip = layoutInflater.inflate(R.layout.item_string_chip, riffsGroup, false) as Chip
+            chip.text = turn.riff.name
+            chip.setOnCheckedChangeListener { _, isKept ->
+                val lesson = turn.riff.toLesson(turn.pulse.tempoBpm)
+                if (isKept) appContainer.importedExercisesRepository.save(lesson) else appContainer.importedExercisesRepository.delete(lesson.title)
+            }
+            riffsGroup.addView(chip)
+        }
+    }
+
+    /**
+     * @param group The only group to show. Type: View
+     * @return Unit
+     */
+    private fun show(group: View) {
+        listOf(startGroup, playGroup, recapGroup).forEach { it.isVisible = it === group }
+        if (group === startGroup) startBodyTextView.setText(R.string.jam_start_body)
+    }
+
+    /**
+     * Pauses other music while the band plays.
+     *
+     * @return Unit
+     */
+    private fun requestAudioFocus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attributes).build()
+        getSystemService(AudioManager::class.java).requestAudioFocus(request)
+        focusRequest = request
+    }
+
+    /** @return Unit */
+    private fun releaseAudioFocus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        focusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
+    /**
+     * @param attribute Theme colour role. Type: Int
+     * @return The colour. Type: Int
+     */
+    private fun colorOf(attribute: Int): Int = MaterialColors.getColor(rootView, attribute)
+
+    private companion object {
+        const val SAMPLE_RATE_HZ = 44_100
+        const val BUFFER_SECONDS = 0.6
+        const val NANOS_PER_SECOND = 1e9
+        const val STAGE_CHANGE_MILLIS = 180L
+        const val PERCENT = 100
+
+        /** Another feature's screen, so it is opened by name rather than imported. */
+        const val TUNER_ACTIVITY = "com.example.wavefret.tuner.TunerActivity"
+    }
+}

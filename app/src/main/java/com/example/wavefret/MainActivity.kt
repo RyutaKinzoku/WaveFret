@@ -11,6 +11,9 @@ import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.jam.JamActivity
+import com.example.wavefret.practice.jam.JamSkill
+import com.example.wavefret.practice.jam.JamTexts
 import com.example.wavefret.practice.labelResourceFor
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
@@ -24,9 +27,9 @@ import java.text.NumberFormat
 import java.util.TimeZone
 
 /**
- * Home: shows progress at a glance (streak, runs this week, mastery), the
- * tools, and the single next exercise as the primary action in the thumb
- * zone. New players get onboarding copy; returning players get their streak.
+ * Home: one tap from music. The jam is the primary action in the thumb
+ * zone; above it are progress at a glance (streak, runs this week,
+ * mastery), the next lesson, the player's songs and the tools.
  *
  * Android framework glue — the numbers come from the tested
  * [PracticeStatsCalculator] and [com.example.wavefret.practice.progression.ExerciseProgression]
@@ -59,7 +62,7 @@ class MainActivity : WaveFretActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         findViewById<android.view.View>(R.id.homeScrollView).applySystemBarPadding(applyTop = true, applyBottom = false)
-        findViewById<android.view.View>(R.id.homeContinueContainer).applySystemBarPadding(applyTop = false, applyBottom = true)
+        findViewById<android.view.View>(R.id.homeJamContainer).applySystemBarPadding(applyTop = false, applyBottom = true)
 
         greetingTextView = findViewById(R.id.homeGreetingTextView)
         streakValueTextView = findViewById(R.id.homeStreakValueTextView)
@@ -89,6 +92,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<Button>(R.id.homeOpenLibraryButton).setOnClickListener {
             startActivity(SongLibraryActivity.intentFor(this, showAddSong = false))
         }
+        findViewById<Button>(R.id.homeJamButton).setOnClickListener {
+            startActivity(Intent(this, JamActivity::class.java))
+        }
         practiceButton.setOnClickListener {
             startActivity(PracticeActivity.intentFor(this, recommendedExerciseTitle))
         }
@@ -108,6 +114,8 @@ class MainActivity : WaveFretActivity() {
             results, exercises, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
+        val jamSkill = JamSkill.forLevel(appContainer.jamProfileRepository.load().level.toInt())
+        findViewById<TextView>(R.id.homeJamTitleTextView).text = getString(R.string.home_jam_title, jamSkill.level, getString(JamTexts.nameOf(jamSkill)))
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results)
         recommendedExerciseTitle = recommendedExercise?.title

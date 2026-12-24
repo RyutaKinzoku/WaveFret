@@ -46,8 +46,8 @@
     <string name="ear_training_level_near_open_e">Level 1 · E to A</string>
     <string name="ear_training_level_wider_range">Level 2 · E to B</string>
     <string name="ear_training_level_all_twelve_notes">Level 3 · all 12 notes</string>
-    <string name="home_continue_label_new">Start here</string>
-    <string name="home_continue_label">Up next</string>
+    <string name="home_continue_label_new">First lesson</string>
+    <string name="home_continue_label">Next lesson</string>
     <string name="home_continue_label_all_mastered">Everything finished</string>
     <string name="home_continue_all_mastered_body">Import a song or replay a favourite.</string>
     <string name="home_practice_button">Practise %1$s</string>
