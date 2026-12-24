@@ -354,6 +354,36 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.20.0] - 2026-12-24 - The jam
+
+### Added
+- Jam: pluck your open E and a band starts. It plays you a two-bar riff,
+  you answer it, and the next one arrives on the beat, for about three
+  minutes, without touching the phone.
+  - The band is synthesized in the app: seven grooves (rock, disco,
+    hip-hop, reggae, shuffle, soul, funk) and up to five players, who join
+    as you nail riffs.
+  - Riffs are composed on the spot from bass idioms, so they never run
+    out. Ten skills arrive one at a time, from open strings to walking
+    lines, at a level that follows how you play.
+  - A hard riff is stripped to its main notes and built back up, one that
+    beat you comes back later, and every set ends on a riff you can play.
+  - The first pluck also checks the microphone and your tuning, and the
+    phone's audio delay is learned while you play.
+  - Tap a riff at the end to keep it as a lesson. Sets count for the streak.
+- Home is one tap from the jam; long-pressing the app icon goes straight in.
+
+### Fixed
+- Five lint warnings that earlier releases reported as none, because the
+  check that counted them was wrong.
+
+### Architecture
+- `practice.jam`: `JamSession` (no Android in it), `JamConductor`,
+  `RiffComposer`, `BandArranger`, `BandRenderer`, `BassListener`,
+  `RiffJudge`, `DelayEstimator`; `JamActivity` only carries sound.
+- `common.audio`: `DrumSynthesizer`, `KeysSynthesizer`, `BiquadFilter`,
+  `MusicStream`, `PlaybackClock`, `CaptureClock`, `OutputRoute`.
+
 ## [0.19.0] - 2026-12-10 - Timing feedback in tempo mode
 
 ### Added

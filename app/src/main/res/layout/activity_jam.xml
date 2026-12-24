@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The jam: waiting for the first pluck, playing, and the recap. Only one group shows at a time. -->
+<!-- The jam: waiting for the first pluck, playing, and the recap. Only one group shows at a time.
+     The root stays because its colour changes with whose turn it is. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/jamRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    tools:context=".practice.jam.JamActivity">
+    tools:context=".practice.jam.JamActivity"
+    tools:ignore="MergeRootFrame">
 
     <LinearLayout
         android:id="@+id/jamStartGroup"

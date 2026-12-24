@@ -1,5 +1,6 @@
 package com.example.wavefret.common.audio
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -17,9 +18,12 @@ enum class OutputRoute {
     val key: String get() = name.lowercase()
 
     companion object {
+        // Older phones never report the newer types, so comparing against them is safe.
+        @SuppressLint("InlinedApi")
         private val WIRED_TYPES = setOf(
             AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_LINE_ANALOG
         )
+        @SuppressLint("InlinedApi")
         private val WIRELESS_TYPES = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER)
 
         /**

@@ -42,7 +42,7 @@
     <string name="ear_training_right">Right! That was %1$s: fret %2$d on the E string.</string>
     <string name="ear_training_wrong">Not quite: that was %1$s, fret %2$d on the E string.</string>
     <string name="ear_training_level_up">Level up! More notes to choose from.</string>
-    <string name="ear_training_score">%1$d of %2$d right · streak %3$d</string>
+    <string name="ear_training_score">Right: %1$d of %2$d · streak %3$d</string>
     <string name="ear_training_level_near_open_e">Level 1 · E to A</string>
     <string name="ear_training_level_wider_range">Level 2 · E to B</string>
     <string name="ear_training_level_all_twelve_notes">Level 3 · all 12 notes</string>
