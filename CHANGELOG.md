@@ -354,6 +354,19 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.21.1] - 2026-12-24 - Hear the riff on the phone's speaker
+
+### Fixed
+- On the phone's own speaker, the riff you are meant to copy was far
+  quieter than the keyboards. The band's bass now gets overtones a small
+  speaker can play, and the drums are louder there.
+- The band's bass, now audible, isn't mistaken for the player's, so soft
+  playing is still heard.
+- Keeping a riff never replaces or removes another lesson with the same
+  name: it gets the next free number.
+- With a wired headset, the jam listens through the phone's microphone
+  rather than the headset's.
+
 ## [0.21.0] - 2026-12-24 - Swap the scroll
 
 ### Added
