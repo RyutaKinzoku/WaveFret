@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.22.0 — a rhythm for any tab
+## Status: 0.23.0 — play something
 
 The current build lets you:
 
@@ -14,6 +14,8 @@ The current build lets you:
   minutes, hands on the bass the whole time;
 - put the jam where your feed app is, with a home-screen icon and one
   optional reminder a day (0.21);
+- answer "play something" (0.23): riffs people recognise, in the order you
+  want them, each learned in four steps until you play it from memory;
 - give any tab its rhythm (0.22): WaveFret reads note-length letters or a
   count written next to the tab, otherwise guesses from the spacing inside
   each bar and says so; or tap the rhythm yourself, holding for each note

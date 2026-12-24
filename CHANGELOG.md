@@ -354,6 +354,33 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.23.0] - 2026-12-24 - Play something
+
+### Added
+- "Play something": a list of riffs for when someone asks you to play. What
+  you can already play comes first with the fret it starts on, then what you
+  are learning, in the order you choose.
+- 22 riffs people recognise. Eight are public-domain tunes you can learn
+  right away (Shave and a Haircut, Beethoven's Fifth, Jingle Bells, Ode to
+  Joy, Habanera, In the Hall of the Mountain King, Korobeiniki, Can-can);
+  the other 14 are famous bass riffs whose tab the song finder looks for.
+  Any lesson of your own can be added too.
+- Four steps to own a riff: find the notes, slowly in time, full speed, from
+  memory without the tab. After three rough runs a step gets slower. A step
+  once done is never taken away.
+- For a long song you pick the part people know, and learn only that.
+- After each run: what changed, your first try next to your best, and one
+  button for what to do next.
+
+### Changed
+- Home shows how many riffs you own instead of how many exercises are
+  mastered.
+
+### Architecture
+- `practice.showpiece`: `Showpiece`, `ShowStep`, `Setlist`, `SetlistRows`,
+  `PartyRiffs`, `SetlistRepository`, `SetlistActivity`, `ShowpieceSummary`.
+  `Exercise.excerpt` cuts out a part of a lesson.
+
 ## [0.22.0] - 2026-12-24 - A rhythm for any tab
 
 ### Added
