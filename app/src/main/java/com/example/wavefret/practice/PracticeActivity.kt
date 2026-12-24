@@ -11,7 +11,6 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -42,8 +41,8 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
-import com.example.wavefret.practice.showpiece.ShowpieceOutcome
 import com.example.wavefret.practice.showpiece.ShowpieceResult
+import com.example.wavefret.practice.showpiece.ShowpieceSummary
 import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.example.wavefret.practice.songimport.LessonSynchronizer
@@ -264,7 +263,7 @@ class PracticeActivity : WaveFretActivity() {
         ).joinToString(DETAIL_SEPARATOR)
         exerciseCard.contentDescription = null
         modeHelpTextView.setText(ShowpieceTexts.helpFor(attempt))
-        tabStaffView.isInvisible = attempt.step.hidesTab
+        findViewById<View>(R.id.practiceTabCard).isVisible = !attempt.step.hidesTab
         findViewById<View>(R.id.practicePlayAlongButton).isVisible = false
     }
 
@@ -375,7 +374,8 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun showPreview(exercise: Exercise) {
         renderProgress(exercise, buildWaitSession(exercise).currentProgress())
-        feedbackTextView.setText(R.string.practice_feedback_ready)
+        val isFromMemory = showpieceAttempt?.step?.hidesTab == true
+        feedbackTextView.setText(if (isFromMemory) R.string.show_feedback_from_memory else R.string.practice_feedback_ready)
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
     }
 
@@ -681,49 +681,6 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
-     * Rewords the summary for a riff learned step by step: what changed,
-     * the player's own numbers as proof, and the one thing to do next.
-     *
-     * @param summarySheet The summary. Type: BottomSheetDialog
-     * @param sheetView Its contents. Type: View
-     * @param result The riff after the run and what changed. Type: ShowpieceResult
-     * @return Unit
-     */
-    private fun bindShowpieceSummary(summarySheet: BottomSheetDialog, sheetView: View, result: ShowpieceResult) {
-        val (piece, outcome) = result
-        sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text =
-            ShowpieceTexts.headlineFor(resources, piece, piece.title, outcome)
-        sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
-            isVisible = true
-            text = ShowpieceTexts.messageFor(resources, piece, outcome)
-        }
-        sheetView.findViewById<View>(R.id.practiceSummaryBadgeGroup).isVisible = false
-        val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
-        val againButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
-        againButton.isVisible = piece.isReady
-        when {
-            piece.isReady -> {
-                nextButton.setText(R.string.summary_done)
-                nextButton.setOnClickListener {
-                    summarySheet.dismiss()
-                    finish()
-                }
-            }
-            outcome == ShowpieceOutcome.STEP_DONE -> {
-                nextButton.setText(R.string.show_next_step)
-                nextButton.setOnClickListener { summarySheet.dismiss() }
-            }
-            else -> {
-                nextButton.setText(R.string.summary_try_again)
-                nextButton.setOnClickListener {
-                    summarySheet.dismiss()
-                    startPractice()
-                }
-            }
-        }
-    }
-
-    /**
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
@@ -759,7 +716,20 @@ class PracticeActivity : WaveFretActivity() {
             summarySheet.dismiss()
             startPractice()
         }
-        showpieceResult?.let { bindShowpieceSummary(summarySheet, sheetView, it) }
+        showpieceResult?.let {
+            ShowpieceSummary.bind(
+                sheetView, it,
+                onNextStep = summarySheet::dismiss,
+                onRunAgain = {
+                    summarySheet.dismiss()
+                    startPractice()
+                },
+                onDone = {
+                    summarySheet.dismiss()
+                    finish()
+                }
+            )
+        }
         summarySheet.setContentView(sheetView)
         summarySheet.show()
     }

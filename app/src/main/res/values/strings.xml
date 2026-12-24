@@ -16,9 +16,7 @@
     <string name="home_progress_heading">Your progress</string>
     <string name="home_stat_streak">Day streak</string>
     <string name="home_stat_week">Runs this week</string>
-    <string name="home_stat_mastered">Mastered</string>
-    <string name="home_stat_mastered_value">%1$d/%2$d</string>
-    <string name="home_mastery_progress_description">Exercises mastered: %1$d of %2$d</string>
+    <string name="home_stat_riffs">Riffs you own</string>
     <string name="home_tools_heading">Tools</string>
     <string name="home_tuner_title">Tuner</string>
     <string name="home_tuner_body">Tune each string before you play</string>
@@ -264,6 +262,7 @@
     <string name="show_help_slowly">Follow the click. Slow and clean beats fast.</string>
     <string name="show_help_full_speed">The real speed. If you miss a note, keep going: people notice stops, not slips.</string>
     <string name="show_help_from_memory">No tab this time. Just you, the way you\'d play it for someone.</string>
+    <string name="show_feedback_from_memory">Press Start and play. No peeking.</string>
     <string name="show_help_stuck">Slower this time, to find what trips you up.</string>
     <string name="show_starts_on">Starts on %1$s string, fret %2$d</string>
     <string name="show_starts_open">Starts on open %1$s</string>

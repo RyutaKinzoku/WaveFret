@@ -26,14 +26,13 @@ import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.text.NumberFormat
 import java.util.TimeZone
 
 /**
  * Home: one tap from music. The jam is the primary action in the thumb
  * zone; above it are progress at a glance (streak, runs this week,
- * mastery), the next lesson, the player's songs and the tools.
+ * riffs ready to play), the next lesson, the player's songs and the tools.
  *
  * Android framework glue — the numbers come from the tested
  * [PracticeStatsCalculator] and [com.example.wavefret.practice.progression.ExerciseProgression]
@@ -48,8 +47,6 @@ class MainActivity : WaveFretActivity() {
     private lateinit var greetingTextView: TextView
     private lateinit var streakValueTextView: TextView
     private lateinit var weekValueTextView: TextView
-    private lateinit var masteredValueTextView: TextView
-    private lateinit var masteryProgressIndicator: LinearProgressIndicator
     private lateinit var continueLabelTextView: TextView
     private lateinit var continueTitleTextView: TextView
     private lateinit var continueDetailTextView: TextView
@@ -71,8 +68,6 @@ class MainActivity : WaveFretActivity() {
         greetingTextView = findViewById(R.id.homeGreetingTextView)
         streakValueTextView = findViewById(R.id.homeStreakValueTextView)
         weekValueTextView = findViewById(R.id.homeWeekValueTextView)
-        masteredValueTextView = findViewById(R.id.homeMasteredValueTextView)
-        masteryProgressIndicator = findViewById(R.id.homeMasteryProgressIndicator)
         continueLabelTextView = findViewById(R.id.homeContinueLabelTextView)
         continueTitleTextView = findViewById(R.id.homeContinueTitleTextView)
         continueDetailTextView = findViewById(R.id.homeContinueDetailTextView)
@@ -161,6 +156,7 @@ class MainActivity : WaveFretActivity() {
     private fun renderSetlist(setlist: Setlist) {
         val readyCount = setlist.ready.size
         val next = setlist.next
+        findViewById<TextView>(R.id.homeRiffsValueTextView).text = NumberFormat.getIntegerInstance().format(readyCount)
         findViewById<TextView>(R.id.homeSetlistTitleTextView).text =
             if (readyCount == 0) getString(R.string.home_setlist_none_yet)
             else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
@@ -182,14 +178,6 @@ class MainActivity : WaveFretActivity() {
         val integerFormat = NumberFormat.getIntegerInstance()
         streakValueTextView.text = integerFormat.format(practiceStats.currentStreakDays)
         weekValueTextView.text = integerFormat.format(practiceStats.runsInLastSevenDays)
-        masteredValueTextView.text = getString(
-            R.string.home_stat_mastered_value, practiceStats.masteredExerciseCount, practiceStats.exerciseCount
-        )
-        masteryProgressIndicator.max = practiceStats.exerciseCount.coerceAtLeast(1)
-        masteryProgressIndicator.setProgressCompat(practiceStats.masteredExerciseCount, true)
-        masteryProgressIndicator.contentDescription = getString(
-            R.string.home_mastery_progress_description, practiceStats.masteredExerciseCount, practiceStats.exerciseCount
-        )
     }
 
     private companion object {

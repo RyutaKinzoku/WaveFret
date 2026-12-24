@@ -136,7 +136,7 @@
                         </LinearLayout>
 
                         <LinearLayout
-                            android:id="@+id/homeMasteredStat"
+                            android:id="@+id/homeRiffsStat"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -144,33 +144,22 @@
                             android:orientation="vertical">
 
                             <TextView
-                                android:id="@+id/homeMasteredValueTextView"
+                                android:id="@+id/homeRiffsValueTextView"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:minHeight="24dp"
                                 android:textAppearance="@style/TextAppearance.WaveFret.Title"
                                 android:textColor="?attr/colorOnSurface"
-                                tools:text="1/5" />
+                                tools:text="2" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/home_stat_mastered"
+                                android:text="@string/home_stat_riffs"
                                 android:textAppearance="@style/TextAppearance.WaveFret.Label"
                                 android:textColor="?attr/colorOnSurfaceVariant" />
                         </LinearLayout>
                     </LinearLayout>
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/homeMasteryProgressIndicator"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_l"
-                        app:indicatorColor="?attr/colorPrimary"
-                        app:trackColor="?attr/colorSurfaceContainerHighest"
-                        app:trackCornerRadius="4dp"
-                        app:trackStopIndicatorSize="0dp"
-                        app:trackThickness="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
