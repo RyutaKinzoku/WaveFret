@@ -2,120 +2,201 @@ package com.example.wavefret.common.audio
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.roundToInt
+import kotlin.math.ln
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tanh
 import kotlin.random.Random
 
 /**
- * Synthesizes a finger-plucked bass string (the Karplus–Strong method): one
- * period of the string's shape repeats, and each repetition is a little
- * quieter and duller than the last, which sounds like a string that is
- * plucked and then rings out.
+ * Synthesizes a finger-plucked electric bass with its tone knob turned
+ * down. The string is built from its overtones, because what makes a real
+ * bass sound alive is that each one fades at its own speed: the bright ones
+ * within moments, the deep ones over seconds.
  *
- * The pluck starts as the rounded bend of a string pulled by a finger, with
- * a touch of noise so it doesn't sound electronic, and a tone filter then
- * takes off the brightness above the range of a bass amp, so notes sound
- * smooth instead of strident while keeping the overtones a phone speaker can
- * play. The string's dulling filter is symmetric, so the period stays a
- * whole number of samples and the pitch is exact. The noise has a fixed
- * seed, so the same note always sounds the same.
+ * Which overtones are loud follows from where the finger plucks and where
+ * the pickup listens, as on a real instrument. A soft fingertip noise, a
+ * little amplifier warmth and a string damped by the hand instead of cut
+ * off do the rest. No two strokes of a player are the same, so each stroke
+ * differs slightly; the same stroke always sounds the same.
  *
- * @property seed Seed of the pluck's noise. Type: Long
+ * @property seed Seed of the differences between strokes. Type: Long
  */
 class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
 
     /**
+     * How one stroke of the finger lands.
+     *
+     * @property position Where it plucks, as a share of the string from the bridge. Type: Double
+     * @property toneCutoffHz Where the brightness starts to roll off, in Hz. Type: Double
+     * @property level Loudness between 0 and 1. Type: Double
+     */
+    private class Stroke(val position: Double, val toneCutoffHz: Double, val level: Double)
+
+    /**
      * @param frequencyHz Pitch of the note, in Hz. Type: Double
-     * @param sampleCount Length of the note in samples; its last few milliseconds fade to silence. Type: Int
+     * @param sampleCount Length of the note in samples; the string is damped at the end of it. Type: Int
      * @param sampleRate Samples per second. Type: Int
+     * @param strokeIndex Which stroke of a line this is, so repeated notes don't sound copied. Type: Int
      * @return The note as PCM float samples between -1 and 1. Type: FloatArray
      */
-    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int): FloatArray {
-        val period = (sampleRate / frequencyHz).roundToInt().coerceAtLeast(MINIMUM_PERIOD)
-        val pluck = fingerPluck(period)
-
+    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0): FloatArray {
+        val random = Random(seed + strokeIndex)
+        val stroke = Stroke(
+            position = PLUCK_POSITION + random.nextDouble(-POSITION_SPREAD, POSITION_SPREAD),
+            toneCutoffHz = TONE_CUTOFF_HZ * (1 + random.nextDouble(-TONE_SPREAD, TONE_SPREAD)),
+            level = 1 - random.nextDouble(0.0, LEVEL_SPREAD)
+        )
         val string = DoubleArray(sampleCount)
-        for (index in 0 until sampleCount) {
-            string[index] = if (index < period) {
-                pluck[index]
-            } else {
-                val earlier = if (index - period - 1 >= 0) string[index - period - 1] else string[index - 1]
-                DECAY_PER_PASS * (earlier / 4 + string[index - period] / 2 + string[index - period + 1] / 4)
-            }
+        var overtone = 1
+        while (overtoneFrequency(frequencyHz, overtone) < minOf(HIGHEST_OVERTONE_HZ, sampleRate / 2.0)) {
+            addOvertone(string, frequencyHz, overtone, stroke, sampleRate)
+            overtone++
         }
-        repeat(TONE_FILTER_POLES) { lowPass(string, TONE_CUTOFF_HZ, sampleRate) }
-
-        val peak = string.maxOfOrNull { abs(it) }?.takeIf { it > 0.0 } ?: 1.0
-        val output = FloatArray(sampleCount) { index -> (string[index] / peak * OUTPUT_GAIN).toFloat() }
-        fadeOut(output, (sampleRate * RELEASE_SECONDS).toInt())
+        shapeAttack(string, sampleRate)
+        val peak = peakOf(string)
+        addFingertip(string, peak * FINGERTIP_LEVEL, random, sampleRate)
+        val output = FloatArray(sampleCount) { index ->
+            (tanh(string[index] / peak * WARMTH) / tanh(WARMTH) * OUTPUT_GAIN * stroke.level).toFloat()
+        }
+        damp(output, minOf((sampleRate * DAMPING_SECONDS).toInt(), sampleCount / 3))
         return output
     }
 
     /**
-     * The shape of a string pulled aside by a finger near one end: a
-     * straight rise to the finger and a straight fall back, with a little
-     * noise, centred on zero and scaled to a peak of 1.
+     * A string is a little stiff, which stretches its overtones slightly.
      *
-     * @param period Samples in one period of the note. Type: Int
-     * @return One period of the pluck. Type: DoubleArray
+     * @param frequencyHz Pitch of the note, in Hz. Type: Double
+     * @param overtone Which overtone, 1 being the note itself. Type: Int
+     * @return Its frequency, in Hz. Type: Double
      */
-    private fun fingerPluck(period: Int): DoubleArray {
-        val random = Random(seed)
-        val fingerPosition = (period * PLUCK_POSITION).coerceAtLeast(1.0)
-        val pluck = DoubleArray(period) { index ->
-            val bend = if (index < fingerPosition) index / fingerPosition else (period - index) / (period - fingerPosition)
-            bend + PLUCK_NOISE * random.nextDouble(-1.0, 1.0)
-        }
-        val mean = pluck.average()
-        for (index in pluck.indices) pluck[index] -= mean
-        val peak = pluck.maxOf { abs(it) }.takeIf { it > 0.0 } ?: 1.0
-        for (index in pluck.indices) pluck[index] /= peak
-        return pluck
-    }
+    private fun overtoneFrequency(frequencyHz: Double, overtone: Int): Double =
+        frequencyHz * overtone * sqrt((1 + STIFFNESS * overtone * overtone) / (1 + STIFFNESS))
 
     /**
-     * One-pole low-pass filter, like turning down the tone knob.
+     * Adds one overtone, fading at its own speed. The wave is a point going
+     * round a circle that shrinks, which needs no sine per sample.
      *
-     * @param samples Signal filtered in place. Type: DoubleArray
-     * @param cutoffHz Frequency above which the signal is softened. Type: Double
+     * @param string Sound to add to, in place. Type: DoubleArray
+     * @param frequencyHz Pitch of the note, in Hz. Type: Double
+     * @param overtone Which overtone, 1 being the note itself. Type: Int
+     * @param stroke How the finger lands. Type: Stroke
      * @param sampleRate Samples per second. Type: Int
      * @return Unit
      */
-    private fun lowPass(samples: DoubleArray, cutoffHz: Double, sampleRate: Int) {
-        val smoothing = 1 - exp(-2 * PI * cutoffHz / sampleRate)
-        var filtered = 0.0
-        for (index in samples.indices) {
-            filtered += smoothing * (samples[index] - filtered)
-            samples[index] = filtered
+    private fun addOvertone(string: DoubleArray, frequencyHz: Double, overtone: Int, stroke: Stroke, sampleRate: Int) {
+        val overtoneHz = overtoneFrequency(frequencyHz, overtone)
+        val brightness = overtoneHz / stroke.toneCutoffHz
+        val level = sin(overtone * PI * stroke.position) * sin(overtone * PI * PICKUP_POSITION) / overtone / (1 + brightness * brightness)
+        val kilohertz = overtoneHz / HZ_PER_KILOHERTZ
+        val fadePerSecond = FADE_BASE + FADE_PER_KILOHERTZ * kilohertz + FADE_PER_SQUARE_KILOHERTZ * kilohertz * kilohertz
+        val shrink = exp(-fadePerSecond / sampleRate)
+        val turnCos = cos(2 * PI * overtoneHz / sampleRate) * shrink
+        val turnSin = sin(2 * PI * overtoneHz / sampleRate) * shrink
+        var across = level
+        var up = 0.0
+        val audibleSamples = (ln(abs(level).coerceAtLeast(INAUDIBLE) / INAUDIBLE) / fadePerSecond * sampleRate).toInt()
+        for (index in 0 until minOf(string.size, audibleSamples)) {
+            string[index] += up
+            val nextAcross = across * turnCos - up * turnSin
+            up = across * turnSin + up * turnCos
+            across = nextAcross
         }
     }
 
     /**
-     * @param samples Note to fade in place. Type: FloatArray
-     * @param releaseSampleCount Samples over which the end fades to silence. Type: Int
+     * Lets the note swell in over the moment the string slips off the
+     * finger, then settle from its first bloom into the ringing note.
+     *
+     * @param string Sound to shape in place. Type: DoubleArray
+     * @param sampleRate Samples per second. Type: Int
      * @return Unit
      */
-    private fun fadeOut(samples: FloatArray, releaseSampleCount: Int) {
-        val fadeLength = minOf(releaseSampleCount, samples.size)
-        if (fadeLength <= 1) {
-            samples.fill(0f, samples.size - fadeLength)
-            return
+    private fun shapeAttack(string: DoubleArray, sampleRate: Int) {
+        val attackSamples = sampleRate * ATTACK_SECONDS
+        val settle = exp(-1 / (BLOOM_SECONDS * sampleRate))
+        var bloom = BLOOM_SHARE
+        for (index in string.indices) {
+            val swell = if (index < attackSamples) (1 - cos(PI * index / attackSamples)) / 2 else 1.0
+            string[index] *= swell * (1 - BLOOM_SHARE + bloom)
+            bloom *= settle
         }
-        val fadeStart = samples.size - fadeLength
-        for (index in fadeStart until samples.size) {
-            samples[index] *= (samples.size - 1 - index).toFloat() / (fadeLength - 1)
+    }
+
+    /**
+     * Adds the soft brush of skin on the string.
+     *
+     * @param string Sound to add to, in place. Type: DoubleArray
+     * @param level Its loudness. Type: Double
+     * @param random Source of the noise. Type: Random
+     * @param sampleRate Samples per second. Type: Int
+     * @return Unit
+     */
+    private fun addFingertip(string: DoubleArray, level: Double, random: Random, sampleRate: Int) {
+        val softness = 1 - exp(-2 * PI * FINGERTIP_CUTOFF_HZ / sampleRate)
+        val fade = exp(-1 / (FINGERTIP_SECONDS * sampleRate))
+        var loudness = level
+        var brush = 0.0
+        for (index in 0 until minOf(string.size, (sampleRate * FINGERTIP_SECONDS * FINGERTIP_FADES).toInt())) {
+            brush += softness * (random.nextDouble(-1.0, 1.0) - brush)
+            string[index] += brush * loudness
+            loudness *= fade
+        }
+    }
+
+    /**
+     * @param samples Sound. Type: DoubleArray
+     * @return Its largest swing, or 1 for silence. Type: Double
+     */
+    private fun peakOf(samples: DoubleArray): Double = samples.maxOfOrNull { abs(it) }?.takeIf { it > 0.0 } ?: 1.0
+
+    /**
+     * Stops the string with the hand: quickly, but not like a switch.
+     *
+     * @param samples Note to damp in place. Type: FloatArray
+     * @param dampingSamples Samples over which it falls silent. Type: Int
+     * @return Unit
+     */
+    private fun damp(samples: FloatArray, dampingSamples: Int) {
+        for (index in 0 until dampingSamples) {
+            samples[samples.size - 1 - index] *= ((1 - cos(PI * index / dampingSamples)) / 2).toFloat()
         }
     }
 
     private companion object {
         const val DEFAULT_SEED = 7L
-        const val MINIMUM_PERIOD = 2
-        const val PLUCK_POSITION = 0.1
-        const val PLUCK_NOISE = 0.3
-        const val TONE_CUTOFF_HZ = 1_500.0
-        const val TONE_FILTER_POLES = 2
+        const val HZ_PER_KILOHERTZ = 1_000.0
+        const val HIGHEST_OVERTONE_HZ = 4_000.0
+
+        /** Too quiet to hear (about 75 dB below the note), so not worth computing. */
+        const val INAUDIBLE = 0.0001
+
+        /** Finger towards the neck, where the string gives its roundest tone; pickup nearer the bridge. */
+        const val PLUCK_POSITION = 0.24
+        const val PICKUP_POSITION = 0.17
+        const val STIFFNESS = 0.00008
+        const val TONE_CUTOFF_HZ = 1_100.0
+
+        /** Rates at which overtones fade: a low E rings for seconds, its sparkle for a moment. */
+        const val FADE_BASE = 0.6
+        const val FADE_PER_KILOHERTZ = 3.0
+        const val FADE_PER_SQUARE_KILOHERTZ = 1.5
+
+        const val ATTACK_SECONDS = 0.004
+        const val BLOOM_SHARE = 0.35
+        const val BLOOM_SECONDS = 0.15
+        const val FINGERTIP_LEVEL = 0.12
+        const val FINGERTIP_CUTOFF_HZ = 600.0
+        const val FINGERTIP_SECONDS = 0.008
+        const val FINGERTIP_FADES = 6
+        const val WARMTH = 1.2
         const val OUTPUT_GAIN = 0.8
-        const val DECAY_PER_PASS = 0.998
-        const val RELEASE_SECONDS = 0.012
+        const val DAMPING_SECONDS = 0.045
+
+        const val POSITION_SPREAD = 0.012
+        const val TONE_SPREAD = 0.12
+        const val LEVEL_SPREAD = 0.12
     }
 }

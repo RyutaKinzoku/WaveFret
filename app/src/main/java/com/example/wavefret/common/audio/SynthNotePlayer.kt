@@ -6,6 +6,10 @@ import android.media.AudioTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
@@ -50,11 +54,16 @@ class SynthNotePlayer(private val synthesizer: PluckedStringSynthesizer = Plucke
         try {
             audioTrack.play()
             var writtenMillis = 0L
-            notes.forEachIndexed { position, note ->
+            // The next notes are made while this one plays, so a long note never leaves a gap.
+            val sounds = notes.asFlow().withIndex().map { (position, note) ->
+                val sampleCount = (note.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()
+                synthesizer.pluck(note.frequencyHz, sampleCount, SAMPLE_RATE_HZ, strokeIndex = position)
+            }.buffer(NOTES_MADE_AHEAD)
+            sounds.withIndex().collect { (position, samples) ->
+                val note = notes[position]
                 val restMillis = note.startMillis - writtenMillis
                 if (restMillis > 0) writeInChunks(audioTrack, FloatArray((restMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()))
                 writtenMillis = note.startMillis + note.durationMillis
-                val samples = synthesizer.pluck(note.frequencyHz, (note.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt(), SAMPLE_RATE_HZ)
                 withContext(Dispatchers.Main) { onNoteStart(position) }
                 writeInChunks(audioTrack, samples)
             }
@@ -90,5 +99,6 @@ class SynthNotePlayer(private val synthesizer: PluckedStringSynthesizer = Plucke
         const val BUFFER_SIZE_MULTIPLE = 2
         const val BYTES_PER_SAMPLE = 4
         const val CHUNK_SAMPLES = 2_205
+        const val NOTES_MADE_AHEAD = 2
     }
 }

@@ -84,7 +84,8 @@ class BandRenderer(private val sampleRate: Int, private val isOnSpeaker: Boolean
         }
         is BandPart.Bass -> {
             val seconds = part.note.lengthSteps * pulse.beatSeconds / Riff.STEPS_PER_BEAT * HELD_SHARE
-            bass.pluck(NoteMapper.frequencyOf(part.note.midiNumber), (seconds * sampleRate).toInt(), sampleRate) to BASS_LEVEL
+            val sampleCount = (seconds * sampleRate).toInt()
+            bass.pluck(NoteMapper.frequencyOf(part.note.midiNumber), sampleCount, sampleRate, strokeIndex = part.slot) to BASS_LEVEL
         }
     }
 
