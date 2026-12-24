@@ -19,6 +19,7 @@ import com.example.wavefret.practice.TabTextWriter
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.PracticeResultsRepository
+import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 
 /**
@@ -67,6 +68,9 @@ class AppContainer(private val context: Context) {
 
     /** What the jam remembers about the player and phone. Type: JamProfileRepository */
     val jamProfileRepository: JamProfileRepository by lazy { JamProfileRepository(appStorageDirectoryProvider) }
+
+    /** Riffs the player is learning to play for people. Type: SetlistRepository */
+    val setlistRepository: SetlistRepository by lazy { SetlistRepository(appStorageDirectoryProvider) }
 
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }

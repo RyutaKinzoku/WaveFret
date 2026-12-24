@@ -8,8 +8,8 @@ package com.example.wavefret.practice
  */
 class BuiltInExercises(private val tabTextParser: TabTextParser) {
 
-    /** @return Every built-in exercise, easiest first. Type: List<Exercise> */
-    fun all(): List<Exercise> = BUILT_IN_TAB_TEXTS.map(tabTextParser::parse)
+    /** @return Every built-in exercise, easiest first, then riffs to play for people. Type: List<Exercise> */
+    fun all(): List<Exercise> = (BUILT_IN_TAB_TEXTS + PARTY_RIFF_TAB_TEXTS).map(tabTextParser::parse)
 
     private companion object {
         val BUILT_IN_TAB_TEXTS = listOf(
@@ -60,6 +60,86 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             title: Octave jumps
             tempo: 75
             E3 D5 A3 G5 A5 G7 E5 D7
+            """
+        )
+
+        /** Tunes people recognise, all in the public domain; see [com.example.wavefret.practice.showpiece.PartyRiffs]. */
+        val PARTY_RIFF_TAB_TEXTS = listOf(
+            """
+            title: Shave and a Haircut
+            tempo: 100
+            # The knock everyone answers: stop before the last two notes and wait
+            A3 E3 E3 A0 E3 A2 A3
+            beats: 1 0.5 0.5 1 1 1 1
+            rests: 0 0 0 0 0 1 0 1
+            """,
+            """
+            title: Beethoven's Fifth
+            tempo: 100
+            # Four notes, the most famous opening there is
+            D5 D5 D5 D1
+            D3 D3 D3 D0
+            beats: 0.5 0.5 0.5 2 0.5 0.5 0.5 2
+            rests: 0.5 0 0 0 0.5 0 0 0 0
+            """,
+            """
+            title: Jingle Bells
+            tempo: 110
+            A2 A2 A2 A2 A2 A2
+            A2 D0 E3 A0 A2
+            beats: 1 1 2 1 1 2 1 1 1.5 0.5 4
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Ode to Joy
+            tempo: 110
+            A2 A2 A3 D0 D0 A3 A2 A0 E3 E3 A0 A2 A2 A0 A0
+            A2 A2 A3 D0 D0 A3 A2 A0 E3 E3 A0 A2 A0 E3 E3
+            beats: 1 1 1 1 1 1 1 1 1 1 1 1 1.5 0.5 2 1 1 1 1 1 1 1 1 1 1 1 1 1.5 0.5 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Habanera
+            tempo: 100
+            # The bass line of the aria, exactly as the cellos play it
+            D0 G2 D3 G2
+            D0 G2 D3 G2
+            D0 G2 D3 G2
+            D0 G2 D3 G2
+            beats: 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: In the Hall of the Mountain King
+            tempo: 100
+            E0 E2 E3 A0 A2 E3 A2
+            A1 E2 A1 A0 E1 A0
+            E0 E2 E3 A0 A2 E3 A2 D2
+            D0 A2 E3 A2 D0
+            beats: 0.5 0.5 0.5 0.5 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Korobeiniki
+            tempo: 110
+            # The tune of the falling-blocks game
+            D2 A2 A3 D0 A3 A2
+            A0 A0 A3 D2 D0 A3
+            A2 A3 D0 D2
+            A3 A0 A0
+            beats: 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1.5 0.5 1 1 1 1 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Can-can
+            tempo: 120
+            E3 A0 A3 A2 A0
+            D0 D0 D0 D2 A2 A3
+            A0 A0 A0 A3 A2 A0
+            E3 G0 D4 D2 D0 A3 A2 A0
+            E3
+            beats: 2 0.5 0.5 0.5 0.5 1 1 0.5 0.5 0.5 0.5 1 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
             """
         )
     }
