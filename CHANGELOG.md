@@ -354,6 +354,30 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.29.0] - 2026-12-25 - Riffs in fewer taps
+
+### Added
+- Pluck the open E to start a riff's run, go on to the next step or try again.
+  A ringing string doesn't count, an E out of tune is pointed out, and a riff
+  just learned is not started again by a stray pluck.
+- The home screen opens the next riff directly; "All riffs" opens the list.
+
+### Changed
+- Starting the next step starts its run, with a count of 8 beats instead of 4
+  in every timed riff step.
+- The count shows how many beats are left, in lessons too, and the tab stays
+  readable until two beats before the first note.
+
+### Fixed
+- A new player saw "Shave and a Haircut" twice in the list of riffs.
+- Pressing Start while a lesson was being played to you stopped the tab from
+  scrolling during the run.
+
+### Architecture
+- `practice`: `PluckStartedSession`, `PracticeProgress.beatsUntilStart`;
+  `practice.jam`: `OpenEPluck`; `practice.showpiece`: `Setlist.riffToOpen`.
+- `docs/product/getting-playing/flow-audit.md`: the taps counted before and after.
+
 ## [0.28.1] - 2026-12-25 - Checked timing
 
 ### Fixed

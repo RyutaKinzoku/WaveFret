@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.28.1**.
+open. It is updated with every release; the current state is **0.29.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -38,6 +38,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.27.0) | A jam set brings at most one new skill, a riff not nailed is followed by one from an earlier skill, and over many simulated players the level settles within two of what they can play, with at least 3.2 of 5 riffs nailed, wherever they start. | UT (`JamConductor`) |
 | Functional correctness (0.28.0) | Each of 15 levels has one mineral, collected when the level is finished and never lost when the jam gets easier; the last level can be finished, and a good player is still heard at its speed (at least 90% of notes). The tuner chimes at the media volume for each string and differently for the last. | UT (`MineralProgress`, `JamConductor`, `JamSession`, `TuneChime`), RT (`JamScreenTest`) |
 | Functional correctness (0.28.1) | In every order the jam's threads can run in, the results are never skipped by a ringing string, only turns that were heard count, and a broken speaker ends the set. Every possible set has six riffs, hears each one before asking for it, asks at most three times and brings at most one new skill. | TLA+ model (`docs/tla`), UT (`TuneUpWatch`, `JamSession`, `JamConductor`) |
+| Functional correctness (0.29.0) | The home screen opens the next riff that can be practised, and leaves one that needs a tab or a part to the list. The next step starts by itself after a visible count of 8 beats. The open E starts a run but is never taken for its first note, and can't start one over a riff just learned. | UT (`Setlist`, `SetlistRows`, `PluckStartedSession`, `TempoModePracticeSession`), RT (`RiffPathScreenTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -130,6 +131,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - English and Spanish (0.25); names of jam riffs stay in English, and the Spanish has not been read by anyone else yet.
 - Rhythm is now part of lessons (0.16) but doesn't count towards difficulty yet; recordings and videos give no rests (tap the rhythm or add them in the editor).
 - The riff steps (0.23) are checked with unit tests and rendered screens; nobody has yet learned a riff with them on a phone.
+- Starting a riff by plucking the open E (0.29) has not been tried with a bass: how reliably it starts, and how often a stray pluck does.
 - A rhythm guessed from a tab's spacing (0.22) is only as good as the spacing: triplets, pickup bars and changes of time signature are read wrong, and lessons imported before 0.22 keep one beat per note until their rhythm is tapped.
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
