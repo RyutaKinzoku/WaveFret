@@ -48,15 +48,16 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
      * played, or at once if the stream was closed.
      *
      * @param samples PCM samples in -1..1. Type: FloatArray
-     * @return Unit
+     * @return False if the stream was closed or broke, so nothing more will be heard. Type: Boolean
      */
-    suspend fun write(samples: FloatArray) {
+    suspend fun write(samples: FloatArray): Boolean {
         var written = 0
         while (written < samples.size) {
-            val count = writeSome(samples, written) ?: return
+            val count = writeSome(samples, written) ?: return false
             written += count
             if (count == 0) delay(BUFFER_FULL_WAIT_MILLIS)
         }
+        return true
     }
 
     /**
@@ -81,12 +82,20 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
     fun secondsAt(nanos: Long): Double? = clock.secondsAt(nanos)
 
     /**
-     * Waits until everything written has been heard.
+     * Waits until everything written has been heard, or the speaker has stopped moving.
      *
      * @return Unit
      */
     suspend fun awaitPlayedOut() {
-        while (synchronized(this) { !isClosed && audioTrack.playbackHeadPosition < writtenSamples }) delay(PLAYED_OUT_CHECK_MILLIS)
+        var lastPosition = -1
+        var checksWithoutProgress = 0
+        while (checksWithoutProgress < MOST_CHECKS_WITHOUT_PROGRESS) {
+            val position = synchronized(this) { if (isClosed) return else audioTrack.playbackHeadPosition }
+            if (position >= writtenSamples) return
+            checksWithoutProgress = if (position == lastPosition) checksWithoutProgress + 1 else 0
+            lastPosition = position
+            delay(PLAYED_OUT_CHECK_MILLIS)
+        }
     }
 
     /** Silences the music at once. */
@@ -115,5 +124,8 @@ class MusicStream(private val sampleRate: Int, bufferSeconds: Double) : AutoClos
         const val CHUNK_SAMPLES = 2_048
         const val BUFFER_FULL_WAIT_MILLIS = 10L
         const val PLAYED_OUT_CHECK_MILLIS = 50L
+
+        /** Two seconds. */
+        const val MOST_CHECKS_WITHOUT_PROGRESS = 40
     }
 }

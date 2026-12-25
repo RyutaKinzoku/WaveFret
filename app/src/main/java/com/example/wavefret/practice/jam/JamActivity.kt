@@ -72,7 +72,7 @@ class JamActivity : WaveFretActivity() {
 
     private var microphoneJob: Job? = null
     private var bandJob: Job? = null
-    private var tuneUpCheck = TuneUpCheck()
+    @Volatile private var setsEnded = 0
     private var hasAskedForMicrophone = false
 
     @Volatile private var session: JamSession? = null
@@ -179,10 +179,10 @@ class JamActivity : WaveFretActivity() {
      */
     private fun startListening() {
         if (microphoneJob != null) return
-        tuneUpCheck = TuneUpCheck()
         microphoneJob = lifecycleScope.launch(Dispatchers.Default) {
             val captureClock = CaptureClock(SAMPLE_RATE_HZ)
             val tuneUpListener = BassListener(SAMPLE_RATE_HZ)
+            val tuneUpWatch = TuneUpWatch { setsEnded }
             AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING, phoneMicrophone()).audioBufferStream().collect { samples ->
                 val recordedAtNanos = captureClock.onSamples(samples.size, System.nanoTime())
                 val playing = session
@@ -190,7 +190,7 @@ class JamActivity : WaveFretActivity() {
                     music?.secondsAt(recordedAtNanos)?.let { playing.hear(samples, it) }
                 } else {
                     tuneUpListener.hear(samples, recordedAtNanos / NANOS_PER_SECOND)
-                    val tuneUp = tuneUpCheck.onPitch(tuneUpListener.pitchHz())
+                    val tuneUp = tuneUpWatch.onPitch(tuneUpListener.pitchHz())
                     if (tuneUp != TuneUp.Waiting) withContext(Dispatchers.Main) { onTuneUp(tuneUp) }
                 }
             }
@@ -247,11 +247,10 @@ class JamActivity : WaveFretActivity() {
                 JamSession(appContainer.jamProfileRepository.load(), OutputRoute.current(this@JamActivity), SAMPLE_RATE_HZ)
             }
             session = newSession
-            withContext(Dispatchers.Default) {
-                while (true) newMusic.write((newSession.nextAudio() ?: break).samples)
-                newMusic.awaitPlayedOut()
+            val isHeardToTheEnd = withContext(Dispatchers.Default) {
+                newSession.playInto(newMusic::write).also { if (it) newMusic.awaitPlayedOut() }
             }
-            finishSet(newSession)
+            if (isHeardToTheEnd) finishSet(newSession) else giveUpSet(newSession)
         }
         Choreographer.getInstance().postFrameCallback(drawFrame)
     }
@@ -280,14 +279,29 @@ class JamActivity : WaveFretActivity() {
         showRecap(recap, profile.setsPlayed)
     }
 
+    /**
+     * The speaker went away in the middle of a set: what was played counts,
+     * and the player can start again.
+     *
+     * @param interrupted The set. Type: JamSession
+     * @return Unit
+     */
+    private fun giveUpSet(interrupted: JamSession) {
+        appContainer.jamProfileRepository.save(interrupted.profile())
+        stopBand()
+        show(startGroup)
+        startBodyTextView.setText(R.string.jam_sound_stopped)
+    }
+
     /** @return Unit */
     private fun stopBand() {
         bandJob?.cancel()
         bandJob = null
         music?.close()
         music = null
+        // In this order: a microphone that no longer sees the set must already know that it ended.
+        setsEnded++
         session = null
-        tuneUpCheck = TuneUpCheck(needsQuietFirst = true)
         rootView.setBackgroundColor(colorOf(com.google.android.material.R.attr.colorSurface))
         releaseAudioFocus()
     }

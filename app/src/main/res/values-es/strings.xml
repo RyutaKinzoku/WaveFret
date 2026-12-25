@@ -414,6 +414,7 @@
     <string name="jam_start_body">La más gruesa, sin pisar ningún traste. La banda entra cuando te oye.</string>
     <string name="jam_start_how">La banda toca un riff. Oyes una cuenta de cuatro. Después lo tocas tú, una vez.</string>
     <string name="jam_start_other_string">Esa es otra cuerda. La E es la más gruesa.</string>
+    <string name="jam_sound_stopped">El sonido se cortó. Toca la cuerda Mi al aire para empezar de nuevo.</string>
     <string name="jam_start_low">Tu E está un poco grave. Apriétala o abre el afinador.</string>
     <string name="jam_start_high">Tu E está un poco aguda. Aflójala o abre el afinador.</string>
     <string name="jam_start_tap">Empezar sin revisar</string>

@@ -354,6 +354,18 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.28.1] - 2026-12-25 - Checked timing
+
+### Fixed
+- A string left ringing at the end of a jam could, very rarely, start the
+  next set at once and skip the results.
+- If the phone's sound broke during a jam, the rest of the set was scored as
+  missed and lowered the level. The jam now stops and offers a new start.
+
+### Architecture
+- `docs/tla`: a TLA+ model of the jam's threads, which found both.
+- `practice.jam`: `TuneUpWatch`, `JamSession.playInto`.
+
 ## [0.28.0] - 2026-12-25 - From salt to diamond
 
 ### Added

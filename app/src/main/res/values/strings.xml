@@ -454,6 +454,7 @@
     <string name="jam_start_body">The thickest string, not fretted. The band comes in when it hears you.</string>
     <string name="jam_start_how">The band plays a riff. You hear a count of four. Then you play it, once.</string>
     <string name="jam_start_other_string">That\'s another string. The E is the thickest one.</string>
+    <string name="jam_sound_stopped">The sound stopped. Pluck your open E to start again.</string>
     <string name="jam_start_low">Your E is a little low. Tighten it, or open the tuner.</string>
     <string name="jam_start_high">Your E is a little high. Loosen it, or open the tuner.</string>
     <string name="jam_start_tap">Start without checking</string>
