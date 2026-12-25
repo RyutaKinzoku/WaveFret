@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.28.0**.
+open. It is updated with every release; the current state is **0.28.1**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -37,6 +37,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.26.0) | Whatever the player is asked for in the jam, the same riff was played to them just before, with a counted bar in between, for good, fair and struggling players alike; the count ends on the first note. Tempo-mode lessons start at half speed and move up one speed per run of 80% or more; slow runs keep their own scores and never overwrite the lesson's tempo. | UT (`JamConductor`, `JamPrompt`, `JamSession`, `PracticeSpeed`), RT (`JamScreenTest`, `ScreenRenderTest`) |
 | Functional correctness (0.27.0) | A jam set brings at most one new skill, a riff not nailed is followed by one from an earlier skill, and over many simulated players the level settles within two of what they can play, with at least 3.2 of 5 riffs nailed, wherever they start. | UT (`JamConductor`) |
 | Functional correctness (0.28.0) | Each of 15 levels has one mineral, collected when the level is finished and never lost when the jam gets easier; the last level can be finished, and a good player is still heard at its speed (at least 90% of notes). The tuner chimes at the media volume for each string and differently for the last. | UT (`MineralProgress`, `JamConductor`, `JamSession`, `TuneChime`), RT (`JamScreenTest`) |
+| Functional correctness (0.28.1) | In every order the jam's threads can run in, the results are never skipped by a ringing string, only turns that were heard count, and a broken speaker ends the set. Every possible set has six riffs, hears each one before asking for it, asks at most three times and brings at most one new skill. | TLA+ model (`docs/tla`), UT (`TuneUpWatch`, `JamSession`, `JamConductor`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
