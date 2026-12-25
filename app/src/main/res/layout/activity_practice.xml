@@ -69,106 +69,114 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/practiceModeToggleGroup"
+            <!-- Choices made before playing; hidden during a run so the whole tab fits at any text size. -->
+            <LinearLayout
+                android:id="@+id/practiceSetupGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_m"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/practiceModeToggleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_m"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/practiceWaitModeButton"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/practice_mode_wait"
+                        app:icon="@drawable/ic_hourglass" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/practiceTempoModeButton"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/practice_mode_tempo"
+                        app:icon="@drawable/ic_metronome" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/practiceModeHelpTextView"
+                    style="@style/Widget.WaveFret.SecondaryText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="@string/practice_mode_wait_help" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/practiceSpeedToggleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:visibility="gone"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/practiceSlowSpeedButton"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        tools:text="Slow · 35" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/practiceMediumSpeedButton"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        tools:text="Medium · 53" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/practiceFullSpeedButton"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        tools:text="Full · 70" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/practiceWaitModeButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
+                    android:id="@+id/practiceHearButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginTop="@dimen/space_s"
                     android:minHeight="@dimen/touch_target"
-                    android:text="@string/practice_mode_wait"
-                    app:icon="@drawable/ic_hourglass" />
+                    android:text="@string/hear_lesson"
+                    app:icon="@drawable/ic_hear" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/practiceTempoModeButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
+                    android:id="@+id/practicePlayAlongButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginTop="@dimen/space_s"
                     android:minHeight="@dimen/touch_target"
-                    android:text="@string/practice_mode_tempo"
-                    app:icon="@drawable/ic_metronome" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <TextView
-                android:id="@+id/practiceModeHelpTextView"
-                style="@style/Widget.WaveFret.SecondaryText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:text="@string/practice_mode_wait_help" />
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/practiceSpeedToggleGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:visibility="gone"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/practiceSlowSpeedButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:minHeight="@dimen/touch_target"
-                    android:paddingHorizontal="@dimen/space_xs"
-                    tools:text="Slow · 35" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/practiceMediumSpeedButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:minHeight="@dimen/touch_target"
-                    android:paddingHorizontal="@dimen/space_xs"
-                    tools:text="Medium · 53" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/practiceFullSpeedButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:minHeight="@dimen/touch_target"
-                    android:paddingHorizontal="@dimen/space_xs"
-                    tools:text="Full · 70" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/practiceHearButton"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:minHeight="@dimen/touch_target"
-                android:text="@string/hear_lesson"
-                app:icon="@drawable/ic_hear" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/practicePlayAlongButton"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:minHeight="@dimen/touch_target"
-                android:text="@string/practice_play_along"
-                android:visibility="gone"
-                app:icon="@drawable/ic_play" />
+                    android:text="@string/practice_play_along"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_play" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/practiceCurrentNoteTextView"

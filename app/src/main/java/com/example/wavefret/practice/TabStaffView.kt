@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
+import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
 
@@ -35,6 +36,15 @@ class TabStaffView @JvmOverloads constructor(
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, FRET_TEXT_SIZE_SP, resources.displayMetrics)
         isFakeBoldText = true
     }
+
+    private val stringNamePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        textAlign = Paint.Align.CENTER
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, STRING_NAME_TEXT_SIZE_SP, resources.displayMetrics)
+    }
+
+    /** Room on the left for the strings' names, which notes pass behind. */
+    private var namesWidth = 0f
 
     private val restPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
@@ -108,36 +118,46 @@ class TabStaffView @JvmOverloads constructor(
         super.onDraw(canvas)
         val shownExercise = exercise ?: return
         val shownState = displayState ?: return
+        val timeline = lessonTimeline ?: return
         val stringCount = shownExercise.tuning.strings.size
-        val tabStaffLayout = tabStaffLayout ?: buildTabStaffLayout(stringCount).also { tabStaffLayout = it }
+        val tabStaffLayout = tabStaffLayout ?: buildTabStaffLayout(stringCount).also {
+            tabStaffLayout = it
+            namesWidth = shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
+        }
         val playheadPosition = playheadPositionProvider?.invoke() ?: shownState.playheadPosition
 
         for (stringIndex in 0 until stringCount) {
             val stringLineY = tabStaffLayout.stringLineYPx(stringIndex, stringCount)
-            canvas.drawLine(0f, stringLineY, width.toFloat(), stringLineY, stringLinePaint)
+            canvas.drawLine(namesWidth, stringLineY, width.toFloat(), stringLineY, stringLinePaint)
+            val baselineY = stringLineY - (stringNamePaint.descent() + stringNamePaint.ascent()) / 2
+            canvas.drawText(shownExercise.tuning.strings[stringIndex].name, namesWidth / 2, baselineY, stringNamePaint)
         }
-        val playheadX = width * PLAYHEAD_FRACTION_OF_WIDTH
-        canvas.drawLine(playheadX, 0f, playheadX, height.toFloat(), playheadPaint)
+        // Read here because inside withClip, width and height would be the canvas's own.
+        val staffWidth = width.toFloat()
+        val staffHeight = height.toFloat()
+        canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
+            val playheadX = staffWidth * PLAYHEAD_FRACTION_OF_WIDTH
+            canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
 
-        val timeline = lessonTimeline ?: return
-        val playheadSlot = timeline.slotAtNotePosition(playheadPosition)
-        val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
-        val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
-        for (rest in timeline.rests) {
-            if (!tabStaffLayout.isSlotVisible(rest.slot.toDouble(), playheadSlot, width.toFloat())) continue
-            drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
-        }
-        for (noteIndex in 0 until shownExercise.noteCount) {
-            val noteSlot = timeline.slotOfNote(noteIndex)
-            if (!tabStaffLayout.isSlotVisible(noteSlot, playheadSlot, width.toFloat())) continue
-            val tabNote = shownExercise.notes[noteIndex]
-            drawNote(
-                canvas = canvas,
-                centerX = tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot),
-                centerY = tabStaffLayout.stringLineYPx(tabNote.stringIndex, stringCount),
-                fret = tabNote.fret,
-                tabNoteStatus = shownState.noteStatuses[noteIndex]
-            )
+            val playheadSlot = timeline.slotAtNotePosition(playheadPosition)
+            val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
+            val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
+            for (rest in timeline.rests) {
+                if (!tabStaffLayout.isSlotVisible(rest.slot.toDouble(), playheadSlot, staffWidth)) continue
+                drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
+            }
+            for (noteIndex in 0 until shownExercise.noteCount) {
+                val noteSlot = timeline.slotOfNote(noteIndex)
+                if (!tabStaffLayout.isSlotVisible(noteSlot, playheadSlot, staffWidth)) continue
+                val tabNote = shownExercise.notes[noteIndex]
+                drawNote(
+                    canvas = canvas,
+                    centerX = tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot),
+                    centerY = tabStaffLayout.stringLineYPx(tabNote.stringIndex, stringCount),
+                    fret = tabNote.fret,
+                    tabNoteStatus = shownState.noteStatuses[noteIndex]
+                )
+            }
         }
         if (playheadPositionProvider != null) postInvalidateOnAnimation()
     }
@@ -263,6 +283,8 @@ class TabStaffView @JvmOverloads constructor(
         const val STRING_LINE_WIDTH_DP = 2f
         const val PLAYHEAD_WIDTH_DP = 3f
         const val FRET_TEXT_SIZE_SP = 16f
+        const val STRING_NAME_TEXT_SIZE_SP = 14f
+        const val STRING_NAME_PADDING_DP = 8f
         const val PLAYHEAD_FRACTION_OF_WIDTH = 0.25f
         const val REST_STROKE_WIDTH_DP = 2.5f
         const val REST_SYMBOL_WIDTH_UNITS = 0.9f

@@ -16,14 +16,14 @@
         android:layout_height="wrap_content" />
 
     <ImageView
-        android:id="@+id/practiceSummaryTrophyImageView"
+        android:id="@+id/practiceSummaryIconImageView"
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:background="@drawable/bg_icon_badge"
         android:importantForAccessibility="no"
         android:padding="@dimen/space_m"
-        android:src="@drawable/ic_trophy"
-        app:tint="?attr/colorOnPrimaryContainer" />
+        app:tint="?attr/colorOnPrimaryContainer"
+        tools:src="@drawable/ic_trophy" />
 
     <TextView
         android:id="@+id/practiceSummaryRatingTextView"

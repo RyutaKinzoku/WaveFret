@@ -231,4 +231,20 @@ class RiffPathScreenTest {
         setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 4)))
         onHome { activity -> assertTrue(activity.findViewById<View>(R.id.homeProgressGroup).isVisible) }
     }
+
+    /** The staff may be drawn on a canvas wider than itself, such as the whole window's. */
+    @Test
+    fun theTabLooksTheSameOnAWiderCanvas() {
+        onRiff("Jingle Bells") { activity ->
+            val staff = activity.findViewById<TabStaffView>(R.id.practiceTabStaffView)
+
+            fun drawnOn(canvasWidth: Int, canvasHeight: Int): List<Int> {
+                val bitmap = Bitmap.createBitmap(canvasWidth, canvasHeight, Bitmap.Config.ARGB_8888)
+                staff.draw(Canvas(bitmap))
+                return IntArray(staff.width * staff.height).also { bitmap.getPixels(it, 0, staff.width, 0, 0, staff.width, staff.height) }.toList()
+            }
+
+            assertTrue(drawnOn(staff.width, staff.height) == drawnOn(staff.width * 2, staff.height * 2))
+        }
+    }
 }
