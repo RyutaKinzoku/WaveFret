@@ -469,6 +469,11 @@
     <string name="jam_skill_up_the_neck">Más arriba en el mástil</string>
     <string name="jam_skill_running_eighths">Corcheas seguidas</string>
     <string name="jam_skill_walking">Walking bass</string>
+    <string name="jam_skill_major_sound">El sonido mayor</string>
+    <string name="jam_skill_blue_note">La nota blue</string>
+    <string name="jam_skill_disco_octaves">Octavas disco</string>
+    <string name="jam_skill_driving_changes">Cambios sin parar</string>
+    <string name="jam_skill_full_speed">A toda velocidad</string>
     <string name="jam_tip_open_strings">Solo toca las cuerdas. Aún no pises trastes.</string>
     <string name="jam_tip_silence">Toca la cuerda con suavidad para callarla. El hueco es parte del riff.</string>
     <string name="jam_tip_third_fret">Dedo anular, justo detrás del traste.</string>
@@ -479,6 +484,11 @@
     <string name="jam_tip_up_the_neck">Figuras que ya conoces, del traste 5 en adelante.</string>
     <string name="jam_tip_running_eighths">Alterna dos dedos y toca suave.</string>
     <string name="jam_tip_walking">Una nota por tiempo, siempre yendo hacia algún lado.</string>
+    <string name="jam_tip_major_sound">Un traste atrás en la cuerda siguiente: esa es la nota brillante.</string>
+    <string name="jam_tip_blue_note">Un traste entre dos notas que ya conoces. Pasa por ella, no te quedes.</string>
+    <string name="jam_tip_disco_octaves">Índice abajo, medio arriba, y deja la mano quieta.</string>
+    <string name="jam_tip_driving_changes">No dejes de tocar. Solo cambia la cuerda.</string>
+    <string name="jam_tip_full_speed">Todo lo que sabes, en lo alto del mástil. Mano relajada.</string>
     <string name="habit_title">Cambia el scroll</string>
     <string name="habit_home_body">Pon la banda donde está tu feed</string>
     <string name="habit_from_recap">Haz que esto sea más fácil que hacer scroll</string>

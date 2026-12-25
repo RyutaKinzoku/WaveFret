@@ -23,6 +23,11 @@ object JamTexts {
         JamSkill.UP_THE_NECK -> R.string.jam_skill_up_the_neck
         JamSkill.RUNNING_EIGHTHS -> R.string.jam_skill_running_eighths
         JamSkill.WALKING -> R.string.jam_skill_walking
+        JamSkill.MAJOR_SOUND -> R.string.jam_skill_major_sound
+        JamSkill.BLUE_NOTE -> R.string.jam_skill_blue_note
+        JamSkill.DISCO_OCTAVES -> R.string.jam_skill_disco_octaves
+        JamSkill.DRIVING_CHANGES -> R.string.jam_skill_driving_changes
+        JamSkill.FULL_SPEED -> R.string.jam_skill_full_speed
     }
 
     /**
@@ -41,6 +46,11 @@ object JamTexts {
         JamSkill.UP_THE_NECK -> R.string.jam_tip_up_the_neck
         JamSkill.RUNNING_EIGHTHS -> R.string.jam_tip_running_eighths
         JamSkill.WALKING -> R.string.jam_tip_walking
+        JamSkill.MAJOR_SOUND -> R.string.jam_tip_major_sound
+        JamSkill.BLUE_NOTE -> R.string.jam_tip_blue_note
+        JamSkill.DISCO_OCTAVES -> R.string.jam_tip_disco_octaves
+        JamSkill.DRIVING_CHANGES -> R.string.jam_tip_driving_changes
+        JamSkill.FULL_SPEED -> R.string.jam_tip_full_speed
     }
 
     /**

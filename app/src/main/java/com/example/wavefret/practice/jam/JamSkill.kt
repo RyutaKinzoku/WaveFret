@@ -33,7 +33,22 @@ enum class JamSkill {
     RUNNING_EIGHTHS,
 
     /** A note on every beat, stepping from chord to chord. */
-    WALKING;
+    WALKING,
+
+    /** The major 3rd and 6th: the bright side of the same shapes. */
+    MAJOR_SOUND,
+
+    /** The note between the 4th and the 5th that makes a line sound like blues. */
+    BLUE_NOTE,
+
+    /** Octaves on almost every half beat. */
+    DISCO_OCTAVES,
+
+    /** Running half beats that follow the chord across the strings. */
+    DRIVING_CHANGES,
+
+    /** All of it, high on the neck and at the band's top speed. */
+    FULL_SPEED;
 
     /** The level that introduces it, starting at 1. Type: Int */
     val level: Int get() = ordinal + 1

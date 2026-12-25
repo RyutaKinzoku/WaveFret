@@ -511,6 +511,11 @@
     <string name="jam_skill_up_the_neck">Up the neck</string>
     <string name="jam_skill_running_eighths">Running eighths</string>
     <string name="jam_skill_walking">Walking</string>
+    <string name="jam_skill_major_sound">The major sound</string>
+    <string name="jam_skill_blue_note">The blue note</string>
+    <string name="jam_skill_disco_octaves">Disco octaves</string>
+    <string name="jam_skill_driving_changes">Driving changes</string>
+    <string name="jam_skill_full_speed">Full speed</string>
     <string name="jam_tip_open_strings">Just pluck. No fretting yet.</string>
     <string name="jam_tip_silence">Touch the string to stop it. The gap is part of the riff.</string>
     <string name="jam_tip_third_fret">Ring finger, right behind the fret.</string>
@@ -521,6 +526,11 @@
     <string name="jam_tip_up_the_neck">Shapes you know, from the 5th fret up.</string>
     <string name="jam_tip_running_eighths">Alternate two fingers and stay light.</string>
     <string name="jam_tip_walking">One note per beat, always going somewhere.</string>
+    <string name="jam_tip_major_sound">Reach one fret back on the next string: that note is the bright one.</string>
+    <string name="jam_tip_blue_note">One fret between two notes you know. Pass through it, don\'t stay.</string>
+    <string name="jam_tip_disco_octaves">Index low, middle high, and keep the hand still.</string>
+    <string name="jam_tip_driving_changes">Never stop plucking. Only the string changes.</string>
+    <string name="jam_tip_full_speed">Everything you know, high up. Stay loose.</string>
 
     <!-- Swap the scroll -->
     <string name="habit_title">Swap the scroll</string>

@@ -47,11 +47,10 @@ class RiffComposer(private val random: Random = Random.Default) {
             else -> answerTo(question, recipe, home)
         }
         val homeMidi = RiffNote(0, 1, home).midiNumber
-        val quality = if (isWalking) ChordQuality.DOMINANT_SEVENTH else ChordQuality.MINOR_SEVENTH
         return Riff(
             name = "${ADJECTIVES.random(random)} ${NOUNS.random(random)}",
             skill = skill,
-            chords = listOf(Chord(homeMidi, quality), Chord(if (recipe.movesUpAString) homeMidi + FOURTH_SEMITONES else homeMidi, quality)),
+            chords = listOf(Chord(homeMidi, recipe.quality), Chord(if (recipe.movesUpAString) homeMidi + FOURTH_SEMITONES else homeMidi, recipe.quality)),
             notes = timed(
                 steps.zip(question) + steps.map { it + Riff.STEPS_PER_ROW }.zip(answer),
                 end = if (skill == JamSkill.RUNNING_EIGHTHS) Riff.STEPS else Riff.STEPS - 1
