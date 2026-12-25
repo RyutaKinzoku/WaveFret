@@ -137,4 +137,18 @@ class RiffPathScreenTest {
             assertFalse(activity.isRunning)
         }
     }
+
+    @Test
+    fun aRiffYouAlreadyOwnCanBePlayedAgainByPlucking() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 4)))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 5, PracticeMode.TEMPO)
+            val summary = ShadowDialog.getLatestDialog()
+            assertTrue(summary.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible)
+            saveScreenshot(summary.window!!.decorView, "riff_owned_again_dark")
+            activity.onPluck(TuneUp.Ready)
+
+            assertTrue(activity.isRunning)
+        }
+    }
 }
