@@ -97,4 +97,29 @@ class JamSessionTest {
         assertTrue(profile.level > 2.0)
         assertNotNull(session.recap().nailed.firstOrNull())
     }
+
+    @Test
+    fun aHardSetLowersTheDifficultyButNotTheBestLevel() {
+        val session = session(JamProfile(level = 4.4, bestLevel = 4.6, setsPlayed = 3))
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.0, bandLoudness = 0.1) { note, _ -> note.midiNumber.takeIf { note.step < 4 } ?: (note.midiNumber + 1) }.playToTheEnd()
+
+        val profile = session.profile()
+        assertTrue("difficulty went to ${profile.level}", profile.level < 4.4)
+        assertEquals(4.6, profile.bestLevel, 0.0)
+        assertEquals(4.6, session.recap().levelAfter, 0.0)
+        assertTrue(session.recap().minerals.isEasedOff)
+    }
+
+    /** The last mineral must be won by playing well, not lost to a microphone that cannot keep up. */
+    @Test
+    fun aBassistWhoPlaysTheLastLevelWellIsHeardAtFullSpeed() {
+        val session = session(JamProfile(level = 15.2, setsPlayed = 40, delaySeconds = mapOf("speaker" to 0.12)))
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.12, bandLoudness = 0.2) { note, _ -> note.midiNumber }.playToTheEnd()
+
+        val recap = session.recap()
+        assertTrue("heard ${recap.hitPercent}% of the notes", recap.hitPercent >= 90)
+        assertTrue("nailed ${recap.nailed.size}", recap.nailed.size >= 4)
+    }
 }

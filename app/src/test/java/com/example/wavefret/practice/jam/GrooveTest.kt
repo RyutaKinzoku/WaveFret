@@ -25,7 +25,7 @@ class GrooveTest {
 
     @Test
     fun tempoGrowsWithTheLevelInsideTheGroovesOwnRange() = Groove.entries.forEach { groove ->
-        val tempos = (1..10).map(groove::tempoAt)
+        val tempos = JamSkill.entries.map { groove.tempoAt(it.level) }
         assertEquals("$groove", tempos.sorted(), tempos)
         assertTrue("$groove starts at ${tempos.first()}", tempos.first() in 58..68)
         assertTrue("$groove is already at ${tempos[2]} on level 3", tempos[2] <= 72)

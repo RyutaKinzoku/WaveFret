@@ -27,10 +27,18 @@ class JamProfileRepositoryTest {
 
     @Test
     fun whatIsSavedComesBack() {
-        val profile = JamProfile(level = 3.4, bestRun = 41, setsPlayed = 7, delaySeconds = mapOf("speaker" to 0.12, "headphones" to 0.03))
+        val profile = JamProfile(level = 3.4, bestLevel = 5.2, bestRun = 41, setsPlayed = 7, delaySeconds = mapOf("speaker" to 0.12, "headphones" to 0.03))
         repository().save(profile)
 
         assertEquals(profile, repository().load())
+    }
+
+    @Test
+    fun playersFromBeforeMineralsStartWithTheOnesTheirLevelEarned() {
+        repository().save(JamProfile())
+        folder.root.listFiles()!!.single().writeText("level=4.6\nsetsPlayed=5\n")
+
+        assertEquals(4.6, repository().load().bestLevel, 0.0)
     }
 
     @Test

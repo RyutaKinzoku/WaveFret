@@ -1,0 +1,12 @@
+<!-- The gem's facets, drawn over the fill so every mineral shows on every background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M11,6h18l8,10l-17,19l-17,-19zM3,16h34M11,6l3,10l6,19l6,-19l3,-10M14,16l6,-10l6,10"
+        android:strokeWidth="1.5"
+        android:strokeColor="@android:color/white"
+        android:strokeLineJoin="round" />
+</vector>

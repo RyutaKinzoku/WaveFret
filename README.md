@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.27.0 — one new thing at a time
+## Status: 0.28.0 — from salt to diamond
 
 The current build lets you:
 
@@ -13,6 +13,8 @@ The current build lets you:
   composed on the spot at a level that follows you, one new skill per set
   at most (0.27), in sets of a few
   minutes, hands on the bass the whole time;
+- collect a mineral for every jam level you finish, from Salt to Diamond:
+  15 levels, one skill each (0.28);
 - put the jam where your feed app is, with a home-screen icon and one
   optional reminder a day (0.21);
 - use it in English or Spanish, following the phone or chosen in Settings (0.25);

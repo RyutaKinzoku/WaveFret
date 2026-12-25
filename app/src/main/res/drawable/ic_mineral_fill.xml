@@ -1,0 +1,10 @@
+<!-- A cut gem's body, tinted with its mineral's colour; lighter facets catch the light. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M11,6h18l8,10l-17,19l-17,-19z" />
+</vector>

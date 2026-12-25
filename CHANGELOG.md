@@ -354,6 +354,29 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.28.0] - 2026-12-25 - From salt to diamond
+
+### Added
+- Every jam level has a mineral, from Salt to Diamond, collected by finishing
+  the level. My minerals shows them all with the skill each one stands for;
+  home and the end of a set show the one filling up.
+- Five new levels: the major sound, the blue note, disco octaves, driving
+  changes and full speed. There are 15 now, and the last can be finished.
+- The tuner plays a different sound when all the strings are in tune.
+
+### Changed
+- Minerals follow the best level ever reached. The jam can still get easier
+  after a hard set, but nothing collected is taken away.
+- Tempos rise more gradually, as the top speed is now at level 15.
+
+### Fixed
+- The tuner's chime was silent on a phone set to vibrate, and quiet otherwise.
+  It now plays at the media volume, louder and longer.
+
+### Architecture
+- `practice.jam`: `Mineral`, `MineralProgress`, `MineralGem`,
+  `MineralsActivity`; `JamProfile.bestLevel`. `tuner`: `TuneChime`.
+
 ## [0.27.0] - 2026-12-24 - One new thing at a time
 
 ### Changed

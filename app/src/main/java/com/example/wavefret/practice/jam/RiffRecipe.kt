@@ -33,6 +33,7 @@ data class Interval(val strings: Int, val frets: Int) {
  * @property shape Places the riff may use, the home note included. Type: List<Interval>
  * @property featured Places other than home of which every riff uses at least one: what the skill is about. Type: List<Interval>
  * @property rhythms One-bar rhythms: "x" starts a note on that half beat. Type: List<String>
+ * @property quality The chord behind it. Type: ChordQuality
  * @property movesUpAString True if the second row plays the same shape one string up, over the next chord. Type: Boolean
  */
 data class RiffRecipe(
@@ -40,6 +41,7 @@ data class RiffRecipe(
     val shape: List<Interval>,
     val featured: List<Interval>,
     val rhythms: List<String>,
+    val quality: ChordQuality = ChordQuality.MINOR_SEVENTH,
     val movesUpAString: Boolean = false
 ) {
     companion object {
@@ -49,6 +51,9 @@ data class RiffRecipe(
         private val MINOR_THIRD = Interval(0, 3)
         private val MINOR_SIXTH = Interval(1, 3)
         private val SEVENTH_BELOW = Interval(-1, 3)
+        private val MAJOR_THIRD = Interval(1, -1)
+        private val MAJOR_SIXTH = Interval(2, -1)
+        private val FLAT_FIFTH = Interval(1, 1)
         private val FIFTH = Interval(1, 2)
         private val SEVENTH = Interval(2, 0)
         private val OCTAVE = Interval(2, 2)
@@ -86,8 +91,26 @@ data class RiffRecipe(
                 listOf(TabNote(0, 0), TabNote(1, 0), TabNote(0, 5), TabNote(1, 5)), PENTATONIC, PENTATONIC.drop(1), RUNNING
             ),
             JamSkill.WALKING to RiffRecipe(
-                listOf(TabNote(0, 3), TabNote(0, 5), TabNote(0, 7), TabNote(1, 3), TabNote(1, 5)), listOf(HOME, Interval(1, -1), FIFTH, Interval(1, 4), OCTAVE), listOf(Interval(1, -1)),
-                listOf("x.x.x.x."), movesUpAString = true
+                listOf(TabNote(0, 3), TabNote(0, 5), TabNote(0, 7), TabNote(1, 3), TabNote(1, 5)), listOf(HOME, MAJOR_THIRD, FIFTH, Interval(1, 4), OCTAVE), listOf(MAJOR_THIRD),
+                listOf("x.x.x.x."), ChordQuality.DOMINANT_SEVENTH, movesUpAString = true
+            ),
+            JamSkill.MAJOR_SOUND to RiffRecipe(
+                listOf(TabNote(0, 3), TabNote(0, 5), TabNote(1, 3), TabNote(1, 5)), listOf(HOME, MAJOR_THIRD, FOURTH, FIFTH, MAJOR_SIXTH, OCTAVE),
+                listOf(MAJOR_THIRD), WITH_GAPS + SYNCOPATED, ChordQuality.DOMINANT_SEVENTH
+            ),
+            JamSkill.BLUE_NOTE to RiffRecipe(
+                listOf(TabNote(0, 3), TabNote(0, 5), TabNote(0, 7), TabNote(1, 5)), PENTATONIC + FLAT_FIFTH, listOf(FLAT_FIFTH), WITH_GAPS + SYNCOPATED
+            ),
+            JamSkill.DISCO_OCTAVES to RiffRecipe(
+                listOf(TabNote(0, 0), TabNote(1, 0), TabNote(0, 3), TabNote(0, 5), TabNote(1, 3)), listOf(HOME, FIFTH, SEVENTH, OCTAVE), listOf(OCTAVE), RUNNING
+            ),
+            JamSkill.DRIVING_CHANGES to RiffRecipe(
+                listOf(TabNote(0, 3), TabNote(0, 5), TabNote(0, 7)), listOf(HOME, MINOR_THIRD, FOURTH, FIFTH, SEVENTH), listOf(FIFTH, SEVENTH),
+                RUNNING, movesUpAString = true
+            ),
+            JamSkill.FULL_SPEED to RiffRecipe(
+                listOf(TabNote(0, 7), TabNote(0, 8), TabNote(0, 9), TabNote(1, 5), TabNote(1, 7)), PENTATONIC + FLAT_FIFTH + SEVENTH_BELOW,
+                PENTATONIC.drop(1) + FLAT_FIFTH, RUNNING
             )
         )
 

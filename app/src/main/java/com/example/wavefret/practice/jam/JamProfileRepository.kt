@@ -16,8 +16,10 @@ class JamProfileRepository(private val appStorageDirectoryProvider: AppStorageDi
         val file = file()
         if (!file.exists()) return JamProfile()
         val saved = Properties().apply { file.reader().use(::load) }
+        val level = saved.getProperty(LEVEL)?.toDoubleOrNull()?.coerceAtLeast(1.0) ?: 1.0
         return JamProfile(
-            level = saved.getProperty(LEVEL)?.toDoubleOrNull()?.coerceAtLeast(1.0) ?: 1.0,
+            level = level,
+            bestLevel = maxOf(level, saved.getProperty(BEST_LEVEL)?.toDoubleOrNull() ?: level),
             bestRun = saved.getProperty(BEST_RUN)?.toIntOrNull() ?: 0,
             setsPlayed = saved.getProperty(SETS_PLAYED)?.toIntOrNull() ?: 0,
             delaySeconds = saved.stringPropertyNames().filter { it.startsWith(DELAY_PREFIX) }
@@ -32,6 +34,7 @@ class JamProfileRepository(private val appStorageDirectoryProvider: AppStorageDi
     fun save(profile: JamProfile) {
         val toSave = Properties().apply {
             setProperty(LEVEL, profile.level.toString())
+            setProperty(BEST_LEVEL, profile.bestLevel.toString())
             setProperty(BEST_RUN, profile.bestRun.toString())
             setProperty(SETS_PLAYED, profile.setsPlayed.toString())
             profile.delaySeconds.forEach { (route, seconds) -> setProperty(DELAY_PREFIX + route, seconds.toString()) }
@@ -45,6 +48,7 @@ class JamProfileRepository(private val appStorageDirectoryProvider: AppStorageDi
     private companion object {
         const val FILE_NAME = "jam_profile.properties"
         const val LEVEL = "level"
+        const val BEST_LEVEL = "bestLevel"
         const val BEST_RUN = "bestRun"
         const val SETS_PLAYED = "setsPlayed"
         const val DELAY_PREFIX = "delay."

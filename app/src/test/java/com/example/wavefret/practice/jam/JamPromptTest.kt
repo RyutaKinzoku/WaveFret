@@ -45,5 +45,15 @@ class JamPromptTest {
         assertEquals(JamSkill.THIRD_FRET, recap(2.6, 3.1).newSkill)
         assertEquals(null, recap(3.1, 3.9).newSkill)
         assertEquals(null, recap(3.1, 2.9).newSkill)
+        assertEquals("past the last skill there is nothing new to learn", null, recap(15.9, 16.0).newSkill)
+    }
+
+    @Test
+    fun aMineralIsAnnouncedWhenTheSetFinishedItsLevel() {
+        fun recap(before: Double, after: Double) = JamRecap(90, 5, false, 3, 10, emptyList(), before, after, false)
+
+        assertEquals(Mineral.COAL, recap(2.6, 3.1).newMineral)
+        assertEquals(null, recap(3.1, 3.9).newMineral)
+        assertEquals(Mineral.DIAMOND, recap(15.9, 16.0).newMineral)
     }
 }

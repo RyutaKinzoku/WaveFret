@@ -233,16 +233,19 @@
                     android:layout_marginTop="@dimen/space_xl"
                     android:textAppearance="@style/TextAppearance.WaveFret.Title"
                     android:textColor="?attr/colorSecondary"
-                    tools:text="Unlocked: The 3rd fret" />
+                    tools:text="Coal is yours! New: The 3rd fret" />
 
                 <TextView
                     android:id="@+id/jamRecapLevelTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
+                    android:drawablePadding="@dimen/space_m"
+                    android:gravity="center_vertical"
                     android:textAppearance="@style/TextAppearance.WaveFret.Body"
                     android:textColor="?attr/colorOnSurface"
-                    tools:text="Level 3 · The 3rd fret" />
+                    tools:drawableStart="@drawable/ic_mineral_edges"
+                    tools:text="Copper · level 4 of 15" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/jamRecapLevelIndicator"
@@ -261,7 +264,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
-                    tools:text="Next up: The 2nd fret" />
+                    tools:text="Next mineral: Copper · The 2nd fret" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/jamRecapMineralsButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target"
+                    android:text="@string/minerals_open" />
 
                 <TextView
                     android:id="@+id/jamRecapKeepTextView"

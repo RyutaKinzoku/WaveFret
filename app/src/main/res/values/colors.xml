@@ -24,4 +24,21 @@
     <color name="wf_surface_container_high">#F0E6DE</color>
     <color name="wf_surface_container_highest">#EBE1D9</color>
     <color name="wf_launcher_background">#17130F</color>
+
+    <!-- Minerals of the jam levels. They are the same in both themes: the gem is always drawn with an outline. -->
+    <color name="mineral_salt">#F4F1EC</color>
+    <color name="mineral_coal">#45454B</color>
+    <color name="mineral_iron">#8B8F96</color>
+    <color name="mineral_copper">#C8703A</color>
+    <color name="mineral_quartz">#F2B8C6</color>
+    <color name="mineral_silver">#C4CBD4</color>
+    <color name="mineral_amethyst">#9B59D0</color>
+    <color name="mineral_gold">#F2B51D</color>
+    <color name="mineral_garnet">#8E1B3A</color>
+    <color name="mineral_aquamarine">#66D0D6</color>
+    <color name="mineral_opal">#B9EBCF</color>
+    <color name="mineral_sapphire">#2A5BD0</color>
+    <color name="mineral_emerald">#1FA463</color>
+    <color name="mineral_ruby">#E0194F</color>
+    <color name="mineral_diamond">#C4EEFF</color>
 </resources>

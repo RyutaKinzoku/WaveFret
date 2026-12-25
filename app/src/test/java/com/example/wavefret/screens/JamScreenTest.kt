@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
@@ -18,8 +19,10 @@ import com.example.wavefret.practice.jam.ChordQuality
 import com.example.wavefret.practice.jam.Groove
 import com.example.wavefret.practice.jam.JamActivity
 import com.example.wavefret.practice.jam.JamFrame
+import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamRecap
 import com.example.wavefret.practice.jam.JamSkill
+import com.example.wavefret.practice.jam.MineralsActivity
 import com.example.wavefret.practice.jam.Pulse
 import com.example.wavefret.practice.jam.Riff
 import com.example.wavefret.practice.jam.RiffNote
@@ -81,7 +84,7 @@ class JamScreenTest {
     @Test
     fun homeIsOneTapFromMusic() = onHome { activity ->
         assertTrue(activity.findViewById<View>(R.id.homeJamButton).isShown)
-        assertEquals("Level 1 · Open strings", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
+        assertEquals("Salt · level 1 of 15", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
         screenshot(activity, "home_jam_dark")
     }
 
@@ -155,13 +158,73 @@ class JamScreenTest {
         activity.showRecap(JamRecap(91, 38, isRecordRun = true, inThePocket = 60, hits = 80, nailed = nailed, levelBefore = 2.6, levelAfter = 3.2, isAbandoned = false))
 
         assertEquals(activity.getString(R.string.jam_recap_tight), activity.text(R.id.jamRecapHeadlineTextView))
-        assertEquals("Unlocked: The 3rd fret", activity.text(R.id.jamRecapUnlockedTextView))
+        assertEquals("Coal is yours! New: The 3rd fret", activity.text(R.id.jamRecapUnlockedTextView))
+        assertEquals("Iron · level 3 of 15", activity.text(R.id.jamRecapLevelTextView))
+        assertEquals("Next mineral: Copper · The 2nd fret", activity.text(R.id.jamRecapNextTextView))
         screenshot(activity, "jam_recap_dark")
 
         activity.findViewById<ViewGroup>(R.id.jamRecapRiffsGroup).getChildAt(1).performClick()
         val kept = AppContainer(activity).importedExercisesRepository.listExercises().single()
         assertEquals("Rusty Comet", kept.title)
         assertEquals(84, kept.tempoBpm)
+    }
+
+    @Test
+    fun aRecapAfterTheJamEasedOffSaysNothingWasLost() = onJam { activity ->
+        activity.showRecap(JamRecap(50, 8, false, 20, 40, emptyList(), 4.4, 4.4, isAbandoned = false, levelNow = 3.8))
+
+        assertEquals("Copper · level 4 of 15", activity.text(R.id.jamRecapLevelTextView))
+        assertEquals(activity.getString(R.string.minerals_eased_off), activity.text(R.id.jamRecapNextTextView))
+    }
+
+    @Test
+    fun finishingTheLastLevelIsCelebrated() = onJam { activity ->
+        activity.showRecap(JamRecap(97, 90, true, 70, 80, emptyList(), 15.9, 16.0, isAbandoned = false))
+
+        assertEquals("Diamond is yours!", activity.text(R.id.jamRecapUnlockedTextView))
+        assertEquals(activity.getString(R.string.minerals_mastered), activity.text(R.id.jamRecapLevelTextView))
+        assertFalse(activity.findViewById<View>(R.id.jamRecapNextTextView).isShown)
+        screenshot(activity, "jam_recap_diamond_dark")
+    }
+
+    private fun onMinerals(profile: JamProfile, check: (MineralsActivity) -> Unit) {
+        AppContainer(ApplicationProvider.getApplicationContext()).jamProfileRepository.save(profile)
+        ActivityScenario.launch(MineralsActivity::class.java).use { it.onActivity(check) }
+    }
+
+    private fun MineralsActivity.row(index: Int): View = findViewById<ViewGroup>(R.id.mineralsList).getChildAt(index)
+
+    private fun View.text(id: Int) = findViewById<TextView>(id).text.toString()
+
+    @Test
+    fun theMapShowsWhatIsYoursWhatIsNextAndWhatItTakes() = onMinerals(JamProfile(level = 4.4, setsPlayed = 6)) { activity ->
+        assertEquals(15, activity.findViewById<ViewGroup>(R.id.mineralsList).childCount)
+        assertEquals("3 of 15 minerals are yours", activity.findViewById<TextView>(R.id.mineralsCountTextView).text.toString())
+        assertEquals("Iron", activity.row(2).text(R.id.mineralNameTextView))
+        assertEquals("Yours", activity.row(2).text(R.id.mineralStateTextView))
+        assertEquals("Level 4 · The 2nd fret", activity.row(3).text(R.id.mineralSkillTextView))
+        assertEquals("40%", activity.row(3).text(R.id.mineralStateTextView))
+        assertEquals("", activity.row(4).text(R.id.mineralStateTextView))
+        screenshot(activity, "minerals_dark")
+    }
+
+    @Test
+    @Config(qualifiers = "es-w411dp-h2000dp-notnight-xhdpi")
+    fun theWholeMapInSpanishAndLightTheme() = onMinerals(JamProfile(level = 9.7, bestLevel = 10.6, setsPlayed = 30)) { activity ->
+        assertTrue(activity.findViewById<View>(R.id.mineralsNoteTextView).isShown)
+        screenshot(activity, "minerals_es_light")
+    }
+
+    @Test
+    fun homeShowsTheMineralYouAreWorkingOn() {
+        AppContainer(ApplicationProvider.getApplicationContext()).jamProfileRepository.save(JamProfile(level = 4.4, setsPlayed = 6))
+        onHome { activity ->
+            assertEquals("Copper · level 4 of 15", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
+            assertEquals("40% done · The 2nd fret", activity.findViewById<TextView>(R.id.homeJamDetailTextView).text.toString())
+            activity.findViewById<View>(R.id.homeMineralRow).performClick()
+            assertEquals(MineralsActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+            screenshot(activity, "home_mineral_dark")
+        }
     }
 
     @Test

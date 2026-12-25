@@ -1,6 +1,7 @@
 package com.example.wavefret.tuner
 
 import android.Manifest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -85,6 +86,7 @@ class TunerActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_tuner)
+        volumeControlStream = AudioManager.STREAM_MUSIC
         rootView = findViewById(R.id.tunerRoot)
         tunerGaugeView = findViewById(R.id.tunerGaugeView)
         stringNameTextView = findViewById(R.id.tunerStringNameTextView)
@@ -172,7 +174,7 @@ class TunerActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun render(state: GuidedTunerState) {
-        state.justTunedStringIndex?.let(::celebrateTuned)
+        state.justTunedStringIndex?.let { celebrateTuned(it, isLast = state.isAllTuned) }
         renderStringButtons(state)
         val targetIndex = state.targetStringIndex
         modeTextView.text = if (state.isAutomatic || targetIndex == null) {
@@ -215,10 +217,11 @@ class TunerActivity : WaveFretActivity() {
      * Chime, vibration and a message when a string is confirmed in tune.
      *
      * @param tunedStringIndex String just tuned. Type: Int
+     * @param isLast True if every string is now tuned. Type: Boolean
      * @return Unit
      */
-    private fun celebrateTuned(tunedStringIndex: Int) {
-        tuneChimePlayer?.play()
+    private fun celebrateTuned(tunedStringIndex: Int, isLast: Boolean) {
+        tuneChimePlayer?.play(if (isLast) TuneChime.ALL_TUNED else TuneChime.STRING_TUNED)
         val hapticConstant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             HapticFeedbackConstants.CONFIRM
         } else {

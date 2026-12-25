@@ -141,11 +141,11 @@ class JamConductor(private val composer: RiffComposer, private val random: Rando
     /** @return What to play next and why. Type: Pair<TurnLabel, Riff> */
     private fun nextRiff(): Pair<TurnLabel, Riff> {
         if (card == 1) return TurnLabel.WARM_UP to composer.warmUp()
-        if (level.toInt() > introducedLevel) {
+        if (JamSkill.forLevel(level.toInt()).level > introducedLevel) {
             introducedLevel = level.toInt()
             return TurnLabel.NEW_SKILL to composer.composeFor(JamSkill.forLevel(introducedLevel))
         }
-        val easierSkills = JamSkill.entries.take(level.toInt() - 1).takeLast(EASIER_SKILLS)
+        val easierSkills = JamSkill.entries.take(JamSkill.forLevel(level.toInt()).ordinal).takeLast(EASIER_SKILLS)
         if (needsAnEasierRiff && easierSkills.isNotEmpty()) return TurnLabel.NEW_RIFF to composer.composeFor(easierSkills.random(random))
         val rematch = rematches.firstOrNull()?.takeIf { (dueCard, _) -> card >= dueCard }
         if (rematch != null) return TurnLabel.REMATCH to rematches.removeFirst().second
@@ -193,7 +193,8 @@ class JamConductor(private val composer: RiffComposer, private val random: Rando
         private const val NAILED_SHARE = 0.85
         private const val FAIR_SHARE = 0.5
 
-        private const val HIGHEST_LEVEL = 10.9
+        /** One past the last skill: everything is finished. */
+        private val HIGHEST_LEVEL = JamSkill.entries.size + 1.0
 
         /** Added to the starting skill's level: up to the next skill, but not the one after. */
         private const val MOST_GAIN = 1.9

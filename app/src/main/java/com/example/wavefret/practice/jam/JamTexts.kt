@@ -23,6 +23,44 @@ object JamTexts {
         JamSkill.UP_THE_NECK -> R.string.jam_skill_up_the_neck
         JamSkill.RUNNING_EIGHTHS -> R.string.jam_skill_running_eighths
         JamSkill.WALKING -> R.string.jam_skill_walking
+        JamSkill.MAJOR_SOUND -> R.string.jam_skill_major_sound
+        JamSkill.BLUE_NOTE -> R.string.jam_skill_blue_note
+        JamSkill.DISCO_OCTAVES -> R.string.jam_skill_disco_octaves
+        JamSkill.DRIVING_CHANGES -> R.string.jam_skill_driving_changes
+        JamSkill.FULL_SPEED -> R.string.jam_skill_full_speed
+    }
+
+    /**
+     * @param mineral A mineral. Type: Mineral
+     * @return Its name. Type: Int
+     */
+    @StringRes
+    fun nameOf(mineral: Mineral): Int = when (mineral) {
+        Mineral.SALT -> R.string.mineral_salt
+        Mineral.COAL -> R.string.mineral_coal
+        Mineral.IRON -> R.string.mineral_iron
+        Mineral.COPPER -> R.string.mineral_copper
+        Mineral.QUARTZ -> R.string.mineral_quartz
+        Mineral.SILVER -> R.string.mineral_silver
+        Mineral.AMETHYST -> R.string.mineral_amethyst
+        Mineral.GOLD -> R.string.mineral_gold
+        Mineral.GARNET -> R.string.mineral_garnet
+        Mineral.AQUAMARINE -> R.string.mineral_aquamarine
+        Mineral.OPAL -> R.string.mineral_opal
+        Mineral.SAPPHIRE -> R.string.mineral_sapphire
+        Mineral.EMERALD -> R.string.mineral_emerald
+        Mineral.RUBY -> R.string.mineral_ruby
+        Mineral.DIAMOND -> R.string.mineral_diamond
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param minerals What the player has collected. Type: MineralProgress
+     * @return Where they are on the way to the last one. Type: String
+     */
+    fun placeOf(resources: Resources, minerals: MineralProgress): String {
+        val current = minerals.current ?: return resources.getString(R.string.minerals_mastered)
+        return resources.getString(R.string.home_jam_title, resources.getString(nameOf(current)), current.level, Mineral.entries.size)
     }
 
     /**
@@ -41,6 +79,11 @@ object JamTexts {
         JamSkill.UP_THE_NECK -> R.string.jam_tip_up_the_neck
         JamSkill.RUNNING_EIGHTHS -> R.string.jam_tip_running_eighths
         JamSkill.WALKING -> R.string.jam_tip_walking
+        JamSkill.MAJOR_SOUND -> R.string.jam_tip_major_sound
+        JamSkill.BLUE_NOTE -> R.string.jam_tip_blue_note
+        JamSkill.DISCO_OCTAVES -> R.string.jam_tip_disco_octaves
+        JamSkill.DRIVING_CHANGES -> R.string.jam_tip_driving_changes
+        JamSkill.FULL_SPEED -> R.string.jam_tip_full_speed
     }
 
     /**

@@ -162,6 +162,21 @@ class JamConductorTest {
         }
     }
 
+    /** Mastery is a place you can reach, not a bar that stops just short of full. */
+    @Test
+    fun theLastLevelCanBeFinished() {
+        var level = 1.0
+        val sets = generateSequence(1) { it + 1 }.first { seed ->
+            level = JamConductor(RiffComposer(Random(seed)), Random(seed), level).also { wholeSet(it) { perfect } }.level
+            level >= JamSkill.entries.size + 1 || seed == 60
+        }
+
+        assertEquals(JamSkill.entries.size + 1.0, level, 0.0)
+        assertTrue("took $sets sets", sets in 10..30)
+        val afterwards = wholeSet(JamConductor(RiffComposer(Random(1)), Random(1), level)) { perfect }
+        assertTrue("nothing new is left to announce", afterwards.none { it.label == TurnLabel.NEW_SKILL })
+    }
+
     @Test
     fun aRiffThatBeatYouIsFollowedByOneFromASkillYouAlreadyHave() = repeat(50) { seed ->
         val conductor = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = 4.5)

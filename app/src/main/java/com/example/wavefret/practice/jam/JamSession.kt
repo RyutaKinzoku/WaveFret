@@ -90,6 +90,9 @@ class JamSession(
     /** Notes asked for and not played. Type: Int */
     val missCount: Int @Synchronized get() = tally.notes - tally.hits
 
+    /** The highest level reached, this set included. Type: Double */
+    private val bestLevel: Double get() = maxOf(startingProfile.bestLevel, conductor.level)
+
     /** @return How the set went. Type: JamRecap */
     @Synchronized
     fun recap(): JamRecap = JamRecap(
@@ -99,15 +102,17 @@ class JamSession(
         inThePocket = tally.inThePocket,
         hits = tally.hits,
         nailed = conductor.nailed.toList(),
-        levelBefore = startingProfile.level,
-        levelAfter = conductor.level,
-        isAbandoned = isAbandoned
+        levelBefore = startingProfile.bestLevel,
+        levelAfter = bestLevel,
+        isAbandoned = isAbandoned,
+        levelNow = conductor.level
     )
 
     /** @return What to remember about the player and phone after this set. Type: JamProfile */
     @Synchronized
     fun profile(): JamProfile = JamProfile(
         level = conductor.level,
+        bestLevel = bestLevel,
         bestRun = maxOf(startingProfile.bestRun, tally.bestRun),
         setsPlayed = startingProfile.setsPlayed + if (hasEnded && !isAbandoned) 1 else 0,
         delaySeconds = startingProfile.delaySeconds + (route.key to delay.seconds)

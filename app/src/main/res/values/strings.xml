@@ -7,7 +7,6 @@
 
     <!-- Home -->
     <string name="home_jam_label">Jam · a few minutes</string>
-    <string name="home_jam_title">Level %1$d · %2$s</string>
     <string name="home_jam_body">Pluck a string and a band starts. It plays a riff, you answer.</string>
     <string name="home_jam_button">Start the band</string>
     <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
@@ -491,9 +490,6 @@
     <string name="jam_recap_nailed">Riffs nailed</string>
     <string name="jam_recap_pocket">On the beat</string>
     <string name="jam_recap_percent">%1$d%%</string>
-    <string name="jam_recap_level">Level %1$d · %2$s</string>
-    <string name="jam_recap_next">Next up: %1$s</string>
-    <string name="jam_recap_new_skill">Unlocked: %1$s</string>
     <string name="jam_recap_keep">Tap a riff to keep it in your library</string>
     <string name="jam_recap_again">One more set</string>
     <string name="jam_recap_again_hint">or pluck your open E</string>
@@ -511,6 +507,11 @@
     <string name="jam_skill_up_the_neck">Up the neck</string>
     <string name="jam_skill_running_eighths">Running eighths</string>
     <string name="jam_skill_walking">Walking</string>
+    <string name="jam_skill_major_sound">The major sound</string>
+    <string name="jam_skill_blue_note">The blue note</string>
+    <string name="jam_skill_disco_octaves">Disco octaves</string>
+    <string name="jam_skill_driving_changes">Driving changes</string>
+    <string name="jam_skill_full_speed">Full speed</string>
     <string name="jam_tip_open_strings">Just pluck. No fretting yet.</string>
     <string name="jam_tip_silence">Touch the string to stop it. The gap is part of the riff.</string>
     <string name="jam_tip_third_fret">Ring finger, right behind the fret.</string>
@@ -521,6 +522,11 @@
     <string name="jam_tip_up_the_neck">Shapes you know, from the 5th fret up.</string>
     <string name="jam_tip_running_eighths">Alternate two fingers and stay light.</string>
     <string name="jam_tip_walking">One note per beat, always going somewhere.</string>
+    <string name="jam_tip_major_sound">Reach one fret back on the next string: that note is the bright one.</string>
+    <string name="jam_tip_blue_note">One fret between two notes you know. Pass through it, don\'t stay.</string>
+    <string name="jam_tip_disco_octaves">Index low, middle high, and keep the hand still.</string>
+    <string name="jam_tip_driving_changes">Never stop plucking. Only the string changes.</string>
+    <string name="jam_tip_full_speed">Everything you know, high up. Stay loose.</string>
 
     <!-- Swap the scroll -->
     <string name="habit_title">Swap the scroll</string>
@@ -610,4 +616,38 @@
     <string name="focus_disobedient">Punk-rock attitude and aggressive plucking</string>
     <string name="focus_beat_it">Fast, technical riff requiring strict string muting</string>
     <string name="focus_death_by_glamour">High-speed disco and funk agility test</string>
+
+    <!-- Minerals: one for each level of the jam -->
+    <string name="home_jam_title">%1$s · level %2$d of %3$d</string>
+    <string name="home_jam_detail">%1$d%% done · %2$s</string>
+    <string name="minerals_title">My minerals</string>
+    <string name="minerals_body">Every level of the jam teaches one skill. Finish the level and its mineral is yours to keep.</string>
+    <string name="minerals_level">Level %1$d · %2$s</string>
+    <string name="minerals_collected">Yours</string>
+    <string name="minerals_percent">%1$d%%</string>
+    <string name="minerals_eased_off">The jam is a bit easier for now. Your minerals stay yours.</string>
+    <string name="minerals_mastered">All 15 minerals are yours. You can play everything the jam teaches.</string>
+    <string name="minerals_open">See my minerals</string>
+    <string name="jam_recap_next">Next mineral: %1$s · %2$s</string>
+    <string name="jam_recap_new_mineral">%1$s is yours!</string>
+    <string name="jam_recap_new_mineral_and_skill">%1$s is yours! New: %2$s</string>
+    <plurals name="minerals_count">
+        <item quantity="one">%1$d of %2$d minerals is yours</item>
+        <item quantity="other">%1$d of %2$d minerals are yours</item>
+    </plurals>
+    <string name="mineral_salt">Salt</string>
+    <string name="mineral_coal">Coal</string>
+    <string name="mineral_iron">Iron</string>
+    <string name="mineral_copper">Copper</string>
+    <string name="mineral_quartz">Quartz</string>
+    <string name="mineral_silver">Silver</string>
+    <string name="mineral_amethyst">Amethyst</string>
+    <string name="mineral_gold">Gold</string>
+    <string name="mineral_garnet">Garnet</string>
+    <string name="mineral_aquamarine">Aquamarine</string>
+    <string name="mineral_opal">Opal</string>
+    <string name="mineral_sapphire">Sapphire</string>
+    <string name="mineral_emerald">Emerald</string>
+    <string name="mineral_ruby">Ruby</string>
+    <string name="mineral_diamond">Diamond</string>
 </resources>
