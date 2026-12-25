@@ -62,6 +62,20 @@ class JamSession(
     }
 
     /**
+     * Plays the set, and composes nothing more once the sound is gone: turns
+     * nobody can hear would only count as missed.
+     *
+     * @param write Plays a piece; false if the sound was closed or broke. Type: suspend (FloatArray) -> Boolean
+     * @return True if the set was played to its end. Type: Boolean
+     */
+    suspend fun playInto(write: suspend (FloatArray) -> Boolean): Boolean {
+        while (true) {
+            val audio = nextAudio() ?: return true
+            if (!write(audio.samples)) return false
+        }
+    }
+
+    /**
      * @param samples The microphone's next [BassListener.SAMPLES_PER_READING] samples. Type: FloatArray
      * @param endSeconds When the last of them was recorded, on the jam's timeline. Type: Double
      * @return Unit
