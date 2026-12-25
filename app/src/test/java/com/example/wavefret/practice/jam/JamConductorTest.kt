@@ -162,6 +162,38 @@ class JamConductorTest {
         }
     }
 
+    /** Plays every set there can be: each go nailed, half right or missed, in every combination. */
+    @Test
+    fun everyPossibleSetKeepsItsPromises() {
+        val outcomes = listOf(perfect, fair, poor)
+        val pending = ArrayDeque(listOf(emptyList<TurnScore>()))
+        var sets = 0
+        while (pending.isNotEmpty()) {
+            val script = pending.removeLast()
+            var goes = 0
+            val conductor = conductor(level = 4.5)
+            val turns = mutableListOf<Turn>()
+            var finished: TurnScore? = null
+            while (true) {
+                val turn = conductor.nextTurn(finished) ?: break
+                turns += turn
+                finished = if (turn.isPlayersTurn && turn.label != TurnLabel.ENCORE) script.getOrNull(goes++) ?: break else null
+            }
+            if (goes > script.size) {
+                outcomes.forEach { pending.addLast(script + it) }
+                continue
+            }
+            sets++
+            assertTrue("heard, counted in, then played", turns.chunked(3).all { round -> round.map { it.phase } == TurnPhase.entries && round.map { it.riff }.distinct().size == 1 })
+            assertTrue("no riff is asked for more than 3 times", turns.filter { it.isPlayersTurn }.groupBy { it.card }.values.all { it.size <= 3 })
+            assertTrue("one new skill at most", turns.filter { it.label == TurnLabel.NEW_SKILL }.map { it.riff.skill }.distinct().size <= 1)
+            assertTrue("level ${conductor.level}", conductor.level >= 1.0 && conductor.level < 6.0)
+            assertEquals("six riffs, the last one the encore", listOf(1, 2, 3, 4, 5, 6), turns.map { it.card }.distinct())
+            assertEquals(TurnLabel.ENCORE, turns.last().label)
+        }
+        assertTrue("only $sets sets", sets > 5_000)
+    }
+
     /** Mastery is a place you can reach, not a bar that stops just short of full. */
     @Test
     fun theLastLevelCanBeFinished() {

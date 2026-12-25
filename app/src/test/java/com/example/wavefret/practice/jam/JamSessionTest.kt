@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.jam
 
 import com.example.wavefret.common.audio.OutputRoute
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -121,5 +122,19 @@ class JamSessionTest {
         val recap = session.recap()
         assertTrue("heard ${recap.hitPercent}% of the notes", recap.hitPercent >= 90)
         assertTrue("nailed ${recap.nailed.size}", recap.nailed.size >= 4)
+    }
+
+    /** Turns nobody could hear used to be scored as missed, which lowered the level. */
+    @Test
+    fun aSetWhoseSoundBreaksStopsThereAndCostsNothing() = runBlocking {
+        val session = session(JamProfile(level = 4.4, setsPlayed = 3))
+        var pieces = 0
+
+        val isHeardToTheEnd = session.playInto { ++pieces < 5 }
+
+        assertFalse(isHeardToTheEnd)
+        assertEquals("nothing is composed after the sound broke", 5, pieces)
+        assertEquals(4.4, session.profile().level, 0.0)
+        assertEquals("a broken set is not a finished one", 3, session.profile().setsPlayed)
     }
 }
