@@ -152,13 +152,41 @@ hardware.
 
 ## Roadmap
 
-- **v0** — Recorder (done): record, list, play back, delete
-- **v1** — Tuner (done): pitch detection via YIN algorithm
-- **v2** — Practice engine (done): follow a tab note by note in wait
-  mode, or in time with a metronome in tempo mode
-- **v3** — Song import (done): text tabs and MusicXML. Audio
-  transcription from YouTube via Demucs + basic-pitch is deferred: both
-  are Python ML models that need a desktop/server step, not on-device code.
-- **v4** — Difficulty scoring and progressive song ordering (done):
-  heuristic over tempo, position shifts, string crossings, neck height
-  and fret jumps. Rhythm isn't in the tab model yet, so it isn't scored.
+The goal: make learning bass more fun than scrolling. Details of every
+release are in [CHANGELOG.md](CHANGELOG.md).
+
+### Done
+
+- **Foundations (0.1 to 0.6)**: recorder, tuner, practice in wait and tempo
+  mode, song import, difficulty and learning order, Material 3 redesign.
+- **Your own songs (0.7 to 0.15)**: searchable library; Guitar Pro, MIDI,
+  MusicXML, photo and PDF import; lessons from audio and YouTube; play along
+  and Listen mode; the lesson editor; hearing any lesson.
+- **Rhythm and ear (0.16 to 0.19)**: rests and note lengths, 27 songs to
+  learn, ear training by name and on the bass, early or late feedback.
+- **Fun first (0.20 to 0.28)**: the jam, home-screen icon and daily reminder,
+  a rhythm for any tab, riffs people recognise, a more natural bass sound,
+  Spanish, and 15 levels with a mineral each.
+- **Less in the way (0.29 to 0.30)**: riffs in fewer taps, started by
+  plucking the open E; the whole tab visible while playing.
+
+### Next: fixes from the design review of the other screens
+
+1. Make every way of adding a song reachable with large text.
+2. Tell "nothing matches your search" apart from "no songs yet".
+3. Say so, and offer to try again, when a song or page can't load offline.
+4. In ear training, accept answers only once the notes have been played.
+
+### Ideas, not decided
+
+- **Loop trainer**: repeat a hard passage, faster each time it is clean.
+- **Fretboard drill**: the app names a note, you play it anywhere.
+- **Rhythm in the difficulty score**: lessons now carry it, the score
+  doesn't use it yet.
+- **"You heard me wrong" button** for notes the app misjudged.
+- **A shape for each group of minerals**, not only a colour.
+
+### Not planned
+
+- Slap, slides and hammer-ons in the jam: the app can't tell them apart by
+  ear, so it doesn't teach them.
