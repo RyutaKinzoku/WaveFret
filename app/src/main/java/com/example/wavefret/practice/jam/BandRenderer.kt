@@ -10,8 +10,8 @@ import kotlin.math.roundToInt
 import kotlin.math.tanh
 
 /**
- * Turns the band's parts into sound, one riff at a time. Each piece is
- * exactly a riff long and whatever still rings carries over into the next,
+ * Turns the band's parts into sound, piece by piece. Each piece is
+ * exactly as long as its beats and whatever still rings carries over into the next,
  * so the pieces join into music that never stops or drifts.
  *
  * On the phone's own speaker the low end is taken out: that speaker can't
@@ -34,33 +34,34 @@ class BandRenderer(private val sampleRate: Int, private val isOnSpeaker: Boolean
     private var bassRinging = FloatArray(0)
 
     /**
-     * @param parts The band's parts for one riff. Type: List<BandPart>
+     * @param parts The band's parts. Type: List<BandPart>
      * @param pulse Tempo and swing. Type: Pulse
-     * @return That riff's sound as PCM samples in -1..1. Type: FloatArray
+     * @param steps How long the piece is, in half beats. Type: Int
+     * @return That piece's sound as PCM samples in -1..1. Type: FloatArray
      */
-    fun render(parts: List<BandPart>, pulse: Pulse): FloatArray {
-        val riffSamples = (pulse.riffSeconds * sampleRate).roundToInt()
+    fun render(parts: List<BandPart>, pulse: Pulse, steps: Int = Riff.STEPS): FloatArray {
+        val pieceSamples = (pulse.secondsAtStep(steps) * sampleRate).roundToInt()
         val (bassParts, bandParts) = parts.partition { it is BandPart.Bass }
-        val bandMix = mix(bandParts, pulse, bandRinging, riffSamples)
-        val bassMix = mix(bassParts, pulse, bassRinging, riffSamples)
-        bandRinging = bandMix.copyOfRange(riffSamples, bandMix.size)
-        bassRinging = bassMix.copyOfRange(riffSamples, bassMix.size)
-        if (lowCut == null || speakerBass == null) return FloatArray(riffSamples) { tanh(bandMix[it] + bassMix[it]) }
+        val bandMix = mix(bandParts, pulse, bandRinging, pieceSamples)
+        val bassMix = mix(bassParts, pulse, bassRinging, pieceSamples)
+        bandRinging = bandMix.copyOfRange(pieceSamples, bandMix.size)
+        bassRinging = bassMix.copyOfRange(pieceSamples, bassMix.size)
+        if (lowCut == null || speakerBass == null) return FloatArray(pieceSamples) { tanh(bandMix[it] + bassMix[it]) }
         // Limited before the low cut: limiting afterwards would put low tones back in.
-        val band = lowCut.process(FloatArray(riffSamples) { tanh(bandMix[it]) })
-        val voicedBass = speakerBass.voice(bassMix.copyOf(riffSamples))
-        return FloatArray(riffSamples) { (band[it] * SPEAKER_BAND_LEVEL + voicedBass[it]).coerceIn(-1f, 1f) }
+        val band = lowCut.process(FloatArray(pieceSamples) { tanh(bandMix[it]) })
+        val voicedBass = speakerBass.voice(bassMix.copyOf(pieceSamples))
+        return FloatArray(pieceSamples) { (band[it] * SPEAKER_BAND_LEVEL + voicedBass[it]).coerceIn(-1f, 1f) }
     }
 
     /**
      * @param parts Parts to play together. Type: List<BandPart>
      * @param pulse Tempo and swing. Type: Pulse
-     * @param ringing What still rings from the riff before. Type: FloatArray
-     * @param riffSamples Length of the riff. Type: Int
+     * @param ringing What still rings from the piece before. Type: FloatArray
+     * @param pieceSamples Length of the piece. Type: Int
      * @return Them mixed, with room at the end for what rings on. Type: FloatArray
      */
-    private fun mix(parts: List<BandPart>, pulse: Pulse, ringing: FloatArray, riffSamples: Int): FloatArray {
-        val mix = ringing.copyOf(riffSamples + (LONGEST_TAIL_SECONDS * sampleRate).toInt())
+    private fun mix(parts: List<BandPart>, pulse: Pulse, ringing: FloatArray, pieceSamples: Int): FloatArray {
+        val mix = ringing.copyOf(pieceSamples + (LONGEST_TAIL_SECONDS * sampleRate).toInt())
         parts.forEach { part ->
             val (sound, level) = soundOf(part, pulse)
             val start = (pulse.secondsAtSlot(part.slot) * sampleRate).roundToInt()

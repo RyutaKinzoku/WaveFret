@@ -11,7 +11,7 @@ class GrooveTest {
         val pulse = Pulse(tempoBpm = 60, swing = 0.5)
 
         assertEquals(listOf(0.0, 0.5, 1.0, 1.5), (0..3).map(pulse::secondsAtStep))
-        assertEquals(8.0, pulse.riffSeconds, 1e-9)
+        assertEquals(8.0, pulse.secondsAtStep(Riff.STEPS), 1e-9)
     }
 
     @Test

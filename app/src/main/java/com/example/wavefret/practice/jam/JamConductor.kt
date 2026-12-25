@@ -3,9 +3,10 @@ package com.example.wavefret.practice.jam
 import kotlin.random.Random
 
 /**
- * Runs a set the way a good bandleader would. Every riff is played to the
- * player first and then handed over. Nailing it brings the next one at
- * once, a fair try gets another go, and a hard one is stripped to its bones
+ * Runs a set the way a good bandleader would. Every go is a round with the
+ * same three parts: the band plays exactly what it will ask for, counts one
+ * bar, and the player plays it once. Nailing it brings the next
+ * one, a fair try gets another go, and a hard one is stripped to its bones
  * and built back up. The level follows the player, so there is always
  * something just within reach, and the set ends on a riff they can play.
  *
@@ -32,6 +33,7 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
     private var goes = 0
     private var bestShare = 0.0
     private var hasTriedSimpler = false
+    private val round = ArrayDeque<Turn>()
     private lateinit var current: Turn
     private lateinit var fullRiff: Riff
     private lateinit var pulse: Pulse
@@ -41,46 +43,54 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
      * @return What to play next, or null when the set is over. Type: Turn?
      */
     fun nextTurn(finished: TurnScore?): Turn? {
-        val next = when {
-            card == 0 -> nextCard()
-            !current.isPlayersTurn -> handOver(TurnLabel.ANSWER, fullRiff)
-            current.label == TurnLabel.ENCORE -> if (goes < ENCORE_GOES) handOver(TurnLabel.ENCORE, fullRiff) else null
-            else -> afterPlaying(finished ?: TurnScore(0, 0))
+        if (round.isEmpty()) {
+            when {
+                card == 0 -> nextCard()
+                current.label == TurnLabel.ENCORE -> return null
+                else -> afterPlaying(finished ?: TurnScore(0, 0))
+            }
         }
-        if (next != null) current = next
-        return next
+        return round.removeFirst().also { current = it }
     }
 
     /**
+     * Gives the player another go at this riff in some form, or the next one.
+     *
      * @param score How the player's turn went. Type: TurnScore
-     * @return Another go at this riff in some form, or the next one. Type: Turn
+     * @return Unit
      */
-    private fun afterPlaying(score: TurnScore): Turn {
+    private fun afterPlaying(score: TurnScore) {
         if (current.label == TurnLabel.SIMPLER) {
-            return if (score.share >= FAIR_SHARE) handOver(TurnLabel.AGAIN, fullRiff) else finishCard(isNailed = false)
+            if (score.share >= FAIR_SHARE) startRound(TurnLabel.AGAIN, fullRiff) else finishCard(isNailed = false)
+            return
         }
         bestShare = maxOf(bestShare, score.share)
         val bones = fullRiff.simplified()
-        return when {
+        when {
             score.share >= NAILED_SHARE -> finishCard(isNailed = true)
             goes >= MOST_GOES -> finishCard(isNailed = false)
-            score.share >= FAIR_SHARE -> handOver(TurnLabel.AGAIN, fullRiff)
+            score.share >= FAIR_SHARE -> startRound(TurnLabel.AGAIN, fullRiff)
             hasTriedSimpler || bones == fullRiff -> finishCard(isNailed = false)
-            else -> handOver(TurnLabel.SIMPLER, bones).also { hasTriedSimpler = true }
+            else -> {
+                hasTriedSimpler = true
+                startRound(TurnLabel.SIMPLER, bones)
+            }
         }
     }
 
     /**
+     * Takes in how the riff went and moves on to the next one.
+     *
      * @param isNailed True if the riff was played well. Type: Boolean
-     * @return The next riff, after taking in how this one went. Type: Turn
+     * @return Unit
      */
-    private fun finishCard(isNailed: Boolean): Turn {
+    private fun finishCard(isNailed: Boolean) {
         val isFirstTry = isNailed && goes == 1
         if (isNailed) nailedTurns += current else if (bestShare < FAIR_SHARE && card > 1) rematches.addLast(card + CARDS_UNTIL_REMATCH to fullRiff)
         layers = (layers + if (isNailed) 1 else if (bestShare < FAIR_SHARE) -1 else 0).coerceIn(FEWEST_LAYERS, BandCue.FULL_BAND)
         if (card > 1) level = (level + levelChange(isNailed, isFirstTry)).coerceIn(1.0, HIGHEST_LEVEL)
         firstTryStreak = if (isFirstTry) firstTryStreak + 1 else 0
-        return nextCard(opensWithCrash = isNailed)
+        nextCard(opensWithCrash = isNailed)
     }
 
     /**
@@ -104,19 +114,24 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
     }
 
     /**
+     * Starts the set's next riff, or the encore.
+     *
      * @param opensWithCrash True to celebrate the riff just nailed. Type: Boolean
-     * @return The band playing the set's next riff, or the encore. Type: Turn
+     * @return Unit
      */
-    private fun nextCard(opensWithCrash: Boolean = false): Turn {
+    private fun nextCard(opensWithCrash: Boolean = false) {
         card++
         goes = 0
         bestShare = 0.0
         hasTriedSimpler = false
-        if (card >= CARDS) return encore()
+        if (card >= CARDS) {
+            encore()
+            return
+        }
         if ((card - 1) % CARDS_PER_GROOVE == 0) pulse = grooveNow().let { Pulse(it.tempoAt(level.toInt()), it.swing) }
         val (label, riff) = nextRiff()
         fullRiff = riff
-        return Turn(label, riff, grooveNow(), pulse, BandCue(layers, playsRiff = true, opensWithCrash = opensWithCrash, endsWithFill = true), card)
+        startRound(label, riff, opensWithCrash)
     }
 
     /** @return What to play next and why. Type: Pair<TurnLabel, Riff> */
@@ -131,35 +146,42 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
         return TurnLabel.NEW_RIFF to composer.compose(level.toInt())
     }
 
-    /** @return The fullest riff nailed in this set, or the warm-up, with everyone playing. Type: Turn */
-    private fun encore(): Turn {
+    /**
+     * Ends the set on its fullest nailed riff, or the warm-up, with everyone playing.
+     *
+     * @return Unit
+     */
+    private fun encore() {
         fullRiff = nailedTurns.maxByOrNull { it.riff.notes.size }?.riff ?: composer.warmUp()
         layers = BandCue.FULL_BAND
-        return handOver(TurnLabel.ENCORE, fullRiff, opensWithCrash = true)
+        startRound(TurnLabel.ENCORE, fullRiff, opensWithCrash = true)
     }
 
     /**
-     * @param label Why the player plays it now. Type: TurnLabel
-     * @param riff What they play. Type: Riff
+     * Lines up one go: hear the riff, get ready, play it.
+     *
+     * @param label Why it is played now. Type: TurnLabel
+     * @param riff What is heard and then asked for. Type: Riff
      * @param opensWithCrash True to start on a cymbal. Type: Boolean
-     * @return The player's turn. Type: Turn
+     * @return Unit
      */
-    private fun handOver(label: TurnLabel, riff: Riff, opensWithCrash: Boolean = false): Turn {
+    private fun startRound(label: TurnLabel, riff: Riff, opensWithCrash: Boolean = false) {
         if (label != TurnLabel.SIMPLER) goes++
-        return Turn(label, riff, grooveNow(), pulse, BandCue(layers, opensWithCrash = opensWithCrash), card)
+        TurnPhase.entries.mapTo(round) { phase ->
+            Turn(label, riff, grooveNow(), pulse, BandCue(layers, phase, opensWithCrash && phase == TurnPhase.LISTEN), card)
+        }
     }
 
     /** @return The groove of this part of the set. Type: Groove */
     private fun grooveNow(): Groove = grooves[(minOf(card, CARDS - 1) - 1) / CARDS_PER_GROOVE % grooves.size]
 
     companion object {
-        /** Riffs in a set, the encore included: about three minutes. Type: Int */
-        const val CARDS = 10
+        /** Riffs in a set, the encore included: two to five minutes. Type: Int */
+        const val CARDS = 6
 
-        private const val CARDS_PER_GROOVE = 3
+        private const val CARDS_PER_GROOVE = 2
         private const val CARDS_UNTIL_REMATCH = 3
-        private const val ENCORE_GOES = 2
-        private const val MOST_GOES = 3
+        private const val MOST_GOES = 2
         private const val FEWEST_LAYERS = 1
 
         private const val NAILED_SHARE = 0.85

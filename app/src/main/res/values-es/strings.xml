@@ -5,7 +5,7 @@
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
     <string name="open_settings">Ajustes</string>
-    <string name="home_jam_label">Jam · unos 3 minutos</string>
+    <string name="home_jam_label">Jam · unos minutos</string>
     <string name="home_jam_title">Nivel %1$d · %2$s</string>
     <string name="home_jam_body">Toca una cuerda y entra una banda. Ella toca un riff y tú respondes.</string>
     <string name="home_jam_button">Que entre la banda</string>
@@ -409,6 +409,7 @@
     <string name="jam_title">Jam</string>
     <string name="jam_start_title">Toca la cuerda E al aire</string>
     <string name="jam_start_body">La más gruesa, sin pisar ningún traste. La banda entra cuando te oye.</string>
+    <string name="jam_start_how">La banda toca un riff. Oyes una cuenta de cuatro. Después lo tocas tú, una vez.</string>
     <string name="jam_start_other_string">Esa es otra cuerda. La E es la más gruesa.</string>
     <string name="jam_start_low">Tu E está un poco grave. Apriétala o abre el afinador.</string>
     <string name="jam_start_high">Tu E está un poco aguda. Aflójala o abre el afinador.</string>
@@ -418,6 +419,11 @@
     <string name="jam_close">Detener la banda</string>
     <string name="jam_prompt_listen">Escucha</string>
     <string name="jam_prompt_play">¡Tú!</string>
+    <string name="jam_hint_listen">Solo escucha. Después te toca a ti.</string>
+    <string name="jam_hint_again">El mismo riff otra vez. Primero escucha.</string>
+    <string name="jam_hint_simpler">Menos notas esta vez. Primero escucha.</string>
+    <string name="jam_hint_get_ready">Prepárate. Lo tocas una vez.</string>
+    <string name="jam_hint_play">Tócalo una vez.</string>
     <string name="jam_label_warm_up">Calentamiento</string>
     <string name="jam_label_new_skill">Nuevo: %1$s</string>
     <string name="jam_label_rematch">Revancha: %1$s</string>

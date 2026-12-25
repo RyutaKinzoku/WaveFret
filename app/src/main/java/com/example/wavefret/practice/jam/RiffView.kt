@@ -16,7 +16,8 @@ import kotlin.math.floor
  * Shows a whole riff at once as two rows of tab (side by side when the
  * phone is on its side), big enough to read with the phone on a stand. Nothing scrolls, so the riff keeps its shape in the
  * eye; only a line moves through it. Played notes light up and burst,
- * missed ones just fade.
+ * missed ones just fade. While the player is counted in, the first note is
+ * lit so their finger can find it.
  *
  * Paints only; what to show comes from [JamFrame]. Verified in rendered
  * screens and on-device.
@@ -127,11 +128,12 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
      */
     private fun drawNote(canvas: Canvas, shown: JamFrame, index: Int, x: Float, y: Float, radius: Float, stepWidth: Float) {
         val note = shown.turn.riff.notes[index]
+        val isFirstToPlay = shown.turn.phase == TurnPhase.GET_READY && index == 0
         val isSounding = shown.step >= note.step - 0.1 && shown.step < note.step + note.lengthSteps
         val (background, foreground) = when {
             shown.notes[index] == true -> com.google.android.material.R.attr.colorSecondary to com.google.android.material.R.attr.colorOnSecondary
             shown.notes[index] == false -> com.google.android.material.R.attr.colorOutlineVariant to com.google.android.material.R.attr.colorOnSurfaceVariant
-            isSounding -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
+            isSounding || isFirstToPlay -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
             else -> com.google.android.material.R.attr.colorSurfaceContainerHighest to com.google.android.material.R.attr.colorOnSurface
         }
         drawBurst(canvas, index, x, y, radius)

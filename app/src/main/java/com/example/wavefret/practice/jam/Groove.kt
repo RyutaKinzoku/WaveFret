@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.jam
 
 import com.example.wavefret.common.audio.DrumSound
+import kotlin.math.roundToInt
 
 /**
  * The styles the band plays. Each pattern is one bar of sixteen slots:
@@ -22,53 +23,59 @@ enum class Groove(
     val chordStabs: String
 ) {
     ROCK(
-        76, 116, 0.5,
+        60, 116, 0.5,
         mapOf(DrumSound.KICK to "X.......X.x.....", DrumSound.SNARE to "....X.......X...", DrumSound.CLOSED_HAT to "x.o.x.o.x.o.x.o."),
         mapOf(DrumSound.OPEN_HAT to "..............o.", DrumSound.SHAKER to "o.o.o.o.o.o.o.o."),
         "x.....x.....x..."
     ),
     DISCO(
-        84, 120, 0.5,
+        66, 120, 0.5,
         mapOf(DrumSound.KICK to "X...X...X...X...", DrumSound.CLAP to "....x.......x...", DrumSound.CLOSED_HAT to "o...o...o...o..."),
         mapOf(DrumSound.OPEN_HAT to "..x...x...x...x.", DrumSound.SHAKER to "oooooooooooooooo"),
         "..x...x..x....x."
     ),
     HIP_HOP(
-        70, 92, 0.58,
+        60, 92, 0.58,
         mapOf(DrumSound.KICK to "X......x..x.....", DrumSound.SNARE to "....X.......X...", DrumSound.CLOSED_HAT to "x.x.x.x.x.x.x.x."),
         mapOf(DrumSound.RIM to ".......o......o.", DrumSound.SHAKER to "..o...o...o...o."),
         "x.........x....."
     ),
     REGGAE(
-        66, 84, 0.6,
+        58, 84, 0.6,
         mapOf(DrumSound.KICK to "........X.......", DrumSound.RIM to "........x.......", DrumSound.CLOSED_HAT to "x.o.x.o.x.o.x.o."),
         mapOf(DrumSound.SNARE to "...........o..o.", DrumSound.SHAKER to "..o...o...o...o."),
         "....x.......x..."
     ),
     SHUFFLE(
-        74, 112, 0.66,
+        60, 112, 0.66,
         mapOf(DrumSound.KICK to "X.......X.....x.", DrumSound.SNARE to "....X.......X...", DrumSound.CLOSED_HAT to "x.o.x.o.x.o.x.o."),
         mapOf(DrumSound.CLAP to "....o.......o...", DrumSound.SHAKER to "o.o.o.o.o.o.o.o."),
         "x.....x...x....."
     ),
     SOUL(
-        78, 118, 0.5,
+        62, 118, 0.5,
         mapOf(DrumSound.KICK to "X..x..x.X..x..x.", DrumSound.SNARE to "x...x...x...x...", DrumSound.CLOSED_HAT to "x.x.x.x.x.x.x.x."),
         mapOf(DrumSound.CLAP to "....o.......o...", DrumSound.SHAKER to "o.o.o.o.o.o.o.o."),
         "x...x...x...x..."
     ),
     FUNK(
-        72, 104, 0.52,
+        60, 104, 0.52,
         mapOf(DrumSound.KICK to "X..x......X.....", DrumSound.SNARE to "....X..o.o..X...", DrumSound.CLOSED_HAT to "xoxoxoxoxoxoxoxo"),
         mapOf(DrumSound.OPEN_HAT to "..........o.....", DrumSound.RIM to "...o......o...o."),
         "...x..x......x.."
     );
 
     /**
+     * Speeds up slowly at first and faster later, because the early levels
+     * already ask for new notes and rhythms.
+     *
      * @param level The player's level, from 1. Type: Int
      * @return A tempo that grows with the level, within the style. Type: Int
      */
-    fun tempoAt(level: Int): Int = slowestBpm + (fastestBpm - slowestBpm) * (level.coerceIn(1, TOP_LEVEL) - 1) / (TOP_LEVEL - 1)
+    fun tempoAt(level: Int): Int {
+        val share = (level.coerceIn(1, TOP_LEVEL) - 1.0) / (TOP_LEVEL - 1)
+        return (slowestBpm + (fastestBpm - slowestBpm) * share * share).roundToInt()
+    }
 
     private companion object {
         val TOP_LEVEL = JamSkill.entries.size

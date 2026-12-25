@@ -19,7 +19,7 @@ object BandArranger {
     private const val PAD_LEVEL = 0.12f
     private const val BELL_LEVEL = 0.2f
     private const val CRASH_LEVEL = 0.4f
-    private const val FILL = "............xoXX"
+    private const val COUNT = "X...X...X...X..."
 
     /** The tune on top of the full band: slot in the riff, and which chord note. */
     private val BELL_TUNE = listOf(0 to 2, 3 to 3, 6 to 0, 10 to 2, 16 to 3, 19 to 2, 22 to 1, 26 to 0)
@@ -37,15 +37,23 @@ object BandArranger {
      * @param cue What the band should do this time. Type: BandCue
      * @return Every sound the band makes, in no particular order. Type: List<BandPart>
      */
-    fun arrange(riff: Riff, groove: Groove, cue: BandCue): List<BandPart> = buildList {
+    fun arrange(riff: Riff, groove: Groove, cue: BandCue): List<BandPart> =
+        if (cue.phase == TurnPhase.GET_READY) hits(DrumSound.RIM, COUNT, bar = 0) else playThrough(riff, groove, cue)
+
+    /**
+     * @param riff The riff being played. Type: Riff
+     * @param groove Style. Type: Groove
+     * @param cue What the band should do this time. Type: BandCue
+     * @return The band's parts for the whole riff. Type: List<BandPart>
+     */
+    private fun playThrough(riff: Riff, groove: Groove, cue: BandCue): List<BandPart> = buildList {
         addAll(drumsFrom(groove.drums))
         if (cue.layers >= 1) addAll(chordStabs(riff, groove))
         if (cue.layers >= 2) addAll(drumsFrom(groove.percussion))
         if (cue.layers >= 3) addAll(pads(riff))
         if (cue.layers >= BandCue.FULL_BAND) addAll(tune(riff))
-        if (cue.playsRiff) riff.notes.forEach { add(BandPart.Bass(it)) }
+        if (cue.phase == TurnPhase.LISTEN) riff.notes.forEach { add(BandPart.Bass(it)) }
         if (cue.opensWithCrash) add(BandPart.Drum(0, DrumSound.CRASH, CRASH_LEVEL))
-        if (cue.endsWithFill) addAll(hits(DrumSound.SNARE, FILL, bar = BARS - 1))
     }
 
     /**

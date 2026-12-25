@@ -40,7 +40,7 @@ class BandView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         for (player in 0 until PLAYERS) {
             val isPlaying = player <= layers
             // Neighbours answer each other: one bounces on the beat, the next between beats.
-            val sinceBounce = (step + player % Riff.STEPS_PER_BEAT) % Riff.STEPS_PER_BEAT
+            val sinceBounce = (step + player % Riff.STEPS_PER_BEAT).mod(Riff.STEPS_PER_BEAT.toDouble())
             val share = if (isPlaying) RESTING_SHARE + (1 - RESTING_SHARE) * exp(-BOUNCE_FADE * sinceBounce).toFloat() else EMPTY_SHARE
             val attribute = if (isPlaying) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOutlineVariant
             paint.color = MaterialColors.getColor(this, attribute)
