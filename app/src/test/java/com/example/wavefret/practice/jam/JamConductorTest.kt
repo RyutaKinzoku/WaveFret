@@ -150,21 +150,74 @@ class JamConductorTest {
         assertEquals(1, turns.count { it.label == TurnLabel.NEW_SKILL && it.riff.skill == JamSkill.THIRD_FRET && it.isPlayersTurn })
     }
 
-    /** A player who can play the first skills and falls apart on the rest: practice should settle at their edge. */
+    /** A perfect set used to jump more than two levels, so the next one asked for several new things at once. */
     @Test
-    fun theLevelSettlesWhereThePlayerIsChallengedButNotLost() {
-        listOf(2, 5, 8).forEach { ability ->
-            var level = 1.0
-            repeat(8) { set ->
-                val conductor = JamConductor(RiffComposer(Random(set)), Random(set), startingLevel = level)
-                val luck = Random(set + 50)
-                wholeSet(conductor) { turn ->
-                    val chance = if (turn.riff.skill.level <= ability) 0.95 else 0.45
-                    TurnScore(hits = turn.riff.notes.count { luck.nextDouble() < chance }, notes = turn.riff.notes.size)
-                }
-                level = conductor.level
-            }
-            assertTrue("ability $ability settled at $level", level in ability - 0.5..ability + 2.5)
+    fun aSetBringsAtMostOneNewSkillHoweverWellItGoes() = repeat(50) { seed ->
+        listOf(1.0, 1.9, 4.5).forEach { start ->
+            val conductor = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = start)
+
+            wholeSet(conductor) { perfect }
+
+            assertTrue("from $start to ${conductor.level}", conductor.level > start && conductor.level < start.toInt() + 2)
         }
+    }
+
+    @Test
+    fun aRiffThatBeatYouIsFollowedByOneFromASkillYouAlreadyHave() = repeat(50) { seed ->
+        val conductor = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = 4.5)
+        val turns = wholeSet(conductor) { if (it.card == 2) poor else perfect }
+
+        val next = turns.first { it.card == 3 }.riff
+        assertTrue("${next.skill}", next.skill < JamSkill.SECOND_FRET)
+    }
+
+    @Test
+    fun nailingFewerThanHalfTheRiffsNeverRaisesTheLevel() = repeat(50) { seed ->
+        val conductor = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = 4.5)
+
+        wholeSet(conductor) { if (it.card <= 2) perfect else poor }
+
+        assertTrue("${conductor.level}", conductor.level < 4.5)
+    }
+
+    /**
+     * Players who can play the first skills, half manage the next one and fall
+     * apart on the rest. Wherever they start, most riffs should end up nailed.
+     */
+    @Test
+    fun theLevelSettlesWhereMostRiffsAreNailed() {
+        listOf(2 to 1.0, 2 to 4.0, 5 to 1.0, 5 to 7.0, 8 to 1.0).forEach { (ability, start) ->
+            var levels = 0.0
+            var nailed = 0
+            repeat(PLAYERS) { player ->
+                var level = start
+                repeat(SETS) { set ->
+                    val seed = player * SETS + set
+                    val conductor = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = level)
+                    val luck = Random(seed + 5000)
+                    wholeSet(conductor) { turn ->
+                        val chance = when (turn.riff.skill.level - ability) {
+                            in Int.MIN_VALUE..0 -> 0.95
+                            1 -> 0.75
+                            else -> 0.5
+                        }
+                        TurnScore(hits = turn.riff.notes.count { luck.nextDouble() < chance }, notes = turn.riff.notes.size)
+                    }
+                    level = conductor.level
+                    if (set >= SETS - LAST_SETS) nailed += conductor.nailed.size
+                }
+                levels += level
+            }
+            val settled = levels / PLAYERS
+            val nailedPerSet = nailed.toDouble() / (PLAYERS * LAST_SETS)
+            assertTrue("ability $ability from $start settled at $settled", settled in ability - 0.5..ability + 1.7)
+            assertTrue("ability $ability from $start nails $nailedPerSet of 5", nailedPerSet >= 3.2)
+        }
+    }
+
+    private companion object {
+        const val PLAYERS = 40
+        const val SETS = 14
+        const val LAST_SETS = 4
     }
 }

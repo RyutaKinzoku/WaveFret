@@ -7,14 +7,15 @@ import kotlin.random.Random
  * same three parts: the band plays exactly what it will ask for, counts one
  * bar, and the player plays it once. Nailing it brings the next
  * one, a fair try gets another go, and a hard one is stripped to its bones
- * and built back up. The level follows the player, so there is always
- * something just within reach, and the set ends on a riff they can play.
+ * and built back up, with a riff from an earlier skill after it if it still
+ * got away. The level settles where most riffs are nailed, a set brings at
+ * most one new skill, and it ends on a riff the player can play.
  *
  * @property composer Writes the riffs. Type: RiffComposer
  * @property random Chooses the grooves. Type: Random
  * @param startingLevel The player's level when the set starts. Type: Double
  */
-class JamConductor(private val composer: RiffComposer, random: Random, startingLevel: Double) {
+class JamConductor(private val composer: RiffComposer, private val random: Random, startingLevel: Double) {
 
     /** The player's level now; its whole part is the newest skill they are learning. Type: Double */
     var level: Double = startingLevel
@@ -26,6 +27,7 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
     private val nailedTurns = mutableListOf<Turn>()
     private val rematches = ArrayDeque<Pair<Int, Riff>>()
     private val grooves = Groove.entries.shuffled(random)
+    private val highestLevel = minOf(startingLevel.toInt() + MOST_GAIN, HIGHEST_LEVEL)
     private var introducedLevel = startingLevel.toInt()
     private var layers = FEWEST_LAYERS
     private var firstTryStreak = 0
@@ -33,6 +35,7 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
     private var goes = 0
     private var bestShare = 0.0
     private var hasTriedSimpler = false
+    private var needsAnEasierRiff = false
     private val round = ArrayDeque<Turn>()
     private lateinit var current: Turn
     private lateinit var fullRiff: Riff
@@ -88,15 +91,16 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
         val isFirstTry = isNailed && goes == 1
         if (isNailed) nailedTurns += current else if (bestShare < FAIR_SHARE && card > 1) rematches.addLast(card + CARDS_UNTIL_REMATCH to fullRiff)
         layers = (layers + if (isNailed) 1 else if (bestShare < FAIR_SHARE) -1 else 0).coerceIn(FEWEST_LAYERS, BandCue.FULL_BAND)
-        if (card > 1) level = (level + levelChange(isNailed, isFirstTry)).coerceIn(1.0, HIGHEST_LEVEL)
+        if (card > 1) level = (level + levelChange(isNailed, isFirstTry)).coerceIn(1.0, highestLevel)
         firstTryStreak = if (isFirstTry) firstTryStreak + 1 else 0
+        needsAnEasierRiff = !isNailed
         nextCard(opensWithCrash = isNailed)
     }
 
     /**
-     * Riffs that practise the newest skill move the level most, and a run of
-     * riffs nailed at first sight moves it faster and faster, so someone who
-     * already plays reaches their own level within a set.
+     * Riffs that practise the newest skill raise the level most, and a second
+     * one nailed at first sight raises it faster. One that got away costs more
+     * than one nailed brings, so the level only rises while most are nailed.
      *
      * @param isNailed True if the riff was played well. Type: Boolean
      * @param isFirstTry True if it was at the first go. Type: Boolean
@@ -106,7 +110,7 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
         val change = when {
             isFirstTry -> FIRST_TRY_GAIN * (1 + minOf(firstTryStreak, LONGEST_STREAK_BONUS))
             isNailed -> NAILED_GAIN
-            bestShare >= FAIR_SHARE -> FAIR_GAIN
+            bestShare >= FAIR_SHARE -> -FAIR_LOSS
             else -> -BEATEN_LOSS
         }
         val isNewestSkill = fullRiff.skill == JamSkill.forLevel(level.toInt())
@@ -141,6 +145,8 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
             introducedLevel = level.toInt()
             return TurnLabel.NEW_SKILL to composer.composeFor(JamSkill.forLevel(introducedLevel))
         }
+        val easierSkills = JamSkill.entries.take(level.toInt() - 1).takeLast(EASIER_SKILLS)
+        if (needsAnEasierRiff && easierSkills.isNotEmpty()) return TurnLabel.NEW_RIFF to composer.composeFor(easierSkills.random(random))
         val rematch = rematches.firstOrNull()?.takeIf { (dueCard, _) -> card >= dueCard }
         if (rematch != null) return TurnLabel.REMATCH to rematches.removeFirst().second
         return TurnLabel.NEW_RIFF to composer.compose(level.toInt())
@@ -188,11 +194,15 @@ class JamConductor(private val composer: RiffComposer, random: Random, startingL
         private const val FAIR_SHARE = 0.5
 
         private const val HIGHEST_LEVEL = 10.9
+
+        /** Added to the starting skill's level: up to the next skill, but not the one after. */
+        private const val MOST_GAIN = 1.9
+        private const val EASIER_SKILLS = 2
         private const val FIRST_TRY_GAIN = 0.2
-        private const val LONGEST_STREAK_BONUS = 3
-        private const val NAILED_GAIN = 0.15
-        private const val FAIR_GAIN = 0.03
-        private const val BEATEN_LOSS = 0.12
-        private const val REVIEW_SHARE = 0.25
+        private const val LONGEST_STREAK_BONUS = 1
+        private const val NAILED_GAIN = 0.1
+        private const val FAIR_LOSS = 0.15
+        private const val BEATEN_LOSS = 0.3
+        private const val REVIEW_SHARE = 0.1
     }
 }

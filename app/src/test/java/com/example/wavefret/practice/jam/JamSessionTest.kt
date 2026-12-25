@@ -26,7 +26,7 @@ class JamSessionTest {
 
         val recap = session.recap()
         assertTrue("heard ${recap.hitPercent}% of the notes", recap.hitPercent >= 93)
-        assertTrue("reached ${recap.levelAfter}", recap.levelAfter >= 3.0)
+        assertTrue("reached ${recap.levelAfter}", recap.levelAfter >= 2.0)
         assertTrue("nailed ${recap.nailed.size}", recap.nailed.size >= 4)
         assertEquals(0.16, session.profile().delaySeconds.getValue("speaker"), 0.03)
         assertEquals(TurnLabel.ENCORE, phone.turns.last().label)
