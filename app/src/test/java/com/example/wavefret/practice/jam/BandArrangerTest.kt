@@ -12,8 +12,8 @@ class BandArrangerTest {
 
     private val riff = riffOf(RiffNote(0, 2, TabNote(0, 0)), RiffNote(4, 1, TabNote(0, 3)), RiffNote(8, 2, TabNote(0, 0)))
 
-    private fun parts(groove: Groove = Groove.ROCK, layers: Int = 1, playsRiff: Boolean = false, opensWithCrash: Boolean = false, endsWithFill: Boolean = false) =
-        BandArranger.arrange(riff, groove, BandCue(layers, playsRiff, opensWithCrash, endsWithFill))
+    private fun parts(groove: Groove = Groove.ROCK, layers: Int = 1, phase: TurnPhase = TurnPhase.PLAY, opensWithCrash: Boolean = false) =
+        BandArranger.arrange(riff, groove, BandCue(layers, phase, opensWithCrash))
 
     @Test
     fun everyGrooveKeepsTheBeatWithAKickAndABackbeat() = Groove.entries.forEach { groove ->
@@ -56,17 +56,22 @@ class BandArrangerTest {
 
     @Test
     fun theBassPlaysTheRiffWhenItIsTheBandsTurnAndLeavesItToThePlayerOtherwise() {
-        assertEquals(riff.notes, parts(playsRiff = true).filterIsInstance<BandPart.Bass>().map { it.note })
-        assertTrue(parts(playsRiff = false).none { it is BandPart.Bass })
+        assertEquals(riff.notes, parts(phase = TurnPhase.LISTEN).filterIsInstance<BandPart.Bass>().map { it.note })
+        assertTrue(parts(phase = TurnPhase.PLAY).none { it is BandPart.Bass })
     }
 
     @Test
-    fun aCrashOpensAndAFillCloses() {
-        fun drumsAt(slots: IntRange, parts: List<BandPart>) = parts.filterIsInstance<BandPart.Drum>().filter { it.slot in slots }
-
-        assertTrue(drumsAt(0..0, parts(opensWithCrash = true)).any { it.sound == DrumSound.CRASH })
+    fun aCrashCelebratesTheRiffBefore() {
+        assertTrue(parts(opensWithCrash = true).any { it.slot == 0 && it is BandPart.Drum && it.sound == DrumSound.CRASH })
         assertFalse(parts().any { it is BandPart.Drum && it.sound == DrumSound.CRASH })
-        assertTrue(drumsAt(28..31, parts(endsWithFill = true)).size > drumsAt(28..31, parts()).size)
+    }
+
+    @Test
+    fun theDrummerAloneCountsFourBeforeYouPlay() = Groove.entries.forEach { groove ->
+        val count = parts(groove, BandCue.FULL_BAND, TurnPhase.GET_READY)
+
+        assertEquals("$groove", listOf(0, 4, 8, 12), count.map { it.slot })
+        assertTrue(count.all { it is BandPart.Drum && it.sound == DrumSound.RIM })
     }
 
     @Test

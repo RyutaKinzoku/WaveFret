@@ -25,6 +25,14 @@ class BandRendererTest {
     }
 
     @Test
+    fun theCountIsOneBarLong() {
+        val count = BandRenderer(sampleRate, isOnSpeaker = false)
+            .render(BandArranger.arrange(riff, Groove.ROCK, BandCue(1, TurnPhase.GET_READY)), pulse, Riff.STEPS_PER_ROW)
+
+        assertEquals(2 * sampleRate, count.size)
+    }
+
+    @Test
     fun theFullBandIsLoudButNeverClips() {
         val peak = rendered(isOnSpeaker = false).maxOf { abs(it) }
 
@@ -63,7 +71,7 @@ class BandRendererTest {
         /** What a phone's speaker can actually play. */
         fun audible(parts: List<BandPart>) =
             energy(BiquadFilter.highPass(300.0, sampleRate).process(BandRenderer(sampleRate, isOnSpeaker = true).render(parts, pulse)))
-        val parts = BandArranger.arrange(riff, Groove.ROCK, BandCue(layers = 1, playsRiff = true))
+        val parts = BandArranger.arrange(riff, Groove.ROCK, BandCue(layers = 1, phase = TurnPhase.LISTEN))
 
         val bass = audible(parts.filterIsInstance<BandPart.Bass>())
         val keys = audible(parts.filterIsInstance<BandPart.Keys>())

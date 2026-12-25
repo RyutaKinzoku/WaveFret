@@ -26,6 +26,7 @@ import com.example.wavefret.practice.jam.RiffNote
 import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.jam.Turn
 import com.example.wavefret.practice.jam.TurnLabel
+import com.example.wavefret.practice.jam.TurnPhase
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.junit.Assert.assertEquals
@@ -54,8 +55,8 @@ class JamScreenTest {
         )
     )
 
-    private fun turn(label: TurnLabel, isPlayersTurn: Boolean) =
-        Turn(label, riff, Groove.FUNK, Pulse(84, 0.52), BandCue(layers = 3, playsRiff = !isPlayersTurn), card = 4)
+    private fun turn(label: TurnLabel, phase: TurnPhase) =
+        Turn(label, riff, Groove.FUNK, Pulse(84, 0.52), BandCue(layers = 3, phase = phase), card = 4)
 
     private fun JamActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
@@ -100,39 +101,57 @@ class JamScreenTest {
 
     @Test
     fun oneWordSaysWhetherToListenOrPlay() = onJam { activity ->
-        activity.showFrame(JamFrame(turn(TurnLabel.NEW_SKILL, isPlayersTurn = false), step = 4.3, notes = List(7) { null }, run = 0))
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_SKILL, TurnPhase.LISTEN), step = 4.3, notes = List(7) { null }, run = 0))
         assertEquals("Listen", activity.text(R.id.jamPromptTextView))
         assertEquals("New: The 3rd fret", activity.text(R.id.jamLabelTextView))
         assertEquals(activity.getString(R.string.jam_tip_third_fret), activity.text(R.id.jamTipTextView))
         screenshot(activity, "jam_listen_dark")
 
-        activity.showFrame(JamFrame(turn(TurnLabel.NEW_SKILL, isPlayersTurn = false), step = 12.1, notes = List(7) { null }, run = 0))
-        assertEquals("2", activity.text(R.id.jamPromptTextView))
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_SKILL, TurnPhase.GET_READY), step = -5.9, notes = List(7) { null }, run = 0))
+        assertEquals("3", activity.text(R.id.jamPromptTextView))
+        assertEquals("Get ready. You play it once.", activity.text(R.id.jamTipTextView))
+        screenshot(activity, "jam_ready_dark")
 
-        activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn = true), step = 8.4, notes = listOf(true, true, false, true, true, null, null), run = 14))
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY), step = 8.4, notes = listOf(true, true, false, true, true, null, null), run = 14))
         assertEquals("You!", activity.text(R.id.jamPromptTextView))
         assertEquals("14 notes in a row", activity.text(R.id.jamRunTextView))
         screenshot(activity, "jam_play_dark")
     }
 
     @Test
+    fun youAreToldWhenTheRiffIsNotTheOneYouJustPlayed() = onJam { activity ->
+        activity.showFrame(JamFrame(turn(TurnLabel.SIMPLER, TurnPhase.LISTEN), 0.0, List(7) { null }, run = 0))
+        assertEquals("Fewer notes this time. Listen first.", activity.text(R.id.jamTipTextView))
+
+        activity.showFrame(JamFrame(turn(TurnLabel.AGAIN, TurnPhase.LISTEN), 0.0, List(7) { null }, run = 0))
+        assertEquals("The same riff again. Listen first.", activity.text(R.id.jamTipTextView))
+    }
+
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-notnight-xxhdpi")
+    fun gettingReadyInSpanishAndLightTheme() = onJam { activity ->
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_RIFF, TurnPhase.GET_READY), -7.9, List(7) { null }, run = 3))
+        screenshot(activity, "jam_ready_es_light")
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-xxhdpi")
     fun yourTurnInLightTheme() = onJam { activity ->
-        activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn = true), 8.4, listOf(true, true, false, true, true, null, null), run = 14))
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY), 8.4, listOf(true, true, false, true, true, null, null), run = 14))
         screenshot(activity, "jam_play_light")
     }
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land-night-xxhdpi")
     fun onItsSideThePhoneShowsTheRiffInOneLine() = onJam { activity ->
-        activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn = true), 8.4, listOf(true, true, false, true, true, null, null), run = 14))
+        activity.showFrame(JamFrame(turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY), 8.4, listOf(true, true, false, true, true, null, null), run = 14))
         screenshot(activity, "jam_play_land")
         assertTrue(activity.findViewById<View>(R.id.jamRiffView).height > 150 * activity.resources.displayMetrics.density)
     }
 
     @Test
     fun theRecapEndsOnWhatWentWellAndLetsYouKeepARiff() = onJam { activity ->
-        val nailed = listOf(turn(TurnLabel.ANSWER, true), turn(TurnLabel.ANSWER, true).copy(riff = riff.copy(name = "Rusty Comet")))
+        val nailed = listOf(turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY), turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY).copy(riff = riff.copy(name = "Rusty Comet")))
         activity.showRecap(JamRecap(91, 38, isRecordRun = true, inThePocket = 60, hits = 80, nailed = nailed, levelBefore = 2.6, levelAfter = 3.2, isAbandoned = false))
 
         assertEquals(activity.getString(R.string.jam_recap_tight), activity.text(R.id.jamRecapHeadlineTextView))
@@ -156,13 +175,13 @@ class JamScreenTest {
 
     @Test
     fun theWholeScreenChangesColourWhenItIsYourTurn() = onJam { activity ->
-        fun stage(isPlayersTurn: Boolean): Int {
-            activity.showFrame(JamFrame(turn(TurnLabel.ANSWER, isPlayersTurn), 0.5, List(7) { null }, run = 0))
+        fun stage(phase: TurnPhase): Int {
+            activity.showFrame(JamFrame(turn(TurnLabel.NEW_RIFF, phase), 0.5, List(7) { null }, run = 0))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
             return (activity.findViewById<View>(R.id.jamRoot).background as ColorDrawable).color
         }
 
-        assertFalse(stage(isPlayersTurn = false) == stage(isPlayersTurn = true))
+        assertEquals("listening, getting ready and playing all look different", 3, TurnPhase.entries.map(::stage).distinct().size)
     }
 
     @Test
@@ -192,7 +211,7 @@ class JamScreenTest {
     fun changingYourMindAboutARiffNeverRemovesAnOlderOne() = onJam { activity ->
         val repository = AppContainer(activity).importedExercisesRepository
         repository.save(riff.toLesson(tempoBpm = 70))
-        activity.showRecap(JamRecap(91, 38, false, 60, 80, listOf(turn(TurnLabel.ANSWER, true)), 2.6, 2.7, isAbandoned = false))
+        activity.showRecap(JamRecap(91, 38, false, 60, 80, listOf(turn(TurnLabel.NEW_RIFF, TurnPhase.PLAY)), 2.6, 2.7, isAbandoned = false))
         val chip = activity.findViewById<ViewGroup>(R.id.jamRecapRiffsGroup).getChildAt(0)
 
         chip.performClick()
