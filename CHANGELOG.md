@@ -354,6 +354,20 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.30.0] - 2026-12-25 - Clearer screens
+
+### Changed
+- During a run the choices made before playing are hidden, so the whole tab
+  fits above the Stop button at any text size.
+- The tab names its strings (G D A E), in lessons, play-along and the editor.
+- The trophy is only for a riff just learned or a lesson just mastered. A good
+  run gets a tick, and one worth repeating gets an "again" sign.
+- "Your progress" appears on the home screen once there is some.
+- Suggested riffs and songs to learn no longer repeat the same icon.
+
+### Architecture
+- `practice`: `SummaryIcon`.
+
 ## [0.29.0] - 2026-12-25 - Riffs in fewer taps
 
 ### Added
