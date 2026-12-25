@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
@@ -560,6 +561,7 @@ class PracticeActivity : WaveFretActivity() {
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer) else buildWaitSession(exercise, hitConfirmer)
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        findViewById<View>(R.id.practiceSetupGroup).isVisible = false
         startStopButton.setText(R.string.practice_stop)
         startStopButton.setIconResource(R.drawable.ic_stop)
 
@@ -718,6 +720,7 @@ class PracticeActivity : WaveFretActivity() {
         metronomeJob = null
         tabStaffView.playheadPositionProvider = null
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        findViewById<View>(R.id.practiceSetupGroup).isVisible = true
         startStopButton.setText(R.string.practice_start)
         startStopButton.setIconResource(R.drawable.ic_play)
     }
@@ -842,6 +845,9 @@ class PracticeActivity : WaveFretActivity() {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).setText(ratingTextFor(practiceSummary.rating))
+        sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
+            showpieceResult?.let { SummaryIcon.forRiff(it.outcome) } ?: SummaryIcon.forLesson(practiceSummary)
+        )
         sheetView.findViewById<TextView>(R.id.practiceSummaryScoreTextView).text =
             getString(R.string.summary_score, practiceSummary.result.scorePercent)
         sheetView.findViewById<TextView>(R.id.practiceSummaryHitsTextView).text =

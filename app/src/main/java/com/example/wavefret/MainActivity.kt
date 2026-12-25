@@ -224,6 +224,9 @@ class MainActivity : WaveFretActivity() {
             practiceStats.currentStreakDays > 1 -> getString(R.string.home_greeting_streak, practiceStats.currentStreakDays)
             else -> getString(R.string.home_greeting_returning)
         }
+        // A row of zeros is no welcome: progress appears once there is some.
+        val hasProgress = !practiceStats.isNewPlayer || appContainer.setlistRepository.load().ready.isNotEmpty()
+        findViewById<View>(R.id.homeProgressGroup).isVisible = hasProgress
         val integerFormat = NumberFormat.getIntegerInstance()
         streakValueTextView.text = integerFormat.format(practiceStats.currentStreakDays)
         weekValueTextView.text = integerFormat.format(practiceStats.runsInLastSevenDays)

@@ -15,19 +15,9 @@
     android:paddingHorizontal="@dimen/screen_gutter"
     android:paddingVertical="@dimen/space_s">
 
-    <ImageView
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_icon_badge"
-        android:importantForAccessibility="no"
-        android:padding="@dimen/space_s"
-        android:src="@drawable/ic_library_music"
-        app:tint="?attr/colorOnPrimaryContainer" />
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_m"
         android:layout_weight="1"
         android:orientation="vertical">
 
