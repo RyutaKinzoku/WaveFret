@@ -6,7 +6,6 @@
     <string name="delete">Eliminar</string>
     <string name="open_settings">Ajustes</string>
     <string name="home_jam_label">Jam · unos minutos</string>
-    <string name="home_jam_title">Nivel %1$d · %2$s</string>
     <string name="home_jam_body">Toca una cuerda y entra una banda. Ella toca un riff y tú respondes.</string>
     <string name="home_jam_button">Que entre la banda</string>
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>
@@ -452,9 +451,6 @@
     <string name="jam_recap_nailed">Riffs logrados</string>
     <string name="jam_recap_pocket">En el tiempo</string>
     <string name="jam_recap_percent">%1$d%%</string>
-    <string name="jam_recap_level">Nivel %1$d · %2$s</string>
-    <string name="jam_recap_next">Lo que sigue: %1$s</string>
-    <string name="jam_recap_new_skill">Desbloqueaste: %1$s</string>
     <string name="jam_recap_keep">Presiona un riff para guardarlo en tu biblioteca</string>
     <string name="jam_recap_again">Una ronda más</string>
     <string name="jam_recap_again_hint">o toca tu E al aire</string>
@@ -567,4 +563,39 @@
     <string name="focus_disobedient">Actitud punk rock y ataque agresivo</string>
     <string name="focus_beat_it">Riff rápido y técnico que exige apagar bien las cuerdas</string>
     <string name="focus_death_by_glamour">Prueba de agilidad disco y funk a alta velocidad</string>
+
+    <!-- Minerals: one for each level of the jam -->
+    <string name="home_jam_title">%1$s · nivel %2$d de %3$d</string>
+    <string name="home_jam_detail">%1$d%% listo · %2$s</string>
+    <string name="minerals_title">Mis minerales</string>
+    <string name="minerals_body">Cada nivel del jam enseña una habilidad. Termina el nivel y te quedas con su mineral.</string>
+    <string name="minerals_level">Nivel %1$d · %2$s</string>
+    <string name="minerals_collected">Tuyo</string>
+    <string name="minerals_percent">%1$d %%</string>
+    <string name="minerals_eased_off">Por ahora el jam es un poco más fácil. Tus minerales siguen siendo tuyos.</string>
+    <string name="minerals_mastered">Los 15 minerales son tuyos. Ya tocas todo lo que enseña el jam.</string>
+    <string name="minerals_open">Ver mis minerales</string>
+    <string name="jam_recap_next">Siguiente mineral: %1$s · %2$s</string>
+    <string name="jam_recap_new_mineral">¡Conseguiste %1$s!</string>
+    <string name="jam_recap_new_mineral_and_skill">¡Conseguiste %1$s! Nuevo: %2$s</string>
+    <plurals name="minerals_count">
+        <item quantity="one">%1$d de %2$d minerales es tuyo</item>
+        <item quantity="many">%1$d de %2$d minerales son tuyos</item>
+        <item quantity="other">%1$d de %2$d minerales son tuyos</item>
+    </plurals>
+    <string name="mineral_salt">Sal</string>
+    <string name="mineral_coal">Carbón</string>
+    <string name="mineral_iron">Hierro</string>
+    <string name="mineral_copper">Cobre</string>
+    <string name="mineral_quartz">Cuarzo</string>
+    <string name="mineral_silver">Plata</string>
+    <string name="mineral_amethyst">Amatista</string>
+    <string name="mineral_gold">Oro</string>
+    <string name="mineral_garnet">Granate</string>
+    <string name="mineral_aquamarine">Aguamarina</string>
+    <string name="mineral_opal">Ópalo</string>
+    <string name="mineral_sapphire">Zafiro</string>
+    <string name="mineral_emerald">Esmeralda</string>
+    <string name="mineral_ruby">Rubí</string>
+    <string name="mineral_diamond">Diamante</string>
 </resources>

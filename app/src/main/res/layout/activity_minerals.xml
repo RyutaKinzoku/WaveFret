@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The jam's levels as a collection of minerals, cheapest first. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mineralsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".practice.jam.MineralsActivity">
+
+    <include layout="@layout/include_top_app_bar" />
+
+    <TextView
+        android:id="@+id/mineralsCountTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:paddingHorizontal="@dimen/screen_gutter"
+        android:textAppearance="@style/TextAppearance.WaveFret.Title"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="3 of 15 minerals are yours" />
+
+    <TextView
+        android:id="@+id/mineralsNoteTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:paddingHorizontal="@dimen/screen_gutter"
+        android:textAppearance="@style/TextAppearance.WaveFret.Body"
+        android:textColor="?attr/colorSecondary"
+        tools:text="@string/minerals_eased_off" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/mineralsScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_m"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_l">
+
+            <TextView
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/screen_gutter"
+                android:paddingBottom="@dimen/space_m"
+                android:text="@string/minerals_body" />
+
+            <LinearLayout
+                android:id="@+id/mineralsList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -541,21 +541,54 @@
             android:textAppearance="@style/TextAppearance.WaveFret.Label"
             android:textColor="?attr/colorPrimary" />
 
-        <TextView
-            android:id="@+id/homeJamTitleTextView"
+        <LinearLayout
+            android:id="@+id/homeMineralRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            android:textAppearance="@style/TextAppearance.WaveFret.Title"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="Level 3 · The 3rd fret" />
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target"
+            android:orientation="horizontal">
 
-        <TextView
-            style="@style/Widget.WaveFret.SecondaryText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/home_jam_body" />
+            <ImageView
+                android:id="@+id/homeMineralImageView"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                tools:src="@drawable/ic_mineral_edges" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_m"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/homeJamTitleTextView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Copper · level 4 of 15" />
+
+                <TextView
+                    android:id="@+id/homeJamDetailTextView"
+                    style="@style/Widget.WaveFret.SecondaryText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    tools:text="40% done · The 2nd fret" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/homeJamButton"

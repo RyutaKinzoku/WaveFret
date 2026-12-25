@@ -3,69 +3,58 @@ package com.example.wavefret.tuner
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import kotlin.math.PI
-import kotlin.math.exp
-import kotlin.math.sin
 
 /**
- * Plays a short, soft two-note chime (a rising fifth) when a string is
- * confirmed in tune. The sound is synthesised once and replayed.
+ * Plays the tuner's chimes at the media volume, so they are heard even when
+ * the phone is on vibrate. Each is synthesised once and replayed.
  *
  * Thin wrapper over AudioTrack, verified on-device.
  */
 class TuneChimePlayer {
 
-    private val chimeSamples = synthesizeChime()
-    private val audioTrack = AudioTrack.Builder()
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-        )
-        .setAudioFormat(
-            AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setSampleRate(SAMPLE_RATE_HZ)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .build()
-        )
-        .setTransferMode(AudioTrack.MODE_STATIC)
-        .setBufferSizeInBytes(chimeSamples.size * BYTES_PER_SAMPLE)
-        .build()
-        .also { it.write(chimeSamples, 0, chimeSamples.size) }
+    private val audioTracks = TuneChime.entries.associateWith(::trackFor)
 
     /**
+     * @param chime Which signal to give. Type: TuneChime
      * @return Unit
      */
-    fun play() {
-        audioTrack.stop()
-        audioTrack.reloadStaticData()
-        audioTrack.play()
+    fun play(chime: TuneChime) = audioTracks.getValue(chime).run {
+        stop()
+        reloadStaticData()
+        play()
     }
 
     /**
      * @return Unit
      */
-    fun release() = audioTrack.release()
+    fun release() = audioTracks.values.forEach(AudioTrack::release)
 
-    private companion object {
-        const val SAMPLE_RATE_HZ = 44_100
-        const val BYTES_PER_SAMPLE = 2
-        const val NOTE_SECONDS = 0.18
-        const val DECAY_PER_SECOND = 9.0
-        const val PEAK_LEVEL = 0.35
-        val CHIME_FREQUENCIES_HZ = listOf(880.0, 1_318.51)
+    /**
+     * @param chime A signal. Type: TuneChime
+     * @return A track loaded with it. Type: AudioTrack
+     */
+    private fun trackFor(chime: TuneChime): AudioTrack {
+        val samples = chime.samples()
+        return AudioTrack.Builder()
+            .setAudioAttributes(ATTRIBUTES)
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(TuneChime.SAMPLE_RATE_HZ)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(samples.size * Short.SIZE_BYTES)
+            .build()
+            .also { it.write(samples, 0, samples.size) }
+    }
 
-        /** @return Both notes back to back, each a decaying sine, as 16-bit PCM. Type: ShortArray */
-        fun synthesizeChime(): ShortArray {
-            val samplesPerNote = (SAMPLE_RATE_HZ * NOTE_SECONDS).toInt()
-            return ShortArray(samplesPerNote * CHIME_FREQUENCIES_HZ.size) { sampleIndex ->
-                val frequencyHz = CHIME_FREQUENCIES_HZ[sampleIndex / samplesPerNote]
-                val seconds = (sampleIndex % samplesPerNote).toDouble() / SAMPLE_RATE_HZ
-                val level = PEAK_LEVEL * exp(-DECAY_PER_SECOND * seconds) * sin(2 * PI * frequencyHz * seconds)
-                (level * Short.MAX_VALUE).toInt().toShort()
-            }
-        }
+    companion object {
+        /** Media, not notification: a phone on vibrate mutes the latter. Type: AudioAttributes */
+        internal val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
     }
 }

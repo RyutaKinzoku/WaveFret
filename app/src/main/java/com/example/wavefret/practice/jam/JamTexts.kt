@@ -31,6 +31,39 @@ object JamTexts {
     }
 
     /**
+     * @param mineral A mineral. Type: Mineral
+     * @return Its name. Type: Int
+     */
+    @StringRes
+    fun nameOf(mineral: Mineral): Int = when (mineral) {
+        Mineral.SALT -> R.string.mineral_salt
+        Mineral.COAL -> R.string.mineral_coal
+        Mineral.IRON -> R.string.mineral_iron
+        Mineral.COPPER -> R.string.mineral_copper
+        Mineral.QUARTZ -> R.string.mineral_quartz
+        Mineral.SILVER -> R.string.mineral_silver
+        Mineral.AMETHYST -> R.string.mineral_amethyst
+        Mineral.GOLD -> R.string.mineral_gold
+        Mineral.GARNET -> R.string.mineral_garnet
+        Mineral.AQUAMARINE -> R.string.mineral_aquamarine
+        Mineral.OPAL -> R.string.mineral_opal
+        Mineral.SAPPHIRE -> R.string.mineral_sapphire
+        Mineral.EMERALD -> R.string.mineral_emerald
+        Mineral.RUBY -> R.string.mineral_ruby
+        Mineral.DIAMOND -> R.string.mineral_diamond
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param minerals What the player has collected. Type: MineralProgress
+     * @return Where they are on the way to the last one. Type: String
+     */
+    fun placeOf(resources: Resources, minerals: MineralProgress): String {
+        val current = minerals.current ?: return resources.getString(R.string.minerals_mastered)
+        return resources.getString(R.string.home_jam_title, resources.getString(nameOf(current)), current.level, Mineral.entries.size)
+    }
+
+    /**
      * @param skill A skill. Type: JamSkill
      * @return One tip for playing it. Type: Int
      */

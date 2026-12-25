@@ -32,6 +32,7 @@ data class JamFrame(val turn: Turn, val step: Double, val notes: List<Boolean?>,
  * @property levelBefore Best level before the set. Type: Double
  * @property levelAfter Best level after it. Type: Double
  * @property isAbandoned True if no right note was heard for a while and the band stopped by itself. Type: Boolean
+ * @property levelNow The level the jam goes on at; lower than the best after a hard set. Type: Double
  */
 data class JamRecap(
     val hitPercent: Int,

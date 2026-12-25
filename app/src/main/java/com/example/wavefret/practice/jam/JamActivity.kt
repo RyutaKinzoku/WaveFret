@@ -15,6 +15,7 @@ import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Choreographer
 import android.view.View
+import android.widget.ImageView
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
@@ -106,6 +107,7 @@ class JamActivity : WaveFretActivity() {
         startGroup = findViewById(R.id.jamStartGroup)
         playGroup = findViewById(R.id.jamPlayGroup)
         recapGroup = findViewById(R.id.jamRecapGroup)
+        findViewById<View>(R.id.jamRecapMineralsButton).setOnClickListener { startActivity(Intent(this, MineralsActivity::class.java)) }
         startBodyTextView = findViewById(R.id.jamStartBodyTextView)
         labelTextView = findViewById(R.id.jamLabelTextView)
         promptTextView = findViewById(R.id.jamPromptTextView)
@@ -381,17 +383,26 @@ class JamActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showLevel(recap: JamRecap) {
-        val level = recap.levelAfter.toInt()
-        val skill = JamSkill.forLevel(level)
-        val unlockedTextView = findViewById<TextView>(R.id.jamRecapUnlockedTextView)
-        unlockedTextView.isVisible = recap.newSkill != null
-        recap.newSkill?.let { unlockedTextView.text = getString(R.string.jam_recap_new_skill, getString(JamTexts.nameOf(it))) }
-        findViewById<TextView>(R.id.jamRecapLevelTextView).text = getString(R.string.jam_recap_level, level, getString(JamTexts.nameOf(skill)))
-        findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(((recap.levelAfter - level) * PERCENT).toInt(), true)
-        val nextSkill = JamSkill.forLevel(level + 1)
-        val nextTextView = findViewById<TextView>(R.id.jamRecapNextTextView)
-        nextTextView.isVisible = nextSkill != skill
-        nextTextView.text = getString(R.string.jam_recap_next, getString(JamTexts.nameOf(nextSkill)))
+        val minerals = recap.minerals
+        val current = minerals.current
+        val newSkill = recap.newSkill?.let { getString(JamTexts.nameOf(it)) }
+        val newMineral = recap.newMineral?.let { getString(JamTexts.nameOf(it)) }
+        findViewById<TextView>(R.id.jamRecapUnlockedTextView).apply {
+            isVisible = newMineral != null
+            text = if (newSkill == null) getString(R.string.jam_recap_new_mineral, newMineral) else getString(R.string.jam_recap_new_mineral_and_skill, newMineral, newSkill)
+        }
+        findViewById<ImageView>(R.id.jamRecapMineralImageView).setImageDrawable(MineralGem.of(this, current ?: Mineral.entries.last(), minerals))
+        findViewById<TextView>(R.id.jamRecapLevelTextView).text = JamTexts.placeOf(resources, minerals)
+        findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(if (minerals.isMastered) PERCENT else minerals.percent, true)
+        val next = current?.let { Mineral.entries.getOrNull(it.ordinal + 1) }
+        findViewById<TextView>(R.id.jamRecapNextTextView).apply {
+            isVisible = next != null || minerals.isEasedOff
+            text = when {
+                minerals.isEasedOff -> getString(R.string.minerals_eased_off)
+                next != null -> getString(R.string.jam_recap_next, getString(JamTexts.nameOf(next)), getString(JamTexts.nameOf(next.skill)))
+                else -> ""
+            }
+        }
     }
 
     /**

@@ -2,7 +2,9 @@ package com.example.wavefret
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.isVisible
@@ -13,8 +15,11 @@ import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.jam.JamActivity
-import com.example.wavefret.practice.jam.JamSkill
+import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamTexts
+import com.example.wavefret.practice.jam.Mineral
+import com.example.wavefret.practice.jam.MineralGem
+import com.example.wavefret.practice.jam.MineralsActivity
 import com.example.wavefret.practice.labelResourceFor
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
@@ -98,6 +103,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<Button>(R.id.homeSetlistButton).setOnClickListener {
             startActivity(Intent(this, SetlistActivity::class.java))
         }
+        findViewById<View>(R.id.homeMineralRow).setOnClickListener {
+            startActivity(Intent(this, MineralsActivity::class.java))
+        }
         findViewById<Button>(R.id.homeJamButton).setOnClickListener {
             startActivity(Intent(this, JamActivity::class.java))
         }
@@ -121,8 +129,7 @@ class MainActivity : WaveFretActivity() {
         )
         renderProgress(practiceStats)
         renderSetlist(appContainer.setlistRepository.load())
-        val jamSkill = JamSkill.forLevel(appContainer.jamProfileRepository.load().level.toInt())
-        findViewById<TextView>(R.id.homeJamTitleTextView).text = getString(R.string.home_jam_title, jamSkill.level, getString(JamTexts.nameOf(jamSkill)))
+        renderJam(appContainer.jamProfileRepository.load())
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results)
         recommendedExerciseTitle = recommendedExercise?.title
@@ -145,6 +152,23 @@ class MainActivity : WaveFretActivity() {
                 )
             ).joinToString(DETAIL_SEPARATOR)
             practiceButton.text = getString(R.string.home_practice_button, ShownNames.of(resources, recommendedExercise.title))
+        }
+    }
+
+    /**
+     * Shows the mineral being worked on, or how the jam works to someone new.
+     *
+     * @param profile What the jam remembers about the player. Type: JamProfile
+     * @return Unit
+     */
+    private fun renderJam(profile: JamProfile) {
+        val minerals = profile.minerals
+        val current = minerals.current
+        findViewById<ImageView>(R.id.homeMineralImageView).setImageDrawable(MineralGem.of(this, current ?: Mineral.entries.last(), minerals))
+        findViewById<TextView>(R.id.homeJamTitleTextView).text = JamTexts.placeOf(resources, minerals)
+        findViewById<TextView>(R.id.homeJamDetailTextView).text = when {
+            current == null || profile.setsPlayed == 0 -> getString(R.string.home_jam_body)
+            else -> getString(R.string.home_jam_detail, minerals.percent, getString(JamTexts.nameOf(current.skill)))
         }
     }
 
