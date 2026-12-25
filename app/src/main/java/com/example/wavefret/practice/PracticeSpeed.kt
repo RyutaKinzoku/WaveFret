@@ -49,7 +49,7 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
      * @return The speed to try next, or null to stay at this one. Type: PracticeSpeed?
      */
     fun suggestedAfter(scorePercent: Int): PracticeSpeed? = when {
-        scorePercent >= PASS_PERCENT -> entries.getOrNull(ordinal + 1)
+        isPassed(scorePercent) -> entries.getOrNull(ordinal + 1)
         scorePercent < TOO_FAST_PERCENT -> entries.getOrNull(ordinal - 1)
         else -> null
     }
@@ -59,6 +59,12 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
         private const val TOO_FAST_PERCENT = 60
 
         /**
+         * @param scorePercent Score of a run in tempo mode. Type: Int
+         * @return True if it went well enough to move on. Type: Boolean
+         */
+        fun isPassed(scorePercent: Int): Boolean = scorePercent >= PASS_PERCENT
+
+        /**
          * @param lessonTitle A lesson's title. Type: String
          * @param results Practice history. Type: List<PracticeResult>
          * @return The speed after the fastest one the player has passed, or slow if none. Type: PracticeSpeed
@@ -66,7 +72,7 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
         fun startingFor(lessonTitle: String, results: List<PracticeResult>): PracticeSpeed {
             val fastestPassed = entries.lastOrNull { speed ->
                 results.any {
-                    it.practiceMode == PracticeMode.TEMPO && it.scorePercent >= PASS_PERCENT && it.exerciseTitle == speed.resultTitle(lessonTitle)
+                    it.practiceMode == PracticeMode.TEMPO && isPassed(it.scorePercent) && it.exerciseTitle == speed.resultTitle(lessonTitle)
                 }
             } ?: return SLOW
             return entries.getOrElse(fastestPassed.ordinal + 1) { FULL }

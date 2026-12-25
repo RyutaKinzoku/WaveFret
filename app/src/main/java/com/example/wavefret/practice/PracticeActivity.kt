@@ -762,12 +762,23 @@ class PracticeActivity : WaveFretActivity() {
         val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
         val nextExercise = practiceSummary.nextExercise
         val lesson = selectedExercise
+        val needsAnotherGo = practiceSummary.result.practiceMode == PracticeMode.TEMPO && !PracticeSpeed.isPassed(practiceSummary.result.scorePercent)
+        val tryAgainButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
+        val tryAgain = View.OnClickListener {
+            summarySheet.dismiss()
+            startPractice()
+        }
+        tryAgainButton.setOnClickListener(tryAgain)
         if (suggestedSpeed != null && lesson != null) {
             nextButton.text = getString(R.string.summary_try_speed, suggestedSpeed.tempoFor(lesson.tempoBpm))
             nextButton.setOnClickListener {
                 summarySheet.dismiss()
                 selectSpeed(suggestedSpeed)
             }
+        } else if (needsAnotherGo) {
+            nextButton.setText(R.string.summary_try_again)
+            nextButton.setOnClickListener(tryAgain)
+            tryAgainButton.isVisible = false
         } else if (nextExercise != null) {
             nextButton.text = getString(R.string.summary_next, ShownNames.of(resources, nextExercise.title))
             nextButton.setOnClickListener {
@@ -777,10 +788,6 @@ class PracticeActivity : WaveFretActivity() {
         } else {
             nextButton.setText(R.string.summary_done)
             nextButton.setOnClickListener { summarySheet.dismiss() }
-        }
-        sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton).setOnClickListener {
-            summarySheet.dismiss()
-            startPractice()
         }
         showpieceResult?.let {
             ShowpieceSummary.bind(

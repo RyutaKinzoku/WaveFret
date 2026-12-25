@@ -495,7 +495,7 @@
     <string name="reminder_title">¿Un riff antes del scroll?</string>
     <string name="reminder_band_is_ready">La banda está lista. Solo le falta un bajo.</string>
     <string name="reminder_never_played">Hay un riff esperando que nadie ha tocado nunca.</string>
-    <string name="reminder_three_minutes">Tres minutos. Después el feed, si todavía se te antoja.</string>
+    <string name="reminder_three_minutes">Unos minutos. Después el feed, si todavía se te antoja.</string>
     <string name="reminder_fingers_remember">Tus dedos recuerdan más de lo que crees. Una ronda.</string>
     <plurals name="reminder_streak">
         <item quantity="one">%1$d día seguido. La banda ya se dio cuenta.</item>

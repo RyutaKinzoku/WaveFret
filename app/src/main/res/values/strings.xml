@@ -539,7 +539,7 @@
     <string name="reminder_title">Riff before you scroll?</string>
     <string name="reminder_band_is_ready">The band is set up. It only needs a bass.</string>
     <string name="reminder_never_played">There\'s a riff waiting that nobody has ever played.</string>
-    <string name="reminder_three_minutes">Three minutes. Then the feed, if you still want it.</string>
+    <string name="reminder_three_minutes">A few minutes. Then the feed, if you still want it.</string>
     <string name="reminder_fingers_remember">Your fingers remember more than you think. One set.</string>
     <plurals name="reminder_streak">
         <item quantity="one">%1$d day in a row. The band noticed.</item>
