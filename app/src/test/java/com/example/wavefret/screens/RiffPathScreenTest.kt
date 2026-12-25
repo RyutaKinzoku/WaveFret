@@ -1,5 +1,12 @@
 package com.example.wavefret.screens
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import com.example.wavefret.common.appearance.TextSize
+import com.example.wavefret.common.appearance.AppearancePreferencesStore
+import com.example.wavefret.practice.PracticeDisplayFormatter
+import com.example.wavefret.practice.TabStaffView
 import android.Manifest
 import android.app.Application
 import android.os.Looper
@@ -163,5 +170,65 @@ class RiffPathScreenTest {
             assertTrue(activity.isRunning)
             assertEquals(activity.getString(R.string.practice_feedback_count_in, 8), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
         }
+    }
+
+    /** With both hands on the bass nobody can scroll to the string they have to pluck. */
+    private fun checkTheTabFitsWhilePlaying(screenshotName: String) {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        AppearancePreferencesStore(application).textSize = TextSize.entries.last()
+        onRiff("Jingle Bells") { activity ->
+            assertTrue(activity.findViewById<View>(R.id.practiceHearButton).isShown)
+            activity.findViewById<View>(R.id.practiceStartButton).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            saveScreenshot(activity.window.decorView, screenshotName)
+
+            val tab = activity.findViewById<View>(R.id.practiceTabStaffView)
+            val visible = Rect()
+            assertTrue(tab.getGlobalVisibleRect(visible))
+            assertEquals("the whole tab shows", tab.height, visible.height())
+            assertFalse(activity.findViewById<View>(R.id.practiceHearButton).isShown)
+
+            activity.findViewById<View>(R.id.practiceStartButton).performClick()
+            assertTrue("the choices come back", activity.findViewById<View>(R.id.practiceHearButton).isShown)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h740dp-notnight-xxhdpi")
+    fun theWholeTabFitsWhilePlayingWithTheLargestText() = checkTheTabFitsWhilePlaying("riff_run_es_large")
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h740dp-notnight-xxhdpi", fontScale = 1.5f)
+    fun theWholeTabFitsWhenThePhonesTextIsLargeToo() = checkTheTabFitsWhilePlaying("riff_run_es_largest")
+
+    @Test
+    fun theStringsNamesStayReadableAsNotesPass() {
+        onRiff("Jingle Bells") { activity ->
+            val staff = activity.findViewById<TabStaffView>(R.id.practiceTabStaffView)
+            val riff = AppContainer(activity).allExercises().first { it.title == "Jingle Bells" }
+
+            /** The left edge of the staff, where the names are, with the riff scrolled to a position. */
+            fun namesAt(position: Double): List<Int> {
+                val progress = PracticeProgress(0, riff.noteCount, 0, 0, PitchReading.SILENT, playheadPosition = position)
+                staff.render(riff, PracticeDisplayFormatter().format(riff, progress))
+                val bitmap = Bitmap.createBitmap(staff.width, staff.height, Bitmap.Config.ARGB_8888)
+                staff.draw(Canvas(bitmap))
+                val namesWidth = (20 * activity.resources.displayMetrics.density).toInt()
+                return IntArray(namesWidth * staff.height).also { bitmap.getPixels(it, 0, namesWidth, 0, 0, namesWidth, staff.height) }.toList()
+            }
+            val names = namesAt(-3.0)
+
+            assertTrue("something is drawn there", names.any { it != 0 })
+            assertEquals("a passing note doesn't cover it", names, namesAt(1.2))
+        }
+    }
+
+    @Test
+    fun aNewPlayerIsNotShownARowOfZeros() {
+        onHome { activity ->
+            assertFalse(activity.findViewById<View>(R.id.homeProgressGroup).isVisible)
+        }
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 4)))
+        onHome { activity -> assertTrue(activity.findViewById<View>(R.id.homeProgressGroup).isVisible) }
     }
 }
