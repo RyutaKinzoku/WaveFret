@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.27.0**.
+open. It is updated with every release; the current state is **0.28.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -36,6 +36,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.25.0) | The app follows a Spanish phone, falls back to English for other languages, and keeps a language chosen in Settings together with the text size; every text exists in both languages (lint), and titles stored in English keep the player's progress. | UT (`AppLanguage`, `ShownNames`, `SongLibraryQuery`), RT (`LanguageScreenTest`, `DailyReminderTest`), lint |
 | Functional correctness (0.26.0) | Whatever the player is asked for in the jam, the same riff was played to them just before, with a counted bar in between, for good, fair and struggling players alike; the count ends on the first note. Tempo-mode lessons start at half speed and move up one speed per run of 80% or more; slow runs keep their own scores and never overwrite the lesson's tempo. | UT (`JamConductor`, `JamPrompt`, `JamSession`, `PracticeSpeed`), RT (`JamScreenTest`, `ScreenRenderTest`) |
 | Functional correctness (0.27.0) | A jam set brings at most one new skill, a riff not nailed is followed by one from an earlier skill, and over many simulated players the level settles within two of what they can play, with at least 3.2 of 5 riffs nailed, wherever they start. | UT (`JamConductor`) |
+| Functional correctness (0.28.0) | Each of 15 levels has one mineral, collected when the level is finished and never lost when the jam gets easier; the last level can be finished, and a good player is still heard at its speed (at least 90% of notes). The tuner chimes at the media volume for each string and differently for the last. | UT (`MineralProgress`, `JamConductor`, `JamSession`, `TuneChime`), RT (`JamScreenTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -132,7 +133,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
 - The synthesized bass (lessons and ear training) has only been checked by measuring its pitch, tone and fading, not listened to on a phone.
-- The jam has been played on one phone with one bass (0.25), and it heard the notes well. The counted rounds of 0.26 worked there too: 5 of 5 riffs nailed, then 3 of 5 when the level had jumped. The gentler climb of 0.27 has only been tried with simulated players.
+- The jam has been played on one phone with one bass (0.25), and it heard the notes well. The counted rounds of 0.26 worked there too: 5 of 5 riffs nailed, then 3 of 5 when the level had jumped. The gentler climb of 0.27 gave 4 and then 5 of 5 riffs at level 4. Levels 11 to 15 have only been tried with simulated players, and cover notes and rhythm: the jam cannot hear techniques such as slap, slides or hammer-ons.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
 - Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
 - Text recognition, playback capture and the song finder have only been checked with unit tests and rendered screens, not on a phone.

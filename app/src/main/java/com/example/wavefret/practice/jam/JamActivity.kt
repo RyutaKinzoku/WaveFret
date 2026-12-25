@@ -15,7 +15,6 @@ import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Choreographer
 import android.view.View
-import android.widget.ImageView
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
@@ -391,8 +390,10 @@ class JamActivity : WaveFretActivity() {
             isVisible = newMineral != null
             text = if (newSkill == null) getString(R.string.jam_recap_new_mineral, newMineral) else getString(R.string.jam_recap_new_mineral_and_skill, newMineral, newSkill)
         }
-        findViewById<ImageView>(R.id.jamRecapMineralImageView).setImageDrawable(MineralGem.of(this, current ?: Mineral.entries.last(), minerals))
-        findViewById<TextView>(R.id.jamRecapLevelTextView).text = JamTexts.placeOf(resources, minerals)
+        findViewById<TextView>(R.id.jamRecapLevelTextView).apply {
+            text = JamTexts.placeOf(resources, minerals)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(MineralGem.of(this@JamActivity, current ?: Mineral.entries.last(), minerals), null, null, null)
+        }
         findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(if (minerals.isMastered) PERCENT else minerals.percent, true)
         val next = current?.let { Mineral.entries.getOrNull(it.ordinal + 1) }
         findViewById<TextView>(R.id.jamRecapNextTextView).apply {

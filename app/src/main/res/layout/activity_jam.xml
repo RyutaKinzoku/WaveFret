@@ -235,30 +235,17 @@
                     android:textColor="?attr/colorSecondary"
                     tools:text="Coal is yours! New: The 3rd fret" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/jamRecapLevelTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
+                    android:drawablePadding="@dimen/space_m"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/jamRecapMineralImageView"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:importantForAccessibility="no"
-                        tools:src="@drawable/ic_mineral_edges" />
-
-                    <TextView
-                        android:id="@+id/jamRecapLevelTextView"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_m"
-                        android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.WaveFret.Body"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Copper · level 4 of 15" />
-                </LinearLayout>
+                    android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:drawableStart="@drawable/ic_mineral_edges"
+                    tools:text="Copper · level 4 of 15" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/jamRecapLevelIndicator"

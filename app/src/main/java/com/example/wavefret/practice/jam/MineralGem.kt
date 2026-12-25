@@ -15,7 +15,10 @@ import com.google.android.material.color.MaterialColors
 object MineralGem {
 
     private const val FULL_PERCENT = 100
-    private const val CLIP_LEVELS_PER_PERCENT = 100
+
+    /** Where the gem's tip and top are in its picture, as clip levels, so 20% looks like 20% of the gem. */
+    private const val TIP_CLIP_LEVEL = 1_250
+    private const val TOP_CLIP_LEVEL = 8_500
 
     /**
      * @param context Themed context. Type: Context
@@ -32,7 +35,7 @@ object MineralGem {
         val fill = tinted(context, R.drawable.ic_mineral_fill, ContextCompat.getColor(context, colorOf(mineral)))
         val edgeColor = MaterialColors.getColor(context, if (percent > 0) com.google.android.material.R.attr.colorOnSurfaceVariant else com.google.android.material.R.attr.colorOutline, 0)
         val clip = ClipDrawable(fill, Gravity.BOTTOM, ClipDrawable.VERTICAL)
-        clip.level = percent * CLIP_LEVELS_PER_PERCENT
+        clip.level = if (percent == 0) 0 else TIP_CLIP_LEVEL + (TOP_CLIP_LEVEL - TIP_CLIP_LEVEL) * percent / FULL_PERCENT
         return LayerDrawable(arrayOf(clip, tinted(context, R.drawable.ic_mineral_edges, edgeColor)))
     }
 
