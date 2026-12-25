@@ -354,6 +354,20 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.27.0] - 2026-12-24 - One new thing at a time
+
+### Changed
+- A jam set brings at most one new skill. A perfect set used to raise the
+  level by more than two, so the next one could be far too hard.
+- The level only rises while you nail most riffs. It used to keep rising
+  even at two riffs in five; in simulated sets it now settles where about
+  seven in ten are nailed.
+- A riff you didn't nail is followed by one from a skill you already have.
+
+### Architecture
+- `practice.jam.JamConductor`: new gains and losses, a ceiling per set and
+  easier riffs after a hard one.
+
 ## [0.26.0] - 2026-12-24 - Time to get ready
 
 ### Changed
