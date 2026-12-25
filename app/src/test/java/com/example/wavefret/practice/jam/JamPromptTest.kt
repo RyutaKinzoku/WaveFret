@@ -8,21 +8,25 @@ class JamPromptTest {
 
     private val riff = riffOf(RiffNote(0, 2, TabNote(0, 0)))
 
-    private fun promptAt(step: Double, isPlayersTurn: Boolean) = JamPrompt.of(
-        JamFrame(
-            Turn(TurnLabel.NEW_RIFF, riff, Groove.ROCK, Pulse(90, 0.5), BandCue(1, playsRiff = !isPlayersTurn), card = 1), step, listOf(null), run = 0
-        )
+    private fun promptAt(step: Double, phase: TurnPhase) = JamPrompt.of(
+        JamFrame(Turn(TurnLabel.NEW_RIFF, riff, Groove.ROCK, Pulse(90, 0.5), BandCue(1, phase), card = 1), step, listOf(null), run = 0)
     )
 
     @Test
-    fun listeningEndsInACountThatBringsYouIn() {
-        assertEquals(JamPrompt.Listen, promptAt(4.0, isPlayersTurn = false))
-        assertEquals(listOf(3, 2, 1).map(JamPrompt::CountIn), listOf(10.2, 12.0, 15.9).map { promptAt(it, isPlayersTurn = false) })
+    fun listeningIsOnlyListeningToTheVeryEnd() {
+        assertEquals(listOf(JamPrompt.Listen, JamPrompt.Listen), listOf(0.0, 15.9).map { promptAt(it, TurnPhase.LISTEN) })
+    }
+
+    @Test
+    fun aWholeBarIsCountedDownBeforeYouPlay() {
+        assertEquals(
+            listOf(4, 4, 3, 2, 1, 1).map(JamPrompt::CountIn), listOf(-8.0, -6.1, -6.0, -4.0, -2.0, -0.01).map { promptAt(it, TurnPhase.GET_READY) }
+        )
     }
 
     @Test
     fun yourTurnIsYourTurnFromStartToEnd() {
-        assertEquals(listOf(JamPrompt.Play, JamPrompt.Play), listOf(0.0, 15.9).map { promptAt(it, isPlayersTurn = true) })
+        assertEquals(listOf(JamPrompt.Play, JamPrompt.Play), listOf(0.0, 15.9).map { promptAt(it, TurnPhase.PLAY) })
     }
 
     @Test

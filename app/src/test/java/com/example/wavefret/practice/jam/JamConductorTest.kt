@@ -25,24 +25,30 @@ class JamConductorTest {
         }
     }
 
+    /** Moves on to the player's next turn. */
+    private fun JamConductor.playersTurn(finished: TurnScore? = null): Turn {
+        var turn = nextTurn(finished)!!
+        while (!turn.isPlayersTurn) turn = nextTurn(null)!!
+        return turn
+    }
+
+    /** The complaint this rule answers: a riff heard once and then asked for two or three times, one of them changed. */
     @Test
-    fun everyRiffIsPlayedToYouBeforeItIsYourTurn() {
-        val conductor = conductor()
+    fun whateverYouPlayYouHaveJustHeardAndHadTimeToGetReadyFor() = listOf(perfect, fair, poor).forEach { score ->
+        val rounds = wholeSet(conductor()) { score }.chunked(3)
 
-        val heard = conductor.nextTurn(null)!!
-        val answered = conductor.nextTurn(null)!!
-
-        assertTrue(!heard.isPlayersTurn && heard.cue.playsRiff)
-        assertTrue(answered.isPlayersTurn && !answered.cue.playsRiff)
-        assertEquals(heard.riff, answered.riff)
-        assertTrue("a fill hands over", heard.cue.endsWithFill)
+        rounds.forEach { round ->
+            assertEquals(listOf(TurnPhase.LISTEN, TurnPhase.GET_READY, TurnPhase.PLAY), round.map { it.phase })
+            assertEquals("one riff per round", 1, round.map { it.riff }.distinct().size)
+            assertEquals("one reason per round", 1, round.map { it.label }.distinct().size)
+        }
+        assertTrue(rounds.any { it.first().label == TurnLabel.ENCORE })
     }
 
     @Test
-    fun nailingARiffBringsANewOneAtOnce() {
+    fun nailingARiffBringsANewOne() {
         val conductor = conductor()
-        val first = conductor.nextTurn(null)!!
-        conductor.nextTurn(null)
+        val first = conductor.playersTurn()
 
         val next = conductor.nextTurn(perfect)!!
 
@@ -52,14 +58,12 @@ class JamConductorTest {
     }
 
     @Test
-    fun aFairTryGetsAnotherGoStraightAway() {
+    fun aFairTryGetsAnotherGoAtTheSameRiff() {
         val conductor = conductor()
-        val first = conductor.nextTurn(null)!!
-        conductor.nextTurn(null)
+        val first = conductor.playersTurn()
 
-        val again = conductor.nextTurn(fair)!!
+        val again = conductor.playersTurn(fair)
 
-        assertTrue(again.isPlayersTurn)
         assertEquals(first.riff, again.riff)
         assertEquals(TurnLabel.AGAIN, again.label)
     }
@@ -67,11 +71,10 @@ class JamConductorTest {
     @Test
     fun aHardRiffIsStrippedToItsBonesAndThenBuiltBackUp() {
         val conductor = conductor()
-        val full = conductor.nextTurn(null)!!.riff
-        conductor.nextTurn(null)
+        val full = conductor.playersTurn().riff
 
-        val bones = conductor.nextTurn(poor)!!
-        val whole = conductor.nextTurn(perfect)!!
+        val bones = conductor.playersTurn(poor)
+        val whole = conductor.playersTurn(perfect)
 
         assertEquals(full.simplified(), bones.riff)
         assertEquals(TurnLabel.SIMPLER, bones.label)
@@ -80,8 +83,11 @@ class JamConductorTest {
 
     @Test
     fun noRiffOutstaysItsWelcome() {
-        wholeSet(conductor()) { fair }.dropLast(2).groupBy { it.card }.forEach { (card, turns) ->
-            assertTrue("card $card took ${turns.size} turns", turns.size <= 4)
+        /** Struggles with every riff but manages its bones, which takes the most goes. */
+        val turns = wholeSet(conductor()) { if (it.label == TurnLabel.SIMPLER) perfect else poor }
+
+        turns.filter { it.isPlayersTurn }.groupBy { it.card }.forEach { (card, goes) ->
+            assertTrue("card $card took ${goes.size} goes", goes.size <= 3)
         }
     }
 
@@ -91,15 +97,18 @@ class JamConductorTest {
 
         val encore = turns.filter { it.label == TurnLabel.ENCORE }
         assertEquals(turns.takeLast(encore.size), encore)
-        assertTrue(encore.all { it.isPlayersTurn && it.cue.layers == BandCue.FULL_BAND })
+        assertEquals(1, encore.count { it.isPlayersTurn })
+        assertTrue(encore.all { it.cue.layers == BandCue.FULL_BAND })
         assertTrue(encore.first().riff in turns.dropLast(encore.size).map { it.riff })
     }
 
     @Test
-    fun aSetLastsAFewMinutes() = listOf(perfect, fair, poor).forEach { score ->
-        val minutes = wholeSet(conductor(level = 3.0)) { score }.sumOf { it.pulse.riffSeconds } / 60
+    fun aSetLastsAFewMinutes() = listOf(1.0, 3.0).forEach { level ->
+        listOf(perfect, fair, poor).forEach { score ->
+            val minutes = wholeSet(conductor(level)) { score }.sumOf { it.seconds } / 60
 
-        assertTrue("$minutes minutes", minutes in 1.5..5.0)
+            assertTrue("$minutes minutes", minutes in 1.5..4.5)
+        }
     }
 
     @Test
@@ -138,7 +147,7 @@ class JamConductorTest {
 
         val introduction = turns.first { it.label == TurnLabel.NEW_SKILL }
         assertEquals(JamSkill.THIRD_FRET, introduction.riff.skill)
-        assertEquals(1, turns.count { it.label == TurnLabel.NEW_SKILL && it.riff.skill == JamSkill.THIRD_FRET && !it.isPlayersTurn })
+        assertEquals(1, turns.count { it.label == TurnLabel.NEW_SKILL && it.riff.skill == JamSkill.THIRD_FRET && it.isPlayersTurn })
     }
 
     /** A player who can play the first skills and falls apart on the rest: practice should settle at their edge. */

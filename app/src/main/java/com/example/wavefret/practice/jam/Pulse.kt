@@ -15,9 +15,6 @@ data class Pulse(val tempoBpm: Int, val swing: Double) {
     /** Length of a beat, in seconds. Type: Double */
     val beatSeconds: Double get() = SECONDS_PER_MINUTE / tempoBpm
 
-    /** Length of a riff, in seconds. Type: Double */
-    val riffSeconds: Double get() = beatSeconds * Riff.STEPS / Riff.STEPS_PER_BEAT
-
     /**
      * @param step Half beats from the riff's start. Type: Int
      * @return When it falls, in seconds from the riff's start. Type: Double

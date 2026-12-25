@@ -354,6 +354,29 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.26.0] - 2026-12-24 - Time to get ready
+
+### Changed
+- Every go in the jam now has the same three parts: the band plays the riff,
+  the drummer alone counts one bar (4, 3, 2, 1) with the first note lit, and
+  you play it once. Second goes, simpler versions and the encore are played
+  to you first as well; before, they came straight after your turn.
+- Listening, getting ready and playing each have their own colour, and one
+  line says what to do. It also says when a riff has fewer notes than before.
+- The jam starts at about 60 BPM instead of 66 to 84 and speeds up slowly at
+  first. A set has 6 riffs instead of 10, because each go takes longer.
+- After a rough run in tempo mode the main button is Try again.
+
+### Added
+- Tempo mode has three speeds: slow (half), medium (three quarters) and
+  full. A lesson starts slow and moves up once a run reaches 80%. Hear how it
+  sounds plays at the chosen speed. Slow runs don't count towards mastery.
+
+### Architecture
+- `practice.jam`: `TurnPhase` replaces `BandCue.playsRiff`; `JamConductor`
+  lines up whole rounds; `TurnLabel.ANSWER` is gone. `practice`:
+  `PracticeSpeed`.
+
 ## [0.25.0] - 2026-12-24 - En español
 
 ### Added

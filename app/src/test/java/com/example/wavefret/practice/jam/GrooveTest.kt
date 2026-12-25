@@ -11,7 +11,7 @@ class GrooveTest {
         val pulse = Pulse(tempoBpm = 60, swing = 0.5)
 
         assertEquals(listOf(0.0, 0.5, 1.0, 1.5), (0..3).map(pulse::secondsAtStep))
-        assertEquals(8.0, pulse.riffSeconds, 1e-9)
+        assertEquals(8.0, pulse.secondsAtStep(Riff.STEPS), 1e-9)
     }
 
     @Test
@@ -27,8 +27,9 @@ class GrooveTest {
     fun tempoGrowsWithTheLevelInsideTheGroovesOwnRange() = Groove.entries.forEach { groove ->
         val tempos = (1..10).map(groove::tempoAt)
         assertEquals("$groove", tempos.sorted(), tempos)
-        assertTrue("$groove starts at ${tempos.first()}", tempos.first() in 60..92)
-        assertTrue(tempos.last() <= 124)
+        assertTrue("$groove starts at ${tempos.first()}", tempos.first() in 58..68)
+        assertTrue("$groove is already at ${tempos[2]} on level 3", tempos[2] <= 72)
+        assertTrue(tempos.last() in 80..124)
     }
 
     @Test

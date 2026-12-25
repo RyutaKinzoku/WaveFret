@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
@@ -88,6 +89,7 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var exerciseDetailTextView: TextView
     private lateinit var practiceModeToggleGroup: MaterialButtonToggleGroup
     private lateinit var modeHelpTextView: TextView
+    private lateinit var speedToggleGroup: MaterialButtonToggleGroup
     private lateinit var currentNoteTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
@@ -138,6 +140,7 @@ class PracticeActivity : WaveFretActivity() {
         exerciseDetailTextView = findViewById(R.id.practiceExerciseDetailTextView)
         practiceModeToggleGroup = findViewById(R.id.practiceModeToggleGroup)
         modeHelpTextView = findViewById(R.id.practiceModeHelpTextView)
+        speedToggleGroup = findViewById(R.id.practiceSpeedToggleGroup)
         currentNoteTextView = findViewById(R.id.practiceCurrentNoteTextView)
         feedbackTextView = findViewById(R.id.practiceFeedbackTextView)
         timingTextView = findViewById(R.id.practiceTimingTextView)
@@ -168,6 +171,8 @@ class PracticeActivity : WaveFretActivity() {
 
         practiceModeToggleGroup.check(R.id.practiceWaitModeButton)
         practiceModeToggleGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) onPracticeModeChanged() }
+        speedToggleGroup.check(R.id.practiceSlowSpeedButton)
+        speedToggleGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) onPracticeModeChanged() }
         exerciseCard.setOnClickListener { showExercisePicker() }
         findViewById<View>(R.id.practicePlayAlongButton).setOnClickListener {
             selectedExercise?.let { exercise -> startActivity(PlayAlongActivity.intentFor(this, exercise.title)) }
@@ -228,7 +233,12 @@ class PracticeActivity : WaveFretActivity() {
     private fun selectExercise(pickerItem: ExercisePickerItem) {
         stopHearing()
         stopPractice()
+        val isNewChoice = selectedExercise?.title != pickerItem.exercise.title
         selectedExercise = pickerItem.exercise
+        showSpeeds(pickerItem.exercise)
+        if (isNewChoice) {
+            selectSpeed(PracticeSpeed.startingFor(pickerItem.exercise.title, appContainer.practiceResultsRepository.listResults()))
+        }
         val shownTitle = ShownNames.of(resources, pickerItem.exercise.title)
         exerciseTitleTextView.text = shownTitle
         exerciseDetailTextView.text = describeExercise(pickerItem)
@@ -386,6 +396,8 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun onPracticeModeChanged() {
+        stopHearing()
+        speedToggleGroup.isVisible = isTempoModeSelected() && !isShowpiece()
         modeHelpTextView.setText(
             if (isTempoModeSelected()) R.string.practice_mode_tempo_help else R.string.practice_mode_wait_help
         )
@@ -394,6 +406,39 @@ class PracticeActivity : WaveFretActivity() {
             showPreview(exercise)
         }
     }
+
+    /**
+     * Writes on each speed how fast it is for this lesson.
+     *
+     * @param lesson Lesson at its own tempo. Type: Exercise
+     * @return Unit
+     */
+    private fun showSpeeds(lesson: Exercise) = SPEED_BUTTONS.forEach { (speed, buttonId) ->
+        val nameResource = when (speed) {
+            PracticeSpeed.SLOW -> R.string.practice_speed_slow
+            PracticeSpeed.MEDIUM -> R.string.practice_speed_medium
+            PracticeSpeed.FULL -> R.string.practice_speed_full
+        }
+        val tempoBpm = speed.tempoFor(lesson.tempoBpm)
+        val speedButton = findViewById<MaterialButton>(buttonId)
+        speedButton.text = listOf(getString(nameResource), tempoBpm.toString()).joinToString(DETAIL_SEPARATOR)
+        speedButton.contentDescription = listOf(getString(nameResource), getString(R.string.practice_exercise_tempo, tempoBpm)).joinToString()
+    }
+
+    /**
+     * @param speed Speed to play at in tempo mode. Type: PracticeSpeed
+     * @return Unit
+     */
+    private fun selectSpeed(speed: PracticeSpeed) = speedToggleGroup.check(SPEED_BUTTONS.getValue(speed))
+
+    /**
+     * Only tempo mode has a speed, and a riff learned step by step sets its own.
+     *
+     * @return The speed to play at. Type: PracticeSpeed
+     */
+    private fun currentSpeed(): PracticeSpeed =
+        if (!isTempoModeSelected() || isShowpiece()) PracticeSpeed.FULL
+        else SPEED_BUTTONS.entries.first { it.value == speedToggleGroup.checkedButtonId }.key
 
     /**
      * @return True if tempo mode is selected. Type: Boolean
@@ -473,7 +518,7 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun startPractice() {
-        val exercise = selectedExercise ?: return
+        val exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return
         stopPractice()
         val practiceMode = if (isTempoModeSelected()) PracticeMode.TEMPO else PracticeMode.WAIT
         val practiceSession = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise) else buildWaitSession(exercise)
@@ -535,7 +580,7 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun onHearClicked() {
-        val exercise = selectedExercise ?: return
+        val exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return
         if (hearingJob != null) {
             stopHearing()
             showPreview(exercise)
@@ -654,15 +699,18 @@ class PracticeActivity : WaveFretActivity() {
      * @param progress Final progress. Type: PracticeProgress
      * @return Unit
      */
-    private fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
+    @VisibleForTesting
+    internal fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
         stopPractice()
         val earlierResults = appContainer.practiceResultsRepository.listResults()
         val attempt = showpieceAttempt
+        val speed = currentSpeed()
         val wholeLesson = exercisePickerItems.lastOrNull { it.exercise.title == exercise.title }?.exercise
         val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
+        // A part or a slow run counts as practice, but not towards mastering the lesson.
+        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PARTIAL_RUN_SUFFIX
         val finishedResult = PracticeResult(
-            // A part or a slow run counts as practice, but not towards mastering the lesson.
-            exerciseTitle = if (isWholeLessonAtTempo) exercise.title else exercise.title + PARTIAL_RUN_SUFFIX,
+            exerciseTitle = resultTitle,
             practiceMode = practiceMode,
             scorePercent = practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0,
             hitCount = progress.hitCount,
@@ -670,11 +718,13 @@ class PracticeActivity : WaveFretActivity() {
             completedAtMillis = appContainer.clock.currentTimeMillis()
         )
         appContainer.practiceResultsRepository.record(finishedResult)
-        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises())
+        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises().filterNot { it.title == exercise.title })
+            .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         if (attempt == null) {
-            showSummary(practiceSummary, timingSummary)
+            val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent) else null
+            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed)
             return
         }
         val showpieceResult = attempt.finish(finishedResult.scorePercent)
@@ -687,9 +737,15 @@ class PracticeActivity : WaveFretActivity() {
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
+     * @param suggestedSpeed Speed to try this lesson at before moving on, or null. Type: PracticeSpeed?
      * @return Unit
      */
-    private fun showSummary(practiceSummary: PracticeSummary, timingSummary: TimingSummary?, showpieceResult: ShowpieceResult? = null) {
+    private fun showSummary(
+        practiceSummary: PracticeSummary,
+        timingSummary: TimingSummary?,
+        showpieceResult: ShowpieceResult? = null,
+        suggestedSpeed: PracticeSpeed? = null
+    ) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).setText(ratingTextFor(practiceSummary.rating))
@@ -705,7 +761,25 @@ class PracticeActivity : WaveFretActivity() {
 
         val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
         val nextExercise = practiceSummary.nextExercise
-        if (nextExercise != null) {
+        val lesson = selectedExercise
+        val needsAnotherGo = practiceSummary.result.practiceMode == PracticeMode.TEMPO && !PracticeSpeed.isPassed(practiceSummary.result.scorePercent)
+        val tryAgainButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
+        val tryAgain = View.OnClickListener {
+            summarySheet.dismiss()
+            startPractice()
+        }
+        tryAgainButton.setOnClickListener(tryAgain)
+        if (suggestedSpeed != null && lesson != null) {
+            nextButton.text = getString(R.string.summary_try_speed, suggestedSpeed.tempoFor(lesson.tempoBpm))
+            nextButton.setOnClickListener {
+                summarySheet.dismiss()
+                selectSpeed(suggestedSpeed)
+            }
+        } else if (needsAnotherGo) {
+            nextButton.setText(R.string.summary_try_again)
+            nextButton.setOnClickListener(tryAgain)
+            tryAgainButton.isVisible = false
+        } else if (nextExercise != null) {
             nextButton.text = getString(R.string.summary_next, ShownNames.of(resources, nextExercise.title))
             nextButton.setOnClickListener {
                 summarySheet.dismiss()
@@ -714,10 +788,6 @@ class PracticeActivity : WaveFretActivity() {
         } else {
             nextButton.setText(R.string.summary_done)
             nextButton.setOnClickListener { summarySheet.dismiss() }
-        }
-        sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton).setOnClickListener {
-            summarySheet.dismiss()
-            startPractice()
         }
         showpieceResult?.let {
             ShowpieceSummary.bind(
@@ -793,6 +863,11 @@ class PracticeActivity : WaveFretActivity() {
         private const val EXTRA_EXERCISE_TITLE = "com.example.wavefret.practice.EXERCISE_TITLE"
         private const val EXTRA_IS_SHOWPIECE = "com.example.wavefret.practice.IS_SHOWPIECE"
         private const val PARTIAL_RUN_SUFFIX = " (part)"
+        private val SPEED_BUTTONS = mapOf(
+            PracticeSpeed.SLOW to R.id.practiceSlowSpeedButton,
+            PracticeSpeed.MEDIUM to R.id.practiceMediumSpeedButton,
+            PracticeSpeed.FULL to R.id.practiceFullSpeedButton
+        )
         private const val DETAIL_SEPARATOR = " · "
 
         private const val TEMPO_MODE_REQUIRED_MATCHES = 1

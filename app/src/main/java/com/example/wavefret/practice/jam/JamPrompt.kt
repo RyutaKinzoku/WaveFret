@@ -1,12 +1,14 @@
 package com.example.wavefret.practice.jam
 
+import kotlin.math.ceil
+
 /** The one thing the player needs to know at a moment, readable from across the room. */
 sealed interface JamPrompt {
     /** The band plays; just listen. */
     data object Listen : JamPrompt
 
     /**
-     * Almost the player's turn.
+     * The player's turn is next.
      *
      * @property beats Beats left. Type: Int
      */
@@ -16,16 +18,14 @@ sealed interface JamPrompt {
     data object Play : JamPrompt
 
     companion object {
-        private const val COUNT_IN_BEATS = 3
-
         /**
          * @param frame What is happening. Type: JamFrame
          * @return What to tell the player. Type: JamPrompt
          */
-        fun of(frame: JamFrame): JamPrompt {
-            if (frame.turn.isPlayersTurn) return Play
-            val beatsLeft = (Riff.STEPS - frame.step.toInt() + 1) / Riff.STEPS_PER_BEAT
-            return if (beatsLeft <= COUNT_IN_BEATS) CountIn(beatsLeft.coerceAtLeast(1)) else Listen
+        fun of(frame: JamFrame): JamPrompt = when (frame.turn.phase) {
+            TurnPhase.LISTEN -> Listen
+            TurnPhase.GET_READY -> CountIn(ceil(-frame.step / Riff.STEPS_PER_BEAT).toInt().coerceAtLeast(1))
+            TurnPhase.PLAY -> Play
         }
     }
 }

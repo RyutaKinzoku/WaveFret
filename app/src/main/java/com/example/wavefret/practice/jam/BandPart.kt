@@ -35,11 +35,10 @@ sealed interface BandPart {
  * What the band is asked to do for one time through a riff.
  *
  * @property layers How many players have joined the rhythm section, 0..[FULL_BAND]. Type: Int
- * @property playsRiff True to have the band's bassist play the riff, false to leave it to the player. Type: Boolean
+ * @property phase Whether to play the riff, count the player in or leave the riff to them. Type: TurnPhase
  * @property opensWithCrash True to start on a cymbal. Type: Boolean
- * @property endsWithFill True to end on a drum fill that leads into something new. Type: Boolean
  */
-data class BandCue(val layers: Int, val playsRiff: Boolean = false, val opensWithCrash: Boolean = false, val endsWithFill: Boolean = false) {
+data class BandCue(val layers: Int, val phase: TurnPhase = TurnPhase.PLAY, val opensWithCrash: Boolean = false) {
     companion object {
         /** Layers when everyone is playing. Type: Int */
         const val FULL_BAND = 4

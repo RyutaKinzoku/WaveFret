@@ -14,7 +14,7 @@ class JamAudio(val samples: FloatArray, val turn: Turn?)
  * What the screen shows at one moment.
  *
  * @property turn The turn being played. Type: Turn
- * @property step Where in its riff the music is, in half beats. Type: Double
+ * @property step Where in its riff the music is, in half beats; negative while the player is counted in. Type: Double
  * @property notes Each note's outcome: true played, false missed, null not decided yet. Type: List<Boolean?>
  * @property run Notes played in a row. Type: Int
  */

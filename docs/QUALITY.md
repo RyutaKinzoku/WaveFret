@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.25.0**.
+open. It is updated with every release; the current state is **0.26.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -34,6 +34,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.23.0) | A riff only counts as yours after a run from memory at full speed; steps done are never lost, a stalled step slows down after three rough runs, and practising a part or a slow run never counts towards mastering the whole lesson. The bundled melodies are checked note for note. | UT (`Showpiece`, `Setlist`, `SetlistRows`, `PartyRiffs`, `Exercise.excerpt`), RT (`ScreenRenderTest`) |
 | Functional correctness (0.24.0) | The synthesized bass keeps its pitch, loses half to 95% of its loudness in two seconds and its brightness sooner, is damped rather than cut, never repeats a stroke exactly, and keeps the overtones a phone speaker can play. Whole simulated jams still pass with it. | UT (`PluckedStringSynthesizer`), jam simulations |
 | Functional correctness (0.25.0) | The app follows a Spanish phone, falls back to English for other languages, and keeps a language chosen in Settings together with the text size; every text exists in both languages (lint), and titles stored in English keep the player's progress. | UT (`AppLanguage`, `ShownNames`, `SongLibraryQuery`), RT (`LanguageScreenTest`, `DailyReminderTest`), lint |
+| Functional correctness (0.26.0) | Whatever the player is asked for in the jam, the same riff was played to them just before, with a counted bar in between, for good, fair and struggling players alike; the count ends on the first note. Tempo-mode lessons start at half speed and move up one speed per run of 80% or more; slow runs keep their own scores and never overwrite the lesson's tempo. | UT (`JamConductor`, `JamPrompt`, `JamSession`, `PracticeSpeed`), RT (`JamScreenTest`, `ScreenRenderTest`) |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -63,7 +64,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Operability | Primary actions in the thumb zone (Practise, Start/Stop, Record); all tap targets ≥ 48 dp; edge-to-edge insets keep every button above the navigation bar; screen stays on while playing. | RT (primary view shown), LINT, DEV |
 | User error protection | Leaving the lesson editor with unsaved edits asks first; a lesson can't lose its last note or its title. Deleting a take or song asks first; import validates input and explains failures; denied microphone access explains why and links to Settings; leaving mid-take saves the take. | DEV |
 | User engagement | Play-along turns any song into a stop-and-go game with unlimited tries. |
-| User engagement (0.20) | The jam answers the moment people reach for their phone: one tap, no choices, music within seconds, difficulty that follows the player, an end after three minutes that asks rather than autoplays. Mistakes never stop the music or take anything away. | UT, RT, DEV pending |
+| User engagement (0.20) | The jam answers the moment people reach for their phone: one tap, no choices, music within seconds, difficulty that follows the player, an end after a few minutes that asks rather than autoplays. Mistakes never stop the music or take anything away. | UT, RT, DEV pending |
 | User engagement (progress) | Streak, weekly runs and mastery progress; end-of-run summary with rating, score, "New best" and "Mastered" badges and a one-tap next exercise (peak-end design). | UT (`PracticeStatsCalculator`, `PracticeSummaryBuilder`), RT |
 | Inclusivity | Text in `sp`; colour roles meet M3 contrast in light and dark; every icon button has a spoken label; section titles are headings for TalkBack (API 28+); live regions announce feedback; tuner status is said in words, not only colour. | LINT, RT |
 | User assistance | Plain-language tuner guidance ("Too low · tighten the string"); hints on every input. | DEV |
@@ -130,7 +131,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - Sheet music reading is experimental: rhythm isn't read; on a real 100-dpi piano/vocal PDF 2 notes are still missed and an end-repeat sign reads as one note.
 - Reading tabs from videos depends on the video showing a clear tab staff; tab pages that repeat exactly are only counted once.
 - The synthesized bass (lessons and ear training) has only been checked by measuring its pitch, tone and fading, not listened to on a phone.
-- The jam has not been played on a phone: the simulated strings and microphone are cleaner than real ones, and nobody has yet judged how the band sounds.
+- The jam has been played on one phone with one bass (0.25), and it heard the notes well. The counted rounds and slower speeds of 0.26 have not been tried on a phone yet.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
 - Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
 - Text recognition, playback capture and the song finder have only been checked with unit tests and rendered screens, not on a phone.

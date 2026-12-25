@@ -106,6 +106,49 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:text="@string/practice_mode_wait_help" />
 
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/practiceSpeedToggleGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:visibility="gone"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/practiceSlowSpeedButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target"
+                    android:paddingHorizontal="@dimen/space_xs"
+                    tools:text="Slow · 35" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/practiceMediumSpeedButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target"
+                    android:paddingHorizontal="@dimen/space_xs"
+                    tools:text="Medium · 53" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/practiceFullSpeedButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target"
+                    android:paddingHorizontal="@dimen/space_xs"
+                    tools:text="Full · 70" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/practiceHearButton"
                 style="@style/Widget.Material3.Button.TonalButton"

@@ -48,7 +48,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The jam. Plucking the open E starts a band; from then on the bass, not
- * the screen, moves things along, until the recap about three minutes later.
+ * the screen, moves things along, until the recap a few minutes later.
  *
  * Android framework glue: it carries sound between the phone and the
  * tested [JamSession] and shows its [JamFrame]s. Verified on-device.
@@ -324,12 +324,15 @@ class JamActivity : WaveFretActivity() {
     private fun showTurn(turn: Turn) {
         shownTurn = turn
         labelTextView.text = JamTexts.labelOf(resources, turn)
-        val isIntroducing = turn.label == TurnLabel.NEW_SKILL || turn.label == TurnLabel.WARM_UP
-        tipTextView.text = if (isIntroducing) getString(JamTexts.tipFor(turn.riff.skill)) else ""
+        tipTextView.setText(JamTexts.hintFor(turn))
         progressIndicator.setProgressCompat(turn.card, true)
         progressIndicator.contentDescription = getString(R.string.jam_progress_description, turn.card, JamConductor.CARDS)
         val stage = colorOf(
-            if (turn.isPlayersTurn) com.google.android.material.R.attr.colorPrimaryContainer else com.google.android.material.R.attr.colorSurface
+            when (turn.phase) {
+                TurnPhase.LISTEN -> com.google.android.material.R.attr.colorSurface
+                TurnPhase.GET_READY -> com.google.android.material.R.attr.colorTertiaryContainer
+                TurnPhase.PLAY -> com.google.android.material.R.attr.colorPrimaryContainer
+            }
         )
         ObjectAnimator.ofObject(rootView, "backgroundColor", ArgbEvaluator(), currentStage(), stage).setDuration(STAGE_CHANGE_MILLIS).start()
         stageColor = stage

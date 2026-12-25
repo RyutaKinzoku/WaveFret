@@ -21,7 +21,11 @@ import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.AppContainer
 import com.example.wavefret.practice.LessonMediaSource
+import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.PracticeSpeed
+import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.TabNote
@@ -36,6 +40,7 @@ import com.example.wavefret.practice.songsearch.SongFinderActivity
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
+import com.google.android.material.button.MaterialButtonToggleGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -337,6 +342,71 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun listenModeShowsTheStartButton() =
         renderAndCheck(ListenActivity::class.java, "listen_dark", R.id.listenToggleButton)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun playingInTimeStartsSlowAndSpeedsUpWhenItGoesWell() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(context, "E minor pentatonic")).use { scenario ->
+            scenario.onActivity { activity ->
+                val speeds = activity.findViewById<MaterialButtonToggleGroup>(R.id.practiceSpeedToggleGroup)
+                assertFalse("waiting for each note needs no speed", speeds.isShown)
+
+                activity.findViewById<View>(R.id.practiceTempoModeButton).performClick()
+                assertTrue(speeds.isShown)
+                assertEquals(R.id.practiceSlowSpeedButton, speeds.checkedButtonId)
+                assertEquals(listOf("Slow · 35", "Medium · 53", "Full · 70"), textsIn(speeds))
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "practice_speed_dark")
+
+                val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }
+                val perfectRun = PracticeProgress(lesson.noteCount, lesson.noteCount, hitCount = lesson.noteCount, missCount = 0, PitchReading.MATCHING)
+                activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, perfectRun)
+                shadowOf(Looper.getMainLooper()).idle()
+                val summary = ShadowDialog.getLatestDialog()
+                val nextButton = summary.findViewById<Button>(R.id.practiceSummaryNextButton)
+                assertEquals("Try it at 53 BPM", nextButton.text.toString())
+                assertFalse("a slow run masters nothing yet", summary.findViewById<View>(R.id.practiceSummaryMasteredChip).isVisible)
+                saveScreenshot(summary.window!!.decorView, "practice_speed_summary_dark")
+
+                nextButton.performClick()
+                assertEquals(R.id.practiceMediumSpeedButton, speeds.checkedButtonId)
+                assertEquals(70, AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }.tempoBpm)
+            }
+        }
+    }
+
+    /** A rough run needs another go, not a different exercise. */
+    @Test
+    fun aRoughSlowRunLeadsToAnotherGo() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(context, "E minor pentatonic")).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.practiceTempoModeButton).performClick()
+                val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }
+                val roughRun = PracticeProgress(lesson.noteCount, lesson.noteCount, hitCount = 6, missCount = 10, PitchReading.MATCHING)
+
+                activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, roughRun)
+                shadowOf(Looper.getMainLooper()).idle()
+
+                val summary = ShadowDialog.getLatestDialog()
+                assertEquals("Try again", summary.findViewById<Button>(R.id.practiceSummaryNextButton).text.toString())
+                assertFalse("one button is enough", summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-notnight-xxhdpi")
+    fun theSpeedsFitInSpanish() {
+        ActivityScenario.launch(PracticeActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.practiceTempoModeButton).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "practice_speed_es_light")
+            }
+        }
+    }
 
     @Test
     fun practiceShowsTheStartButtonInLightTheme() =

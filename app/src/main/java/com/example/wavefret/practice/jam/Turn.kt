@@ -1,5 +1,17 @@
 package com.example.wavefret.practice.jam
 
+/** The three parts of every round, always in this order, so the player always knows what comes next. */
+enum class TurnPhase {
+    /** The band plays the riff to the player. */
+    LISTEN,
+
+    /** The drummer counts one bar while the player finds the first note. */
+    GET_READY,
+
+    /** The player plays the riff, once. */
+    PLAY
+}
+
 /** Why the band is playing this riff now. */
 enum class TurnLabel {
     /** An easy first riff to settle in. */
@@ -14,9 +26,6 @@ enum class TurnLabel {
     /** A riff that went badly earlier, for another try. */
     REMATCH,
 
-    /** The player's first go at a riff just heard. */
-    ANSWER,
-
     /** Another go at the same riff. */
     AGAIN,
 
@@ -28,8 +37,8 @@ enum class TurnLabel {
 }
 
 /**
- * One time through a riff: either the band plays it to the player or the
- * player plays it with the band.
+ * One part of a round: the band plays the riff to the player, counts them
+ * in, or the player plays it with the band.
  *
  * @property label Why it is being played. Type: TurnLabel
  * @property riff What is played. Type: Riff
@@ -40,6 +49,18 @@ enum class TurnLabel {
  */
 data class Turn(val label: TurnLabel, val riff: Riff, val groove: Groove, val pulse: Pulse, val cue: BandCue, val card: Int) {
 
-    /** True when the player should play, false when they listen. Type: Boolean */
-    val isPlayersTurn: Boolean get() = !cue.playsRiff
+    /** Which part of the round it is. Type: TurnPhase */
+    val phase: TurnPhase get() = cue.phase
+
+    /** True when the player should play. Type: Boolean */
+    val isPlayersTurn: Boolean get() = phase == TurnPhase.PLAY
+
+    /** Length in half beats: the count is one bar, the riff two. Type: Int */
+    val steps: Int get() = if (phase == TurnPhase.GET_READY) Riff.STEPS_PER_ROW else Riff.STEPS
+
+    /** Where in the riff it starts, in half beats; the count comes before the riff, so it runs up to 0. Type: Int */
+    val firstStep: Int get() = if (phase == TurnPhase.GET_READY) -steps else 0
+
+    /** Length in seconds. Type: Double */
+    val seconds: Double get() = pulse.secondsAtStep(steps)
 }

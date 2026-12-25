@@ -4,13 +4,13 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.25.0 — en español
+## Status: 0.26.0 — time to get ready
 
 The current build lets you:
 
 - jam (0.20): pluck your open E and a synthesized band starts; it plays a
-  short riff, you answer, and the next one arrives on the beat. Riffs are
-  composed on the spot at a level that follows you, in sets of about three
+  short riff, counts you in for a bar, and you play it once (0.26). Riffs are
+  composed on the spot at a level that follows you, in sets of a few
   minutes, hands on the bass the whole time;
 - put the jam where your feed app is, with a home-screen icon and one
   optional reminder a day (0.21);
@@ -29,7 +29,8 @@ The current build lets you:
 - practice built-in exercises against a scrolling tab (v2), either in
   **wait mode** (the tab only advances once you play the right note) or
   **tempo mode** (a metronome counts you in and each note is scored as
-  hit or missed on its beat, with how early or late it was, 0.19);
+  hit or missed on its beat, with how early or late it was, 0.19), at half,
+  three-quarter or full speed, starting slow (0.26);
 - add the songs you want to learn (v3, 0.7): paste an ASCII bass tab,
   or open/share a Guitar Pro 7+ (`.gp`), MIDI (`.mid`) or MusicXML
   (`.musicxml`, `.xml`, `.mxl`) file, or read a photo or PDF (0.13): drawn

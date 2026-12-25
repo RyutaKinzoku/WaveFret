@@ -45,6 +45,15 @@
             android:textAppearance="@style/TextAppearance.WaveFret.Body"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:gravity="center"
+            android:text="@string/jam_start_how"
+            android:textAppearance="@style/TextAppearance.WaveFret.Body"
+            android:textColor="?attr/colorOnSurface" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/jamTunerButton"
             style="@style/Widget.Material3.Button.TonalButton"

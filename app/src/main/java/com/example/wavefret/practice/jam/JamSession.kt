@@ -56,7 +56,7 @@ class JamSession(
         }
         val parts = turn?.let { BandArranger.arrange(it.riff, it.groove, it.cue) } ?: closing()
         val pulse = (turn ?: placed.last().turn).pulse
-        val samples = renderer.render(parts, pulse).let { if (turn == null) it.copyOf(minOf(it.size, (CLOSING_SECONDS * sampleRate).toInt())) else it }
+        val samples = renderer.render(parts, pulse, turn?.steps ?: Riff.STEPS).let { if (turn == null) it.copyOf(minOf(it.size, (CLOSING_SECONDS * sampleRate).toInt())) else it }
         writtenSamples += samples.size
         return JamAudio(samples, turn)
     }
@@ -83,8 +83,8 @@ class JamSession(
      */
     fun frameAt(seconds: Double): JamFrame? {
         val now = placed.lastOrNull { it.startSeconds <= seconds } ?: return null
-        val step = now.turn.pulse.stepAt(seconds - now.startSeconds)
-        return JamFrame(now.turn, step.coerceAtMost(Riff.STEPS.toDouble()), now.notes, run)
+        val stepInTurn = now.turn.pulse.stepAt(seconds - now.startSeconds).coerceAtMost(now.turn.steps.toDouble())
+        return JamFrame(now.turn, now.turn.firstStep + stepInTurn, now.notes, run)
     }
 
     /** Notes asked for and not played. Type: Int */
@@ -135,7 +135,7 @@ class JamSession(
         placed = placed + PlacedTurn(turn, startSeconds, List(turn.riff.notes.size) { null })
         judges.values.removeAll { it.isFinished }
         if (!turn.isPlayersTurn) return
-        val isLearningDelay = turn.label == TurnLabel.ANSWER && turn.card == 1 && startingProfile.delaySeconds[route.key] == null
+        val isLearningDelay = turn.label == TurnLabel.WARM_UP && startingProfile.delaySeconds[route.key] == null
         val reach = if (isLearningDelay) RiffJudge.WARM_UP_REACH_SECONDS else RiffJudge.USUAL_REACH_SECONDS
         judges[placed.lastIndex] = RiffJudge(turn.riff, turn.pulse, startSeconds, reach)
     }

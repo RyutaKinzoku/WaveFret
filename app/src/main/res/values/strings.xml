@@ -6,7 +6,7 @@
     <string name="open_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_jam_label">Jam · about 3 minutes</string>
+    <string name="home_jam_label">Jam · a few minutes</string>
     <string name="home_jam_title">Level %1$d · %2$s</string>
     <string name="home_jam_body">Pluck a string and a band starts. It plays a riff, you answer.</string>
     <string name="home_jam_button">Start the band</string>
@@ -86,6 +86,9 @@
     <string name="practice_exercise_best">Best %1$d%%</string>
     <string name="practice_mode_wait">Wait</string>
     <string name="practice_mode_tempo">Tempo</string>
+    <string name="practice_speed_slow">Slow</string>
+    <string name="practice_speed_medium">Medium</string>
+    <string name="practice_speed_full">Full</string>
     <string name="practice_mode_wait_help">The tab waits until you play each note.</string>
     <string name="practice_mode_tempo_help">Play along with the metronome. Each note counts on its beat.</string>
     <string name="practice_start">Start</string>
@@ -131,6 +134,7 @@
     <string name="summary_new_best">New best</string>
     <string name="summary_mastered">Mastered</string>
     <string name="summary_try_again">Try again</string>
+    <string name="summary_try_speed">Try it at %1$d BPM</string>
     <string name="summary_next">Next: %1$s</string>
     <string name="summary_done">Done</string>
 
@@ -449,6 +453,7 @@
     <string name="jam_title">Jam</string>
     <string name="jam_start_title">Pluck your open E</string>
     <string name="jam_start_body">The thickest string, not fretted. The band comes in when it hears you.</string>
+    <string name="jam_start_how">The band plays a riff. You hear a count of four. Then you play it, once.</string>
     <string name="jam_start_other_string">That\'s another string. The E is the thickest one.</string>
     <string name="jam_start_low">Your E is a little low. Tighten it, or open the tuner.</string>
     <string name="jam_start_high">Your E is a little high. Loosen it, or open the tuner.</string>
@@ -458,6 +463,11 @@
     <string name="jam_close">Stop the band</string>
     <string name="jam_prompt_listen">Listen</string>
     <string name="jam_prompt_play">You!</string>
+    <string name="jam_hint_listen">Just listen. Your turn comes next.</string>
+    <string name="jam_hint_again">The same riff again. Listen first.</string>
+    <string name="jam_hint_simpler">Fewer notes this time. Listen first.</string>
+    <string name="jam_hint_get_ready">Get ready. You play it once.</string>
+    <string name="jam_hint_play">Play it once.</string>
     <string name="jam_label_warm_up">Warm-up</string>
     <string name="jam_label_new_skill">New: %1$s</string>
     <string name="jam_label_rematch">Rematch: %1$s</string>
@@ -529,7 +539,7 @@
     <string name="reminder_title">Riff before you scroll?</string>
     <string name="reminder_band_is_ready">The band is set up. It only needs a bass.</string>
     <string name="reminder_never_played">There\'s a riff waiting that nobody has ever played.</string>
-    <string name="reminder_three_minutes">Three minutes. Then the feed, if you still want it.</string>
+    <string name="reminder_three_minutes">A few minutes. Then the feed, if you still want it.</string>
     <string name="reminder_fingers_remember">Your fingers remember more than you think. One set.</string>
     <plurals name="reminder_streak">
         <item quantity="one">%1$d day in a row. The band noticed.</item>
