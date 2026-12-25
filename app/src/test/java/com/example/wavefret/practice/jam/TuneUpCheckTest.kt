@@ -45,4 +45,17 @@ class TuneUpCheckTest {
         assertEquals(setOf<TuneUp>(TuneUp.Waiting), stillRinging.toSet())
         assertEquals(TuneUp.Ready, List(3) { check.onPitch(41.2) }.last())
     }
+
+    /** On a riff's screen people try its notes: an F is not an E gone sharp there. */
+    @Test
+    fun whereOtherNotesArePlayedOnlyAnEThatIsNearlyRightIsOutOfTune() {
+        fun afterOnARiffScreen(pitchHz: Double): TuneUp {
+            val check = TuneUpCheck(outOfTuneCents = OpenEPluck.OUT_OF_TUNE_CENTS)
+            return List(3) { check.onPitch(pitchHz) }.last()
+        }
+
+        assertEquals("F", TuneUp.OtherString, afterOnARiffScreen(43.65))
+        assertEquals("D sharp", TuneUp.OtherString, afterOnARiffScreen(77.78))
+        assertEquals("E, 40 cents flat", TuneUp.OutOfTune(isLow = true), afterOnARiffScreen(40.26))
+    }
 }

@@ -195,11 +195,21 @@
                         tools:text="Next: Jingle Bells, step 2 of 4" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/homeSetlistButton"
+                        android:id="@+id/homeRiffButton"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_m"
+                        android:minHeight="@dimen/touch_target"
+                        app:icon="@drawable/ic_play"
+                        app:iconGravity="textStart"
+                        tools:text="Continue Jingle Bells" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/homeSetlistButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:minHeight="@dimen/touch_target"
                         android:text="@string/home_setlist_button"
                         app:icon="@drawable/ic_music_note"

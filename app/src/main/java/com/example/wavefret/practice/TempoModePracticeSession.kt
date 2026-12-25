@@ -1,6 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.time.BeatClock
+import kotlin.math.ceil
 import kotlin.math.roundToLong
 
 /**
@@ -93,7 +94,8 @@ class TempoModePracticeSession(
         lastReading = lastReading,
         playheadPosition = playheadPosition,
         missedNoteIndices = missedNoteIndices.toSet(),
-        hitOffsetsMillis = hitOffsetsMillis.toMap()
+        hitOffsetsMillis = hitOffsetsMillis.toMap(),
+        beatsUntilStart = ceil(-playheadBeat).toInt().coerceAtLeast(0)
     )
 
     /** @return Progress after going back to the start; [start] must be called again. Type: PracticeProgress */
@@ -162,9 +164,10 @@ class TempoModePracticeSession(
         currentNoteIndex++
     }
 
-    private companion object {
+    companion object {
+        /** One bar. Type: Int */
         const val DEFAULT_COUNT_IN_BEATS = 4
-        const val HIT_WINDOW_HALF_WIDTH_BEATS = 0.5
-        const val DEFAULT_DETECTION_LATENCY_MILLIS = 46L
+        private const val HIT_WINDOW_HALF_WIDTH_BEATS = 0.5
+        private const val DEFAULT_DETECTION_LATENCY_MILLIS = 46L
     }
 }

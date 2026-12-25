@@ -139,4 +139,30 @@ class SetlistTest {
 
     private fun lessonOf(noteCount: Int) =
         Exercise("Song", BassTunings.STANDARD, 100, List(noteCount) { TabNote(0, it % 5) })
+
+    private val shortLesson = Exercise("Ode to Joy", BassTunings.STANDARD, 100, List(8) { TabNote(0, it) })
+    private val firstRiff = PartyRiffs.all.first().title
+
+    /** @param titles Lessons to have. Type: String @return Each by its title. Type: Map<String, Exercise> */
+    private fun lessonsNamed(vararg titles: String): Map<String, Exercise> = titles.associateWith { shortLesson.copy(title = it) }
+
+    @Test
+    fun theNextRiffOpensStraightAway() =
+        assertEquals("Ode to Joy", Setlist().add("Ode to Joy").add("Jingle Bells").riffToOpen(lessonsNamed("Ode to Joy", "Jingle Bells")))
+
+    @Test
+    fun anEmptyListOpensTheFirstRiff() = assertEquals(firstRiff, Setlist().riffToOpen(lessonsNamed(firstRiff)))
+
+    @Test
+    fun aRiffThatNeedsItsTabOrAPartIsLeftToTheList() {
+        val longLesson = mapOf("My song" to shortLesson.copy(title = "My song", notes = List(60) { TabNote(0, 0) }))
+
+        assertNull(Setlist().add("Beat It").riffToOpen(lessonsNamed("Ode to Joy")))
+        assertNull(Setlist().add("My song").riffToOpen(longLesson))
+        assertEquals("My song", Setlist().update(Showpiece("My song", part = 0..7)).riffToOpen(longLesson))
+    }
+
+    @Test
+    fun withEverythingLearnedThereIsNoNextRiff() =
+        assertNull(Setlist().update(Showpiece("Ode to Joy", stepsDone = 4)).riffToOpen(lessonsNamed("Ode to Joy")))
 }

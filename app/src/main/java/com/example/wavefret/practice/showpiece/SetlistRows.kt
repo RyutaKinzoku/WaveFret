@@ -45,9 +45,10 @@ object SetlistRows {
             add(SetlistRow.Heading(SetlistSection.READY))
             ready.mapTo(this) { SetlistRow.Ready(it) }
         }
-        val suggestions = PartyRiffs.all.filter { setlist.pieceNamed(it.title) == null }
+        val firstRiff = PartyRiffs.all.first().takeIf { setlist.pieces.isEmpty() }
+        val suggestions = PartyRiffs.all.filter { it != firstRiff && setlist.pieceNamed(it.title) == null }
         add(SetlistRow.Heading(SetlistSection.LEARNING))
-        if (setlist.pieces.isEmpty()) add(SetlistRow.FirstRiff(PartyRiffs.all.first()))
+        firstRiff?.let { add(SetlistRow.FirstRiff(it)) }
         setlist.learning.mapTo(this) { SetlistRow.Learning(it, hasLesson = it.title in lessonTitles, isNext = it == setlist.next) }
         add(SetlistRow.AddLesson)
         if (suggestions.isNotEmpty()) {

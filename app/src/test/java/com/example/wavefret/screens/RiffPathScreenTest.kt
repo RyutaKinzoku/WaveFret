@@ -1,0 +1,167 @@
+package com.example.wavefret.screens
+
+import android.Manifest
+import android.app.Application
+import android.os.Looper
+import android.view.View
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.example.wavefret.AppContainer
+import com.example.wavefret.MainActivity
+import com.example.wavefret.R
+import com.example.wavefret.practice.PitchReading
+import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.jam.TuneUp
+import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.SetlistActivity
+import com.example.wavefret.practice.showpiece.Showpiece
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+
+/** From the home screen to a riff learned, in as few taps as docs/product/getting-playing allows. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
+class RiffPathScreenTest {
+
+    private val application = ApplicationProvider.getApplicationContext<Application>()
+    private val setlistRepository = AppContainer(application).setlistRepository
+
+    private fun onHome(check: (MainActivity) -> Unit) {
+        ActivityScenario.launch(MainActivity::class.java).use { it.onActivity(check) }
+    }
+
+    private fun onRiff(title: String, check: (PracticeActivity) -> Unit) {
+        shadowOf(application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentToShow(application, title)).use { it.onActivity(check) }
+    }
+
+    private fun PracticeActivity.finishRun(hits: Int, mode: PracticeMode) {
+        val riff = AppContainer(this).allExercises().first { it.title == "Jingle Bells" }
+        onPracticeCompleted(riff, mode, PracticeProgress(riff.noteCount, riff.noteCount, hits, riff.noteCount - hits, PitchReading.SILENT))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private val PracticeActivity.isRunning get() = findViewById<TextView>(R.id.practiceStartButton).text == getString(R.string.practice_stop)
+
+    @Test
+    fun aNewPlayerIsOneTapFromTheFirstRiff() = onHome { activity ->
+        saveScreenshot(activity.window.decorView, "home_first_riff_dark")
+        activity.findViewById<View>(R.id.homeRiffButton).performClick()
+
+        val opened = shadowOf(activity).nextStartedActivity
+        assertEquals(PracticeActivity::class.java.name, opened.component!!.className)
+        assertEquals("Shave and a Haircut", setlistRepository.load().next!!.title)
+    }
+
+    @Test
+    fun theNextRiffAndTheWholeListAreBothOneTapAway() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onHome { activity ->
+            assertEquals(activity.getString(R.string.home_riff_continue, "Jingle Bells"), activity.findViewById<TextView>(R.id.homeRiffButton).text)
+            saveScreenshot(activity.window.decorView, "home_next_riff_dark")
+            activity.findViewById<View>(R.id.homeSetlistButton).performClick()
+            assertEquals(SetlistActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+        }
+    }
+
+    @Test
+    fun aRiffWithoutItsTabIsLeftToTheList() {
+        setlistRepository.save(Setlist().add("Beat It"))
+        onHome { activity -> assertFalse(activity.findViewById<View>(R.id.homeRiffButton).isVisible) }
+    }
+
+    @Test
+    fun goingToTheNextStepStartsIt() {
+        setlistRepository.save(Setlist().add("Jingle Bells"))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 11, PracticeMode.WAIT)
+            assertFalse(activity.isRunning)
+            ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryNextButton).performClick()
+
+            assertTrue(activity.isRunning)
+            assertEquals(activity.getString(R.string.practice_feedback_count_in, 8), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
+            saveScreenshot(activity.window.decorView, "riff_count_dark")
+        }
+    }
+
+    @Test
+    fun pluckingTheOpenEStartsARunAndTriesAgain() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onRiff("Jingle Bells") { activity ->
+            assertEquals(activity.getString(R.string.show_feedback_pluck), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
+            saveScreenshot(activity.window.decorView, "riff_pluck_dark")
+            activity.onPluck(TuneUp.Ready)
+            assertTrue(activity.isRunning)
+
+            activity.finishRun(hits = 3, PracticeMode.TEMPO)
+            val summary = ShadowDialog.getLatestDialog()
+            assertTrue(summary.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible)
+            saveScreenshot(summary.window!!.decorView, "riff_try_again_dark")
+            activity.onPluck(TuneUp.Ready)
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertFalse(summary.isShowing)
+            assertTrue(activity.isRunning)
+        }
+    }
+
+    @Test
+    fun anEOutOfTuneSaysSoInsteadOfStarting() = onRiff("Jingle Bells") { activity ->
+        activity.onPluck(TuneUp.OutOfTune(isLow = true))
+
+        assertFalse(activity.isRunning)
+        assertEquals(activity.getString(R.string.jam_start_low), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
+    }
+
+    @Test
+    fun aRiffJustLearnedIsNotStartedAgainByAStrayPluck() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 3)))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 11, PracticeMode.TEMPO)
+            assertFalse(ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible)
+            activity.onPluck(TuneUp.Ready)
+
+            assertFalse(activity.isRunning)
+        }
+    }
+
+    @Test
+    fun aRiffYouAlreadyOwnCanBePlayedAgainByPlucking() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 4)))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 5, PracticeMode.TEMPO)
+            val summary = ShadowDialog.getLatestDialog()
+            assertTrue(summary.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible)
+            saveScreenshot(summary.window!!.decorView, "riff_owned_again_dark")
+            activity.onPluck(TuneUp.Ready)
+
+            assertTrue(activity.isRunning)
+        }
+    }
+
+    @Test
+    fun startingWhileTheRiffIsPlayedToYouShowsTheCount() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onRiff("Jingle Bells") { activity ->
+            activity.findViewById<View>(R.id.practiceHearButton).performClick()
+            activity.findViewById<View>(R.id.practiceStartButton).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertTrue(activity.isRunning)
+            assertEquals(activity.getString(R.string.practice_feedback_count_in, 8), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
+        }
+    }
+}

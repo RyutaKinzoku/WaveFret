@@ -229,4 +229,30 @@ class TempoModePracticeSessionTest {
 
         assertEquals(10L, progress.hitOffsetsMillis[1])
     }
+
+    @Test
+    fun theCountSaysHowManyBeatsAreLeft() {
+        val exercise = Exercise("Test", BassTunings.STANDARD, tempoBpm = 60, notes = listOf(openA, openD))
+        val session = TempoModePracticeSession(exercise, NoteMatcher(), HitConfirmer(1), countInBeats = 8)
+        session.start(startTimeMillis = 0)
+
+        val beatsLeft = listOf(0L, 100L, 1_100L, 7_500L, 8_000L, 8_400L).map { session.onPitchDetected(null, it).beatsUntilStart }
+
+        assertEquals(listOf(8, 8, 7, 1, 0, 0), beatsLeft)
+    }
+
+    /** The numbers must change on the clicks the player hears, not when the first note happens to come. */
+    @Test
+    fun theCountFollowsTheClicksWhenTheRiffBeginsWithARest() {
+        val rhythm = LessonRhythm(noteBeats = listOf(0.5), restBeatsBefore = listOf(0.5))
+        val exercise = Exercise("Test", BassTunings.STANDARD, tempoBpm = 60, notes = listOf(openA), rhythm = rhythm)
+        val session = TempoModePracticeSession(exercise, NoteMatcher(), HitConfirmer(1), countInBeats = 8)
+        val beforeStarting = session.currentProgress().beatsUntilStart
+        session.start(startTimeMillis = 0)
+
+        val beatsLeft = listOf(0L, 900L, 1_100L, 7_900L, 8_000L).map { session.onPitchDetected(null, it).beatsUntilStart }
+
+        assertEquals(8, beforeStarting)
+        assertEquals(listOf(8, 8, 7, 1, 0), beatsLeft)
+    }
 }
