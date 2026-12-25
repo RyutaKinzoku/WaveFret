@@ -86,6 +86,9 @@
     <string name="practice_exercise_best">Best %1$d%%</string>
     <string name="practice_mode_wait">Wait</string>
     <string name="practice_mode_tempo">Tempo</string>
+    <string name="practice_speed_slow">Slow</string>
+    <string name="practice_speed_medium">Medium</string>
+    <string name="practice_speed_full">Full</string>
     <string name="practice_mode_wait_help">The tab waits until you play each note.</string>
     <string name="practice_mode_tempo_help">Play along with the metronome. Each note counts on its beat.</string>
     <string name="practice_start">Start</string>
@@ -131,6 +134,7 @@
     <string name="summary_new_best">New best</string>
     <string name="summary_mastered">Mastered</string>
     <string name="summary_try_again">Try again</string>
+    <string name="summary_try_speed">Try it at %1$d BPM</string>
     <string name="summary_next">Next: %1$s</string>
     <string name="summary_done">Done</string>
 

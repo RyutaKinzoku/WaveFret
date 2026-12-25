@@ -356,6 +356,7 @@ class ScreenRenderTest {
                 assertTrue(speeds.isShown)
                 assertEquals(R.id.practiceSlowSpeedButton, speeds.checkedButtonId)
                 assertEquals(listOf("Slow · 35", "Medium · 53", "Full · 70"), textsIn(speeds))
+                shadowOf(Looper.getMainLooper()).idle()
                 saveScreenshot(activity.window.decorView, "practice_speed_dark")
 
                 val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }

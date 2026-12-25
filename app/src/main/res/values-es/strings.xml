@@ -77,6 +77,9 @@
     <string name="practice_exercise_best">Mejor: %1$d%%</string>
     <string name="practice_mode_wait">Espera</string>
     <string name="practice_mode_tempo">Tempo</string>
+    <string name="practice_speed_slow">Lento</string>
+    <string name="practice_speed_medium">Medio</string>
+    <string name="practice_speed_full">Normal</string>
     <string name="practice_mode_wait_help">La tablatura espera hasta que toques cada nota.</string>
     <string name="practice_mode_tempo_help">Toca con el metrónomo. Cada nota cuenta en su tiempo.</string>
     <string name="practice_start">Empezar</string>
@@ -120,6 +123,7 @@
     <string name="summary_new_best">Nuevo récord</string>
     <string name="summary_mastered">Dominado</string>
     <string name="summary_try_again">Otra vez</string>
+    <string name="summary_try_speed">Pruébalo a %1$d BPM</string>
     <string name="summary_next">Siguiente: %1$s</string>
     <string name="summary_done">Listo</string>
     <string name="import_song_title_hint">Título</string>
