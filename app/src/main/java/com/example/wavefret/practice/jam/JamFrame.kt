@@ -29,8 +29,8 @@ data class JamFrame(val turn: Turn, val step: Double, val notes: List<Boolean?>,
  * @property inThePocket Notes played right on the beat. Type: Int
  * @property hits Notes played. Type: Int
  * @property nailed Riffs nailed, in order. Type: List<Turn>
- * @property levelBefore Level at the start. Type: Double
- * @property levelAfter Level at the end. Type: Double
+ * @property levelBefore Best level before the set. Type: Double
+ * @property levelAfter Best level after it. Type: Double
  * @property isAbandoned True if no right note was heard for a while and the band stopped by itself. Type: Boolean
  */
 data class JamRecap(
@@ -42,10 +42,17 @@ data class JamRecap(
     val nailed: List<Turn>,
     val levelBefore: Double,
     val levelAfter: Double,
-    val isAbandoned: Boolean
+    val isAbandoned: Boolean,
+    val levelNow: Double = levelAfter
 ) {
     /** The skill unlocked in this set, or null. Type: JamSkill? */
-    val newSkill: JamSkill? get() = if (levelAfter.toInt() > levelBefore.toInt()) JamSkill.forLevel(levelAfter.toInt()) else null
+    val newSkill: JamSkill? get() = if (levelAfter.toInt() > levelBefore.toInt()) JamSkill.entries.getOrNull(levelAfter.toInt() - 1) else null
+
+    /** The mineral collected in this set, or null. Type: Mineral? */
+    val newMineral: Mineral? get() = if (levelAfter.toInt() > levelBefore.toInt()) minerals.collected.lastOrNull() else null
+
+    /** Everything collected so far. Type: MineralProgress */
+    val minerals: MineralProgress get() = MineralProgress(levelAfter, levelNow)
 
     /** Share of the played notes that were right on the beat, in percent. Type: Int */
     val pocketPercent: Int get() = if (hits == 0) 0 else (inThePocket * PERCENT / hits).roundToInt()
