@@ -28,8 +28,9 @@ sealed interface TuneUp {
  * microphone hears the bass and that it is in tune, without a separate step.
  *
  * @param needsQuietFirst True right after a set, so a string still ringing doesn't start the next one. Type: Boolean
+ * @param outOfTuneCents How far from an E still counts as an E out of tune, not as another note. Type: Double
  */
-class TuneUpCheck(needsQuietFirst: Boolean = false) {
+class TuneUpCheck(needsQuietFirst: Boolean = false, private val outOfTuneCents: Double = SAME_STRING_CENTS) {
 
     private val recentPitches = ArrayDeque<Double>()
     private var quietReadingsNeeded = if (needsQuietFirst) QUIET_READINGS else 0
@@ -55,7 +56,7 @@ class TuneUpCheck(needsQuietFirst: Boolean = false) {
             .minBy { abs(it) }
         return when {
             abs(centsOff) <= IN_TUNE_CENTS -> TuneUp.Ready
-            abs(centsOff) <= SAME_STRING_CENTS -> TuneUp.OutOfTune(isLow = centsOff < 0)
+            abs(centsOff) <= outOfTuneCents -> TuneUp.OutOfTune(isLow = centsOff < 0)
             else -> TuneUp.OtherString
         }
     }

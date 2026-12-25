@@ -1,7 +1,5 @@
 package com.example.wavefret.practice
 
-import kotlin.math.ceil
-
 /**
  * Snapshot of how far through an exercise the player is.
  *
@@ -14,6 +12,7 @@ import kotlin.math.ceil
  *   mode this is simply the current note. Type: Double
  * @property missedNoteIndices Indices of the notes scored as missed. Type: Set<Int>
  * @property hitOffsetsMillis In tempo mode, how far from its beat each hit note was played, by note index, in ms. Type: Map<Int, Long>
+ * @property beatsUntilStart Beats left of the count before the riff starts; 0 once it has. Type: Int
  */
 data class PracticeProgress(
     val currentNoteIndex: Int,
@@ -23,11 +22,9 @@ data class PracticeProgress(
     val lastReading: PitchReading,
     val playheadPosition: Double = currentNoteIndex.toDouble(),
     val missedNoteIndices: Set<Int> = emptySet(),
-    val hitOffsetsMillis: Map<Int, Long> = emptyMap()
+    val hitOffsetsMillis: Map<Int, Long> = emptyMap(),
+    val beatsUntilStart: Int = 0
 ) {
     /** True once every note has been either hit or missed. Type: Boolean */
     val isComplete: Boolean get() = currentNoteIndex >= noteCount
-
-    /** Beats left of the count before the first note; 0 once it is due. Type: Int */
-    val beatsUntilStart: Int get() = ceil(-playheadPosition).toInt().coerceAtLeast(0)
 }

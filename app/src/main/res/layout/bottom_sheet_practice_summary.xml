@@ -104,16 +104,6 @@
         app:iconGravity="textEnd"
         tools:text="Next: Root-fifth groove" />
 
-    <TextView
-        android:id="@+id/practiceSummaryPluckTextView"
-        style="@style/Widget.WaveFret.SecondaryText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:text="@string/jam_recap_again_hint"
-        android:visibility="gone"
-        tools:visibility="visible" />
-
     <com.google.android.material.button.MaterialButton
         android:id="@+id/practiceSummaryTryAgainButton"
         style="@style/Widget.Material3.Button.TonalButton"
@@ -124,4 +114,14 @@
         android:text="@string/summary_try_again"
         app:icon="@drawable/ic_replay"
         app:iconGravity="textStart" />
+
+    <TextView
+        android:id="@+id/practiceSummaryPluckTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:text="@string/jam_recap_again_hint"
+        android:visibility="gone"
+        tools:visibility="visible" />
 </LinearLayout>

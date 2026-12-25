@@ -44,6 +44,7 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
+import com.example.wavefret.practice.showpiece.ShowpieceOutcome
 import com.example.wavefret.practice.showpiece.ShowpieceResult
 import com.example.wavefret.practice.showpiece.ShowpieceSummary
 import com.example.wavefret.practice.showpiece.ShowpieceTexts
@@ -648,7 +649,7 @@ class PracticeActivity : WaveFretActivity() {
                 hearingJob = null
                 hearButton.setText(R.string.hear_lesson)
                 hearButton.setIconResource(R.drawable.ic_hear)
-                if (!isFinishing) showPreview(exercise)
+                if (!isFinishing && practiceProgressJob == null) showPreview(exercise)
                 listenForPluck()
             }
         }
@@ -898,7 +899,7 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
-        canStartByPluck = showpieceResult?.piece?.isReady != true
+        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY
         sheetView.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible = canStartByPluck && canHearPlucks()
         summarySheet.setContentView(sheetView)
         summarySheet.setOnDismissListener {

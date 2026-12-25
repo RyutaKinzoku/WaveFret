@@ -151,4 +151,17 @@ class RiffPathScreenTest {
             assertTrue(activity.isRunning)
         }
     }
+
+    @Test
+    fun startingWhileTheRiffIsPlayedToYouShowsTheCount() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onRiff("Jingle Bells") { activity ->
+            activity.findViewById<View>(R.id.practiceHearButton).performClick()
+            activity.findViewById<View>(R.id.practiceStartButton).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertTrue(activity.isRunning)
+            assertEquals(activity.getString(R.string.practice_feedback_count_in, 8), activity.findViewById<TextView>(R.id.practiceFeedbackTextView).text)
+        }
+    }
 }

@@ -244,7 +244,7 @@ class TempoModePracticeSessionTest {
     /** The numbers must change on the clicks the player hears, not when the first note happens to come. */
     @Test
     fun theCountFollowsTheClicksWhenTheRiffBeginsWithARest() {
-        val rhythm = LessonRhythm(noteBeats = listOf(0.5), restBeatsBefore = listOf(0.5, 0.0))
+        val rhythm = LessonRhythm(noteBeats = listOf(0.5), restBeatsBefore = listOf(0.5))
         val exercise = Exercise("Test", BassTunings.STANDARD, tempoBpm = 60, notes = listOf(openA), rhythm = rhythm)
         val session = TempoModePracticeSession(exercise, NoteMatcher(), HitConfirmer(1), countInBeats = 8)
         val beforeStarting = session.currentProgress().beatsUntilStart
