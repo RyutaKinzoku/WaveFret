@@ -16,7 +16,7 @@ class SetlistRowsTest {
         assertEquals(SetlistRow.Heading(SetlistSection.LEARNING), rows[0])
         assertEquals(SetlistRow.FirstRiff(PartyRiffs.all.first()), rows[1])
         assertEquals(SetlistRow.AddLesson, rows[2])
-        assertEquals(PartyRiffs.all.size, rows.count { it is SetlistRow.Suggestion })
+        assertEquals("the first riff is shown once", PartyRiffs.all.drop(1), rows.filterIsInstance<SetlistRow.Suggestion>().map { it.riff })
     }
 
     @Test
