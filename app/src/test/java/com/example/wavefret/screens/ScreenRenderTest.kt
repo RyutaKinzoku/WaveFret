@@ -376,6 +376,26 @@ class ScreenRenderTest {
         }
     }
 
+    /** A rough run needs another go, not a different exercise. */
+    @Test
+    fun aRoughSlowRunLeadsToAnotherGo() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(context, "E minor pentatonic")).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.practiceTempoModeButton).performClick()
+                val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }
+                val roughRun = PracticeProgress(lesson.noteCount, lesson.noteCount, hitCount = 6, missCount = 10, PitchReading.MATCHING)
+
+                activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, roughRun)
+                shadowOf(Looper.getMainLooper()).idle()
+
+                val summary = ShadowDialog.getLatestDialog()
+                assertEquals("Try again", summary.findViewById<Button>(R.id.practiceSummaryNextButton).text.toString())
+                assertFalse("one button is enough", summary.findViewById<View>(R.id.practiceSummaryTryAgainButton).isVisible)
+            }
+        }
+    }
+
     @Test
     @Config(qualifiers = "es-w411dp-h891dp-notnight-xxhdpi")
     fun theSpeedsFitInSpanish() {
