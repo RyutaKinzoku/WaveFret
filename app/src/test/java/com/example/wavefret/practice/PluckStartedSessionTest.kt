@@ -1,7 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.NoteMapper
-import com.example.wavefret.tuner.BassTunings
+import com.example.wavefret.common.music.BassTunings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

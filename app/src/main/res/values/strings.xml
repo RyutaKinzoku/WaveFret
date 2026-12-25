@@ -102,7 +102,7 @@
     <string name="practice_feedback_correct">Nice!</string>
     <string name="practice_feedback_wrong_note">Not quite. Try again</string>
     <string name="practice_feedback_complete">Exercise complete</string>
-    <string name="practice_feedback_count_in">Count-in…</string>
+    <string name="practice_feedback_count_in">Starts in %1$d</string>
     <string name="practice_tab_description">Tab for %1$s</string>
     <string name="practice_permission_needed">WaveFret needs the microphone to hear your notes.</string>
     <string name="exercise_picker_title">Choose an exercise</string>
@@ -226,7 +226,7 @@
     </plurals>
     <string name="home_setlist_choose">Pick a riff people recognise. The first one takes about a minute.</string>
     <string name="home_setlist_next">Next: %1$s, step %2$d of %3$d</string>
-    <string name="home_setlist_button">Open my riffs</string>
+    <string name="home_setlist_button">All riffs</string>
     <string name="setlist_section_ready">You can play</string>
     <string name="setlist_section_learning">Learning, most wanted first</string>
     <string name="setlist_section_suggestions">Riffs people recognise</string>
@@ -265,6 +265,10 @@
     <string name="show_help_slowly">Follow the click. Slow and clean beats fast.</string>
     <string name="show_help_full_speed">The real speed. If you miss a note, keep going: people notice stops, not slips.</string>
     <string name="show_help_from_memory">No tab this time. Just you, the way you\'d play it for someone.</string>
+    <string name="home_riff_learn">Learn %1$s</string>
+    <string name="home_riff_continue">Continue %1$s</string>
+    <string name="show_feedback_pluck">Pluck your open E, or press Start.</string>
+    <string name="show_feedback_from_memory_pluck">Pluck your open E, or press Start. No peeking.</string>
     <string name="show_feedback_from_memory">Press Start and play. No peeking.</string>
     <string name="show_help_stuck">Slower this time, to find what trips you up.</string>
     <string name="show_starts_on">Starts on %1$s string, fret %2$d</string>
@@ -282,7 +286,7 @@
     <string name="show_message_ready">From memory, at full speed. Play it for the next person who asks.</string>
     <string name="show_message_still_ready">Once in a while is enough to keep it.</string>
     <string name="show_proof">First try in time: %1$d%%. Best now: %2$d%%.</string>
-    <string name="show_next_step">Go to the next step</string>
+    <string name="show_next_step">Start the next step</string>
     <string name="lesson_editor_rhythm_unknown">This tab has no rhythm, so every note lasts one beat. Tap it the way you remember the song.</string>
     <string name="lesson_editor_rhythm_recorded">The timing comes from the recording. Tap the rhythm to use your own.</string>
     <string name="lesson_editor_rhythm_guessed">Rhythm guessed from the spacing of the tab. If it sounds wrong, tap it yourself.</string>

@@ -39,8 +39,9 @@ class RiffPathScreenTest {
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val setlistRepository = AppContainer(application).setlistRepository
 
-    private fun onHome(check: (MainActivity) -> Unit) =
+    private fun onHome(check: (MainActivity) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { it.onActivity(check) }
+    }
 
     private fun onRiff(title: String, check: (PracticeActivity) -> Unit) {
         shadowOf(application).grantPermissions(Manifest.permission.RECORD_AUDIO)

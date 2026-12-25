@@ -1,5 +1,7 @@
 package com.example.wavefret.practice
 
+import kotlin.math.ceil
+
 /**
  * Snapshot of how far through an exercise the player is.
  *
@@ -25,4 +27,7 @@ data class PracticeProgress(
 ) {
     /** True once every note has been either hit or missed. Type: Boolean */
     val isComplete: Boolean get() = currentNoteIndex >= noteCount
+
+    /** Beats left of the count before the first note; 0 once it is due. Type: Int */
+    val beatsUntilStart: Int get() = ceil(-playheadPosition).toInt().coerceAtLeast(0)
 }

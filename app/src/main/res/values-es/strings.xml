@@ -93,7 +93,7 @@
     <string name="practice_feedback_correct">¡Bien!</string>
     <string name="practice_feedback_wrong_note">Casi. Prueba otra vez</string>
     <string name="practice_feedback_complete">Ejercicio completo</string>
-    <string name="practice_feedback_count_in">Cuenta de entrada…</string>
+    <string name="practice_feedback_count_in">Empieza en %1$d</string>
     <string name="practice_tab_description">Tablatura de %1$s</string>
     <string name="practice_permission_needed">WaveFret necesita el micrófono para oír tus notas.</string>
     <string name="exercise_picker_title">Elige un ejercicio</string>
@@ -207,7 +207,7 @@
     </plurals>
     <string name="home_setlist_choose">Elige un riff que la gente reconozca. El primero toma como un minuto.</string>
     <string name="home_setlist_next">Siguiente: %1$s, paso %2$d de %3$d</string>
-    <string name="home_setlist_button">Ver mis riffs</string>
+    <string name="home_setlist_button">Todos los riffs</string>
     <string name="setlist_section_ready">Ya los tocas</string>
     <string name="setlist_section_learning">Aprendiendo, los que más quieres primero</string>
     <string name="setlist_section_suggestions">Riffs que la gente reconoce</string>
@@ -246,6 +246,10 @@
     <string name="show_help_slowly">Sigue el metrónomo. Lento y limpio vale más que rápido.</string>
     <string name="show_help_full_speed">La velocidad real. Si fallas una nota, sigue: la gente nota las pausas, no los errores.</string>
     <string name="show_help_from_memory">Esta vez sin tablatura. Solo tú, como lo tocarías para alguien.</string>
+    <string name="home_riff_learn">Aprender %1$s</string>
+    <string name="home_riff_continue">Continuar %1$s</string>
+    <string name="show_feedback_pluck">Toca tu E al aire o presiona Empezar.</string>
+    <string name="show_feedback_from_memory_pluck">Toca tu E al aire o presiona Empezar. Sin ver la tablatura.</string>
     <string name="show_feedback_from_memory">Presiona Empezar y toca. Sin ver la tablatura.</string>
     <string name="show_help_stuck">Esta vez más lento, para encontrar dónde te atoras.</string>
     <string name="show_starts_on">Empieza en la cuerda %1$s, traste %2$d</string>
@@ -263,7 +267,7 @@
     <string name="show_message_ready">De memoria y a velocidad real. Tócalo para la próxima persona que te lo pida.</string>
     <string name="show_message_still_ready">Con tocarlo de vez en cuando no se te olvida.</string>
     <string name="show_proof">Primer intento a tiempo: %1$d%%. Tu mejor ahora: %2$d%%.</string>
-    <string name="show_next_step">Ir al siguiente paso</string>
+    <string name="show_next_step">Empezar el siguiente paso</string>
     <string name="lesson_editor_rhythm_unknown">Esta tablatura no trae ritmo, así que cada nota dura un tiempo. Márcalo como recuerdas la canción.</string>
     <string name="lesson_editor_rhythm_recorded">El ritmo viene de la grabación. Marca el tuyo si prefieres otro.</string>
     <string name="lesson_editor_rhythm_guessed">Ritmo calculado por el espacio entre las notas. Si suena mal, márcalo tú.</string>

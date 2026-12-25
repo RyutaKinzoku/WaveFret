@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
+import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
@@ -59,6 +60,7 @@ class MainActivity : WaveFretActivity() {
     private lateinit var practiceButton: Button
 
     private var recommendedExerciseTitle: String? = null
+    private var riffToOpen: String? = null
 
     /**
      * @param savedInstanceState Previously saved state, or null on first creation. Type: Bundle?
@@ -103,6 +105,7 @@ class MainActivity : WaveFretActivity() {
         findViewById<Button>(R.id.homeSetlistButton).setOnClickListener {
             startActivity(Intent(this, SetlistActivity::class.java))
         }
+        findViewById<Button>(R.id.homeRiffButton).setOnClickListener { riffToOpen?.let(::openRiff) }
         findViewById<View>(R.id.homeMineralRow).setOnClickListener {
             startActivity(Intent(this, MineralsActivity::class.java))
         }
@@ -128,7 +131,7 @@ class MainActivity : WaveFretActivity() {
             results, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
-        renderSetlist(appContainer.setlistRepository.load())
+        renderSetlist(appContainer.setlistRepository.load(), exercises)
         renderJam(appContainer.jamProfileRepository.load())
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results)
@@ -173,12 +176,32 @@ class MainActivity : WaveFretActivity() {
     }
 
     /**
+     * Opens a riff's next step without going through the list.
+     *
+     * @param title The riff. Type: String
+     * @return Unit
+     */
+    private fun openRiff(title: String) {
+        appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(title))
+        startActivity(PracticeActivity.intentToShow(this, title))
+    }
+
+    /**
      * Says what the player can already play for someone, and what is next.
      *
      * @param setlist The player's riffs. Type: Setlist
+     * @param lessons Every lesson. Type: List<Exercise>
      * @return Unit
      */
-    private fun renderSetlist(setlist: Setlist) {
+    private fun renderSetlist(setlist: Setlist, lessons: List<Exercise>) {
+        val openable = setlist.riffToOpen(lessons.associateBy { it.title })
+        riffToOpen = openable
+        findViewById<Button>(R.id.homeRiffButton).apply {
+            isVisible = openable != null
+            if (openable != null) text = getString(
+                if (setlist.pieces.isEmpty()) R.string.home_riff_learn else R.string.home_riff_continue, ShownNames.of(resources, openable)
+            )
+        }
         val readyCount = setlist.ready.size
         val next = setlist.next
         findViewById<TextView>(R.id.homeRiffsValueTextView).text = NumberFormat.getIntegerInstance().format(readyCount)
@@ -186,7 +209,8 @@ class MainActivity : WaveFretActivity() {
             if (readyCount == 0) getString(R.string.home_setlist_none_yet)
             else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
         findViewById<TextView>(R.id.homeSetlistDetailTextView).text =
-            if (next == null) getString(R.string.home_setlist_choose)
+            if (setlist.pieces.isEmpty()) getString(R.string.setlist_first_riff_body)
+            else if (next == null) getString(R.string.home_setlist_choose)
             else getString(R.string.home_setlist_next, ShownNames.of(resources, next.title), next.attempt().step.ordinal + 1, ShowStep.entries.size)
     }
 

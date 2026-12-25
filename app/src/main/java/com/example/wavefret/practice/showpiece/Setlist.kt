@@ -1,5 +1,7 @@
 package com.example.wavefret.practice.showpiece
 
+import com.example.wavefret.practice.Exercise
+
 /**
  * The riffs the player wants to be able to play for people, most wanted
  * first. Each change gives a new list.
@@ -16,6 +18,17 @@ data class Setlist(val pieces: List<Showpiece> = emptyList()) {
 
     /** The riff to practise now, or null if there is none. Type: Showpiece? */
     val next: Showpiece? get() = learning.firstOrNull()
+
+    /**
+     * @param lessons Every lesson, by title. Type: Map<String, Exercise>
+     * @return The riff that can be practised right now, the first one for someone new; null if the player
+     *   has to choose, find a tab or pick a part first. Type: String?
+     */
+    fun riffToOpen(lessons: Map<String, Exercise>): String? {
+        val piece = if (pieces.isEmpty()) Showpiece(PartyRiffs.all.first().title) else next ?: return null
+        val lesson = lessons[piece.title] ?: return null
+        return piece.title.takeUnless { piece.needsPart(lesson) }
+    }
 
     /**
      * @param title Lesson title. Type: String

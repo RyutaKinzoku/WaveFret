@@ -27,6 +27,8 @@ import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.jam.OpenEPluck
+import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.playalong.LessonAudioStore
 import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
@@ -63,6 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,6 +114,17 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The step of a riff being learned to play for people, or null in ordinary practice. */
     private var showpieceAttempt: ShowpieceAttempt? = null
+
+    /** Waits for the open E that starts a riff's run, or null while something else goes on. */
+    private var pluckJob: Job? = null
+
+    /** Whatever used the microphone last; the next one waits until it has let go of it. */
+    private var microphoneJob: Job? = null
+    private var openSummary: BottomSheetDialog? = null
+
+    /** False while the screen shows a riff that was just learned: a stray pluck must not hide that. */
+    private var canStartByPluck = true
+    private var isInFront = false
 
     private val syncAudioPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { audioUri ->
         audioUri?.let(::syncLessonWithAudio)
@@ -195,12 +209,23 @@ class PracticeActivity : WaveFretActivity() {
     private fun isShowpiece(): Boolean = intent.getBooleanExtra(EXTRA_IS_SHOWPIECE, false)
 
     /**
+     * @return Unit
+     */
+    override fun onResume() {
+        super.onResume()
+        isInFront = true
+        listenForPluck()
+    }
+
+    /**
      * Stops listening and the metronome when the screen is no longer visible.
      *
      * @return Unit
      */
     override fun onPause() {
         super.onPause()
+        isInFront = false
+        stopListeningForPluck()
         stopHearing()
         stopPractice()
         selectedExercise?.let(::showPreview)
@@ -388,7 +413,13 @@ class PracticeActivity : WaveFretActivity() {
     private fun showPreview(exercise: Exercise) {
         renderProgress(exercise, buildWaitSession(exercise).currentProgress())
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
-        feedbackTextView.setText(if (isFromMemory) R.string.show_feedback_from_memory else R.string.practice_feedback_ready)
+        feedbackTextView.setText(
+            when {
+                canHearPlucks() -> if (isFromMemory) R.string.show_feedback_from_memory_pluck else R.string.show_feedback_pluck
+                isFromMemory -> R.string.show_feedback_from_memory
+                else -> R.string.practice_feedback_ready
+            }
+        )
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
     }
 
@@ -504,6 +535,7 @@ class PracticeActivity : WaveFretActivity() {
             practiceProgressJob != null -> selectedExercise?.let { exercise ->
                 stopPractice()
                 showPreview(exercise)
+                listenForPluck()
             }
             appContainer.microphonePermissionManager.needsPermissionRequest() ->
                 requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -515,18 +547,24 @@ class PracticeActivity : WaveFretActivity() {
      * Builds a fresh session for the selected exercise and mode and starts
      * listening; in tempo mode it also starts the count-in metronome.
      *
+     * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
      * @return Unit
      */
-    private fun startPractice() {
+    private fun startPractice(isByPluck: Boolean = false) {
         val exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return
         stopPractice()
+        stopListeningForPluck()
         val practiceMode = if (isTempoModeSelected()) PracticeMode.TEMPO else PracticeMode.WAIT
-        val practiceSession = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise) else buildWaitSession(exercise)
+        val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
+        val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer) else buildWaitSession(exercise, hitConfirmer)
+        val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         startStopButton.setText(R.string.practice_stop)
         startStopButton.setIconResource(R.drawable.ic_stop)
 
+        val microphoneBefore = microphoneJob
         practiceProgressJob = practiceController.progressStream(practiceSession)
+            .onStart { microphoneBefore?.join() }
             .transformWhile { progress ->
                 emit(progress)
                 !progress.isComplete
@@ -536,29 +574,33 @@ class PracticeActivity : WaveFretActivity() {
                 if (progress.isComplete) onPracticeCompleted(exercise, practiceMode, progress)
             }
             .launchIn(lifecycleScope)
+        microphoneJob = practiceProgressJob
         renderProgress(exercise, practiceSession.currentProgress())
     }
 
     /**
      * @param exercise Exercise to practice. Type: Exercise
+     * @param hitConfirmer Decides when a note has been played. Type: HitConfirmer
      * @return A wait-mode session for it. Type: PracticeSession
      */
-    private fun buildWaitSession(exercise: Exercise): PracticeSession {
+    private fun buildWaitSession(exercise: Exercise, hitConfirmer: HitConfirmer = HitConfirmer()): PracticeSession {
         tabStaffView.playheadPositionProvider = null
-        return WaitModePracticeSession(exercise, NoteMatcher(), HitConfirmer())
+        return WaitModePracticeSession(exercise, NoteMatcher(), hitConfirmer)
     }
 
     /**
      * Starts the clock, metronome and smooth scrolling for tempo mode.
      *
      * @param exercise Exercise to practice. Type: Exercise
+     * @param hitConfirmer Decides when a note has been played. Type: HitConfirmer
      * @return A started tempo-mode session for it. Type: PracticeSession
      */
-    private fun startTempoSession(exercise: Exercise): PracticeSession {
+    private fun startTempoSession(exercise: Exercise, hitConfirmer: HitConfirmer): PracticeSession {
         val tempoSession = TempoModePracticeSession(
             exercise = exercise,
             noteMatcher = NoteMatcher(),
-            hitConfirmer = HitConfirmer(requiredConsecutiveMatches = TEMPO_MODE_REQUIRED_MATCHES)
+            hitConfirmer = hitConfirmer,
+            countInBeats = if (isShowpiece()) RIFF_COUNT_IN_BEATS else TempoModePracticeSession.DEFAULT_COUNT_IN_BEATS
         )
         val beatClock = tempoSession.start(monotonicClock.currentTimeMillis())
         val clickPlayer = metronomeClickPlayer ?: ToneGeneratorClickPlayer().also { metronomeClickPlayer = it }
@@ -568,7 +610,9 @@ class PracticeActivity : WaveFretActivity() {
             metronome.play(beatClock, beatCount = tempoSession.countInBeats + ceil(lessonTimeline.totalBeats).toInt())
         }
         tabStaffView.playheadPositionProvider = {
+            // Until shortly before the first note the tab stands still, so the start can be read during the count.
             lessonTimeline.notePositionAtBeat(beatClock.beatPositionAt(monotonicClock.currentTimeMillis()) - tempoSession.countInBeats)
+                .coerceAtLeast(-BEATS_SCROLLED_BEFORE_START)
         }
         return tempoSession
     }
@@ -590,6 +634,7 @@ class PracticeActivity : WaveFretActivity() {
             stopPractice()
             showPreview(exercise)
         }
+        stopListeningForPluck()
         val hearButton = findViewById<MaterialButton>(R.id.practiceHearButton)
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
@@ -604,7 +649,53 @@ class PracticeActivity : WaveFretActivity() {
                 hearButton.setText(R.string.hear_lesson)
                 hearButton.setIconResource(R.drawable.ic_hear)
                 if (!isFinishing) showPreview(exercise)
+                listenForPluck()
             }
+        }
+    }
+
+    /** @return Whether a riff's run can be started from the bass. Type: Boolean */
+    private fun canHearPlucks(): Boolean = isShowpiece() && !appContainer.microphonePermissionManager.needsPermissionRequest()
+
+    /**
+     * Lets the player start a riff's run without letting go of the bass.
+     *
+     * @return Unit
+     */
+    private fun listenForPluck() {
+        val isBusy = pluckJob != null || practiceProgressJob != null || hearingJob != null
+        if (!isInFront || isBusy || !canStartByPluck || !canHearPlucks()) return
+        val microphoneBefore = microphoneJob
+        pluckJob = lifecycleScope.launch {
+            microphoneBefore?.join()
+            OpenEPluck.stream().collect(::onPluck)
+        }
+        microphoneJob = pluckJob
+    }
+
+    /** @return Unit */
+    private fun stopListeningForPluck() {
+        pluckJob?.cancel()
+        pluckJob = null
+    }
+
+    /**
+     * @param pluck What was heard while waiting for the open E. Type: TuneUp
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onPluck(pluck: TuneUp) {
+        if (!canStartByPluck || practiceProgressJob != null) return
+        when (pluck) {
+            TuneUp.Ready -> {
+                openSummary?.dismiss()
+                startPractice(isByPluck = true)
+            }
+            is TuneUp.OutOfTune -> {
+                val shownTextView = openSummary?.findViewById<TextView>(R.id.practiceSummaryPluckTextView) ?: feedbackTextView
+                shownTextView.setText(if (pluck.isLow) R.string.jam_start_low else R.string.jam_start_high)
+            }
+            TuneUp.OtherString, TuneUp.Waiting -> Unit
         }
     }
 
@@ -665,8 +756,9 @@ class PracticeActivity : WaveFretActivity() {
             currentNoteTextView.contentDescription = null
         }
 
-        val isCountingIn = practiceProgressJob != null && progress.playheadPosition < 0 && !progress.isComplete
-        feedbackTextView.setText(if (isCountingIn) R.string.practice_feedback_count_in else feedbackTextFor(displayState.feedback))
+        val isCountingIn = progress.beatsUntilStart > 0 && !progress.isComplete
+        feedbackTextView.text =
+            if (isCountingIn) getString(R.string.practice_feedback_count_in, progress.beatsUntilStart) else getString(feedbackTextFor(displayState.feedback))
         feedbackTextView.setTextColor(colorFor(feedbackColorAttributeFor(displayState.feedback)))
         renderTiming(displayState.latestHitTiming)
     }
@@ -792,7 +884,10 @@ class PracticeActivity : WaveFretActivity() {
         showpieceResult?.let {
             ShowpieceSummary.bind(
                 sheetView, it,
-                onNextStep = summarySheet::dismiss,
+                onNextStep = {
+                    summarySheet.dismiss()
+                    startPractice()
+                },
                 onRunAgain = {
                     summarySheet.dismiss()
                     startPractice()
@@ -803,8 +898,17 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
+        canStartByPluck = showpieceResult?.piece?.isReady != true
+        sheetView.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible = canStartByPluck && canHearPlucks()
         summarySheet.setContentView(sheetView)
+        summarySheet.setOnDismissListener {
+            openSummary = null
+            canStartByPluck = true
+            listenForPluck()
+        }
+        openSummary = summarySheet
         summarySheet.show()
+        listenForPluck()
     }
 
     /**
@@ -871,6 +975,10 @@ class PracticeActivity : WaveFretActivity() {
         private const val DETAIL_SEPARATOR = " · "
 
         private const val TEMPO_MODE_REQUIRED_MATCHES = 1
+
+        /** Two bars: time to get the hand in place after starting. */
+        private const val RIFF_COUNT_IN_BEATS = 8
+        private const val BEATS_SCROLLED_BEFORE_START = 2.0
         private const val AUDIO_FILE_SUFFIX = ".audio"
 
         /**

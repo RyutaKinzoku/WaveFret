@@ -1,6 +1,5 @@
 package com.example.wavefret.practice.showpiece
 
-import com.example.wavefret.tuner.BassTunings
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.TabNote
