@@ -230,7 +230,7 @@ class LessonEditorActivity : WaveFretActivity() {
      * @param noteIndex Note the player tapped. Type: Int
      * @return Unit
      */
-    private fun showNoteEditor(noteIndex: Int) {
+    internal fun showNoteEditor(noteIndex: Int) {
         stopHearing()
         selectNote(noteIndex)
         val lesson = lessonEditor.lesson

@@ -243,6 +243,7 @@ class SongLibraryActivity : WaveFretActivity() {
         )
         songsRecyclerView.adapter = ConcatAdapter(lessonsAdapter, songsToLearnAdapter)
         emptyStateView.isVisible = visibleItems.isEmpty() && visibleSongsToLearn.isEmpty()
+        renderEmptyState()
         val sortLabel = getString(sortLabelFor(songLibraryQuery.sortOrder))
         sortButton.text = sortLabel
         sortButton.contentDescription = getString(R.string.song_library_sort_description, sortLabel)
@@ -277,6 +278,23 @@ class SongLibraryActivity : WaveFretActivity() {
             }
             show()
         }
+    }
+
+    /**
+     * Tells a search that matched nothing apart from having no songs yet.
+     *
+     * @return Unit
+     */
+    private fun renderEmptyState() {
+        val searchedName = songLibraryQuery.searchText.trim()
+        val isSearching = searchedName.isNotEmpty()
+        findViewById<TextView>(R.id.songLibraryEmptyTitleTextView).text =
+            if (isSearching) getString(R.string.song_library_no_match_title, searchedName) else getString(R.string.song_library_empty_title)
+        findViewById<TextView>(R.id.songLibraryEmptyBodyTextView)
+            .setText(if (isSearching) R.string.song_library_no_match_body else R.string.song_library_empty_body)
+        val findButton = findViewById<View>(R.id.songLibraryFindButton)
+        findButton.isVisible = isSearching
+        findButton.setOnClickListener { showFindSongDialog(searchedName) }
     }
 
     /**
@@ -388,12 +406,14 @@ class SongLibraryActivity : WaveFretActivity() {
      * web search for bass tabs; the name is remembered so what the player
      * shares back is named after the song.
      *
+     * @param searchedName Name to start from, if one was already typed. Type: String
      * @return Unit
      */
-    private fun showFindSongDialog() {
+    private fun showFindSongDialog(searchedName: String = "") {
         val dialogView = layoutInflater.inflate(R.layout.dialog_find_song, rootView, false)
         val nameLayout = dialogView.findViewById<TextInputLayout>(R.id.findSongNameLayout)
         val nameEditText = dialogView.findViewById<TextInputEditText>(R.id.findSongNameEditText)
+        nameEditText.setText(searchedName)
         val findSongDialog = MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_library_music)
             .setTitle(R.string.add_song_find_title)

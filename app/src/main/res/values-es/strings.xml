@@ -26,6 +26,7 @@
     <string name="ear_training_mode_name">Di cuál es</string>
     <string name="ear_training_mode_play_back">Tócala</string>
     <string name="ear_training_play_on_bass">Tócala en tu bajo</string>
+    <string name="ear_training_listen_first">Presiona Escuchar las notas, escucha y luego elige.</string>
     <string name="ear_training_tap_play">Presiona Escuchar las notas y luego toca lo que oíste.</string>
     <string name="ear_training_listening">Escuchando… toca la nota que oíste, en cualquier octava.</string>
     <string name="ear_training_show_me">Muéstrame</string>
@@ -150,6 +151,9 @@
     <string name="song_library_sort_title">A–Z</string>
     <string name="song_library_sort_description">Orden: %1$s</string>
     <string name="song_library_add_song">Agregar canción</string>
+    <string name="song_library_no_match_title">Aquí nada coincide con “%1$s”</string>
+    <string name="song_library_no_match_body">Revisa cómo está escrito o elige otro filtro arriba. También puedes buscar la canción en internet.</string>
+    <string name="song_library_find_song">Buscar esta canción</string>
     <string name="song_library_empty_title">Aún no hay canciones aquí</string>
     <string name="song_library_empty_body">Agrega una tablatura, una partitura, un MIDI o un archivo de Guitar Pro y se ordenará por dificultad.</string>
     <string name="add_song_title">Agregar canción</string>
@@ -302,6 +306,7 @@
     <string name="play_along_pause">Pausar</string>
     <string name="play_along_restart">Empezar la canción de nuevo</string>
     <string name="play_along_loading">Cargando la canción…</string>
+    <string name="play_along_load_failed">La canción no cargó. Revisa tu conexión a internet y prueba otra vez.</string>
     <string name="play_along_listening_for_note">Te toca: toca esta nota</string>
     <string name="play_along_song_playing">Prepárate…</string>
     <string name="play_along_complete">¡Tocaste toda la canción!</string>
@@ -384,6 +389,7 @@
     <string name="song_finder_use_tab">Usar la tablatura de esta página</string>
     <string name="song_finder_videos_hint">Abre un video de un cover de bajo para usarlo.</string>
     <string name="song_finder_video_ready_hint">Usa este video para aprender su línea de bajo y luego toca junto con él.</string>
+    <string name="song_finder_load_failed">Esta página no cargó. Revisa tu conexión a internet y prueba otra vez.</string>
     <string name="song_finder_tabs_hint">Abre una página que muestre la tablatura de bajo como texto (números sobre cuatro líneas) y presiona el botón.</string>
     <string name="song_finder_no_tab_on_page">En esta página no hay una tablatura de bajo en texto. Prueba otro resultado o una página con la tablatura en texto.</string>
     <string name="listen_direct_title">¿Oír el video directamente?</string>

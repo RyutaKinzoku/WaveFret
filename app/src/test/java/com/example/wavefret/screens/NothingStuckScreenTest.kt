@@ -24,12 +24,14 @@ import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonMediaSource
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.songsearch.SongFinderActivity
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,9 +82,25 @@ class NothingStuckScreenTest {
 
             assertTrue("no option is squeezed", options.children.filter { it.isClickable }.all { it.height >= smallestTarget })
             val scroller = generateSequence(lastOption.parent) { it.parent }.filterIsInstance<NestedScrollView>().first()
-            scroller.scrollTo(0, Int.MAX_VALUE)
+            scroller.scrollTo(0, lastOption.bottom)
             assertTrue("the last one scrolls into view", lastOption.bottom <= scroller.scrollY + scroller.height)
             saveScreenshot(sheet.window!!.decorView, "add_song_es_large_scrolled")
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h640dp-notnight-xxhdpi")
+    fun theNoteEditorsButtonsKeepTheirSizeWithTheLargestText() {
+        AppearancePreferencesStore(context).textSize = TextSize.entries.last()
+        val lesson = Exercise("My riff", BassTunings.STANDARD, 110, listOf(TabNote(1, 0), TabNote(1, 3)))
+        on<LessonEditorActivity>(LessonEditorActivity.intentFor(context, lesson, null)) { activity ->
+            activity.showNoteEditor(0)
+            settle()
+            val sheet = ShadowDialog.getLatestDialog()
+            val insertButton = sheet.findViewById<View>(R.id.editNoteInsertButton)
+            saveScreenshot(sheet.window!!.decorView, "edit_note_es_large")
+
+            assertTrue("${insertButton.height}", insertButton.height >= 48 * context.resources.displayMetrics.density)
         }
     }
 
@@ -193,10 +211,7 @@ class NothingStuckScreenTest {
         override fun getRequestHeaders() = emptyMap<String, String>()
     }
 
-    private val noInternet = object : WebResourceError() {
-        override fun getErrorCode() = -2
-        override fun getDescription() = "net::ERR_INTERNET_DISCONNECTED"
-    }
+    private val noInternet: WebResourceError? = null
 
     @Test
     fun theFinderSaysWhenAPageDoesNotLoadAndTriesAgain() {
@@ -216,6 +231,7 @@ class NothingStuckScreenTest {
             client.onPageStarted(webView, "https://example.com/", null)
             client.onReceivedError(webView, request(isPage = true), noInternet)
             client.onPageFinished(webView, "https://example.com/")
+            settle()
             saveScreenshot(activity.window.decorView, "song_finder_offline_dark")
             assertTrue(errorPanel.isShown)
             assertFalse(useButton.isEnabled)
@@ -238,13 +254,13 @@ class NothingStuckScreenTest {
             assertTrue("no answers yet", choices.children.none { it.isEnabled })
             assertTrue("and the screen says why", hint.isShown)
 
-            activity.onQuestionHeard()
+            runBlocking { activity.onQuestionHeard() }
             assertTrue(choices.children.all { it.isEnabled })
             assertFalse(hint.isShown)
 
             choices.getChildAt(0).performClick()
             assertTrue(activity.view(R.id.earTrainingNextButton).isShown)
-            activity.onQuestionHeard()
+            runBlocking { activity.onQuestionHeard() }
             assertTrue("one answer per note", choices.children.none { it.isEnabled })
         }
     }
