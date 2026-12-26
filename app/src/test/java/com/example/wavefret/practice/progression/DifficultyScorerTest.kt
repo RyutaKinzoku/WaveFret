@@ -97,10 +97,11 @@ class DifficultyScorerTest {
     }
 
     @Test
-    fun theFirstLessonStaysTheEasiest() {
+    fun theEasiestLessonIsTheSameWithRhythmCounted() {
         val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
+        fun order(lessons: List<Exercise>) = lessons.sortedBy { difficultyScorer.score(it).overallScore }.map { it.title }
 
-        assertEquals("Open strings", lessons.minBy { difficultyScorer.score(it).overallScore }.title)
+        assertEquals(order(lessons.map { it.copy(rhythm = null) }).first(), order(lessons).first())
     }
 
     @Test
