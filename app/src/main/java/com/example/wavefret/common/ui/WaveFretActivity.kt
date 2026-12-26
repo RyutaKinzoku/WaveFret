@@ -70,10 +70,7 @@ open class WaveFretActivity : AppCompatActivity() {
      * @return Unit
      */
     protected fun startPlaying(screen: Intent) {
-        val tuningCheck = DailyTuningCheck(this)
-        val today = LocalDay.of(System.currentTimeMillis())
-        if (!tuningCheck.isDue(today)) return startActivity(screen)
-        tuningCheck.markDone(today)
+        if (!DailyTuningCheck(this).isDue(LocalDay.of(System.currentTimeMillis()))) return startActivity(screen)
         val tuner = Intent().setClassName(this, DailyTuningCheck.TUNER_ACTIVITY).putExtra(DailyTuningCheck.EXTRA_IS_DAILY_CHECK, true)
         // The screen is only created once the tuner on top of it closes, so the two never share the microphone
         startActivities(arrayOf(screen, tuner))

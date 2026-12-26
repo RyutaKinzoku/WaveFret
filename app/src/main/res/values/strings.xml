@@ -849,7 +849,7 @@
     <string name="chords_notes">%1$s · %2$s</string>
     <string name="chords_hear">Hear the chord</string>
     <string name="chords_check">Check mine</string>
-    <string name="chords_check_hint">Pluck all the strings at once, then let WaveFret check them.</string>
+    <string name="chords_check_hint">Tap Check mine, then pluck all the strings at once.</string>
     <string name="chords_listening">Listening… play the chord and let it ring.</string>
     <string name="chords_heard">That\'s the whole chord!</string>
     <string name="chords_heard_but">Sounds right. I can\'t tell whether %1$s is there: it blends into the root, so listen for it yourself.</string>

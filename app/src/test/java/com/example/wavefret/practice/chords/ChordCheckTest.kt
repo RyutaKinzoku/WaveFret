@@ -33,7 +33,12 @@ class ChordCheckTest {
     }
 
     @Test
-    fun onceRightNothingMoreIsSaid() = assertEquals(1, play(0.3 to fifth, 1.5 to fifth, 2.7 to listOf(31)).size)
+    fun onceRightNothingMoreIsSaid() {
+        val results = play(0.3 to fifth, 1.5 to fifth, 2.7 to listOf(31))
+
+        assertEquals(1, results.count { it.isRight })
+        assertTrue(results.last().isRight)
+    }
 
     @Test
     fun aMissingNoteIsNeverRight() {

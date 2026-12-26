@@ -108,7 +108,10 @@ class TunerActivity : WaveFretActivity() {
         topAppBar.setSubtitle(R.string.tuner_subtitle)
         findViewById<View>(R.id.tunerSkipButton).apply {
             isVisible = isDailyCheck
-            setOnClickListener { finish() }
+            setOnClickListener {
+                markCheckDone()
+                finish()
+            }
         }
         topAppBar.setNavigationOnClickListener { finish() }
         topAppBar.inflateMenu(R.menu.menu_tuner)
@@ -248,7 +251,7 @@ class TunerActivity : WaveFretActivity() {
     private fun celebrateTuned(tunedStringIndex: Int, isLast: Boolean) {
         chime(if (isLast) Chime.ALL_DONE else Chime.RIGHT)
         if (isLast) {
-            DailyTuningCheck(this).markDone(LocalDay.of(System.currentTimeMillis()))
+            markCheckDone()
             // Leaving the screen silences it, so the chime is heard out first
             if (isDailyCheck) rootView.postDelayed(::finish, AFTER_LAST_CHIME_MILLIS)
         }
@@ -316,6 +319,9 @@ class TunerActivity : WaveFretActivity() {
      * @return The resolved colour. Type: Int
      */
     private fun colorFor(colorAttribute: Int): Int = MaterialColors.getColor(rootView, colorAttribute)
+
+    /** No more checks today; closing the tuner halfway leaves it for the next practice. */
+    private fun markCheckDone() = DailyTuningCheck(this).markDone(LocalDay.of(System.currentTimeMillis()))
 
     private companion object {
         /** Bass fundamentals top out around 400 Hz; above ~1 kHz there is only noise. */
