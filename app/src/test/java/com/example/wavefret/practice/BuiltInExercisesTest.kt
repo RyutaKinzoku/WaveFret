@@ -14,6 +14,12 @@ class BuiltInExercisesTest {
         assertTrue(builtInExercises.all().size >= 3)
     }
 
+    /** Longer ones are never suggested as the next lesson. */
+    @Test
+    fun everyExerciseIsShortEnoughToBeSuggested() {
+        assertEquals(emptyList<String>(), builtInExercises.all().filter { it.noteCount > 60 }.map { it.title })
+    }
+
     @Test
     fun everyExerciseHasAUniqueTitle() {
         val titles = builtInExercises.all().map { it.title }

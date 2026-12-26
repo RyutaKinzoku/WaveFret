@@ -53,6 +53,18 @@ class PracticeSummaryBuilderTest {
         assertNull(builder.build(result("Easy", PracticeMode.TEMPO, 95), emptyList(), listOf(easy)).nextExercise)
     }
 
+    /** The lesson just played came back today, so the card may not bring back a second one. */
+    @Test
+    fun theLessonJustPlayedCountsAsTheOneThatCameBackToday() {
+        val medium = Exercise("Medium", BassTunings.STANDARD, 100, listOf(TabNote(0, 3), TabNote(2, 5), TabNote(1, 2)))
+        fun played(title: String, day: Long) = PracticeResult(title, PracticeMode.TEMPO, 100, 10, 0, day * 86_400_000L + 43_200_000L)
+        val earlier = listOf(played("Hard", 18), played("Hard", 18), played("Medium", 19))
+
+        assertEquals("Easy", builder.build(played("Hard", 20), earlier, listOf(easy, medium, hard)).nextExercise?.title)
+        assertEquals("a slow run is the same lesson", "Easy",
+            builder.build(played("Hard (slow)", 20), earlier, listOf(easy, medium, hard), lessonTitle = "Hard").nextExercise?.title)
+    }
+
     @Test
     fun ratingFollowsTheScore() {
         val exercises = listOf(easy, hard)

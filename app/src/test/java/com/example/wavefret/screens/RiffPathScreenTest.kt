@@ -313,15 +313,17 @@ class RiffPathScreenTest {
     }
 
     /** Plays a lesson at medium speed and leaves its card open. */
-    private fun PracticeActivity.playLesson(offsetsMillis: List<Long> = listOf(0L), mode: PracticeMode = PracticeMode.TEMPO) {
+    private fun PracticeActivity.playLesson(offsetsMillis: List<Long> = listOf(0L), mode: PracticeMode = PracticeMode.TEMPO, missed: Set<Int> = emptySet(),
+        speed: PracticeSpeed = PracticeSpeed.MEDIUM) {
         if (mode == PracticeMode.TEMPO) {
             findViewById<View>(R.id.practiceTempoModeButton).performClick()
-            findViewById<View>(R.id.practiceMediumSpeedButton).performClick()
+            findViewById<View>(if (speed == PracticeSpeed.FULL) R.id.practiceFullSpeedButton else R.id.practiceMediumSpeedButton).performClick()
         }
         val lesson = AppContainer(this).allExercises().first { it.title == "E minor pentatonic" }
-        val played = if (mode == PracticeMode.TEMPO) PracticeSpeed.MEDIUM.applyTo(lesson) else lesson
+        val played = if (mode == PracticeMode.TEMPO) speed.applyTo(lesson) else lesson
         onPracticeCompleted(played, mode, unevenRun(lesson.noteCount).copy(
-            hitOffsetsMillis = (0 until lesson.noteCount).associateWith { offsetsMillis[it % offsetsMillis.size] }
+            hitCount = lesson.noteCount - missed.size, missCount = missed.size, missedNoteIndices = missed,
+            hitOffsetsMillis = (0 until lesson.noteCount).minus(missed).associateWith { offsetsMillis[it % offsetsMillis.size] }
         ))
         shadowOf(Looper.getMainLooper()).idle()
     }
@@ -375,4 +377,67 @@ class RiffPathScreenTest {
 
         assertTrue(activity.findViewById<View>(R.id.practiceSpeedToggleGroup).isShown)
     }
+
+    @Test
+    fun masteringALessonStillShowsTheTrophy() = onLesson { activity ->
+        activity.playLesson(speed = PracticeSpeed.FULL)
+        val icon = ShadowDialog.getLatestDialog().findViewById<android.widget.ImageView>(R.id.practiceSummaryIconImageView)
+
+        assertEquals(R.drawable.ic_trophy, shadowOf(icon.drawable).createdFromResId)
+    }
+
+    @Test
+    fun enoughForTodayOffersNoMorePractice() = onLesson { activity ->
+        val now = System.currentTimeMillis()
+        repeat(3) {
+            AppContainer(activity).practiceResultsRepository.record(PracticeResult("E minor pentatonic", PracticeMode.TEMPO, 70, 11, 5, now))
+        }
+        activity.playLesson(missed = setOf(4, 5, 6, 7))
+
+        assertTrue(textOf(R.id.practiceSummaryMessageTextView).contains(activity.getString(R.string.lesson_message_enough)))
+        assertFalse(ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryTrickyGroup).isVisible)
+    }
+
+    private fun recordOnEveryLesson(times: Int, misses: Int) = AppContainer(application).run {
+        allExercises().forEach { lesson ->
+            repeat(times) {
+                practiceResultsRepository.record(PracticeResult(lesson.title, PracticeMode.TEMPO, 100, 16, misses, System.currentTimeMillis()))
+            }
+        }
+    }
+
+    @Test
+    fun homeSaysWhenItIsEnoughForToday() {
+        recordOnEveryLesson(times = 2, misses = 0)
+        onHome { activity ->
+            saveScreenshot(activity.window.decorView, "home_enough_dark")
+            assertEquals(activity.getString(R.string.home_continue_label_enough), activity.findViewById<TextView>(R.id.homeContinueLabelTextView).text)
+        }
+    }
+
+    private fun showLibraryRows(screenshotName: String) {
+        val results = AppContainer(application).practiceResultsRepository
+        results.record(PracticeResult("Open string warm-up", PracticeMode.WAIT, 100, 16, 0, System.currentTimeMillis()))
+        results.record(PracticeResult("E minor pentatonic", PracticeMode.TEMPO, 100, 16, 0, System.currentTimeMillis()))
+        ActivityScenario.launch(com.example.wavefret.practice.SongLibraryActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val list = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.songLibraryRecyclerView)
+                list.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(20_000, View.MeasureSpec.AT_MOST))
+                list.layout(0, 0, 1080, list.measuredHeight)
+                saveScreenshot(list, screenshotName)
+                val details = (0 until list.childCount).mapNotNull {
+                    list.getChildAt(it).findViewById<TextView>(R.id.exercisePickerDetailTextView)?.text?.toString()
+                }
+                assertTrue("$details", details.any { it.endsWith(activity.getString(R.string.lesson_dots, 1, 3)) })
+            }
+        }
+    }
+
+    /** It has its trophy, but it still comes back until it is passed, so the list says how far it is. */
+    @Test
+    fun theLibraryShowsHowFarEachLessonIs() = showLibraryRows("library_dots_dark")
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h740dp-night-xxhdpi")
+    fun theLibraryShowsItInSpanishOnASmallPhone() = showLibraryRows("library_dots_es_dark")
 }

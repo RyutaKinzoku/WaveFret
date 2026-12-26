@@ -87,6 +87,8 @@ class ExerciseProgressionTest {
         val song = Exercise("Song", BassTunings.STANDARD, 60, List(61) { TabNote(0, 0) })
 
         assertNull(exerciseProgression.recommendNext(listOf(song), emptyList(), TODAY))
+        assertTrue("nor waited for", exerciseProgression.isEverythingPassed(listOf(easy, song), passed("Easy"), TODAY))
+        assertFalse(exerciseProgression.isEverythingPassed(listOf(easy, song), emptyList(), TODAY))
     }
 
     @Test
