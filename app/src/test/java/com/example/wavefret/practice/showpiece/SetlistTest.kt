@@ -252,4 +252,30 @@ class SetlistTest {
     private companion object {
         const val MONDAY = 20_000L
     }
+
+    @Test
+    fun rightNotesWithUnevenTimingKeepTheSpeedAndLoseNothing() {
+        val piece = Showpiece("Riff", stepsDone = 2, goodRuns = 1, roughRuns = 2)
+
+        val after = piece.attempt().finish(100, MONDAY, isSteady = false)
+
+        assertEquals(ShowpieceOutcome.UNEVEN, after.outcome)
+        assertEquals(piece.attempt().tempoBpm(100), after.piece.attempt().tempoBpm(100))
+        assertEquals(1, after.piece.goodRuns)
+        assertEquals("not a rough run either", 2, after.piece.roughRuns)
+        assertEquals(100, after.piece.bestPercent)
+    }
+
+    @Test
+    fun anUnevenRunKeepsTheSlowerSpeedToo() {
+        val stuck = Showpiece("Riff", stepsDone = 2, roughRuns = 3)
+
+        assertEquals(64, stuck.attempt().finish(100, MONDAY, isSteady = false).piece.attempt().tempoBpm(100))
+    }
+
+    @Test
+    fun timingOnlyMattersForTheRightNotesOfARiffBeingLearned() {
+        assertEquals(ShowpieceOutcome.NOT_YET, Showpiece("Riff", stepsDone = 2).attempt().finish(70, MONDAY, isSteady = false).outcome)
+        assertEquals(ShowpieceOutcome.STILL_READY, Showpiece("Riff", stepsDone = 4).attempt().finish(100, MONDAY, isSteady = false).outcome)
+    }
 }

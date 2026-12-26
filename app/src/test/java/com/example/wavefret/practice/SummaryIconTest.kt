@@ -24,7 +24,7 @@ class SummaryIconTest {
         val iconByOutcome = ShowpieceOutcome.entries.associateWith(SummaryIcon::forRiff)
 
         assertEquals(setOf(ShowpieceOutcome.READY), iconByOutcome.filterValues { it == R.drawable.ic_trophy }.keys)
-        assertEquals(setOf(ShowpieceOutcome.NOT_YET, ShowpieceOutcome.STUCK), iconByOutcome.filterValues { it == R.drawable.ic_replay }.keys)
+        assertEquals(setOf(ShowpieceOutcome.UNEVEN, ShowpieceOutcome.NOT_YET, ShowpieceOutcome.STUCK), iconByOutcome.filterValues { it == R.drawable.ic_replay }.keys)
         assertEquals(R.drawable.ic_check_circle, iconByOutcome[ShowpieceOutcome.STEP_DONE])
     }
 

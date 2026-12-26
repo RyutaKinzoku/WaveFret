@@ -73,4 +73,12 @@ class TrickyDrillTest {
         assertEquals(40, drill(tempoBpm = 50).play(0).lesson.tempoBpm)
         assertEquals("nor sped up", 35, drill(tempoBpm = 35).play().lesson.tempoBpm)
     }
+
+    @Test
+    fun anUnevenPassKeepsItsSpeed() {
+        val after = drill().play(0).afterPass(missCount = 0, isSteady = false)
+
+        assertEquals(1, after.cleanPasses)
+        assertEquals(80, after.lesson.tempoBpm)
+    }
 }

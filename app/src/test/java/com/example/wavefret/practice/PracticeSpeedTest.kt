@@ -81,4 +81,14 @@ class PracticeSpeedTest {
 
         assertEquals(1, PracticeSpeed.SLOW.goodRuns("Scale", results))
     }
+
+    @Test
+    fun anUnevenRunIsNoGoodRunAndNeverLeadsToAFasterSpeed() {
+        val results = List(3) { run(PracticeSpeed.SLOW, 100).copy(isSteady = false) }
+
+        assertEquals(0, PracticeSpeed.SLOW.goodRuns("Scale", results))
+        assertEquals(PracticeSpeed.SLOW, PracticeSpeed.startingFor("Scale", results))
+        assertNull(PracticeSpeed.SLOW.suggestedAfter(100, goodRuns = 3, isSteady = false))
+        assertEquals("too fast is still too fast", PracticeSpeed.SLOW, PracticeSpeed.MEDIUM.suggestedAfter(40, goodRuns = 0, isSteady = false))
+    }
 }

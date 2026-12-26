@@ -2,7 +2,9 @@ package com.example.wavefret.practice.progression
 
 import com.example.wavefret.practice.TimingJudgement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimingSummaryTest {
@@ -33,5 +35,31 @@ class TimingSummaryTest {
     @Test
     fun aRunWithoutHitsHasNoTimingSummary() {
         assertNull(TimingSummary.of(emptyList()))
+    }
+
+    private fun run(spread: Long, hits: Int = 13) = TimingSummary(onTimeCount = 0, hitCount = hits, usualOffsetMillis = 0, spreadMillis = spread)
+
+    /** The two runs at Habanera that were let through although the notes fell anywhere near the beat. */
+    @Test
+    fun notesAnywhereNearTheBeatAreNotSteady() {
+        assertFalse(run(spread = 180).isSteadyAt(tempoBpm = 64))
+        assertFalse(run(spread = 170).isSteadyAt(tempoBpm = 90))
+    }
+
+    @Test
+    fun aBeginnerGetsRoomAndMoreOfItAtSlowSpeeds() {
+        assertTrue(run(spread = 150).isSteadyAt(tempoBpm = 60))
+        assertFalse(run(spread = 150).isSteadyAt(tempoBpm = 90))
+        assertTrue("no stricter than the listening is exact", run(spread = 100).isSteadyAt(tempoBpm = 180))
+    }
+
+    @Test
+    fun beingLateByTheSameAmountIsSteady() {
+        assertTrue(TimingSummary.of(List(10) { 200L })!!.isSteadyAt(tempoBpm = 90))
+    }
+
+    @Test
+    fun aFewNotesAreTooFewToTell() {
+        assertTrue(run(spread = 300, hits = 5).isSteadyAt(tempoBpm = 90))
     }
 }

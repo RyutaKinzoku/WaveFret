@@ -1,5 +1,6 @@
 package com.example.wavefret.screens
 
+import com.example.wavefret.practice.PracticeSpeed
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -281,6 +282,49 @@ class RiffPathScreenTest {
             }
 
             assertTrue(drawnOn(staff.width, staff.height) == drawnOn(staff.width * 2, staff.height * 2))
+        }
+    }
+
+    /** Early and late in turn, which average out to "on the beat". */
+    private fun unevenRun(noteCount: Int) = PracticeProgress(
+        noteCount, noteCount, noteCount, 0, PitchReading.SILENT,
+        hitOffsetsMillis = (0 until noteCount).associateWith { listOf(-250L, 0L, 250L)[it % 3] }
+    )
+
+    private fun textOf(id: Int) = ShadowDialog.getLatestDialog().findViewById<TextView>(id).text.toString()
+
+    @Test
+    fun rightNotesWithUnevenTimingStayAtTheSameSpeedAndSayWhy() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onRiff("Jingle Bells") { activity ->
+            val riff = AppContainer(activity).allExercises().first { it.title == "Jingle Bells" }
+            activity.onPracticeCompleted(riff, PracticeMode.TEMPO, unevenRun(riff.noteCount))
+            shadowOf(Looper.getMainLooper()).idle()
+            saveScreenshot(ShadowDialog.getLatestDialog().window!!.decorView, "riff_uneven_dark")
+
+            assertEquals(activity.getString(R.string.show_headline_uneven), textOf(R.id.practiceSummaryRatingTextView))
+            assertEquals(activity.getString(R.string.show_play_again), textOf(R.id.practiceSummaryNextButton))
+            val timing = textOf(R.id.practiceSummaryTimingTextView)
+            assertTrue(timing, timing.contains(activity.getString(R.string.summary_timing_usual_mixed)))
+            assertFalse(timing, timing.contains(activity.getString(R.string.summary_timing_usual_on_time)))
+        }
+        assertEquals(0, setlistRepository.load().next!!.goodRuns)
+    }
+
+    @Test
+    fun aLessonWithUnevenTimingIsPlayedAgainAtTheSameSpeed() {
+        val application = ApplicationProvider.getApplicationContext<android.app.Application>()
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, "E minor pentatonic")).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.practiceTempoModeButton).performClick()
+                val lesson = AppContainer(activity).allExercises().first { it.title == "E minor pentatonic" }
+                activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, unevenRun(lesson.noteCount).copy(hitOffsetsMillis = (0 until lesson.noteCount).associateWith { listOf(-400L, 0L, 400L)[it % 3] }))
+                shadowOf(Looper.getMainLooper()).idle()
+
+                assertEquals(activity.getString(R.string.show_headline_uneven), textOf(R.id.practiceSummaryRatingTextView))
+                assertEquals(activity.getString(R.string.show_play_again), textOf(R.id.practiceSummaryNextButton))
+                assertFalse(AppContainer(activity).practiceResultsRepository.listResults().last().isSteady)
+            }
         }
     }
 }

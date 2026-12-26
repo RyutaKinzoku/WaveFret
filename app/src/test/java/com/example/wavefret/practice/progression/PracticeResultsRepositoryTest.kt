@@ -47,4 +47,13 @@ class PracticeResultsRepositoryTest {
 
         assertEquals(listOf(valid), repository().listResults())
     }
+
+    @Test
+    fun rememberingUnevenRunsKeepsTheHistoryOfEarlierVersions() {
+        temporaryFolder.root.resolve("practice_results.tsv").writeText("Riff\tTEMPO\t90\t9\t1\t5\n")
+        val uneven = PracticeResult("Riff", PracticeMode.TEMPO, 100, hitCount = 9, missCount = 0, completedAtMillis = 6, isSteady = false)
+        repository().record(uneven)
+
+        assertEquals(listOf(uneven.copy(scorePercent = 90, missCount = 1, completedAtMillis = 5, isSteady = true), uneven), repository().listResults())
+    }
 }
