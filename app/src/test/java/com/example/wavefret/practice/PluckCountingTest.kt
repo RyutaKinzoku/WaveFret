@@ -1,0 +1,108 @@
+package com.example.wavefret.practice
+
+import com.example.wavefret.common.audio.AdaptiveSilenceGate
+import com.example.wavefret.common.audio.DecimatingPitchDetector
+import com.example.wavefret.common.audio.FakePcmAudioSource
+import com.example.wavefret.common.audio.LowPassFilter
+import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.audio.SlidingWindowAudioSource
+import com.example.wavefret.common.audio.TargetedPitchDetector
+import com.example.wavefret.common.audio.YinPitchDetector
+import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.time.Clock
+import java.util.Random
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Plays the start of Habanera, strings left ringing, through the pipeline the practice screen listens with. */
+class PluckCountingTest {
+
+    private class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0)
+
+    private val habanera = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().first { it.title == "Habanera" }
+
+    private fun recordingOf(plucks: List<Pluck>): List<FloatArray> {
+        val random = Random(3)
+        val sound = FloatArray(((plucks.maxOf { it.atSeconds } + 2.5) * SAMPLE_RATE).toInt()) { (random.nextGaussian() * 0.0005).toFloat() }
+        plucks.forEachIndexed { stroke, pluck ->
+            val hz = habanera.notes[pluck.noteIndex].expectedFrequencyHz(habanera.tuning)
+            // Playing a string again ends the note it was still ringing with
+            val nextOnString = plucks.drop(stroke + 1).firstOrNull { stringOf(it) == stringOf(pluck) }?.atSeconds ?: Double.MAX_VALUE
+            val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds)
+            val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke)
+            val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
+            for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
+        }
+        return sound.toList().chunked(1024).filter { it.size == 1024 }.map { it.toFloatArray() }
+    }
+
+    private fun stringOf(pluck: Pluck) = habanera.notes[pluck.noteIndex].stringIndex
+
+    /** Seconds at which each note counted. */
+    private suspend fun hitTimes(plucks: List<Pluck>, isTempo: Boolean): List<Double> {
+        var reading = 0
+        fun seconds() = (4096 + (reading - 1) * 2048) / SAMPLE_RATE.toDouble()
+        val controller = PracticeController(
+            audioSource = SlidingWindowAudioSource(FakePcmAudioSource(recordingOf(plucks), SAMPLE_RATE), 4096, 2048),
+            signalGate = AdaptiveSilenceGate(),
+            pitchDetector = LowPassFilteredPitchDetector(LowPassFilter(cutoffHz = 1000.0), DecimatingPitchDetector(YinPitchDetector())),
+            clock = object : Clock {
+                override fun currentTimeMillis(): Long { reading++; return (seconds() * 1000).toLong() }
+            },
+            targetedPitchDetector = TargetedPitchDetector()
+        )
+        val session = if (isTempo) TempoModePracticeSession(habanera, NoteMatcher(), HitConfirmer(1), countInBeats = 1).apply { start(0) }
+        else WaitModePracticeSession(habanera, NoteMatcher(), HitConfirmer())
+        val progress = controller.progressStream(session).toList()
+        return progress.indices.filter { it > 0 && progress[it].hitCount > progress[it - 1].hitCount }
+            .map { (4096 + it * 2048) / SAMPLE_RATE.toDouble() }
+    }
+
+    /** Every pluck counts once, soon after it is played, and nothing else counts. */
+    private suspend fun assertEachPluckCountsOnce(plucks: List<Pluck>, isTempo: Boolean, situation: String) {
+        val hits = hitTimes(plucks, isTempo)
+        val isRight = hits.size == plucks.size && hits.indices.all { hits[it] - plucks[it].atSeconds in 0.0..0.3 }
+        if (!isRight) wrong += "$situation: plucked ${plucks.map { it.atSeconds }}, counted ${hits.map { "%.2f".format(it) }}"
+    }
+
+    private val wrong = mutableListOf<String>()
+
+    @Test
+    fun everyPluckCountsOnceHoweverLongTheStringsRing() = runTest {
+        val inTime = listOf(0.6, 1.5, 1.8, 2.4, 3.0, 3.9, 4.2, 4.8)
+        val slowly = List(8) { 0.5 + it }
+        for (heldSeconds in listOf(0.25, 0.5, 0.8, 1.5, 9.0)) for (loudness in listOf(1.0, 0.6)) for (count in listOf(1, 2, 3, 4, 8)) {
+            fun plucks(at: List<Double>) = List(count) { Pluck(at[it], it, heldSeconds, if (it % 2 == 0) loudness else 1.0) }
+            val situation = "held $heldSeconds, loudness $loudness"
+            assertEachPluckCountsOnce(plucks(inTime), isTempo = true, "tempo, $situation")
+            assertEachPluckCountsOnce(plucks(inTime), isTempo = false, "wait in time, $situation")
+            assertEachPluckCountsOnce(plucks(slowly), isTempo = false, "wait slowly, $situation")
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun aRingingNoteLeftAloneWhenTheOneOverItStopsDoesNotCount() = runTest {
+        for (stopsAfter in listOf(0.2, 0.4, 0.8)) {
+            val plucks = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0), Pluck(2.5, 2, stopsAfter))
+            assertEachPluckCountsOnce(plucks, isTempo = false, "F stops after $stopsAfter")
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun frettingTheNextNoteWithoutPluckingItDoesNotCount() = runTest {
+        val dThenA = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0))
+        // Pressing a ringing string turns what is left of it into the new note
+        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.12)
+
+        assertEquals(2, hitTimes(dThenA + pressed, isTempo = false).size)
+    }
+
+    private companion object {
+        const val SAMPLE_RATE = 44100
+    }
+}

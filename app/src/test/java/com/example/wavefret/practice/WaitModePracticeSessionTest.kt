@@ -139,6 +139,27 @@ class WaitModePracticeSessionTest {
     }
 
     @Test
+    fun aStringStillRingingFromTwoNotesAgoDoesNotCount() {
+        val session = sessionFor(openA, openD, openA)
+        session.onPitchDetected(openAHz, timestampMillis = 0)
+        session.onPitchDetected(openDHz, timestampMillis = 100)
+
+        assertEquals(2, session.onPitchDetected(openAHz, timestampMillis = 200).currentNoteIndex)
+
+        session.onAttack()
+        assertTrue(session.onPitchDetected(openAHz, timestampMillis = 300).isComplete)
+    }
+
+    @Test
+    fun frettingAStringStillRingingFromTwoNotesAgoDoesNotCount() {
+        val session = sessionFor(openA, openD, TabNote(stringIndex = 1, fret = 2))
+        session.onPitchDetected(openAHz, timestampMillis = 0)
+        session.onPitchDetected(openDHz, timestampMillis = 100)
+
+        assertEquals(2, session.onPitchDetected(61.74, timestampMillis = 200).currentNoteIndex)
+    }
+
+    @Test
     fun readingsAfterCompletionAreIgnored() {
         val session = sessionFor(openA)
         session.onPitchDetected(openAHz, timestampMillis = 0)

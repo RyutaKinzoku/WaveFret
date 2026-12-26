@@ -97,6 +97,15 @@ class TempoModePracticeSessionTest {
     }
 
     @Test
+    fun aStringStillRingingFromTwoNotesAgoIsNotAHit() {
+        val session = startedSessionFor(openA, openD, openA)
+        session.onPitchDetected(openAHz, timestampMillis = 1_000)
+        session.onPitchDetected(openDHz, timestampMillis = 2_000)
+
+        assertEquals(2, session.onPitchDetected(openAHz, timestampMillis = 3_000).hitCount)
+    }
+
+    @Test
     fun playheadFollowsTheBeatAfterTheCountIn() {
         val session = startedSessionFor(openA, openD)
 
