@@ -12,9 +12,10 @@ import org.junit.Test
 class FollowBandTest {
 
     private val sampleRate = 44_100
-    private val progressions = listOf("C G Am F C G Am F", "E A B7 E Em D G A", "Dm Gm A7 Dm F C B♭ A")
+    private val progressions = listOf("C G Am F C G Am F", "E A B7 E Em D G A", "Dm Gm A7 Dm F C B♭ A") +
+        GuitarProgressions.ALL.map { it.inKey(GuitarProgressions.keysFor(it).first()).joinToString(" ") { chord -> chord.name(latin = false) } }
 
-    private fun runOf(text: String, tempoBpm: Int = 100) = FollowRun((ChordSymbolParser().parse(text) as ChordSymbolParser.Parsed.Chords).chords, 4, tempoBpm)
+    private fun runOf(text: String, beatsPerBar: Int = 4) = FollowRun((ChordSymbolParser().parse(text) as ChordSymbolParser.Parsed.Chords).chords, beatsPerBar, tempoBpm = 100)
 
     /** What the microphone hears of the whole run: the speaker, the room, and a bass if someone plays one. */
     private fun caught(run: FollowRun, guitarLevel: Float, bassLevel: Float): Int {
@@ -39,7 +40,9 @@ class FollowBandTest {
 
     @Test
     fun theGuitarAloneCatchesNothing() = progressions.forEach { chords ->
-        for (level in listOf(0.1f, 0.4f, 1f)) assertEquals("$chords at $level", 0, caught(runOf(chords), level, bassLevel = 0f))
+        for (level in listOf(0.1f, 1f)) for (beats in listOf(3, 4)) {
+            assertEquals("$chords in $beats at $level", 0, caught(runOf(chords, beats), level, bassLevel = 0f))
+        }
     }
 
     @Test

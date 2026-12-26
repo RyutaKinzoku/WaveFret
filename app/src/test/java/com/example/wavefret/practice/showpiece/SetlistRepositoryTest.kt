@@ -1,11 +1,14 @@
 package com.example.wavefret.practice.showpiece
 
+import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.storage.AppStorageDirectoryProvider
+import com.example.wavefret.practice.BuiltInExercises
+import com.example.wavefret.practice.TabTextParser
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 class SetlistRepositoryTest {
 
@@ -96,4 +99,23 @@ class SetlistRepositoryTest {
     /** A riff as version 0.38 saved it. */
     private fun line(title: String, stepsDone: Int): String =
         java.net.URLEncoder.encode(title, "UTF-8") + "\t$stepsDone\t45\t70\t0\t-\t-\t0\t0\t-\t-\n"
+
+    @Test
+    fun theSongIsOnlyReadyOnceBothHalvesAreKnown() {
+        repository.save(Setlist(listOf(Showpiece("Las Mañanitas", stepsDone = 4, part = 0..29))))
+        val second = repository.load().pieces.single()
+        assertEquals(Showpiece("Las Mañanitas", part = 30..59), second)
+
+        repository.save(Setlist(listOf(second.copy(stepsDone = 4, daysFromMemory = 1))))
+        val whole = repository.load().pieces.single()
+        assertEquals(null, whole.part)
+        assertEquals(ShowStep.FROM_MEMORY, whole.nextStep)
+    }
+
+    @Test
+    fun aSongOfSixtyNotesIsPractisedWithoutChoosingAPart() {
+        val song = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().single { it.title == "Las Mañanitas" }
+
+        assertEquals("so the daily practice offers it", song.title, Setlist(listOf(Showpiece(song.title))).riffToOpen(mapOf(song.title to song), today = 2))
+    }
 }

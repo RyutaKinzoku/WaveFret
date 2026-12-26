@@ -118,4 +118,12 @@ class GuidedTunerTest {
         assertEquals(1, tuner.hear(41.2, 1_500).count { it.justTunedStringIndex == 0 })
         assertEquals("the next string gets the quick check again", 1, tuner.hear(55.0 * Math.pow(2.0, 9 / 1200.0), 2_500).count { it.justTunedStringIndex == 1 })
     }
+
+    @Test
+    fun theStringBeforeStillRingingDoesNotMakeTheCheckStricter() {
+        val tuner = GuidedTuner(tuning, passCents = 12.0)
+        tuner.hear(41.2, 4_500)
+
+        assertEquals(1, tuner.hear(55.0 * Math.pow(2.0, 9 / 1200.0), 2_500).count { it.justTunedStringIndex == 1 })
+    }
 }

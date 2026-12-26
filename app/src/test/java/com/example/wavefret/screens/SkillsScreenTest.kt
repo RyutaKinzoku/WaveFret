@@ -208,7 +208,9 @@ class SkillsScreenTest {
             assertEquals(wanted[1].name(latin = false), activity.text(R.id.followNowTextView))
 
             activity.click(R.id.followSkipButton)
-            settle()
+            // The microphone closes on another thread
+            for (attempt in 1..100) if (activity.needsFinding) { settle(); Thread.sleep(20) }
+            assertFalse("the guitar starts at once", activity.needsFinding)
             assertFalse(activity.findViewById<View>(R.id.followSkipButton).isVisible)
             assertEquals("Stop", activity.text(R.id.followStartButton))
         }
