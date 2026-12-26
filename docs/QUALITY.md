@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.32.0**.
+open. It is updated with every release; the current state is **0.32.1**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -42,6 +42,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Usability (0.30.0) | While playing, the whole tab shows at up to twice the normal text size on a 360 x 740 dp screen, and notes never cover the strings' names. The trophy marks only what was just learned or mastered, and a new player sees no row of zeros. | UT (`SummaryIcon`), RT (`RiffPathScreenTest`) |
 | Reliability (0.31.0) | A song or page that fails to load, or a song that takes over 15 seconds, says so and can be tried again. At the largest text size on a 360 x 640 dp screen no button in the add-song or note sheet is squeezed. | RT (`NothingStuckScreenTest`); being offline on a device not yet checked |
 | Learnability (0.32.0) | One bad place no longer costs a whole piece: it is found from the misses, practised in at most 7 short passes, and leads back to the piece. | UT (`TrickyPassageTest`, `TrickyDrillTest`), RT (`TrickyBitScreenTest`); whether it helps a player not yet checked |
+| Functional correctness (0.32.1) | Whatever finishes late (a stopped sound, a closing microphone, a saved take, a page, an approval) never undoes what came after it: checked in every order on five models, each of which breaks when the old behaviour is put back. | TLA+ (`docs/tla`), UT (`MicrophoneTurnsTest`, `NewestTakeTest`), RT (`HandoverScreenTest`); video takes with a real camera DEV pending |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

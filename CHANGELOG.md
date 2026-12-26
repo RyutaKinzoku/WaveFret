@@ -354,6 +354,25 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.32.1] - 2026-12-25 - Checked hand-overs
+
+### Fixed
+- Choosing another lesson while one was sounding no longer brings the old
+  lesson's tab back.
+- Tapping "Hear" to stop and start again at once leaves a sound that can still
+  be stopped. The same in the lesson editor.
+- Listening to a song no longer starts after you leave the screen, and tapping
+  Start twice no longer leaves a listener that Stop cannot reach.
+- Video takes: Stop always stops the newest take; turning the camera off
+  before it was ready keeps it off; the camera can't be flipped during a take;
+  and a take that ends by itself (storage full) is no longer shown as running.
+- Every screen that listens to your playing waits until the microphone is free.
+- What a YouTube song says after you retry or leave is ignored.
+
+### Added
+- Five TLA+ models of these hand-overs, a script that checks them all, and an
+  audit of the whole app (`docs/tla`).
+
 ## [0.32.0] - 2026-12-25 - The tricky bit
 
 ### Added
