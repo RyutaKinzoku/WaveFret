@@ -17,6 +17,7 @@ import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
+import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.SynthNote
 import com.example.wavefret.common.audio.SynthNotePlayer

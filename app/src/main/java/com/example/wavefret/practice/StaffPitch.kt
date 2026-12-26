@@ -19,7 +19,12 @@ data class StaffPitch(val step: Int, val accidental: Accidental? = null) {
         NATURAL("♮", 0)
     }
 
+    /** Its letter and sign, such as "B♭". Type: String */
+    val name: String
+        get() = LETTERS[(step + BOTTOM_LINE_STEPS).mod(STEPS_PER_OCTAVE)] + accidental?.takeIf { it != Accidental.NATURAL }?.symbol.orEmpty()
+
     companion object {
+        private val LETTERS = listOf("C", "D", "E", "F", "G", "A", "B")
         private const val SEMITONES_PER_OCTAVE = 12
         private const val STEPS_PER_OCTAVE = 7
 
