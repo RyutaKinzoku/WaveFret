@@ -30,7 +30,7 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
                 URLEncoder.encode(piece.title, Charsets.UTF_8.name()), piece.stepsDone,
                 piece.firstPercent ?: NOTHING, piece.bestPercent ?: NOTHING, piece.roughRuns,
                 piece.part?.first ?: NOTHING, piece.part?.last ?: NOTHING,
-                piece.goodRuns, piece.daysFromMemory, piece.lastDayFromMemory ?: NOTHING
+                piece.goodRuns, piece.daysFromMemory, piece.lastDayFromMemory ?: NOTHING, piece.lastDayPlayedAgain ?: NOTHING
             ).joinToString(FIELD_SEPARATOR, postfix = "\n")
         })
     }
@@ -53,7 +53,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
             part = if (firstNote != null && lastNote != null && firstNote in 0..lastNote) firstNote..lastNote else null,
             goodRuns = fields.getOrNull(7)?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
             daysFromMemory = fields.getOrNull(8)?.toIntOrNull()?.coerceIn(0, Showpiece.DAYS_TO_STICK) ?: 0,
-            lastDayFromMemory = fields.getOrNull(9)?.toLongOrNull()
+            lastDayFromMemory = fields.getOrNull(9)?.toLongOrNull(),
+            lastDayPlayedAgain = fields.getOrNull(10)?.toLongOrNull()
         )
     }
 
@@ -63,7 +64,7 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
     private companion object {
         const val FILE_NAME = "setlist.tsv"
         const val FIELD_SEPARATOR = "\t"
-        const val FIELD_COUNT = 10
+        const val FIELD_COUNT = 11
 
         /** Lists saved up to version 0.34. */
         const val FIELD_COUNT_BEFORE_GOOD_RUNS = 7

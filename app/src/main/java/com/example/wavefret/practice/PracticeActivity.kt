@@ -795,7 +795,8 @@ class PracticeActivity : WaveFretActivity() {
         feedbackTextView.setText(
             when {
                 !before.hasFoundNotes -> R.string.tricky_in_time
-                drill.cleanPasses > before.cleanPasses -> R.string.tricky_faster
+                drill.lesson.tempoBpm > before.lesson.tempoBpm -> R.string.tricky_faster
+                drill.cleanPasses > before.cleanPasses -> R.string.tricky_same_speed
                 else -> R.string.tricky_again
             }
         )

@@ -84,7 +84,7 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
         fun startingFor(lessonTitle: String, results: List<PracticeResult>): PracticeSpeed {
             val fastestMastered = entries.lastOrNull { speed ->
                 val goodRuns = speed.goodRuns(lessonTitle, results)
-                // Before 0.35 one good run was enough, so whoever has moved on already stays there
+                // Before 0.35 one good run was enough, so whoever has already played a faster speed stays there
                 val hasMovedOn = entries.any { faster -> faster > speed && results.any { it.practiceMode == PracticeMode.TEMPO && it.exerciseTitle == faster.resultTitle(lessonTitle) } }
                 goodRuns >= GOOD_RUNS_NEEDED || goodRuns > 0 && (hasMovedOn || speed == FULL)
             } ?: return SLOW

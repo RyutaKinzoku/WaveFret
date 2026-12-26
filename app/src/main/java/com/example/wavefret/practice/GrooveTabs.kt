@@ -108,7 +108,7 @@ internal object GrooveTabs {
         A0 A0 A3
         E1 E1 A0
         D0 D0 D3
-        E0 E0 E3
+        E0 E0 E4
         A0
         beats: 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 4
         rests: 0 0 0 1 0 0 1 0 0 1 0 0 1 0
@@ -295,7 +295,7 @@ internal object GrooveTabs {
         """
         title: Bright pop roots
         tempo: 95
-        # I, IV, iii, ii and v in C, a new root every bar
+        # I, IV, iii and ii in C, a new root every bar
         A3 A3 E3 A3
         E1 E1 A3 E1
         A3 A3 E3 A3
@@ -338,7 +338,7 @@ internal object GrooveTabs {
         # i, iv and V in G minor, creeping between the chords
         E3 A1 D0 A1
         E3 A1 D0 A1
-        A3 D1 A6 D1
+        A3 D1 D5 D1
         D0 A0 D4 A0
         E3
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4

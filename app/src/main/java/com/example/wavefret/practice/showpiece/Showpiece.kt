@@ -17,6 +17,7 @@ import kotlin.math.roundToInt
  * @property goodRuns Good runs at the current step; a bad one takes none away. Type: Int
  * @property daysFromMemory Different days on which it was played well from memory, up to [DAYS_TO_STICK]. Type: Int
  * @property lastDayFromMemory The latest of them, as a local day number, or null before any. Type: Long?
+ * @property lastDayPlayedAgain Local day it was last played once ready, well or not, or null. Type: Long?
  */
 data class Showpiece(
     val title: String,
@@ -27,7 +28,8 @@ data class Showpiece(
     val part: IntRange? = null,
     val goodRuns: Int = 0,
     val daysFromMemory: Int = 0,
-    val lastDayFromMemory: Long? = null
+    val lastDayFromMemory: Long? = null,
+    val lastDayPlayedAgain: Long? = null
 ) {
     /** The step to practise now, or null once all are done. Type: ShowStep? */
     val nextStep: ShowStep? get() = ShowStep.entries.getOrNull(stepsDone)
@@ -100,7 +102,7 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
         )
         val isPassed = scorePercent >= step.passPercent
         return when {
-            piece.isReady -> ShowpieceResult(if (isPassed) playedFromMemory(measured, today) else measured, ShowpieceOutcome.STILL_READY)
+            piece.isReady -> ShowpieceResult((if (isPassed) playedFromMemory(measured, today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
             isPassed && piece.isStuck -> ShowpieceResult(measured.copy(roughRuns = 0), ShowpieceOutcome.UNSTUCK)
             isPassed && piece.goodRuns + 1 < step.goodRunsNeeded ->
                 ShowpieceResult(measured.copy(goodRuns = piece.goodRuns + 1, roughRuns = 0), ShowpieceOutcome.GOOD_RUN)

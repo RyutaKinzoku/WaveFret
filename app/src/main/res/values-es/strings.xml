@@ -137,6 +137,7 @@
     <string name="tricky_passes_description">Veces bien: %1$d de %2$d</string>
     <string name="tricky_in_time">Ahora a tiempo</string>
     <string name="tricky_faster">¡Bien! Ahora un poco más rápido</string>
+    <string name="tricky_same_speed">¡Bien! Otra vez a esta velocidad</string>
     <string name="tricky_again">Una vez más</string>
     <string name="tricky_got_it">Ya te sale</string>
     <string name="tricky_now_whole">Ahora completo.</string>

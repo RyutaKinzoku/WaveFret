@@ -147,6 +147,7 @@
     <string name="tricky_passes_description">Clean passes: %1$d of %2$d</string>
     <string name="tricky_in_time">Now in time</string>
     <string name="tricky_faster">Clean! Now a bit faster</string>
+    <string name="tricky_same_speed">Clean! Same speed again</string>
     <string name="tricky_again">Once more</string>
     <string name="tricky_got_it">You got it</string>
     <string name="tricky_now_whole">Now the whole thing.</string>
