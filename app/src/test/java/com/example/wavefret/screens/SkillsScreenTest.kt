@@ -90,6 +90,20 @@ class SkillsScreenTest {
     }
 
     @Test
+    fun aStringOutOfTuneIsNotCalledAWrongNote() = on<ReadingActivity> { activity ->
+        settle()
+        val midi = NoteMapper.frequencyOf(listOf(28, 33, 38, 43)[activity.shownNote.notes.single().stringIndex])
+
+        repeat(6) { activity.onPitch(midi * 0.974) }
+
+        assertTrue(activity.text(R.id.readingFeedbackTextView), "too low" in activity.text(R.id.readingFeedbackTextView))
+        assertTrue("the tuner is one tap away", activity.findViewById<View>(R.id.readingTunerButton).isVisible)
+        assertEquals(emptyList<Chime>(), chimes)
+        repeat(6) { activity.onPitch(midi) }
+        assertTrue("and the note still counts at the first try", "1 " in activity.text(R.id.readingStreakTextView))
+    }
+
+    @Test
     fun theChordScreenSaysWhichNoteIsMissing() = on<ChordsActivity> { activity ->
         fun play(vararg midis: Int) {
             val sound = PluckedStringSynthesizer().pluckTogether(midis.map(NoteMapper::frequencyOf), 8192, 44100)
