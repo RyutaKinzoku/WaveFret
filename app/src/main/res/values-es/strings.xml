@@ -580,6 +580,14 @@
     <string name="title_tight_and_muted">Apretado y apagado</string>
     <string name="title_latin_one_four_five">Uno-cuatro-cinco latino</string>
     <string name="title_celebration_waltz">Vals de celebración</string>
+    <string name="title_minor_show_waltz">Vals menor de musical</string>
+    <string name="title_theatre_swing">Swing de teatro</string>
+    <string name="title_bright_pop_roots">Raíces pop alegres</string>
+    <string name="title_bouncy_major_roots">Raíces mayores con rebote</string>
+    <string name="title_major_turns_minor">De mayor a menor</string>
+    <string name="title_spy_minor">Menor de espías</string>
+    <string name="title_punk_roots">Raíces punk</string>
+    <string name="title_fast_disco_in_e_minor">Disco rápido en mi menor</string>
     <string name="title_beethovens_fifth">Quinta sinfonía de Beethoven</string>
     <string name="title_jingle_bells">Jingle Bells</string>
     <string name="title_ode_to_joy">Himno a la alegría</string>
