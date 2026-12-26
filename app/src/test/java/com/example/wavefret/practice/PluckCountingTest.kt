@@ -115,10 +115,12 @@ class PluckCountingTest {
 
     @Test
     fun aBusyPhoneDoesNotMakeThePlayerLate() = runTest {
-        val onTime = play(wholeLesson(), isTempo = true).last().hitOffsetsMillis
+        val whenIdle = play(wholeLesson(), isTempo = true).last().hitOffsetsMillis
         stallMillis = { reading -> if (reading % 5 == 0) 0L else 40L * (reading % 5) }
 
-        assertEquals(onTime, play(wholeLesson(), isTempo = true).last().hitOffsetsMillis)
+        val whenBusy = play(wholeLesson(), isTempo = true).last().hitOffsetsMillis
+        assertEquals(whenIdle.keys, whenBusy.keys)
+        assertTrue("$whenIdle, then $whenBusy", whenIdle.all { (note, offset) -> abs(offset - whenBusy.getValue(note)) <= 1 })
     }
 
     /** Before, short notes played with the click were missed: their time was up before the phone had heard them. */

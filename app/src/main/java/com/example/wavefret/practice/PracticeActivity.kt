@@ -22,6 +22,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
+import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.ElapsedRealtimeClock
@@ -67,6 +68,7 @@ import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformWhile
@@ -110,7 +112,11 @@ class PracticeActivity : WaveFretActivity() {
     private val exercisePickerItemsBuilder by lazy { ExercisePickerItemsBuilder(appContainer.exerciseProgression) }
     private val practiceSummaryBuilder by lazy { PracticeSummaryBuilder(appContainer.exerciseProgression) }
     private val practiceController = PracticeListeningPipeline.createController(monotonicClock)
+    private val clickDelayStore by lazy { ClickDelayStore(this) }
     private var metronomeClickPlayer: ToneGeneratorClickPlayer? = null
+
+    /** How the player hears the click of the current run. */
+    private var clickRoute = OutputRoute.SPEAKER
 
     private var exercisePickerItems: List<ExercisePickerItem> = emptyList()
     private var selectedExercise: Exercise? = null
@@ -590,8 +596,11 @@ class PracticeActivity : WaveFretActivity() {
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
         showRunning()
+        renderProgress(exercise, practiceSession.currentProgress())
 
         practiceProgressJob = practiceController.progressStream(practiceSession)
+            // Listening is heavy work, which would hold up the clicks and the tab
+            .flowOn(Dispatchers.Default)
             .transformWhile { progress ->
                 emit(progress)
                 !progress.isComplete
@@ -603,7 +612,6 @@ class PracticeActivity : WaveFretActivity() {
                 }
             }
             .launchIn(lifecycleScope)
-        renderProgress(exercise, practiceSession.currentProgress())
     }
 
     /**
@@ -625,11 +633,13 @@ class PracticeActivity : WaveFretActivity() {
      * @return A started tempo-mode session for it. Type: PracticeSession
      */
     private fun startTempoSession(exercise: Exercise, hitConfirmer: HitConfirmer, countInBeats: Int): PracticeSession {
+        clickRoute = OutputRoute.current(this)
         val tempoSession = TempoModePracticeSession(
             exercise = exercise,
             noteMatcher = NoteMatcher(),
             hitConfirmer = hitConfirmer,
-            countInBeats = countInBeats
+            countInBeats = countInBeats,
+            latencyMillis = TempoModePracticeSession.DETECTION_LATENCY_MILLIS + (clickDelayStore.load(clickRoute) ?: ClickDelay.STARTING_MILLIS)
         )
         val beatClock = tempoSession.start(monotonicClock.currentTimeMillis())
         val clickPlayer = metronomeClickPlayer ?: ToneGeneratorClickPlayer().also { metronomeClickPlayer = it }
@@ -956,6 +966,7 @@ class PracticeActivity : WaveFretActivity() {
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
+        if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (attempt == null) {
             val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent) else null
