@@ -28,6 +28,7 @@ class PracticeControllerTest {
 
     private fun controllerFor(buffers: List<FloatArray>, scriptedFrequenciesHz: List<Double?>) = PracticeController(
         audioSource = FakePcmAudioSource(buffers, SAMPLE_RATE),
+        samplesBetweenBuffers = SAMPLE_COUNT,
         signalGate = SilenceGate(),
         pitchDetector = FakePitchDetector(scriptedFrequenciesHz),
         clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000)
@@ -101,6 +102,7 @@ class PracticeControllerTest {
         val softNoisyA = FloatArray(SAMPLE_COUNT) { tone[it] * 0.02f + noise[it] }
         val practiceController = PracticeController(
             audioSource = FakePcmAudioSource(listOf(softNoisyA), SAMPLE_RATE),
+            samplesBetweenBuffers = SAMPLE_COUNT,
             signalGate = AdaptiveSilenceGate(),
             pitchDetector = FakePitchDetector(listOf(null)),
             clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000),
@@ -117,6 +119,7 @@ class PracticeControllerTest {
         val dString = SyntheticSignals.bassLikeTone(73.42, SAMPLE_RATE, SAMPLE_COUNT)
         val practiceController = PracticeController(
             audioSource = FakePcmAudioSource(listOf(dString), SAMPLE_RATE),
+            samplesBetweenBuffers = SAMPLE_COUNT,
             signalGate = SilenceGate(),
             pitchDetector = FakePitchDetector(listOf(73.42)),
             clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000),

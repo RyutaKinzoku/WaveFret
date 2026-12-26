@@ -183,7 +183,7 @@ class TempoModePracticeSessionTest {
             NoteMatcher(),
             HitConfirmer(requiredConsecutiveMatches = requiredMatches),
             countInBeats = 1,
-            detectionLatencyMillis = latencyMillis
+            latencyMillis = latencyMillis
         ).also { it.start(startTimeMillis = 0) }
 
     @Test
@@ -215,6 +215,24 @@ class TempoModePracticeSessionTest {
         val progress = timedSession(openA, openD, latencyMillis = 50).onPitchDetected(openAHz, timestampMillis = 1_050)
 
         assertEquals(mapOf(0 to 0L), progress.hitOffsetsMillis)
+    }
+
+    /** Half a beat from its beat is as far as a note may be; the phone's own delay must not eat into that. */
+    @Test
+    fun theDelayIsAlsoTakenOffBeforeANoteCountsAsMissed() {
+        val session = timedSession(openA, openD, latencyMillis = 150)
+
+        assertEquals(0, session.onPitchDetected(null, timestampMillis = 1_620).missCount)
+        assertEquals(1, session.onPitchDetected(openAHz, timestampMillis = 1_640).hitCount)
+        assertEquals(0, session.onPitchDetected(openDHz, timestampMillis = 1_645).missCount)
+        assertEquals("too early for D, whose window opens at 1500 plus the delay", 1, session.currentProgress().hitCount)
+    }
+
+    @Test
+    fun theTabKeepsToTheClicksWhateverTheDelay() {
+        val progress = timedSession(openA, openD, latencyMillis = 150).onPitchDetected(null, timestampMillis = 1_500)
+
+        assertEquals(0.5, progress.playheadPosition, 1e-9)
     }
 
     @Test
