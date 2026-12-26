@@ -221,6 +221,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   guitarist through chords you haven't seen.
 - **In your hands (0.39)**: tune first, find each chord's note before the
   guitar plays, and write songs with rests and any common time signature.
+- **Street-proof (0.40)**: passing vehicles aren't taken for notes, a right
+  chord ends its check, and a song being written stays in sight and is heard
+  whole.
 
 ### Ideas, not decided
 
