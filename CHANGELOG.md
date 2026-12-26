@@ -354,6 +354,19 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.31.0] - 2026-12-25 - Nothing stuck
+
+### Fixed
+- Every way of adding a song can be reached at any text size: the sheet
+  scrolls. So does the lesson editor's note sheet, whose buttons were squeezed.
+- A search with no match says so and offers to find that song, instead of
+  saying there are no songs.
+- Play along and Listen say when a YouTube song doesn't load, or takes more
+  than 15 seconds, and offer to try again.
+- The song finder says when a page doesn't load and offers to try again. "Use
+  the tab on this page" waits until there is a page.
+- Ear training takes a note's name only once the notes have been played.
+
 ## [0.30.0] - 2026-12-25 - Clearer screens
 
 ### Changed
