@@ -23,6 +23,7 @@ import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
 import com.example.wavefret.common.audio.OutputRoute
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.ElapsedRealtimeClock
@@ -969,12 +970,13 @@ class PracticeActivity : WaveFretActivity() {
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (attempt == null) {
-            val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent) else null
+            val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent, speed.goodRuns(exercise.title, earlierResults + finishedResult)) else null
             val isTooFast = suggestedSpeed != null && suggestedSpeed < speed
-            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed, trickyPassage = trickyPassage.takeUnless { isTooFast })
+            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed, trickyPassage = trickyPassage.takeUnless { isTooFast },
+                goodRuns = if (practiceMode == PracticeMode.TEMPO && speed != PracticeSpeed.FULL) speed.goodRuns(exercise.title, earlierResults + finishedResult) else null)
             return
         }
-        val showpieceResult = attempt.finish(finishedResult.scorePercent)
+        val showpieceResult = attempt.finish(finishedResult.scorePercent, LocalDay.of(finishedResult.completedAtMillis))
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
@@ -987,6 +989,7 @@ class PracticeActivity : WaveFretActivity() {
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
      * @param suggestedSpeed Speed to try this lesson at before moving on, or null. Type: PracticeSpeed?
      * @param trickyPassage Part to offer practising by itself, or null. Type: TrickyPassage?
+     * @param goodRuns Good runs at a slower speed than the lesson's own, or null if they don't matter. Type: Int?
      * @return Unit
      */
     private fun showSummary(
@@ -994,7 +997,8 @@ class PracticeActivity : WaveFretActivity() {
         timingSummary: TimingSummary?,
         showpieceResult: ShowpieceResult? = null,
         suggestedSpeed: PracticeSpeed? = null,
-        trickyPassage: TrickyPassage? = null
+        trickyPassage: TrickyPassage? = null,
+        goodRuns: Int? = null
     ) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
@@ -1030,6 +1034,11 @@ class PracticeActivity : WaveFretActivity() {
             }
         } else if (needsAnotherGo) {
             nextButton.setText(R.string.summary_try_again)
+            nextButton.setOnClickListener(tryAgain)
+            tryAgainButton.isVisible = false
+        } else if (goodRuns != null && goodRuns < PracticeSpeed.GOOD_RUNS_NEEDED) {
+            sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = getString(R.string.show_headline_good_run, goodRuns, PracticeSpeed.GOOD_RUNS_NEEDED)
+            nextButton.setText(R.string.show_play_again)
             nextButton.setOnClickListener(tryAgain)
             tryAgainButton.isVisible = false
         } else if (nextExercise != null) {

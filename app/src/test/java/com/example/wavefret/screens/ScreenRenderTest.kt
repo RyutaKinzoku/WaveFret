@@ -361,6 +361,13 @@ class ScreenRenderTest {
 
                 val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }
                 val perfectRun = PracticeProgress(lesson.noteCount, lesson.noteCount, hitCount = lesson.noteCount, missCount = 0, PitchReading.MATCHING)
+                repeat(2) { earlierRuns ->
+                    activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, perfectRun)
+                    shadowOf(Looper.getMainLooper()).idle()
+                    val goodRun = ShadowDialog.getLatestDialog()
+                    assertEquals("Good run ${earlierRuns + 1} of 3", goodRun.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text.toString())
+                    goodRun.dismiss()
+                }
                 activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, perfectRun)
                 shadowOf(Looper.getMainLooper()).idle()
                 val summary = ShadowDialog.getLatestDialog()

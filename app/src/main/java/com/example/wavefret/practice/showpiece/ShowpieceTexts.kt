@@ -41,6 +41,7 @@ object ShowpieceTexts {
      * @return A headline for it. Type: String
      */
     fun headlineFor(resources: Resources, piece: Showpiece, title: String, outcome: ShowpieceOutcome): String = when (outcome) {
+        ShowpieceOutcome.GOOD_RUN -> resources.getString(R.string.show_headline_good_run, piece.goodRuns, piece.attempt().step.goodRunsNeeded)
         ShowpieceOutcome.STEP_DONE -> resources.getString(R.string.show_headline_step_done, piece.stepsDone, ShowStep.entries.size)
         ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_headline_not_yet)
         ShowpieceOutcome.STUCK -> resources.getString(R.string.show_headline_stuck)
@@ -60,14 +61,28 @@ object ShowpieceTexts {
         val best = piece.bestPercent
         val proof = if (first != null && best != null && best > first) resources.getString(R.string.show_proof, first, best) else null
         val message = when (outcome) {
+            ShowpieceOutcome.GOOD_RUN -> resources.getString(messageAfterGoodRun(piece))
             ShowpieceOutcome.STEP_DONE -> piece.nextStep?.let { resources.getString(R.string.show_message_step_done, resources.getString(nameOf(it))) }
             ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_message_not_yet)
             ShowpieceOutcome.STUCK -> resources.getString(R.string.show_message_stuck)
             ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_message_unstuck)
             ShowpieceOutcome.READY -> resources.getString(R.string.show_message_ready)
-            ShowpieceOutcome.STILL_READY -> resources.getString(R.string.show_message_still_ready)
+            ShowpieceOutcome.STILL_READY ->
+                if (piece.daysFromMemory !in 1 until Showpiece.DAYS_TO_STICK) resources.getString(R.string.show_message_still_ready)
+                else resources.getString(R.string.show_message_another_day, piece.daysFromMemory, Showpiece.DAYS_TO_STICK)
         }
         return listOfNotNull(message, proof).joinToString("\n")
+    }
+
+    /**
+     * @param piece A riff after a good run that did not finish its step. Type: Showpiece
+     * @return What comes next: the same again, or a little faster. Type: Int
+     */
+    @StringRes
+    private fun messageAfterGoodRun(piece: Showpiece): Int {
+        val step = piece.attempt().step
+        val isFasterNext = step.tempoShareAfter(piece.goodRuns) > step.tempoShareAfter(piece.goodRuns - 1)
+        return if (isFasterNext) R.string.show_message_good_run_faster else R.string.show_message_good_run
     }
 
     /**

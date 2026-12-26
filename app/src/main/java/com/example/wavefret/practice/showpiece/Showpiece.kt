@@ -14,6 +14,9 @@ import kotlin.math.roundToInt
  * @property bestPercent Best score played in time, or null. Type: Int?
  * @property roughRuns Runs in a row that did not complete the current step. Type: Int
  * @property part First and last note to learn, or null for the whole lesson. Type: IntRange?
+ * @property goodRuns Good runs at the current step; a bad one takes none away. Type: Int
+ * @property daysFromMemory Different days on which it was played well from memory, up to [DAYS_TO_STICK]. Type: Int
+ * @property lastDayFromMemory The latest of them, as a local day number, or null before any. Type: Long?
  */
 data class Showpiece(
     val title: String,
@@ -21,7 +24,10 @@ data class Showpiece(
     val firstPercent: Int? = null,
     val bestPercent: Int? = null,
     val roughRuns: Int = 0,
-    val part: IntRange? = null
+    val part: IntRange? = null,
+    val goodRuns: Int = 0,
+    val daysFromMemory: Int = 0,
+    val lastDayFromMemory: Long? = null
 ) {
     /** The step to practise now, or null once all are done. Type: ShowStep? */
     val nextStep: ShowStep? get() = ShowStep.entries.getOrNull(stepsDone)
@@ -31,6 +37,14 @@ data class Showpiece(
 
     /** Whether the same step has gone badly often enough to change the approach. Type: Boolean */
     val isStuck: Boolean get() = roughRuns >= ROUGH_RUNS_UNTIL_STUCK
+
+    /**
+     * What is learned in one day fades; played again on other days, it stays.
+     *
+     * @param today Local day number. Type: Long
+     * @return Whether it is ready and worth playing again today. Type: Boolean
+     */
+    fun isDue(today: Long): Boolean = isReady && daysFromMemory < DAYS_TO_STICK && today != lastDayFromMemory
 
     /** @return The next run at it; one from memory if it is ready. Type: ShowpieceAttempt */
     fun attempt(): ShowpieceAttempt = ShowpieceAttempt(this, nextStep ?: ShowStep.FROM_MEMORY)
@@ -47,9 +61,13 @@ data class Showpiece(
      */
     fun lessonFrom(lesson: Exercise): Exercise = if (part != null && part.last < lesson.noteCount) lesson.excerpt(part) else lesson
 
-    private companion object {
-        const val LONGEST_RIFF_NOTES = 40
+    companion object {
+        /** Different days a riff is played from memory before it needs no reminder. Type: Int */
+        const val DAYS_TO_STICK = 3
+
+        /** Runs in a row without a good one after which the next is slower. Type: Int */
         const val ROUGH_RUNS_UNTIL_STUCK = 3
+        private const val LONGEST_RIFF_NOTES = 40
     }
 }
 
@@ -67,34 +85,51 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
      */
     fun tempoBpm(lessonTempoBpm: Int): Int {
         val easedShare = if (piece.isStuck) EASED_SHARE else 1.0
-        return (lessonTempoBpm * step.tempoShare * easedShare).roundToInt().coerceAtLeast(1)
+        return (lessonTempoBpm * step.tempoShareAfter(piece.goodRuns) * easedShare).roundToInt().coerceAtLeast(1)
     }
 
     /**
      * @param scorePercent How the run went. Type: Int
+     * @param today Local day number. Type: Long
      * @return The piece after it, and what changed. Type: ShowpieceResult
      */
-    fun finish(scorePercent: Int): ShowpieceResult {
+    fun finish(scorePercent: Int, today: Long): ShowpieceResult {
         val measured = if (step.practiceMode != PracticeMode.TEMPO) piece else piece.copy(
             firstPercent = piece.firstPercent ?: scorePercent,
             bestPercent = maxOf(piece.bestPercent ?: 0, scorePercent)
         )
         val isPassed = scorePercent >= step.passPercent
         return when {
-            piece.isReady -> ShowpieceResult(measured, ShowpieceOutcome.STILL_READY)
+            piece.isReady -> ShowpieceResult(if (isPassed) playedFromMemory(measured, today) else measured, ShowpieceOutcome.STILL_READY)
             isPassed && piece.isStuck -> ShowpieceResult(measured.copy(roughRuns = 0), ShowpieceOutcome.UNSTUCK)
+            isPassed && piece.goodRuns + 1 < step.goodRunsNeeded ->
+                ShowpieceResult(measured.copy(goodRuns = piece.goodRuns + 1, roughRuns = 0), ShowpieceOutcome.GOOD_RUN)
             isPassed -> {
-                val advanced = measured.copy(stepsDone = piece.stepsDone + 1, roughRuns = 0)
-                ShowpieceResult(advanced, if (advanced.isReady) ShowpieceOutcome.READY else ShowpieceOutcome.STEP_DONE)
+                val advanced = measured.copy(stepsDone = piece.stepsDone + 1, goodRuns = 0, roughRuns = 0)
+                if (advanced.isReady) ShowpieceResult(playedFromMemory(advanced, today), ShowpieceOutcome.READY)
+                else ShowpieceResult(advanced, ShowpieceOutcome.STEP_DONE)
             }
             else -> {
-                val rough = measured.copy(roughRuns = piece.roughRuns + 1)
+                // A run that fell apart was too fast; two more like it would only teach the mistakes
+                val roughRuns = if (scorePercent < FELL_APART_PERCENT) Showpiece.ROUGH_RUNS_UNTIL_STUCK else piece.roughRuns + 1
+                val rough = measured.copy(roughRuns = roughRuns)
                 ShowpieceResult(rough, if (rough.isStuck) ShowpieceOutcome.STUCK else ShowpieceOutcome.NOT_YET)
             }
         }
     }
 
+    /**
+     * @param ready A riff just played well from memory. Type: Showpiece
+     * @param today Local day number. Type: Long
+     * @return It with today counted, once. Type: Showpiece
+     */
+    private fun playedFromMemory(ready: Showpiece, today: Long): Showpiece =
+        if (ready.lastDayFromMemory == today) ready
+        else ready.copy(daysFromMemory = minOf(ready.daysFromMemory + 1, Showpiece.DAYS_TO_STICK), lastDayFromMemory = today)
+
     private companion object {
+        const val FELL_APART_PERCENT = 60
+
         /** Share of a step's tempo when it needs another way in. Type: Double */
         const val EASED_SHARE = 0.8
     }
@@ -108,13 +143,16 @@ data class ShowpieceResult(val piece: Showpiece, val outcome: ShowpieceOutcome)
 
 /** What a run at a showpiece changed. */
 enum class ShowpieceOutcome {
+    /** One of the good runs the step takes. */
+    GOOD_RUN,
+
     /** The step is done; the next one is waiting. */
     STEP_DONE,
 
     /** The step needs another go. */
     NOT_YET,
 
-    /** Several goes did not do it, so the next one is slower. */
+    /** Several goes did not do it, or one fell apart, so the next one is slower. */
     STUCK,
 
     /** The slower go went well, so the next one is at the step's own speed. */
