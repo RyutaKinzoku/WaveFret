@@ -27,8 +27,9 @@ that the property can fail.
 |---|---|---|---|
 | `MicrophoneHandover` (3,889 states) | `AtMostOneMicrophone` | `waitsOnlyForTheLast` (practice), `waitsForNobody` (other screens) | yes |
 | | `CancelledListenersStop`, `AListenerGetsItsTurn` | `neverCloses` | |
-| `CameraTakes` (52) | `TheCameraIsOffWhenTheScreenSaysSo` | `bindsEveryAnswer` | yes |
+| `CameraTakes` (64) | `TheCameraIsOffWhenTheScreenSaysSo` | `bindsEveryAnswer` | yes |
 | | `EveryTakeCanBeStopped` | `anyEndClearsTheNewest` | yes |
+| | `ASoundTakeIsShown` | `anyEndStopsTheScreen` | |
 | | `NothingCutsATakeShort` | `flipsWhileRecording`, `staysReadyWhileChanging` | yes |
 | | `TheScreenNoticesTheEnd` | `screenIgnoresTheEnd` | yes |
 | `ListenStart` (35) | `StopReachesEveryListener` | `startsTwice` | yes |
@@ -58,19 +59,24 @@ Each row goes through the four questions of the `code-standards` skill: (1) two
 actors at once, (2) something shared, (3) a gap between check and use, (4) real
 harm. The first "no" ends it.
 
-| Code | Actors | Shared | Decision |
-|---|---|---|---|
-| `JamActivity`, `JamSession`, `TuneUpWatch` | screen, band, microphone | the set, its end | modelled: `JamThreads` |
-| `PracticeActivity` runs and plucks, `AudioRecordPcmSource` | new listener, one still closing | the microphone | modelled: `MicrophoneHandover` |
-| `PracticeActivity`, `LessonEditorActivity` "Hear" | player, a stopped sound ending | button, `hearingJob` | modelled: `HearLesson` |
-| `CameraXVideoRecorder`, `RecorderActivity` video | player, CameraX | camera, newest take | modelled: `CameraTakes` |
-| `ListenActivity`, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | modelled: `ListenStart` |
-| `YouTubePlayAlongPlayer` | player, web page | player state, poller | modelled: `VideoPlayer` |
-| `PracticeActivity` end card closing | player, dismiss message | `openSummary`, `offeredDrill` | no (3): the message is handled before anything a later run posts |
-| `PracticeActivity` pause between tricky passes | player, timer | `trickyDrill` | no (3): `stopPractice` cancels the timer on the same thread |
-| `PlayAlongActivity` | player, microphone, player position | the session | no (3): all on the main thread, cancelled in `stopPlaying` |
-| `EarTrainingActivity` | player, sound, microphone | the question | no (3): all on the main thread, cancelled before each new question |
-| `TunerActivity` | player, microphone | `GuidedTuner` | no (3): all on the main thread; its microphone is in `MicrophoneHandover` |
-| `SongLibraryActivity`, song reading | player, reader | the progress dialog | no (3): the dialog blocks the screen and Cancel cancels the work |
-| `TapRhythmSheet`, `RiffPartDialog` | player, a stopped sound ending | the speaker | no (4): two sounds overlap for a moment |
-| `DailyReminder`, `SetlistRepository`, `ImportedExercisesRepository` | player, reminder, a reader | saved songs and results | no (3): every write is on the main thread |
+| Code | Actors | Shared | Gap | Harm | Decision |
+|---|---|---|---|---|---|
+| JamActivity.kt:180, `JamSession`, `TuneUpWatch` | screen, band, microphone | the set and its end | the microphone sees the set gone before it knows it ended | results skipped | modelled: `JamThreads` |
+| AudioRecordPcmSource.kt:44, PracticeActivity.kt:586, PracticeActivity.kt:692 | new listener, one still closing | the microphone | told to stop → closed | two listeners at once | modelled: `MicrophoneHandover` |
+| PracticeActivity.kt:656, LessonEditorActivity.kt:126 | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson` |
+| CameraXVideoRecorder.kt:51, RecorderActivity.kt:255 | player, CameraX | camera, newest take, what the screen says | asked → answered; stopped → saved | recording that cannot be stopped | modelled: `CameraTakes` |
+| ListenActivity.kt:239, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | approved → listening | listening after leaving | modelled: `ListenStart` |
+| YouTubePlayAlongPlayer.kt:143 | player, web page | player state, poller | posted → handled | loading forever, polling forever | modelled: `VideoPlayer` |
+| PracticeActivity.kt:1070 closing | player, dismiss message | `openSummary`, `offeredDrill` | none: handled before anything a later run posts |  | no (3) |
+| PracticeActivity.kt:791 pause between passes | player, timer | `trickyDrill` | none: `stopPractice` cancels it on the same thread |  | no (3) |
+| PlayAlongActivity.kt:194 | player, microphone, song position | the session | none: all on the main thread, cancelled in `stopPlaying` |  | no (3) |
+| EarTrainingActivity.kt:303 | player, sound, microphone | the question | none: all on the main thread, cancelled before each question |  | no (3) |
+| TunerActivity.kt:165 | player, microphone | `GuidedTuner` | none: all on the main thread |  | no (3) |
+| SongLibraryActivity.kt:567, SongLibraryActivity.kt:703 | player, reader | the progress dialog | none: the dialog blocks the screen, Cancel cancels the work |  | no (3) |
+| SongLibraryActivity.kt:632 import | player, a second import | the saved songs | import → save | none: each import saves its own song | no (4) |
+| `TapRhythmSheet`, `RiffPartDialog` | player, a stopped sound ending | the speaker | stopped → silent | none: two sounds overlap for a moment | no (4) |
+| RecorderActivity.kt:289 sound takes | player | `RecordingSessionController` | none: starts and stops at once on the main thread |  | no (3) |
+| `SetlistRepository`, `ImportedExercisesRepository`, `DailyReminder` | player, reminder, a reader | saved songs and results | none: every write is on the main thread |  | no (3) |
+| `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
+
+Line numbers are those of 0.32.1.
