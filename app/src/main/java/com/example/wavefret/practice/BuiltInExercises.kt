@@ -1,5 +1,7 @@
 package com.example.wavefret.practice
 
+import com.example.wavefret.practice.chords.ChordTabs
+
 /**
  * The exercises WaveFret ships with, written in the app's own tab format
  * so they double as examples of it.
@@ -9,7 +11,7 @@ package com.example.wavefret.practice
 class BuiltInExercises(private val tabTextParser: TabTextParser) {
 
     /** @return Every built-in exercise, easiest first, then the grooves, then riffs to play for people. Type: List<Exercise> */
-    fun all(): List<Exercise> = (BUILT_IN_TAB_TEXTS + GrooveTabs.all + PARTY_RIFF_TAB_TEXTS).map(tabTextParser::parse)
+    fun all(): List<Exercise> = (BUILT_IN_TAB_TEXTS + GrooveTabs.all + ChordTabs.all + PARTY_RIFF_TAB_TEXTS).map(tabTextParser::parse)
 
     private companion object {
         val BUILT_IN_TAB_TEXTS = listOf(

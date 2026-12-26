@@ -29,7 +29,7 @@ class LessonPlaybackSchedule {
             } else {
                 (onsetsMillis[index + 1] - onsetsMillis[index]).coerceIn(SHORTEST_NOTE_MILLIS, LONGEST_GAP_MILLIS)
             }
-            ScheduledNote(index, note.expectedFrequencyHz(lesson.tuning), startMillis, durationMillis)
+            ScheduledNote(index, note.expectedFrequencyHz(lesson.tuning), startMillis, durationMillis, note.chordHz(lesson.tuning))
                 .also { startMillis += durationMillis }
         }
     }
@@ -49,7 +49,8 @@ class LessonPlaybackSchedule {
                 noteIndex = index,
                 frequencyHz = lesson.notes[index].expectedFrequencyHz(lesson.tuning),
                 startMillis = ((timeline.noteStartBeat(index) - firstBeat) * beatMillis).roundToLong(),
-                durationMillis = (rhythm.noteBeats[index] * beatMillis).roundToLong()
+                durationMillis = (rhythm.noteBeats[index] * beatMillis).roundToLong(),
+                chordHz = lesson.notes[index].chordHz(lesson.tuning)
             )
         }
     }

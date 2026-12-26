@@ -18,18 +18,35 @@ class RingingNoteRemover {
      * @param ringingHz Pitch of the note to take out, in Hz. Type: Double
      * @return What remains, at half the sample rate and one period shorter, or null if hardly anything does. Type: FloatArray?
      */
-    fun without(samples: FloatArray, sampleRate: Int, ringingHz: Double): FloatArray? {
+    fun without(samples: FloatArray, sampleRate: Int, ringingHz: Double): FloatArray? = without(samples, sampleRate, listOf(ringingHz))
+
+    /**
+     * @param samples Audio window. Type: FloatArray
+     * @param sampleRate Samples per second. Type: Int
+     * @param ringingHz Pitches of the notes to take out, in Hz. Type: List<Double>
+     * @param leastRemaining Share of the sound that must be left. Type: Double
+     * @return What remains, at half the sample rate and one period of each shorter, or null if hardly anything does. Type: FloatArray?
+     */
+    fun without(samples: FloatArray, sampleRate: Int, ringingHz: List<Double>, leastRemaining: Double = LEAST_REMAINING): FloatArray? {
         val halved = FloatArray(samples.size / 2) { (samples[2 * it] + samples[2 * it + 1]) / 2 }
-        val period = sampleRate / 2.0 / ringingHz
+        val remaining = ringingHz.fold(halved) { sound, hz -> withoutOne(sound, sampleRate / 2.0 / hz) ?: return null }
+        return remaining.takeIf { levelOf(it) >= levelOf(halved) * leastRemaining }
+    }
+
+    /**
+     * @param sound Sound. Type: FloatArray
+     * @param period Samples one swing of the note lasts. Type: Double
+     * @return The sound without that note, or null if it is shorter than one period. Type: FloatArray?
+     */
+    private fun withoutOne(sound: FloatArray, period: Double): FloatArray? {
         val wholePeriod = period.toInt()
         val fraction = (period - wholePeriod).toFloat()
-        val remainingCount = halved.size - wholePeriod - 1
+        val remainingCount = sound.size - wholePeriod - 1
         if (remainingCount <= 0) return null
-        val remaining = FloatArray(remainingCount) { index ->
-            val onePeriodEarlier = halved[index + 1] * (1 - fraction) + halved[index] * fraction
-            halved[index + 1 + wholePeriod] - onePeriodEarlier
+        return FloatArray(remainingCount) { index ->
+            val onePeriodEarlier = sound[index + 1] * (1 - fraction) + sound[index] * fraction
+            sound[index + 1 + wholePeriod] - onePeriodEarlier
         }
-        return remaining.takeIf { levelOf(it) >= levelOf(halved) * LEAST_REMAINING }
     }
 
     /**

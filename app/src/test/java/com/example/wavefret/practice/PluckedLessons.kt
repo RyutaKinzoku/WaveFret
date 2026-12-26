@@ -35,13 +35,15 @@ abstract class PluckedLessons {
         val random = Random(3)
         val sound = FloatArray(((plucks.maxOf { it.atSeconds } + 2.5) * SAMPLE_RATE).toInt()) { (random.nextGaussian() * 0.0005).toFloat() }
         plucks.forEachIndexed { stroke, pluck ->
-            val hz = noteOf(pluck).expectedFrequencyHz(lesson.tuning) * 2.0.pow(centsOff / 1200)
-            // Playing a string again ends the note it was still ringing with
-            val nextOnString = plucks.drop(stroke + 1).firstOrNull { stringOf(it) == stringOf(pluck) }?.atSeconds ?: Double.MAX_VALUE
-            val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds, sound.size.toDouble() / SAMPLE_RATE - pluck.atSeconds)
-            val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke)
-            val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
-            for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
+            for (tone in noteOf(pluck).allTones) {
+                val hz = tone.expectedFrequencyHz(lesson.tuning) * 2.0.pow(centsOff / 1200)
+                // Playing a string again ends the note it was still ringing with
+                val nextOnString = plucks.drop(stroke + 1).firstOrNull { later -> noteOf(later).allTones.any { it.stringIndex == tone.stringIndex } }?.atSeconds ?: Double.MAX_VALUE
+                val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds, sound.size.toDouble() / SAMPLE_RATE - pluck.atSeconds)
+                val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke)
+                val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
+                for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
+            }
         }
         if (microphoneLowCutHz > 0) repeat(2) { cutLows(sound) }
         return sound.toList().chunked(1024).filter { it.size == 1024 }.map { it.toFloatArray() }
@@ -61,8 +63,6 @@ abstract class PluckedLessons {
     }
 
     protected fun noteOf(pluck: Pluck) = pluck.playedInstead ?: lesson.notes[pluck.noteIndex]
-
-    private fun stringOf(pluck: Pluck) = noteOf(pluck).stringIndex
 
     /** What the session knew after each reading. */
     protected suspend fun play(plucks: List<Pluck>, isTempo: Boolean): List<PracticeProgress> {

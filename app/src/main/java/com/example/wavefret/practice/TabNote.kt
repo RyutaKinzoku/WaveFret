@@ -43,6 +43,12 @@ data class TabNote(
 
     /**
      * @param tuning Tuning the tab is played in. Type: BassTuning
+     * @return Pitches plucked together with this one, in Hz; none for a single note. Type: List<Double>
+     */
+    fun chordHz(tuning: BassTuning): List<Double> = chordTones.map { it.expectedFrequencyHz(tuning) }
+
+    /**
+     * @param tuning Tuning the tab is played in. Type: BassTuning
      * @return Display name of the string this note is played on. Type: String
      */
     fun stringName(tuning: BassTuning): String = stringIn(tuning).name

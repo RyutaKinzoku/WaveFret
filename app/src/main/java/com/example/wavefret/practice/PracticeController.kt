@@ -1,12 +1,14 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.audio.CaptureClock
+import com.example.wavefret.common.audio.ChordDetector
 import com.example.wavefret.common.audio.NotePluckDetector
 import com.example.wavefret.common.audio.PcmAudioSource
 import com.example.wavefret.common.audio.PitchDetector
 import com.example.wavefret.common.audio.RingingNoteRemover
 import com.example.wavefret.common.audio.SignalGate
 import com.example.wavefret.common.audio.TargetedPitchDetector
+import com.example.wavefret.common.music.BassTuning
 import com.example.wavefret.common.music.centsBetween
 import com.example.wavefret.common.time.Clock
 import kotlin.math.abs
@@ -40,8 +42,13 @@ class PracticeController(
 
     private val ringingNoteRemover = RingingNoteRemover()
 
-    /** Pitch of the last note that counted, as it was heard; it may still be ringing. */
-    private var lastPlayedHz: Double? = null
+    private val chordDetector = ChordDetector(ringingNoteRemover)
+
+    /** Pitches of the last note or chord that counted, the lowest as it was heard; they may still be ringing. */
+    private var lastPlayedHz: List<Double> = emptyList()
+
+    /** What each string was last played at: it rings on until it is played again. */
+    private val ringingHzByString = mutableMapOf<Int, Double>()
 
     /**
      * @param practiceSession Session that judges each reading. Type: PracticeSession
@@ -53,12 +60,15 @@ class PracticeController(
             // Taken before the work of listening, and corrected for a phone that was busy
             val recordedAtNanos = captureClock.onSamples(samplesBetweenBuffers, clock.currentTimeMillis() * NANOS_PER_MILLI)
             if (startsPluckOfExpectedNote(audioBuffer, practiceSession)) practiceSession.onAttack()
-            val hitsBefore = practiceSession.currentProgress().hitCount
+            val progressBefore = practiceSession.currentProgress()
             val heardHz = detectPitchOrNull(audioBuffer, practiceSession)
             practiceSession.onPitchDetected(heardHz, recordedAtNanos / NANOS_PER_MILLI).also {
-                if (it.hitCount != hitsBefore) {
+                if (it.hitCount != progressBefore.hitCount) {
                     notePluckDetector.onNoteCounted()
-                    lastPlayedHz = heardHz
+                    val exercise = practiceSession.exercise
+                    val played = exercise.notes[progressBefore.currentNoteIndex]
+                    lastPlayedHz = listOfNotNull(heardHz) + played.chordHz(exercise.tuning)
+                    for (tone in played.allTones) ringingHzByString[tone.stringIndex] = tone.expectedFrequencyHz(exercise.tuning)
                 }
             }
         }
@@ -87,9 +97,13 @@ class PracticeController(
     private fun detectPitchOrNull(audioBuffer: FloatArray, practiceSession: PracticeSession): Double? {
         if (!signalGate.hasSignal(audioBuffer)) return null
         val expectedFrequencyHz = practiceSession.expectedFrequencyHz()
+        val expectedNote = practiceSession.exercise.notes.getOrNull(practiceSession.currentProgress().currentNoteIndex)
+        if (expectedNote?.isChord == true) return chordPitchOrNull(audioBuffer, expectedNote, practiceSession.exercise.tuning)
         if (targetedPitchDetector != null && expectedFrequencyHz != null) {
             val sampleRateHz = audioSource.sampleRateHz
-            val withoutRinging = lastPlayedHz?.let { ringingHz -> ringingNoteRemover.without(audioBuffer, sampleRateHz, ringingHz) }
+            // Of a chord, a note that holds the expected one among its overtones would take it out as well
+            val ringingHz = if (lastPlayedHz.size > 1) lastPlayedHz.filterNot { ChordDetector.isOvertone(expectedFrequencyHz, it) } else lastPlayedHz
+            val withoutRinging = ringingHz.takeIf { it.isNotEmpty() }?.let { ringingNoteRemover.without(audioBuffer, sampleRateHz, it) }
             // A ringing string can hide the note or bend its pitch, so the reading nearest to it is the clean one
             listOfNotNull(
                 targetedPitchDetector.detectNear(audioBuffer, sampleRateHz, expectedFrequencyHz),
@@ -101,7 +115,22 @@ class PracticeController(
         return pitchDetector.detectPitch(audioBuffer, audioSource.sampleRateHz)
     }
 
+    /**
+     * @param audioBuffer One buffer of normalized audio samples. Type: FloatArray
+     * @param chord The chord expected. Type: TabNote
+     * @param tuning Tuning it is played in. Type: BassTuning
+     * @return The lowest pitch if the whole chord sounds, another pitch if that is heard instead, or null. Type: Double?
+     */
+    private fun chordPitchOrNull(audioBuffer: FloatArray, chord: TabNote, tuning: BassTuning): Double? {
+        val lowestHz = chord.expectedFrequencyHz(tuning)
+        val stillRingingHz = ringingHzByString.filterKeys { string -> chord.allTones.none { it.stringIndex == string } }.values.toList()
+        if (chordDetector.hears(audioBuffer, audioSource.sampleRateHz, listOf(lowestHz) + chord.chordHz(tuning), stillRingingHz)) return lowestHz
+        // Its lowest note alone is not the chord yet
+        return pitchDetector.detectPitch(audioBuffer, audioSource.sampleRateHz)?.takeIf { abs(centsBetween(lowestHz, it)) > SAME_NOTE_CENTS }
+    }
+
     private companion object {
+        const val SAME_NOTE_CENTS = 60.0
         const val NANOS_PER_MILLI = 1_000_000L
     }
 }

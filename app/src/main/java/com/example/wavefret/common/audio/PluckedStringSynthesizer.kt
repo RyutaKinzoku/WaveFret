@@ -36,6 +36,19 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
     private class Stroke(val position: Double, val toneCutoffHz: Double, val level: Double)
 
     /**
+     * @param frequenciesHz Pitches of the strings plucked at once, in Hz. Type: List<Double>
+     * @param sampleCount Length in samples; the strings are damped at the end of it. Type: Int
+     * @param sampleRate Samples per second. Type: Int
+     * @param strokeIndex Which stroke of a line this is. Type: Int
+     * @return The strings mixed, as PCM float samples between -1 and 1. Type: FloatArray
+     */
+    fun pluckTogether(frequenciesHz: List<Double>, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0): FloatArray {
+        if (frequenciesHz.size == 1) return pluck(frequenciesHz.single(), sampleCount, sampleRate, strokeIndex)
+        val strings = frequenciesHz.map { pluck(it, sampleCount, sampleRate, strokeIndex) }
+        return FloatArray(sampleCount) { index -> strings.sumOf { it[index].toDouble() }.toFloat() / strings.size }
+    }
+
+    /**
      * @param frequencyHz Pitch of the note, in Hz. Type: Double
      * @param sampleCount Length of the note in samples; the string is damped at the end of it. Type: Int
      * @param sampleRate Samples per second. Type: Int

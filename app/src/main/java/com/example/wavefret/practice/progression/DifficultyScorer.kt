@@ -40,7 +40,8 @@ class DifficultyScorer {
                 STRING_CROSSING_WEIGHT * normalized(stringCrossingDistance.toDouble(), transitionCount * stringGapCount / 2.0) +
                 NECK_HEIGHT_WEIGHT * normalized(highestFret.toDouble(), FRETS_PER_OCTAVE) +
                 FRET_JUMP_WEIGHT * normalized(averageFretJump, LARGE_FRET_JUMP) +
-                RHYTHM_WEIGHT * rhythmDifficulty(exercise)
+                RHYTHM_WEIGHT * rhythmDifficulty(exercise) +
+                chordDifficulty(exercise.notes)
 
         return DifficultyScore(
             overallScore = weightedDifficulty.roundToInt().coerceIn(0, MAXIMUM_SCORE),
@@ -87,6 +88,15 @@ class DifficultyScorer {
     }
 
     /**
+     * @param notes Notes and chords in playing order. Type: List<TabNote>
+     * @return What plucking several strings at once adds: a new skill to begin with, and more the more chords there are. Type: Double
+     */
+    private fun chordDifficulty(notes: List<TabNote>): Double {
+        val chordCount = notes.count { it.isChord }
+        return if (chordCount == 0) 0.0 else CHORD_WEIGHT * (FIRST_CHORD_SHARE + (1 - FIRST_CHORD_SHARE) * chordCount / notes.size)
+    }
+
+    /**
      * @param value Raw factor value. Type: Double
      * @param valueAtMaximum Value considered maximally hard. Type: Double
      * @return The value scaled into 0..1. Type: Double
@@ -108,6 +118,8 @@ class DifficultyScorer {
         const val NECK_HEIGHT_WEIGHT = 10.0
         const val FRET_JUMP_WEIGHT = 10.0
         const val RHYTHM_WEIGHT = 15.0
+        const val CHORD_WEIGHT = 25.0
+        const val FIRST_CHORD_SHARE = 0.5
         const val OFF_BEAT_SHARE = 0.6
         const val ON_BEAT_TOLERANCE = 0.01
     }

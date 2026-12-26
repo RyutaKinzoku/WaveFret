@@ -761,4 +761,9 @@
     <string name="write_natural">Natural</string>
     <string name="write_sharp">Sostenido</string>
     <string name="note_value_dotted">%1$s con puntillo</string>
+    <!-- Chords -->
+    <string name="title_two_note_chords">Acordes de dos notas</string>
+    <string name="title_bass_note_then_chord">Bajo y luego acorde</string>
+    <string name="title_chords_in_tenths">Acordes en décimas</string>
+    <string name="title_three_note_chords">Acordes de tres notas</string>
 </resources>

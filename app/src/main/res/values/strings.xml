@@ -807,4 +807,9 @@
     <string name="write_natural">Natural</string>
     <string name="write_sharp">Sharp</string>
     <string name="note_value_dotted">%1$s, dotted</string>
+    <!-- Chords -->
+    <string name="title_two_note_chords">Two-note chords</string>
+    <string name="title_bass_note_then_chord">Bass note, then chord</string>
+    <string name="title_chords_in_tenths">Chords in tenths</string>
+    <string name="title_three_note_chords">Three-note chords</string>
 </resources>
