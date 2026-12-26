@@ -992,6 +992,8 @@
 ### Changed
 - Slow runs no longer count towards passing a lesson. Lessons passed that way
   are open again. Slow runs still keep the streak.
+- Playing something already known is a warm-up, however often; it never uses up
+  the day's new part.
 - One missed day in seven no longer ends the streak.
 - The difficulty score counts rhythm: notes off the beat and shorter than a
   beat. Rhythm that was only guessed is left out.
