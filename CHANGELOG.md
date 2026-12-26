@@ -910,3 +910,9 @@
   riffs people recognise, with its notes and rhythm, on the first three frets.
 - "Qué lindo es el firmamento" among the songs to look up. Its notes are not
   included: it is sung as traditional, but its authorship is unclear.
+
+## [0.33.1] - 2026-12-25 - Soft plucks
+
+### Fixed
+- A soft pluck while another string still rings is heard through a microphone
+  that catches little of the lows, also on a bass up to 20 cents out of tune.
