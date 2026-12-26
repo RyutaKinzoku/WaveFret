@@ -42,7 +42,8 @@ class ExerciseProgression(
 
     /**
      * Today's lesson until it is enough for today, then one lesson waiting
-     * from an earlier day, then the easiest new one. Once none are new,
+     * from an earlier day, then the easiest new one, short lessons before
+     * whole songs. Once none are new,
      * whichever has been left the longest.
      *
      * @param exercises Exercises available. Type: List<Exercise>
@@ -52,7 +53,7 @@ class ExerciseProgression(
      * @return What to play next, or null if everything is passed or was played enough today. Type: Exercise?
      */
     fun recommendNext(exercises: List<Exercise>, results: List<PracticeResult>, today: Long, justPlayed: String? = null): Exercise? {
-        val lessons = orderedByDifficulty(suggestable(exercises)).map { it.exercise }
+        val lessons = orderedByDifficulty(exercises).map { it.exercise }.sortedBy { it.noteCount > LONGEST_LESSON_NOTES }
             .map { it to LessonPass.progressOf(it.title, results, today) }
         val (playedToday, notToday) = lessons.partition { (_, progress) -> progress.wasPlayedToday }
         val unpassed = notToday.filterNot { (lesson, progress) -> progress.isPassed || lesson.title == justPlayed }
@@ -74,16 +75,10 @@ class ExerciseProgression(
      * @param exercises Exercises available. Type: List<Exercise>
      * @param results Practice history. Type: List<PracticeResult>
      * @param today Local day number. Type: Long
-     * @return Whether every lesson that would be suggested is passed. Type: Boolean
+     * @return Whether every lesson is passed. Type: Boolean
      */
     fun isEverythingPassed(exercises: List<Exercise>, results: List<PracticeResult>, today: Long): Boolean =
-        suggestable(exercises).all { LessonPass.progressOf(it.title, results, today).isPassed }
-
-    /**
-     * @param exercises Exercises available. Type: List<Exercise>
-     * @return Those short enough to suggest. Type: List<Exercise>
-     */
-    private fun suggestable(exercises: List<Exercise>): List<Exercise> = exercises.filter { it.noteCount <= LONGEST_LESSON_NOTES }
+        exercises.all { LessonPass.progressOf(it.title, results, today).isPassed }
 
     /**
      * @param exerciseTitle Exercise to check. Type: String
@@ -98,7 +93,7 @@ class ExerciseProgression(
         const val DEFAULT_MASTERY_SCORE_PERCENT = 90
         const val DAYS_WORTH_COMING_BACK = 7
 
-        /** Three runs of a longer song are a job, not a lesson; it can still be chosen and passed. */
+        /** Longer ones are whole songs, suggested once the lessons have taught what they need. */
         const val LONGEST_LESSON_NOTES = 60
     }
 }

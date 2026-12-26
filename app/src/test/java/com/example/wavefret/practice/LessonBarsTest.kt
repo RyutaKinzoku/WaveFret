@@ -36,6 +36,16 @@ class LessonBarsTest {
         assertEquals(1.0, waltz.excerpt(6..8).rhythm!!.pickupBeats, 0.0)
     }
 
+    @Test
+    fun everyLessonOfTheAppsOwnEndsOnABarLine() {
+        for (lesson in BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()) {
+            val rhythm = lesson.rhythm ?: continue
+            val leftOver = (LessonTimeline(lesson).totalBeats - rhythm.pickupBeats).mod(rhythm.beatsPerBar!!.toDouble())
+            // The pickup may be made up for by a shorter last bar
+            assertEquals(lesson.title, 0.0, if (leftOver == 0.0) 0.0 else leftOver + rhythm.pickupBeats - rhythm.beatsPerBar!!, 1e-9)
+        }
+    }
+
     /** A long song is learned in parts that start and end where the music does. */
     @Test
     fun aSongIsCutIntoPartsAtItsBars() {

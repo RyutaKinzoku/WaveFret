@@ -52,6 +52,6 @@ class ChordNoteTest {
     fun aTabKeepsItsChords() {
         val tab = "G|-4-----|\nD|-----2-|\nA|---0-2-|\nE|-3-----|"
 
-        assertEquals(listOf(tenth, TabNote(1, 0), TabNote(1, 2, chordTones = listOf(TabNote(2, 2)))), AsciiTabParser(BassTunings.STANDARD).parse("T", tab).notes)
+        assertEquals(listOf(tenth, TabNote(1, 0), TabNote(1, 2, chordTones = listOf(TabNote(2, 2)))), AsciiTabParser(BassTunings.STANDARD).parse(tab).notes)
     }
 }

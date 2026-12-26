@@ -11,15 +11,27 @@ import com.example.wavefret.common.music.fretFrequencyHz
  *
  * @property stringIndex Zero-based string index, 0 being the lowest string. Type: Int
  * @property fret Fret number, 0 being the open string. Type: Int
+ * @property chordTones Notes plucked together with it, each on a higher string than the one before. Type: List<TabNote>
  */
 data class TabNote(
     val stringIndex: Int,
-    val fret: Int
+    val fret: Int,
+    val chordTones: List<TabNote> = emptyList()
 ) {
     init {
         require(stringIndex >= 0) { "String index must not be negative, was $stringIndex" }
         require(fret >= 0) { "Fret must not be negative, was $fret" }
+        require(chordTones.none { it.isChord }) { "The notes of a chord are single notes" }
+        require((listOf(stringIndex) + chordTones.map { it.stringIndex }).zipWithNext().all { (lower, higher) -> lower < higher }) {
+            "Each note of a chord needs its own string, lowest first"
+        }
     }
+
+    /** Whether several strings are plucked at once. Type: Boolean */
+    val isChord: Boolean get() = chordTones.isNotEmpty()
+
+    /** Every note to pluck, lowest string first. Type: List<TabNote> */
+    val allTones: List<TabNote> get() = listOf(TabNote(stringIndex, fret)) + chordTones
 
     /**
      * @param tuning Tuning the tab is played in. Type: BassTuning

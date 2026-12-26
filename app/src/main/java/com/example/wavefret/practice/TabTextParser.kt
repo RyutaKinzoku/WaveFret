@@ -18,13 +18,17 @@ import com.example.wavefret.common.music.BassTuning
  * `beats: 0.5 1` and `rests: 0 1.5 0.25`. A `rhythm: guessed` line marks
  * a rhythm worked out from a tab's spacing.
  *
+ * An optional `bar:` line gives the beats in a bar and, for a tune that
+ * leads into its first bar, the beats before it, as in `bar: 3 1`.
+ *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
  * (`source: youtube <videoId>` or `source: audio <storedFileName>`).
  *
  * Each note token is a string name from the tuning (case-insensitive)
  * immediately followed by a fret number. Note lines are read in order and
- * joined into one sequence. `#` starts a comment that runs to end of line.
+ * joined into one sequence; `+` joins notes plucked together, lowest
+ * string first, as in `E3+G4`. `#` starts a comment that runs to end of line.
  *
  * @property tuning Tuning whose string names the tab refers to. Type: BassTuning
  */
@@ -46,6 +50,7 @@ class TabTextParser(private val tuning: BassTuning) {
         var restBeats: List<Double>? = null
         var rhythmLineNumber = 0
         var isRhythmGuess = false
+        var bar: List<Double>? = null
 
         tabText.lines().forEachIndexed { lineIndex, rawLine ->
             val lineNumber = lineIndex + 1
@@ -67,6 +72,10 @@ class TabTextParser(private val tuning: BassTuning) {
                     rhythmLineNumber = lineNumber
                 }
                 line.equals(GUESSED_RHYTHM_LINE, ignoreCase = true) -> isRhythmGuess = true
+                line.startsWith(BAR_HEADER, ignoreCase = true) -> {
+                    bar = parseBeats(line.substring(BAR_HEADER.length).trim(), lineNumber)
+                    rhythmLineNumber = lineNumber
+                }
                 line.startsWith(SOURCE_HEADER, ignoreCase = true) ->
                     mediaSource = parseMediaSource(line.substring(SOURCE_HEADER.length).trim(), lineNumber)
                 line.startsWith(TEMPO_HEADER, ignoreCase = true) ->
@@ -79,7 +88,7 @@ class TabTextParser(private val tuning: BassTuning) {
         if (noteOnsetsMillis != null && noteOnsetsMillis.size != notes.size) {
             throw TabParseException(timingLineNumber, "Expected ${notes.size} timings, found ${noteOnsetsMillis.size}")
         }
-        val rhythm = rhythmOf(noteBeats, restBeats, notes.size, rhythmLineNumber)?.copy(isGuess = isRhythmGuess)
+        val rhythm = rhythmOf(noteBeats, restBeats, notes.size, rhythmLineNumber)?.copy(isGuess = isRhythmGuess)?.let { withBars(it, bar, rhythmLineNumber) }
         return try {
             Exercise(
                 title = title,
@@ -168,11 +177,40 @@ class TabTextParser(private val tuning: BassTuning) {
     }
 
     /**
-     * @param noteToken A single token such as "A5". Type: String
+     * @param rhythm The tab's rhythm. Type: LessonRhythm
+     * @param bar Numbers of the bar line: beats in a bar and beats before the first, or null if there is none. Type: List<Double>?
+     * @param lineNumber Last rhythm line, for error reporting. Type: Int
+     * @return The rhythm with its bars. Type: LessonRhythm
+     */
+    private fun withBars(rhythm: LessonRhythm, bar: List<Double>?, lineNumber: Int): LessonRhythm {
+        if (bar == null) return rhythm
+        return try {
+            rhythm.copy(beatsPerBar = bar.firstOrNull()?.toInt() ?: 0, pickupBeats = bar.getOrElse(1) { 0.0 })
+        } catch (invalidBar: IllegalArgumentException) {
+            throw TabParseException(lineNumber, invalidBar.message ?: "Invalid bar")
+        }
+    }
+
+    /**
+     * @param noteToken One or several notes plucked together, such as "A5" or "E3+G4". Type: String
      * @param lineNumber Line being parsed, for error reporting. Type: Int
      * @return The note the token describes. Type: TabNote
      */
     private fun parseNoteToken(noteToken: String, lineNumber: Int): TabNote {
+        val tones = noteToken.split(CHORD_SEPARATOR).map { parseTone(it, lineNumber) }
+        return try {
+            tones.first().copy(chordTones = tones.drop(1))
+        } catch (invalidChord: IllegalArgumentException) {
+            throw TabParseException(lineNumber, invalidChord.message ?: "Invalid chord")
+        }
+    }
+
+    /**
+     * @param noteToken A single note such as "A5". Type: String
+     * @param lineNumber Line being parsed, for error reporting. Type: Int
+     * @return The note it describes. Type: TabNote
+     */
+    private fun parseTone(noteToken: String, lineNumber: Int): TabNote {
         val tokenMatch = NOTE_TOKEN_PATTERN.matchEntire(noteToken)
             ?: throw TabParseException(lineNumber, "'$noteToken' is not a string name followed by a fret")
         val (stringName, fretText) = tokenMatch.destructured
@@ -206,6 +244,10 @@ class TabTextParser(private val tuning: BassTuning) {
 
         /** Source kind for stored audio files. Type: String */
         const val AUDIO_SOURCE = "audio"
+
+        /** Joins notes plucked together. Type: String */
+        const val CHORD_SEPARATOR = "+"
+        private const val BAR_HEADER = "bar:"
         private val WHITESPACE = Regex("\\s+")
         private val NOTE_TOKEN_PATTERN = Regex("([A-Za-z]+)(\\d+)")
     }

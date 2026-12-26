@@ -10,20 +10,39 @@ package com.example.wavefret.practice
  * @property restBeatsBefore Rest just before each note, in beats; 0 for none. Type: List<Double>
  * @property restBeatsAtEnd Rest after the last note, in beats. Type: Double
  * @property isGuess Whether it was worked out from a tab's spacing instead of read or played. Type: Boolean
+ * @property beatsPerBar Beats in a bar, or null if the lesson doesn't say. Type: Int?
+ * @property pickupBeats Beats before the first full bar, for tunes that lead into it. Type: Double
  */
 data class LessonRhythm(
     val noteBeats: List<Double>,
     val restBeatsBefore: List<Double>,
     val restBeatsAtEnd: Double = 0.0,
-    val isGuess: Boolean = false
+    val isGuess: Boolean = false,
+    val beatsPerBar: Int? = null,
+    val pickupBeats: Double = 0.0
 ) {
     init {
         require(noteBeats.size == restBeatsBefore.size) { "Every note needs a length and a rest before it" }
         require(noteBeats.all { it > 0.0 }) { "Every note must last some time" }
         require(restBeatsBefore.all { it >= 0.0 } && restBeatsAtEnd >= 0.0) { "Rests cannot be negative" }
+        require(beatsPerBar == null || beatsPerBar > 0) { "A bar needs at least one beat" }
+        require(pickupBeats >= 0.0 && pickupBeats < (beatsPerBar ?: Int.MAX_VALUE)) { "The pickup must be shorter than a bar" }
+    }
+
+    /**
+     * @param startBeat A moment in the lesson, in beats from its start. Type: Double
+     * @return Beats from there to the next bar line, 0 on one or when the bars aren't known. Type: Double
+     */
+    fun pickupFrom(startBeat: Double): Double {
+        val barBeats = beatsPerBar?.toDouble() ?: return 0.0
+        val beatsLeft = (pickupBeats - startBeat).mod(barBeats)
+        return if (beatsLeft < ROUNDING_BEATS || beatsLeft > barBeats - ROUNDING_BEATS) 0.0 else beatsLeft
     }
 
     companion object {
+        /** Triplets don't add up to whole beats exactly. */
+        private const val ROUNDING_BEATS = 1e-3
+
         /**
          * @param noteCount Notes in the lesson. Type: Int
          * @return One beat per note and no rests, the rhythm of a lesson without one. Type: LessonRhythm

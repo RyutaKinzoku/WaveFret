@@ -33,8 +33,8 @@ class AsciiTabParser(
 ) {
 
     /**
-     * Reads the tab as a bass line: one note at a time (the lowest string
-     * of a chord), with its rhythm if the tab tells it.
+     * Reads the tab as a bass line, chords included, with its rhythm if the
+     * tab tells it.
      *
      * @param asciiTabText Full pasted tab text. Type: String
      * @return The notes and their rhythm. Type: ParsedTab
@@ -45,9 +45,18 @@ class AsciiTabParser(
         val systems = readSystems(lines).filter { it.notes.isNotEmpty() }
         val beatsPerBar = lines.firstNotNullOfOrNull(::beatsPerBarIn) ?: DEFAULT_BEATS_PER_BAR
         return ParsedTab(
-            notes = systems.flatMap { system -> system.notes.distinctBy { it.column }.map { it.tabNote } },
+            notes = systems.flatMap { system -> system.notes.groupBy { it.column }.values.map { stack -> chordOf(stack.map { it.tabNote }) } },
             rhythm = rhythmReader.read(systems, beatsPerBar)
         )
+    }
+
+    /**
+     * @param tones Notes written one above the other. Type: List<TabNote>
+     * @return Them as one note to pluck. Type: TabNote
+     */
+    private fun chordOf(tones: List<TabNote>): TabNote {
+        val lowestFirst = tones.distinctBy { it.stringIndex }.sortedBy { it.stringIndex }
+        return lowestFirst.first().copy(chordTones = lowestFirst.drop(1))
     }
 
     /**

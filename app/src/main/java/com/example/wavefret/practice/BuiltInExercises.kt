@@ -46,7 +46,8 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             # Play a beat, then stop the string for a beat: the rest is part of the groove
             E0 E0 A0 A0 D0 D0 A0 A0
             beats: 1 1 1 1 1 1 1 1
-            rests: 0 1 0 1 0 1 0 1 1
+            rests: 0 1 1 1 1 1 1 1 1
+            bar: 4
             """,
             """
             title: Staccato eighths
@@ -55,6 +56,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             E0 E0 E3 E0 A0 A0 A2 A0
             beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5
             rests: 0 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5
+            bar: 4
             """,
             """
             title: Octave jumps
@@ -72,6 +74,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             A3 E3 E3 A0 E3 A2 A3
             beats: 1 0.5 0.5 1 1 1 1
             rests: 0 0 0 0 0 1 0 1
+            bar: 4
             """,
             """
             title: Beethoven's Fifth
@@ -81,6 +84,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             D3 D3 D3 D0
             beats: 0.5 0.5 0.5 2 0.5 0.5 0.5 2
             rests: 0.5 0 0 0 0.5 0 0 0 0
+            bar: 2
             """,
             """
             title: Jingle Bells
@@ -89,6 +93,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             A2 D0 E3 A0 A2
             beats: 1 1 2 1 1 2 1 1 1.5 0.5 4
             rests: 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 4
             """,
             """
             title: Happy Birthday
@@ -100,6 +105,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             D3 D3 D2 A3 D0 A3
             beats: 0.5 0.5 1 1 1 2 0.5 0.5 1 1 1 2 0.5 0.5 1 1 1 1 1 0.5 0.5 1 1 1 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 3 1
             """,
             """
             title: Las Mañanitas
@@ -116,6 +122,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             G0
             beats: 0.5 0.5 1.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 2 0.5 0.5 1.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 1 1 1 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 3 1
             """,
             """
             title: Las Mañanitas, second half
@@ -131,6 +138,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             G0
             beats: 1 1 0.5 0.5 0.5 0.5 1 1 1 1 0.5 0.5 0.5 0.5 2 0.5 0.5 1.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 1 1 1 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 3 1
             """,
             """
             title: Happy Birthday (bass part)
@@ -146,6 +154,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             A3
             beats: 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
             rests: 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 3 1
             """,
             """
             title: Las Mañanitas (bass part)
@@ -169,6 +178,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             E3
             beats: 2 1 2 1 2 1 2 1 2 1 2 1 1 1 1 3 2 1 2 1 2 1 2 1 2 1 2 1 1 1 1 2
             rests: 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 3 1
             """,
             """
             title: Ode to Joy
@@ -177,6 +187,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             A2 A2 A3 D0 D0 A3 A2 A0 E3 E3 A0 A2 A0 E3 E3
             beats: 1 1 1 1 1 1 1 1 1 1 1 1 1.5 0.5 2 1 1 1 1 1 1 1 1 1 1 1 1 1.5 0.5 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 4
             """,
             """
             title: Habanera
@@ -188,6 +199,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             D0 G2 D3 G2
             beats: 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 2
             """,
             """
             title: In the Hall of the Mountain King
@@ -198,6 +210,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             D0 A2 E3 A2 D0
             beats: 0.5 0.5 0.5 0.5 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 4
             """,
             """
             title: Korobeiniki
@@ -209,6 +222,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             A3 A0 A0
             beats: 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1 0.5 0.5 1.5 0.5 1 1 1 1 2
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 4
             """,
             """
             title: Can-can
@@ -220,6 +234,7 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             E3
             beats: 2 0.5 0.5 0.5 0.5 1 1 0.5 0.5 0.5 0.5 1 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            bar: 4
             """
         )
     }

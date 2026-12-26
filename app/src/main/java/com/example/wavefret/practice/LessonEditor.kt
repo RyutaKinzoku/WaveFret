@@ -100,7 +100,7 @@ class LessonEditor(val lesson: Exercise) {
      */
     fun applyTappedRhythm(fromNoteIndex: Int, tapped: LessonRhythm): LessonEditor {
         val tappedCount = tapped.noteBeats.size
-        if (tappedCount == lesson.noteCount) return LessonEditor(lesson.copy(rhythm = tapped))
+        if (tappedCount == lesson.noteCount) return LessonEditor(lesson.copy(rhythm = tapped.copy(beatsPerBar = lesson.rhythm?.beatsPerBar)))
         val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount).copy(isGuess = true)
         val noteBeats = rhythm.noteBeats.toMutableList()
         val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()
