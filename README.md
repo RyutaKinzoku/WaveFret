@@ -154,10 +154,14 @@ Top-level packages under `com.example.wavefret`:
 - **`settings`** — the Settings screen.
 - **`recording`** — recording, listing, playback and deletion of clips.
 - **`tuner`** — the live tuner pipeline and needle display.
-- **`practice`** — the tab model and text-tab parser, built-in
+- **`skills`** — the page that links to the skills below and to ear training;
+  the one feature that knows others.
+- **`practice`** — the tab and staff model and text-tab parser, built-in
   exercises, wait/tempo practice sessions, the practice pipeline and the
   scrolling tab display; `practice.songimport` holds the ASCII-tab and
   MusicXML importers and the imported-songs repository;
+  `practice.reading`, `practice.chords` and `practice.accompany` hold the
+  reading course, chords and playing with a guitarist;
   `practice.progression` holds difficulty scoring, practice history and
   recommendations.
 

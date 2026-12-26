@@ -1030,6 +1030,7 @@
 - Guitar Pro, MusicXML and MIDI files still bring only the lowest note of a
   chord, and no beats per bar.
 - The staff has no key signatures or beams, and the jam stays on tab.
+- Following a guitarist takes one chord per bar.
 - Without headphones, following plays only a count: the microphone would take
   the chords for the bass.
 - Chords were tested with synthesized strings, not yet with a real bass.

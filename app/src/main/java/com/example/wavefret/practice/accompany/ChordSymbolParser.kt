@@ -29,8 +29,13 @@ class ChordSymbolParser {
      * @param word One word. Type: String
      * @return The chord it names, or null. Type: ChordSymbol?
      */
-    private fun chordOf(word: String): ChordSymbol? {
-        val match = CHORD.matchEntire(word) ?: return null
+    private fun chordOf(word: String): ChordSymbol? = CHORD_SPELLINGS.firstNotNullOfOrNull { spelling -> spelling.matchEntire(word)?.let(::chordOf) }
+
+    /**
+     * @param match A word split into root, kind and bass. Type: MatchResult
+     * @return The chord it names, or null if there is no such kind. Type: ChordSymbol?
+     */
+    private fun chordOf(match: MatchResult): ChordSymbol? {
         val (root, sign, suffix, bass, bassSign) = match.destructured
         val kind = KINDS[suffix] ?: KINDS[suffix.lowercase()] ?: return null
         val rootPitchClass = pitchClassOf(root, sign)
@@ -58,9 +63,11 @@ class ChordSymbolParser {
             "c" to 0, "d" to 2, "e" to 4, "f" to 5, "g" to 7, "a" to 9, "b" to 11
         )
 
-        // Spanish names first: "Do" is not a D
-        const val NOTE = "((?i:do|re|mi|fa|sol|la|si|[a-g]))([#♯b♭]?)"
-        val CHORD = Regex("$NOTE([^/]*)(?:/$NOTE)?")
+        const val SIGN = "([#♯b♭]?)"
+        const val REST = "$SIGN([^/]*)(?:/((?i:do|re|mi|fa|sol|la|si|[a-g]))$SIGN)?"
+
+        /** Spanish names first, as "Do" is not a D; then English ones, as "Fadd9" is an F and not a Fa. */
+        val CHORD_SPELLINGS = listOf(Regex("((?i:do|re|mi|fa|sol|la|si))$REST"), Regex("([A-Ga-g])$REST"))
         val BRACKETS_AND_BARS = Regex("[\\[\\](){}|:,;]")
         val DASH_BETWEEN_CHORDS = Regex("[-–—](?=(?i:do|re|mi|fa|sol|la|si|[a-g])(?![a-z]*[^\\sa-z0-9#♯♭/\\-–—]))")
         val BLANK = Regex("\\s+")

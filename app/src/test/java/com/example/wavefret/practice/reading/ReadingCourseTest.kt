@@ -1,6 +1,10 @@
 package com.example.wavefret.practice.reading
 
+import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.StaffPitch
+import com.example.wavefret.practice.StaffScore
+import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,5 +76,16 @@ class ReadingCourseTest {
             val hasSigns = level.notes.any { StaffPitch.of(it, prefersFlat = false).accidental != null }
             assertEquals("$level", level == ReadingLevel.SHARPS_AND_FLATS, hasSigns)
         }
+    }
+
+    @Test
+    fun theSignsLevelShowsBothSharpsAndFlats() {
+        val finder = FretboardPositionFinder(BassTunings.STANDARD)
+        val signs = ReadingLevel.SHARPS_AND_FLATS.notes.mapNotNull { midi ->
+            val lesson = Exercise("Note", BassTunings.STANDARD, 60, listOf(finder.positionFor(midi, previousNote = null)))
+            StaffScore(lesson).heads.single().single().accidental
+        }
+
+        assertEquals(setOf(StaffPitch.Accidental.SHARP, StaffPitch.Accidental.FLAT), signs.toSet())
     }
 }

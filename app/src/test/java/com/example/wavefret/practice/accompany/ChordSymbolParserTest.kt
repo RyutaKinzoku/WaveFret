@@ -52,4 +52,18 @@ class ChordSymbolParserTest {
         assertEquals(ChordSymbolParser.Parsed.Unknown("hello"), parser.parse("C hello G"))
         assertEquals(ChordSymbolParser.Parsed.Empty, parser.parse("  | "))
     }
+
+    /** "Fa" is also the start of "Fadd9" and "Faug". */
+    @Test
+    fun englishFIsNotAlwaysFa() {
+        assertEquals("F Faug F♯m", named("Fadd9 F+ Fa#m"))
+    }
+
+    @Test
+    fun everyChordIsReadBackFromItsName() {
+        for (kind in ChordKind.entries) for (root in 0..11) for (bass in listOf(root, (root + 5) % 12)) for (latin in listOf(false, true)) {
+            val chord = ChordSymbol(root, kind, bass)
+            assertEquals(listOf(chord), chords(chord.name(latin)))
+        }
+    }
 }
