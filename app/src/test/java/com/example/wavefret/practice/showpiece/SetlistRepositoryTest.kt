@@ -23,11 +23,19 @@ class SetlistRepositoryTest {
 
     @Test
     fun orderAndProgressAreKept() {
-        val setlist = Setlist(listOf(Showpiece("Ñandú\t1", 2, 45, 70, 1, part = 4..19), Showpiece("B")))
+        val setlist = Setlist(listOf(Showpiece("Ñandú\t1", 2, 45, 70, 1, part = 4..19, goodRuns = 2, daysFromMemory = 1, lastDayFromMemory = 20_000), Showpiece("B")))
 
         repository.save(setlist)
 
         assertEquals(setlist, repository.load())
+    }
+
+    @Test
+    fun aListSavedByAnEarlierVersionIsKept() {
+        folder.newFile("setlist.tsv").writeText("Jingle+Bells\t2\t45\t70\t1\t-\t-\nOde+to+Joy\t4\t60\t90\t0\t0\t7\n")
+
+        val expected = listOf(Showpiece("Jingle Bells", 2, 45, 70, 1), Showpiece("Ode to Joy", 4, 60, 90, 0, part = 0..7))
+        assertEquals(Setlist(expected), repository.load())
     }
 
     @Test
