@@ -122,6 +122,7 @@ class LessonEditorActivity : WaveFretActivity() {
      *
      * @return Unit
      */
+    // Modelled in docs/tla/HearLesson.tla; change both together.
     private fun onHearClicked() {
         if (hearingJob != null) {
             stopHearing()
@@ -131,13 +132,9 @@ class LessonEditorActivity : WaveFretActivity() {
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
         hearingJob = lifecycleScope.launch {
-            try {
-                lessonSynthPlayer.play(lessonEditor.lesson, selectedNoteIndex) { noteIndex -> selectNote(noteIndex) }
-            } finally {
-                hearingJob = null
-                hearButton.setText(R.string.hear_lesson_from_note)
-                hearButton.setIconResource(R.drawable.ic_hear)
-            }
+            lessonSynthPlayer.play(lessonEditor.lesson, selectedNoteIndex) { noteIndex -> selectNote(noteIndex) }
+            // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
+            stopHearing()
         }
     }
 
@@ -168,6 +165,9 @@ class LessonEditorActivity : WaveFretActivity() {
     private fun stopHearing() {
         hearingJob?.cancel()
         hearingJob = null
+        val hearButton = headerView.findViewById<MaterialButton>(R.id.lessonEditorHearButton)
+        hearButton.setText(R.string.hear_lesson_from_note)
+        hearButton.setIconResource(R.drawable.ic_hear)
     }
 
     /**

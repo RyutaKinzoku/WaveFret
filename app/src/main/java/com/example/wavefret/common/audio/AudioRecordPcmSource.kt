@@ -35,12 +35,16 @@ class AudioRecordPcmSource(
 ) : PcmAudioSource {
 
     /**
-     * Opens the microphone and emits normalized audio buffers until the
+     * Waits until nobody else in the app uses the microphone, opens it and emits normalized audio buffers until the
      * collecting coroutine is canceled.
      *
      * @return A cold stream of normalized (-1.0..1.0) audio sample buffers. Type: Flow<FloatArray>
      */
-    override fun audioBufferStream(): Flow<FloatArray> = callbackFlow {
+    // Modelled in docs/tla/MicrophoneHandover.tla; change both together.
+    override fun audioBufferStream(): Flow<FloatArray> = microphoneTurns.take(openMicrophone())
+
+    /** @return The microphone itself, open while this is collected. Type: Flow<FloatArray> */
+    private fun openMicrophone(): Flow<FloatArray> = callbackFlow {
         val audioRecord = createAudioRecord()
         val automaticGainControl = enableAutomaticGainControlIfAvailable(audioRecord.audioSessionId)
         preferredMicrophone?.let { audioRecord.preferredDevice = it }
@@ -145,6 +149,9 @@ class AudioRecordPcmSource(
     }
 
     private companion object {
+        /** Shared by every source, because the phone has one microphone. Type: MicrophoneTurns */
+        val microphoneTurns = MicrophoneTurns()
+
         const val DEFAULT_SAMPLE_RATE_HZ = 44100
         const val DEFAULT_SAMPLES_PER_BUFFER_COUNT = 8192
         const val BYTES_PER_SAMPLE = 2

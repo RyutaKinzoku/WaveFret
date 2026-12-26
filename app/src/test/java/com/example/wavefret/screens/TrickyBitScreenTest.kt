@@ -1,6 +1,5 @@
 package com.example.wavefret.screens
 
-import android.Manifest
 import android.app.Application
 import android.app.Dialog
 import android.content.Intent
@@ -46,7 +45,7 @@ class TrickyBitScreenTest {
     private val container = AppContainer(application)
 
     @Before
-    fun allowTheMicrophone() = shadowOf(application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+    fun allowTheMicrophone() = QuietMicrophone.allowIn(application)
 
     private fun open(intent: Intent, check: (PracticeActivity) -> Unit) {
         ActivityScenario.launch<PracticeActivity>(intent).use { it.onActivity(check) }

@@ -93,6 +93,9 @@ class ListenActivity : WaveFretActivity() {
     private var youTubeVideoId: String? = null
     private var mediaPlayer: PlayAlongMediaPlayer? = null
     private var listeningJob: Job? = null
+
+    /** The wait for the phone's sound after the player approved hearing it. Type: Job? */
+    private var startingJob: Job? = null
     private var timerJob: Job? = null
     private val heardSamples = ArrayList<FloatArray>()
     private var heardSampleCount = 0
@@ -182,8 +185,10 @@ class ListenActivity : WaveFretActivity() {
     }
 
     /** @return Unit */
+    // Modelled in docs/tla/ListenStart.tla; change both together.
     private fun onToggleClicked() {
         when {
+            startingJob?.isActive == true -> Unit
             listeningJob != null -> {
                 stopListening()
                 makeLesson()
@@ -233,7 +238,7 @@ class ListenActivity : WaveFretActivity() {
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun startHearingThePhone(approvalResultCode: Int, approvalData: Intent) {
         PlaybackCaptureService.start(this, approvalResultCode, approvalData)
-        lifecycleScope.launch {
+        startingJob = lifecycleScope.launch {
             val mediaProjection = withTimeoutOrNull(CAPTURE_START_TIMEOUT_MILLIS) {
                 PlaybackCaptureService.activeProjection.filterNotNull().first()
             }
@@ -332,6 +337,8 @@ class ListenActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun startListening(audioSource: PcmAudioSource) {
+        // Stop reaches only one listener, so there is never a second.
+        if (listeningJob != null) return
         heardSamples.clear()
         heardSampleCount = 0
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -361,6 +368,8 @@ class ListenActivity : WaveFretActivity() {
 
     /** @return Unit */
     private fun stopListening() {
+        startingJob?.cancel()
+        startingJob = null
         listeningJob?.cancel()
         listeningJob = null
         frameReadingJob?.cancel()

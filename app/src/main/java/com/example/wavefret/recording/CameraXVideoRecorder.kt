@@ -16,6 +16,7 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 
 /**
@@ -28,11 +29,16 @@ import java.io.File
  *
  * @param context Context used to reach the camera service. Type: Context
  */
-class CameraXVideoRecorder(private val context: Context) {
+// Modelled in docs/tla/CameraTakes.tla; change both together.
+class CameraXVideoRecorder(
+    private val context: Context,
+    private val requestCamera: () -> ListenableFuture<ProcessCameraProvider> = { ProcessCameraProvider.getInstance(context) }
+) {
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var videoCapture: VideoCapture<Recorder>? = null
-    private var activeRecording: Recording? = null
+    private val newestTake = NewestTake<Recording>()
+    private var newestRequest = 0
 
     /**
      * Opens the chosen camera and starts showing its preview.
@@ -43,8 +49,13 @@ class CameraXVideoRecorder(private val context: Context) {
      * @return Unit
      */
     fun startPreview(lifecycleOwner: LifecycleOwner, previewView: PreviewView, useFrontCamera: Boolean) {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        // A take started on the camera being replaced would be cut short.
+        videoCapture = null
+        val request = ++newestRequest
+        val cameraProviderFuture = requestCamera()
         cameraProviderFuture.addListener({
+            // Turned off, or asked again, before the camera answered.
+            if (request != newestRequest) return@addListener
             val provider = cameraProviderFuture.get()
             cameraProvider = provider
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -61,21 +72,23 @@ class CameraXVideoRecorder(private val context: Context) {
      * Starts recording a video take with sound.
      *
      * @param outputFile Where the .mp4 is written. Type: File
-     * @param onFinished Called once the file is complete, with true on success. Type: (Boolean) -> Unit
+     * @param onFinished Called once the file is complete, with whether it was saved and whether it is still the newest take. Type: (Boolean, Boolean) -> Unit
      * @return True if recording started, false if the camera isn't ready yet. Type: Boolean
      */
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun startRecording(outputFile: File, onFinished: (Boolean) -> Unit): Boolean {
+    fun startRecording(outputFile: File, onFinished: (isSaved: Boolean, wasNewest: Boolean) -> Unit): Boolean {
         val readyVideoCapture = videoCapture ?: return false
-        activeRecording = readyVideoCapture.output
+        var startedTake: Recording? = null
+        startedTake = readyVideoCapture.output
             .prepareRecording(context, FileOutputOptions.Builder(outputFile).build())
             .withAudioEnabled()
             .start(ContextCompat.getMainExecutor(context)) { videoRecordEvent ->
                 if (videoRecordEvent is VideoRecordEvent.Finalize) {
-                    activeRecording = null
-                    onFinished(!videoRecordEvent.hasError())
+                    val wasNewest = startedTake?.let(newestTake::end) ?: false
+                    onFinished(!videoRecordEvent.hasError(), wasNewest)
                 }
             }
+        newestTake.begin(startedTake)
         return true
     }
 
@@ -85,7 +98,7 @@ class CameraXVideoRecorder(private val context: Context) {
      * @return Unit
      */
     fun stopRecording() {
-        activeRecording?.stop()
+        newestTake.take?.stop()
     }
 
     /**
@@ -94,8 +107,11 @@ class CameraXVideoRecorder(private val context: Context) {
      * @return Unit
      */
     fun release() {
-        activeRecording?.stop()
-        activeRecording = null
+        newestRequest++
+        newestTake.take?.let { take ->
+            take.stop()
+            newestTake.end(take)
+        }
         cameraProvider?.unbindAll()
         videoCapture = null
     }

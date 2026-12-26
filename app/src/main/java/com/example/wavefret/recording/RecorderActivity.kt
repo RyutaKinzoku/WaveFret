@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
@@ -250,6 +251,7 @@ class RecorderActivity : WaveFretActivity() {
     /**
      * @return Unit
      */
+    // Modelled in docs/tla/CameraTakes.tla; change both together.
     private fun startRecording() {
         playbackController.stopPlayback()
         if (isCameraOn) {
@@ -285,11 +287,7 @@ class RecorderActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun stopRecording() {
-        timerJob?.cancel()
-        timerJob = null
-        recordingUiController.onStopClicked()
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        renderRecordingState()
+        showStopped()
         if (isCameraOn) {
             cameraXVideoRecorder.stopRecording()
         } else {
@@ -299,10 +297,28 @@ class RecorderActivity : WaveFretActivity() {
     }
 
     /**
-     * @param isSaved Whether CameraX finished writing the video file. Type: Boolean
      * @return Unit
      */
-    private fun onVideoTakeFinished(isSaved: Boolean) {
+    private fun showStopped() {
+        timerJob?.cancel()
+        timerJob = null
+        recordingUiController.onStopClicked()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        renderRecordingState()
+    }
+
+    /**
+     * A take can also end by itself, for example when storage is full.
+     *
+     * @param isSaved Whether CameraX finished writing the video file. Type: Boolean
+     * @param wasNewest False if the player has since stopped using the camera or started another take. Type: Boolean
+     * @return Unit
+     */
+    // Modelled in docs/tla/CameraTakes.tla; change both together.
+    @VisibleForTesting
+    internal fun onVideoTakeFinished(isSaved: Boolean, wasNewest: Boolean) {
+        val isStillShown = recordingUiController.currentState() == RecordingState.RECORDING
+        if (isStillShown && wasNewest) showStopped()
         if (isSaved) {
             onTakeSaved()
         } else {
@@ -350,6 +366,7 @@ class RecorderActivity : WaveFretActivity() {
             setTitle(if (isCameraOn) R.string.recorder_camera_off else R.string.recorder_camera_on)
             isEnabled = !isRecording
         }
+        findViewById<View>(R.id.recorderFlipCameraButton).isEnabled = !isRecording
         if (!isRecording) timerTextView.setText(R.string.recorder_timer_zero)
     }
 

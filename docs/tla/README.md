@@ -1,29 +1,82 @@
-# Checking the jam's timing with TLA+
+# Checking who hands over to whom with TLA+
 
-`JamThreads.tla` models how the jam's three workers hand over to each other:
-the screen, the band and the microphone. TLA+'s checker, TLC, tries every
-order in which their steps can happen, which tests cannot.
+Where several things run at once, these models list their steps, and TLA+'s
+checker, TLC, tries every order the steps can happen in. Tests cannot.
 
-It checks the model, not the Kotlin. When the hand-over in `JamActivity`,
-`TuneUpWatch` or `JamSession.playInto` changes, change the model too.
+They check the models, not the Kotlin. When a function named at the top of a
+model changes, change the model in the same commit and run them all again.
 
-`Fixed = FALSE` is the app up to 0.28.0 and `Fixed = TRUE` is 0.28.1.
+## Running them
 
-| Property | Up to 0.28.0 | 0.28.1 |
-|---|---|---|
-| `TheRecapIsNotSkipped` | broken | holds |
-| `OnlyHeardTurnsCount` | broken | holds |
-| `NoSharedCheck` | broken | holds |
-| `NoSetWithoutABand`, `NoFrozenScreen`, `AtMostOneLiveMicrophone` | holds | holds |
-| `ABrokenSpeakerEndsTheSet`, `OldMicrophonesStop` (eventually) | holds | holds |
-
-To run it, get `tla2tools.jar` (1.8.0) from the
-[TLA+ releases](https://github.com/tlaplus/tlaplus/releases) and, in this folder:
+The app does not need TLA+ to build. Get `tla2tools.jar` (1.8.0) from the
+[TLA+ releases](https://github.com/tlaplus/tlaplus/releases), then:
 
 ```
-java -cp /path/to/tla2tools.jar tlc2.TLC JamThreads
+docs/tla/check.sh /path/to/tla2tools.jar
 ```
 
-The app does not need TLA+ to build. What one set can contain is checked on
-the real code instead: `JamConductorTest.everyPossibleSetKeepsItsPromises`
-plays every combination of nailed, half-right and missed goes.
+It checks each model as the app is now, then puts each known mistake back and
+expects the property beside it to break. It takes about 10 seconds.
+
+## Models
+
+"Up to 0.32.0" marks the mistakes the app really had. The others only prove
+that the property can fail.
+
+| Model | Property | Mistake that breaks it | Up to 0.32.0 |
+|---|---|---|---|
+| `MicrophoneHandover` (3,889 states) | `AtMostOneMicrophone` | `waitsOnlyForTheLast` (practice), `waitsForNobody` (other screens) | yes |
+| | `CancelledListenersStop`, `AListenerGetsItsTurn` | `neverCloses` | |
+| `CameraTakes` (64) | `TheCameraIsOffWhenTheScreenSaysSo` | `bindsEveryAnswer` | yes |
+| | `EveryTakeCanBeStopped` | `anyEndClearsTheNewest` | yes |
+| | `ASoundTakeIsShown` | `anyEndStopsTheScreen` | |
+| | `NothingCutsATakeShort` | `flipsWhileRecording`, `staysReadyWhileChanging` | yes |
+| | `TheScreenNoticesTheEnd` | `screenIgnoresTheEnd` | yes |
+| `ListenStart` (35) | `StopReachesEveryListener` | `startsTwice` | yes |
+| | `NothingListensAfterLeaving` | `waitOutlivesTheScreen` | yes |
+| | `StoppedListenersClose` | `neverCloses` | |
+| `VideoPlayer` (1,075) | `ReadyMeansThereIsAPlayer` | `hearsOldLoads` | yes |
+| | `NothingPollsAfterLeaving` | `hearsAfterLeaving` | yes |
+| | `LoadingEnds` | `noTimeLimit` | |
+| `HearLesson` (20) | `APlayingLessonCanBeStopped`, `TheLessonIsNotTakenForThePlayer` | `cleansUpLate` | yes |
+| | `TheMicrophoneComesBack` | `neverEnds` | |
+
+The same orders on the real code: `HandoverScreenTest`, `MicrophoneTurnsTest`
+and `NewestTakeTest`. CameraX itself cannot run in those tests, so
+`EveryTakeCanBeStopped` is tested on `NewestTake`, and a take cut short by a
+camera still changing (`staysReadyWhileChanging`) only in the model.
+
+`JamThreads` is older and is run by itself with
+`java -cp /path/to/tla2tools.jar tlc2.TLC JamThreads`. `Fixed = FALSE` is the
+app up to 0.28.0 and breaks `TheRecapIsNotSkipped`, `OnlyHeardTurnsCount` and
+`NoSharedCheck`; `Fixed = TRUE` is 0.28.1 and later, and everything holds. What
+one set can contain is checked on the real code instead, by
+`JamConductorTest.everyPossibleSetKeepsItsPromises`.
+
+## Audit of the whole app (0.32.1)
+
+Each row goes through the four questions of the `code-standards` skill: (1) two
+actors at once, (2) something shared, (3) a gap between check and use, (4) real
+harm. The first "no" ends it.
+
+| Code | Actors | Shared | Gap | Harm | Decision |
+|---|---|---|---|---|---|
+| JamActivity.kt:180, `JamSession`, `TuneUpWatch` | screen, band, microphone | the set and its end | the microphone sees the set gone before it knows it ended | results skipped | modelled: `JamThreads` |
+| AudioRecordPcmSource.kt:44, PracticeActivity.kt:586, PracticeActivity.kt:692 | new listener, one still closing | the microphone | told to stop → closed | two listeners at once | modelled: `MicrophoneHandover` |
+| PracticeActivity.kt:656, LessonEditorActivity.kt:126 | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson` |
+| CameraXVideoRecorder.kt:51, RecorderActivity.kt:255 | player, CameraX | camera, newest take, what the screen says | asked → answered; stopped → saved | recording that cannot be stopped | modelled: `CameraTakes` |
+| ListenActivity.kt:239, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | approved → listening | listening after leaving | modelled: `ListenStart` |
+| YouTubePlayAlongPlayer.kt:143 | player, web page | player state, poller | posted → handled | loading forever, polling forever | modelled: `VideoPlayer` |
+| PracticeActivity.kt:1070 closing | player, dismiss message | `openSummary`, `offeredDrill` | none: handled before anything a later run posts |  | no (3) |
+| PracticeActivity.kt:791 pause between passes | player, timer | `trickyDrill` | none: `stopPractice` cancels it on the same thread |  | no (3) |
+| PlayAlongActivity.kt:194 | player, microphone, song position | the session | none: all on the main thread, cancelled in `stopPlaying` |  | no (3) |
+| EarTrainingActivity.kt:303 | player, sound, microphone | the question | none: all on the main thread, cancelled before each question |  | no (3) |
+| TunerActivity.kt:165 | player, microphone | `GuidedTuner` | none: all on the main thread |  | no (3) |
+| SongLibraryActivity.kt:567, SongLibraryActivity.kt:703 | player, reader | the progress dialog | none: the dialog blocks the screen, Cancel cancels the work |  | no (3) |
+| SongLibraryActivity.kt:632 import | player, a second import | the saved songs | import → save | none: each import saves its own song | no (4) |
+| `TapRhythmSheet`, `RiffPartDialog` | player, a stopped sound ending | the speaker | stopped → silent | none: two sounds overlap for a moment | no (4) |
+| RecorderActivity.kt:289 sound takes | player | `RecordingSessionController` | none: starts and stops at once on the main thread |  | no (3) |
+| `SetlistRepository`, `ImportedExercisesRepository`, `DailyReminder` | player, reminder, a reader | saved songs and results | none: every write is on the main thread |  | no (3) |
+| `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
+
+Line numbers are those of 0.32.1.
