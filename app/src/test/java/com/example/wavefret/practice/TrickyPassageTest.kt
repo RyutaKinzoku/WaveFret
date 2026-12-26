@@ -82,6 +82,13 @@ class TrickyPassageTest {
     }
 
     @Test
+    fun aPassageAfterTripletsStartsOnTheBeat() {
+        val triplets = LessonRhythm(List(20) { 1.0 / 3 }, List(20) { 0.0 })
+
+        assertEquals(0.0, LessonTimeline(TrickyPassage.of(run(20, triplets), setOf(11, 12))!!.lesson).noteStartBeat(0), 0.0)
+    }
+
+    @Test
     fun aPassageOnTheBeatStartsAtOnce() {
         val quarters = LessonRhythm(List(20) { 1.0 }, List(20) { 0.0 })
 
