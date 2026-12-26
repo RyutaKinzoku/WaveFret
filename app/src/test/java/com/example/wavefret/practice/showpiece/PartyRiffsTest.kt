@@ -28,6 +28,7 @@ class PartyRiffsTest {
         assertEquals("C G G A G B C", namesOf("Shave and a Haircut"))
         assertEquals("G G G D# F F F D", namesOf("Beethoven's Fifth"))
         assertEquals("B B B B B B B D G A B", namesOf("Jingle Bells"))
+        assertEquals("G G A G C B G G A G D C G G G E C B A F F E C D C", namesOf("Happy Birthday"))
         assertEquals("B B C D D C B A G G A B B A A B B C D D C B A G G A B A G G", namesOf("Ode to Joy"))
         assertEquals("D A F A D A F A D A F A D A F A", namesOf("Habanera"))
         assertEquals("E F# G A B G B A# F# A# A F A E F# G A B G B E D B G B D", namesOf("In the Hall of the Mountain King"))
@@ -41,6 +42,14 @@ class PartyRiffsTest {
 
         assertEquals(riff.title, false, lesson.rhythm?.isGuess)
         assertEquals("${riff.title} ends on a bar line", 0.0, LessonTimeline(lesson).totalBeats % 4, 1e-9)
+    }
+
+    @Test
+    fun aBirthdaySongOfUnclearOwnershipIsLookedUpInsteadOfIncluded() {
+        val riff = PartyRiffs.named("Qué lindo es el firmamento")!!
+
+        assertEquals(false, riff.isBuiltIn)
+        assertEquals("Qué lindo es el firmamento Cumpleaños boricua", riff.searchTitle)
     }
 
     @Test
