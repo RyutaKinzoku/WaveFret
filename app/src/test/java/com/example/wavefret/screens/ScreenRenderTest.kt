@@ -72,7 +72,7 @@ class ScreenRenderTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun homeOffersEarTraining() = renderAndCheck(MainActivity::class.java, "home_ear_training_dark", R.id.homeEarTrainingCard)
+    fun homeOffersTheSkills() = renderAndCheck(MainActivity::class.java, "home_skills_dark", R.id.homeSkillsCard)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

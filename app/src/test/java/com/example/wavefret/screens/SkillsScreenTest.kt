@@ -1,0 +1,134 @@
+package com.example.wavefret.screens
+
+import android.app.Activity
+import android.app.Application
+import android.content.Intent
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.example.wavefret.AppContainer
+import com.example.wavefret.R
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.practice.accompany.AccompanyActivity
+import com.example.wavefret.practice.accompany.FollowActivity
+import com.example.wavefret.practice.chords.ChordsActivity
+import com.example.wavefret.practice.reading.ReadingActivity
+import com.example.wavefret.skills.SkillsActivity
+import com.google.android.material.chip.Chip
+import com.google.android.material.textfield.TextInputLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Reading, chords and playing with a guitarist, each from its own screen. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
+class SkillsScreenTest {
+
+    private val application = ApplicationProvider.getApplicationContext<Application>()
+
+    private inline fun <reified A : Activity> on(intent: Intent = Intent(application, A::class.java), noinline check: (A) -> Unit) {
+        ActivityScenario.launch<A>(intent).use { it.onActivity(check) }
+    }
+
+    private fun Activity.text(id: Int) = findViewById<TextView>(id).text.toString()
+    private fun Activity.click(id: Int) = findViewById<View>(id).performClick()
+    private fun Activity.chip(groupId: Int, label: String) =
+        findViewById<ViewGroup>(groupId).let { group -> (0 until group.childCount).map { group.getChildAt(it) as Chip }.first { it.text == label } }
+
+    private fun settle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test
+    fun everySkillOpensItsScreen() = on<SkillsActivity> { activity ->
+        saveScreenshot(activity.window.decorView, "skills_dark")
+        for (row in listOf(R.id.skillAccompany, R.id.skillChords, R.id.skillReading, R.id.skillEarTraining)) {
+            activity.click(row)
+            assertTrue(shadowOf(activity).nextStartedActivity != null)
+        }
+    }
+
+    @Test
+    fun aReadNoteLeadsToTheNextOneByItself() = on<ReadingActivity> { activity ->
+        saveScreenshot(activity.window.decorView, "reading_dark")
+        fun play(midi: Int) = repeat(5) { activity.onPitch(NoteMapper.frequencyOf(midi)) }
+        for (midi in listOf(28, 33, 38, 43)) play(midi)
+
+        assertTrue(activity.text(R.id.readingFeedbackTextView), activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
+        saveScreenshot(activity.window.decorView, "reading_right_dark")
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
+        assertFalse(activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
+    }
+
+    @Test
+    fun theChordScreenSaysWhichNoteIsMissing() = on<ChordsActivity> { activity ->
+        fun play(vararg midis: Int) {
+            val sound = PluckedStringSynthesizer().pluckTogether(midis.map(NoteMapper::frequencyOf), 8192, 44100)
+            repeat(3) { activity.onSound(sound.copyOfRange(4096, 8192).map { it * 0.3f }.toFloatArray(), 44100) }
+        }
+        play(31)
+        assertTrue(activity.text(R.id.chordsResultTextView), activity.text(R.id.chordsResultTextView).contains("can't hear D"))
+        saveScreenshot(activity.window.decorView, "chords_dark")
+        play(31, 38)
+        assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
+
+        activity.chip(R.id.chordsShapeChipGroup, "Major").performClick()
+        activity.click(R.id.chordsNotationButton)
+        settle()
+        assertEquals("G, D, B · E3 + A5 + G4", activity.text(R.id.chordsNotesTextView))
+        saveScreenshot(activity.window.decorView, "chords_staff_dark")
+    }
+
+    @Test
+    fun chordsWithACapoBecomeABassLine() = on<AccompanyActivity> { activity ->
+        saveScreenshot(activity.window.decorView, "accompany_dark")
+        activity.findViewById<TextView>(R.id.accompanyChordsEditText).text = "Do Sol Lam Fa"
+        activity.chip(R.id.accompanyCapoChipGroup, "2").performClick()
+        activity.click(R.id.accompanyWriteButton)
+
+        val lesson = AppContainer(application).importedExercisesRepository.listExercises().single()
+        assertEquals("Bass line: D A Bm G", lesson.title)
+        assertEquals("D is the first root", 38, listOf(28, 33, 38, 43)[lesson.notes.first().stringIndex] + lesson.notes.first().fret)
+    }
+
+    @Test
+    fun aWordThatIsNotAChordIsPointedOut() = on<AccompanyActivity> { activity ->
+        activity.findViewById<TextView>(R.id.accompanyChordsEditText).text = "C hello"
+        activity.click(R.id.accompanyFollowButton)
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertTrue(activity.findViewById<TextInputLayout>(R.id.accompanyChordsLayout).error.toString().contains("hello"))
+    }
+
+    @Test
+    fun theNextChordAlwaysShows() {
+        lateinit var follow: Intent
+        on<AccompanyActivity> { activity ->
+            activity.click(R.id.accompanyFollowButton)
+            follow = shadowOf(activity).nextStartedActivity
+        }
+        on<FollowActivity>(follow) { activity ->
+            activity.show(3.2)
+            assertEquals("G", activity.text(R.id.followNowTextView))
+            assertEquals("Next: D", activity.text(R.id.followNextTextView))
+            saveScreenshot(activity.window.decorView, "follow_dark")
+
+            for (bar in 0 until 16) activity.run.onNote(activity.run.chords[bar].bassPitchClass + 24, (bar + 1) * 3.0)
+            activity.showResult()
+            assertTrue(activity.findViewById<View>(R.id.followFasterButton).isVisible)
+            saveScreenshot(activity.window.decorView, "follow_result_dark")
+        }
+    }
+}
