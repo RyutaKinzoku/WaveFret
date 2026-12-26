@@ -847,7 +847,7 @@
     <string name="follow_last">El último</string>
     <string name="follow_caught">Cambios a tiempo: %1$d de %2$d</string>
     <string name="follow_show_places">Mostrar dónde está cada nota</string>
-    <string name="follow_headphones">Con audífonos también oyes los acordes. Sin ellos solo hay un conteo, para que WaveFret oiga únicamente tu bajo.</string>
+    <string name="follow_headphones">Con audífonos la guitarra suena completa. En el altavoz del teléfono suena delgada a propósito, para que WaveFret distinga tu bajo.</string>
     <string name="follow_start">Empezar</string>
     <string name="follow_again">Otra vez</string>
     <string name="follow_faster">Un poco más rápido</string>
@@ -855,7 +855,7 @@
     <string name="follow_result_ready">Ya puedes tocar esto con alguien.</string>
     <string name="follow_result_hide_places">Lo tienes. Ahora prueba sin ver dónde están las notas.</string>
     <string name="follow_result_close">Vas bien. Mira el siguiente acorde con tiempo y muévete antes de que termine el compás.</string>
-    <string name="follow_result_early">Primero toca solo una nota por compás: la del acorde nuevo, justo en el primer tiempo.</string>
+    <string name="follow_result_early">Primero volvamos a encontrar las notas y luego prueba a %1$d BPM. Basta una nota por compás: justo en el primer tiempo.</string>
     <string name="accompany_blues">Blues de 12 compases en %1$s</string>
     <string name="write_add_note">Añadir nota</string>
     <string name="write_help_rest">Esto es un silencio. Elige cuánto dura y luego añade la siguiente nota.</string>
@@ -863,4 +863,9 @@
     <string name="write_rest_length">Cuánto dura el silencio</string>
     <string name="write_meter">Compás</string>
     <string name="tap_rhythm_what_for">Para notas con la duración equivocada: toca al ritmo mientras cantas la canción y WaveFret ajusta cuánto dura cada nota.</string>
+    <string name="follow_ready_find">Primero encuentra cada nota, sin prisa. Luego la guitarra las toca a %1$d BPM.</string>
+    <string name="follow_find">Toca esta nota. WaveFret te espera. Encontradas: %1$d de %2$d</string>
+    <string name="follow_all_found">¡Las encontraste todas! Ahora con la guitarra, a %1$d BPM. Primero se cuenta un compás.</string>
+    <string name="follow_skip">Ir directo a la guitarra</string>
+    <string name="follow_next_place">Sigue: %1$s (%2$s)</string>
 </resources>

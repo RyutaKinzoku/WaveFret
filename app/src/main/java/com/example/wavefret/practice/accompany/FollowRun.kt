@@ -65,6 +65,12 @@ class FollowRun(val chords: List<ChordSymbol>, val beatsPerBar: Int, val tempoBp
      */
     fun wasCaught(bar: Int): Boolean? = if (bar in caught) true else null
 
+    /**
+     * @param bar A bar. Type: Int
+     * @return Bars before it whose change was not caught. Type: Set<Int>
+     */
+    fun missedBefore(bar: Int): Set<Int> = changes.filter { it < bar && it !in caught }.toSet()
+
     companion object {
         private const val EARLIEST_BEATS = 0.35
         private const val LATEST_BEATS = 1.5

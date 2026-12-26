@@ -893,7 +893,7 @@
     <string name="follow_last">Last one</string>
     <string name="follow_caught">Changes caught: %1$d of %2$d</string>
     <string name="follow_show_places">Show where each note is</string>
-    <string name="follow_headphones">With headphones you also hear the chords. Without them there is only a count, so that WaveFret hears just your bass.</string>
+    <string name="follow_headphones">With headphones the guitar sounds full. On the phone\'s speaker it sounds thin on purpose, so that WaveFret can tell your bass from it.</string>
     <string name="follow_start">Start</string>
     <string name="follow_again">Again</string>
     <string name="follow_faster">A bit faster</string>
@@ -901,7 +901,7 @@
     <string name="follow_result_ready">You\'re ready to play this with someone.</string>
     <string name="follow_result_hide_places">You\'ve got it. Now try without seeing where the notes are.</string>
     <string name="follow_result_close">Getting there. Look at the next chord early and move before the bar ends.</string>
-    <string name="follow_result_early">Play only one note per bar at first: the new chord, right on the first beat.</string>
+    <string name="follow_result_early">Let\'s find the notes again first, then try at %1$d BPM. One note per bar is enough: right on the first beat.</string>
     <string name="accompany_blues">12-bar blues in %1$s</string>
     <string name="write_add_note">Add note</string>
     <string name="write_help_rest">This is a rest: silence. Choose how long it lasts, then add the next note.</string>
@@ -909,4 +909,9 @@
     <string name="write_rest_length">How long the rest lasts</string>
     <string name="write_meter">Time signature</string>
     <string name="tap_rhythm_what_for">For notes with the wrong lengths: tap along as you sing the song, and WaveFret sets how long each note lasts.</string>
+    <string name="follow_ready_find">First find each note, with no hurry. Then the guitar plays them at %1$d BPM.</string>
+    <string name="follow_find">Play this note. WaveFret waits for you. Found: %1$d of %2$d</string>
+    <string name="follow_all_found">You found them all! Now with the guitar, at %1$d BPM. One bar is counted first.</string>
+    <string name="follow_skip">Skip to the guitar</string>
+    <string name="follow_next_place">Next: %1$s (%2$s)</string>
 </resources>
