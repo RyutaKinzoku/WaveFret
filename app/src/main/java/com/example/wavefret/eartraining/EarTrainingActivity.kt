@@ -12,17 +12,11 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
-import com.example.wavefret.common.audio.AudioRecordPcmSource
+import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
-import com.example.wavefret.common.audio.DecimatingPitchDetector
-import com.example.wavefret.common.audio.LowPassFilter
-import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
 import com.example.wavefret.common.audio.PlayedNoteListener
-import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.SynthNote
 import com.example.wavefret.common.audio.SynthNotePlayer
-import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
@@ -37,7 +31,6 @@ import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
@@ -61,12 +54,7 @@ class EarTrainingActivity : WaveFretActivity() {
     private val earTrainingQuiz: EarTrainingQuiz get() = quizzes.getValue(mode)
     private val synthNotePlayer = SynthNotePlayer()
     private val microphonePermissionManager by lazy { MicrophonePermissionManager(SystemPermissionChecker(this)) }
-    private val audioSource = SlidingWindowAudioSource(AudioRecordPcmSource(samplesPerBufferCount = CAPTURE_SAMPLES), WINDOW_SAMPLES, HOP_SAMPLES)
-    private val signalGate = AdaptiveSilenceGate()
-    private val pitchDetector = LowPassFilteredPitchDetector(
-        lowPassFilter = LowPassFilter(cutoffHz = PITCH_ANALYSIS_CUTOFF_HZ),
-        innerPitchDetector = DecimatingPitchDetector(YinPitchDetector())
-    )
+    private val bassPitchReadings by lazy { BassPitchReadings() }
     private var playedNoteListener = PlayedNoteListener()
     private var playbackJob: Job? = null
     private var listeningJob: Job? = null
@@ -310,12 +298,7 @@ class EarTrainingActivity : WaveFretActivity() {
         if (listeningJob != null || isSettled || mode != Mode.PLAY_IT_BACK) return
         playedNoteListener = PlayedNoteListener()
         listeningTextView.setText(R.string.ear_training_listening)
-        listeningJob = audioSource.audioBufferStream()
-            .map { audioWindow ->
-                if (signalGate.hasSignal(audioWindow)) pitchDetector.detectPitch(audioWindow, audioSource.sampleRateHz) else null
-            }
-            .onEach(::onPitchReading)
-            .launchIn(lifecycleScope)
+        listeningJob = bassPitchReadings.pitches().onEach(::onPitchReading).launchIn(lifecycleScope)
     }
 
     /**
@@ -349,9 +332,5 @@ class EarTrainingActivity : WaveFretActivity() {
         const val NOTE_MILLIS = 1_200L
         const val PAUSE_MILLIS = 300L
         const val SETTLE_AFTER_PLAYBACK_MILLIS = 300L
-        const val CAPTURE_SAMPLES = 1024
-        const val WINDOW_SAMPLES = 4096
-        const val HOP_SAMPLES = 2048
-        const val PITCH_ANALYSIS_CUTOFF_HZ = 1000.0
     }
 }

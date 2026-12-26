@@ -18,12 +18,12 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
@@ -73,7 +73,7 @@ class TunerActivity : WaveFretActivity() {
         audioSource = SlidingWindowAudioSource(
             AudioRecordPcmSource(samplesPerBufferCount = CAPTURE_SAMPLES), WINDOW_SAMPLES, HOP_SAMPLES
         ),
-        signalGate = AdaptiveSilenceGate(),
+        signalGate = PluckGate(),
         pitchDetector = LowPassFilteredPitchDetector(
             lowPassFilter = LowPassFilter(cutoffHz = PITCH_ANALYSIS_CUTOFF_HZ),
             innerPitchDetector = DecimatingPitchDetector(YinPitchDetector())

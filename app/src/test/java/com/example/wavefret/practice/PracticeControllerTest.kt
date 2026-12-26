@@ -101,15 +101,15 @@ class PracticeControllerTest {
         val noise = SyntheticSignals.whiteNoise(SAMPLE_COUNT, amplitude = 0.012, seed = 3L)
         val softNoisyA = FloatArray(SAMPLE_COUNT) { tone[it] * 0.02f + noise[it] }
         val practiceController = PracticeController(
-            audioSource = FakePcmAudioSource(listOf(softNoisyA), SAMPLE_RATE),
+            audioSource = FakePcmAudioSource(List(5) { FloatArray(SAMPLE_COUNT) } + softNoisyA, SAMPLE_RATE),
             samplesBetweenBuffers = SAMPLE_COUNT,
             signalGate = PluckGate(),
-            pitchDetector = FakePitchDetector(listOf(null)),
+            pitchDetector = FakePitchDetector(List(6) { null }),
             clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000),
             targetedPitchDetector = TargetedPitchDetector()
         )
 
-        val progress = practiceController.progressStream(waitSession()).toList().single()
+        val progress = practiceController.progressStream(waitSession()).toList().last()
 
         assertEquals(PitchReading.MATCHING, progress.lastReading)
     }
