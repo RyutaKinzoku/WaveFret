@@ -19,7 +19,8 @@ import com.example.wavefret.common.music.BassTuning
  * a rhythm worked out from a tab's spacing.
  *
  * An optional `bar:` line gives the beats in a bar and, for a tune that
- * leads into its first bar, the beats before it, as in `bar: 3 1`.
+ * leads into its first bar, the beats before it, as in `bar: 3 1`. A third
+ * number says what the bar counts if not quarters: `bar: 6 0 8` is 6/8.
  *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
@@ -178,14 +179,14 @@ class TabTextParser(private val tuning: BassTuning) {
 
     /**
      * @param rhythm The tab's rhythm. Type: LessonRhythm
-     * @param bar Numbers of the bar line: beats in a bar and beats before the first, or null if there is none. Type: List<Double>?
+     * @param bar Numbers of the bar line: beats in a bar, beats before the first and what they count, or null if there is none. Type: List<Double>?
      * @param lineNumber Last rhythm line, for error reporting. Type: Int
      * @return The rhythm with its bars. Type: LessonRhythm
      */
     private fun withBars(rhythm: LessonRhythm, bar: List<Double>?, lineNumber: Int): LessonRhythm {
         if (bar == null) return rhythm
         return try {
-            rhythm.copy(beatsPerBar = bar.firstOrNull()?.toInt() ?: 0, pickupBeats = bar.getOrElse(1) { 0.0 })
+            rhythm.copy(beatsPerBar = bar.firstOrNull()?.toInt() ?: 0, pickupBeats = bar.getOrElse(1) { 0.0 }, beatUnit = bar.getOrNull(2)?.toInt() ?: USUAL_BEAT_UNIT)
         } catch (invalidBar: IllegalArgumentException) {
             throw TabParseException(lineNumber, invalidBar.message ?: "Invalid bar")
         }
@@ -244,6 +245,9 @@ class TabTextParser(private val tuning: BassTuning) {
 
         /** Source kind for stored audio files. Type: String */
         const val AUDIO_SOURCE = "audio"
+
+        /** Bars count quarters unless they say otherwise. Type: Int */
+        const val USUAL_BEAT_UNIT = 4
 
         /** Joins notes plucked together. Type: String */
         const val CHORD_SEPARATOR = "+"

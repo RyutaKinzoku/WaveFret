@@ -17,7 +17,10 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
     /** @return The saved list; unreadable lines are skipped. Type: Setlist */
     fun load(): Setlist {
         val file = file()
-        return Setlist(if (file.exists()) file.readLines().mapNotNull(::pieceOrNull).distinctBy { it.title } else emptyList())
+        if (!file.exists()) return Setlist()
+        val lines = file.readLines()
+        val pieces = lines.mapNotNull(::pieceOrNull)
+        return Setlist((if (lines.firstOrNull() == HALVES_JOINED) pieces else withHalvesJoined(pieces)).distinctBy { it.title })
     }
 
     /**
@@ -25,7 +28,7 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
      * @return Unit
      */
     fun save(setlist: Setlist) {
-        file().writeText(setlist.pieces.joinToString("") { piece ->
+        file().writeText(HALVES_JOINED + "\n" + setlist.pieces.joinToString("") { piece ->
             listOf(
                 URLEncoder.encode(piece.title, Charsets.UTF_8.name()), piece.stepsDone,
                 piece.firstPercent ?: NOTHING, piece.bestPercent ?: NOTHING, piece.roughRuns,
@@ -61,6 +64,24 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         )
     }
 
+    /**
+     * Up to version 0.38 Las Mañanitas came as two lessons. What was learned
+     * of the first is now a part of the whole song.
+     *
+     * @param pieces Riffs as saved then. Type: List<Showpiece>
+     * @return Them with the song listed once. Type: List<Showpiece>
+     */
+    private fun withHalvesJoined(pieces: List<Showpiece>): List<Showpiece> {
+        val hasFirstHalf = pieces.any { it.title == JOINED_TITLE }
+        return pieces.mapNotNull { piece ->
+            when (piece.title) {
+                JOINED_TITLE -> if (piece.part == null) piece.copy(part = FIRST_HALF) else piece
+                SECOND_HALF_TITLE -> if (hasFirstHalf) null else Showpiece(JOINED_TITLE)
+                else -> piece
+            }
+        }
+    }
+
     /** @return The list's file. Type: File */
     private fun file(): File = File(appStorageDirectoryProvider.baseDirectoryPath(), FILE_NAME)
 
@@ -72,5 +93,11 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         /** Lists saved up to version 0.34. */
         const val FIELD_COUNT_BEFORE_GOOD_RUNS = 7
         const val NOTHING = "-"
+
+        /** First line of lists saved since version 0.39. */
+        const val HALVES_JOINED = "#0.39"
+        const val JOINED_TITLE = "Las Mañanitas"
+        const val SECOND_HALF_TITLE = "Las Mañanitas, second half"
+        val FIRST_HALF = 0..29
     }
 }

@@ -29,12 +29,16 @@ class BeatClock(
     }
 
     /**
+     * @param beat Beat, which may lie between two whole ones. Type: Double
+     * @return When it falls, on the clock's timeline. Type: Long
+     */
+    fun timeOfBeatMillis(beat: Double): Long = startTimeMillis + (beat * beatDurationMillis).roundToLong()
+
+    /**
      * @param beatIndex Beat to locate, zero being the start. Type: Int
      * @return Monotonic time the beat falls on, rounded to the millisecond. Type: Long
      */
-    fun timeOfBeatMillis(beatIndex: Int): Long {
-        return startTimeMillis + (beatIndex * beatDurationMillis).roundToLong()
-    }
+    fun timeOfBeatMillis(beatIndex: Int): Long = timeOfBeatMillis(beatIndex.toDouble())
 
     private companion object {
         const val MILLIS_PER_MINUTE = 60_000.0

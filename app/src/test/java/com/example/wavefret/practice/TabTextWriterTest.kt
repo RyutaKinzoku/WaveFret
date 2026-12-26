@@ -69,4 +69,11 @@ class TabTextWriterTest {
 
         assertEquals(guessed, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(guessed)))
     }
+
+    @Test
+    fun barsRoundTrip() = listOf(4 to 4, 3 to 4, 6 to 8, 7 to 8, 2 to 2).forEach { (beats, unit) ->
+        val lesson = exercise.copy(rhythm = LessonRhythm.oneBeatPerNote(exercise.noteCount).copy(beatsPerBar = beats, beatUnit = unit, pickupBeats = 0.5))
+
+        assertEquals(lesson, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(lesson)))
+    }
 }

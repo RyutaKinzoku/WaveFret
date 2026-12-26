@@ -248,7 +248,7 @@ class LessonEditorActivity : WaveFretActivity() {
         addWritingChips(R.id.writeLengthChipGroup, NoteSymbol.choices.map { symbol -> nameOf(symbol) to symbol }) { writer, symbol ->
             writer.chooseLength(symbol.beats)
         }
-        addWritingChips(R.id.writeBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }, LessonWriter::chooseBeatsPerBar)
+        addWritingChips(R.id.writeBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }) { writer, beats -> writer.chooseMeter(beats, 4) }
         addWritingChips(R.id.writeFretChipGroup, WRITABLE_FRETS.map { String.format(Locale.getDefault(), "%d", it) to it }, LessonWriter::chooseFret)
         addWritingChips(
             R.id.writeSignChipGroup,

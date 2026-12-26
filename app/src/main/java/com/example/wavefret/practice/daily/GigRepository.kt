@@ -19,7 +19,7 @@ class GigRepository(private val appStorageDirectoryProvider: AppStorageDirectory
         val fields = file().takeIf { it.exists() }?.readText()?.split(FIELD_SEPARATOR) ?: return null
         if (fields.size < FIELDS_BEFORE_TITLES) return null
         return try {
-            Gig(decode(fields[0]), fields[1].toLong(), fields[2].toLong(), fields.drop(FIELDS_BEFORE_TITLES).map(::decode))
+            Gig(decode(fields[0]), fields[1].toLong(), fields[2].toLong(), fields.drop(FIELDS_BEFORE_TITLES).map(::decode).map { it.removeSuffix(SECOND_HALF) }.distinct())
         } catch (damagedFile: IllegalArgumentException) {
             null
         }
@@ -56,5 +56,8 @@ class GigRepository(private val appStorageDirectoryProvider: AppStorageDirectory
         const val FILE_NAME = "gig.tsv"
         const val FIELD_SEPARATOR = "\t"
         const val FIELDS_BEFORE_TITLES = 3
+
+        /** Las Mañanitas came as two lessons up to version 0.38. */
+        const val SECOND_HALF = ", second half"
     }
 }
