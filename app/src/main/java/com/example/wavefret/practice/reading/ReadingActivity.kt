@@ -14,6 +14,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.permission.MicrophonePermissionManager
@@ -22,9 +23,9 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.NotePlaceTexts
 import com.example.wavefret.practice.NoteValue
-import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeProgress
@@ -182,8 +183,9 @@ class ReadingActivity : WaveFretActivity() {
         showStreak()
     }
 
-    /** Says where the note was and how long it took, then moves on by itself. */
+    /** Chimes, says where the note was and how long it took, then moves on by itself. */
     private fun onRight() {
+        chime(if (course.hasJustUnlocked) Chime.ALL_DONE else Chime.RIGHT)
         val seconds = (SystemClock.elapsedRealtime() - shownAtMillis) / MILLIS_PER_SECOND
         val feedback = getString(R.string.reading_right, nameAndPlace(), seconds)
         feedbackTextView.text = if (course.hasJustUnlocked) getString(R.string.reading_unlocked, feedback) else feedback

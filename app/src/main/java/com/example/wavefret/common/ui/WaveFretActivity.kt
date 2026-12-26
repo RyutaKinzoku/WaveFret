@@ -3,19 +3,24 @@ package com.example.wavefret.common.ui
 import android.content.Context
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.common.appearance.TextSize
+import com.example.wavefret.common.audio.Chime
+import com.example.wavefret.common.audio.ChimePlayer
 
 /**
  * Base screen that applies the player's in-app text size on top of the
  * phone's font size, and redraws itself when the size was changed in
- * Settings while it was in the background.
+ * Settings while it was in the background. It also gives every screen the
+ * same sounds for "right".
  *
  * Android framework glue; the scale rule lives in the tested [TextSize].
  */
 open class WaveFretActivity : AppCompatActivity() {
 
     private var appliedTextSize: TextSize = TextSize.DEFAULT
+    private var chimePlayer: ChimePlayer? = null
 
     /**
      * @param newBase Context the activity is attached to. Type: Context
@@ -34,6 +39,24 @@ open class WaveFretActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (AppearancePreferencesStore(this).textSize != appliedTextSize) recreate()
+    }
+
+    /** Silences a chime left sounding. */
+    override fun onPause() {
+        super.onPause()
+        chimePlayer?.release()
+        chimePlayer = null
+    }
+
+    /**
+     * Tells the player by ear that something went right, if the screen is in front.
+     *
+     * @param chime Which signal. Type: Chime
+     * @return Unit
+     */
+    protected fun chime(chime: Chime) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        (chimePlayer ?: ChimePlayer().also { chimePlayer = it }).play(chime)
     }
 
     /**

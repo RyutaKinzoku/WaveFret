@@ -1,6 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.practice.progression.PerformanceRating
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
@@ -34,5 +35,12 @@ class SummaryIconTest {
         assertEquals(R.drawable.ic_check_circle, lessonIcon(100))
         assertEquals(R.drawable.ic_check_circle, lessonIcon(80))
         assertEquals(R.drawable.ic_replay, lessonIcon(79))
+    }
+
+    @Test
+    fun theCardSoundsLikeItLooks() {
+        assertEquals(Chime.ALL_DONE, SummaryIcon.chimeFor(R.drawable.ic_trophy))
+        assertEquals(Chime.RIGHT, SummaryIcon.chimeFor(R.drawable.ic_check_circle))
+        assertEquals(null, SummaryIcon.chimeFor(R.drawable.ic_replay))
     }
 }

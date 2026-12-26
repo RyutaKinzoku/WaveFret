@@ -12,6 +12,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.Chime
+import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.practice.accompany.AccompanyActivity
@@ -22,10 +24,12 @@ import com.example.wavefret.practice.reading.ReadingActivity
 import com.example.wavefret.skills.SkillsActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.textfield.TextInputLayout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,6 +54,14 @@ class SkillsScreenTest {
     private fun Activity.chip(groupId: Int, label: String) =
         findViewById<ViewGroup>(groupId).let { group -> (0 until group.childCount).map { group.getChildAt(it) as Chip }.first { it.text == label } }
 
+    private val chimes = mutableListOf<Chime>()
+
+    @Before
+    fun hearChimes() { ChimePlayer.onPlay = { chimes += it } }
+
+    @After
+    fun stopHearingChimes() { ChimePlayer.onPlay = {} }
+
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
     @Test
@@ -70,6 +82,7 @@ class SkillsScreenTest {
         for (midi in listOf(28, 33, 38, 43)) play(midi)
 
         assertTrue(activity.text(R.id.readingFeedbackTextView), activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
+        assertEquals("wrong notes are silent", listOf(Chime.RIGHT), chimes)
         settle()
         saveScreenshot(activity.window.decorView, "reading_right_dark")
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
@@ -88,6 +101,7 @@ class SkillsScreenTest {
         saveScreenshot(activity.window.decorView, "chords_dark")
         play(31, 38)
         assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
+        assertEquals("only the whole chord chimes", listOf(Chime.RIGHT), chimes)
 
         activity.chip(R.id.chordsShapeChipGroup, "Major").performClick()
         activity.click(R.id.chordsNotationButton)
@@ -135,6 +149,7 @@ class SkillsScreenTest {
 
             for (bar in 0 until 16) activity.run.onNote(activity.run.chords[bar].bassPitchClass + 24, (bar + 1) * 3.0)
             activity.showResult()
+            assertEquals(listOf(Chime.ALL_DONE), chimes)
             assertTrue(activity.findViewById<View>(R.id.followFasterButton).isVisible)
             settle()
         saveScreenshot(activity.window.decorView, "follow_result_dark")

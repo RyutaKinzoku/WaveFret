@@ -12,7 +12,7 @@ import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
-import com.example.wavefret.common.audio.ChordDetector
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
@@ -31,7 +31,6 @@ import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeProgress
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.StaffScore
-import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.TabStaffView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -48,19 +47,18 @@ import kotlinx.coroutines.launch
  * that use them are below.
  *
  * Android framework glue around the tested [ChordShape] and
- * [ChordDetector]; verified on-device.
+ * [ChordCheck]; verified on-device.
  */
 class ChordsActivity : WaveFretActivity() {
 
     private val microphonePermissionManager by lazy { MicrophonePermissionManager(SystemPermissionChecker(this)) }
     private val bassPitchReadings by lazy { BassPitchReadings() }
-    private val chordDetector = ChordDetector()
     private val lessonSynthPlayer = LessonSynthPlayer()
     private var root = FIRST_ROOT
     private var shape = ChordShape.FIFTH
     private var hearingJob: Job? = null
     private var listeningJob: Job? = null
-    private var lastHeard: List<Boolean?>? = null
+    private lateinit var chordCheck: ChordCheck
 
     private lateinit var tabStaffView: TabStaffView
     private lateinit var resultTextView: TextView
@@ -138,8 +136,9 @@ class ChordsActivity : WaveFretActivity() {
 
     /** Shows where the chosen chord is played, and what it is good for. */
     private fun showChord() {
-        lastHeard = null
         val lesson = chordLesson()
+        val chord = lesson.notes.single()
+        chordCheck = ChordCheck(listOf(chord.expectedFrequencyHz(lesson.tuning)) + chord.chordHz(lesson.tuning))
         tabStaffView.render(lesson, PracticeDisplayFormatter().format(lesson, PracticeProgress(0, 1, 0, 0, PitchReading.SILENT)))
         val names = StaffScore(lesson).heads.single().joinToString(NAME_SEPARATOR) { it.name }
         findViewById<TextView>(R.id.chordsNotesTextView).text =
@@ -181,7 +180,7 @@ class ChordsActivity : WaveFretActivity() {
     }
 
     /**
-     * Says which of the chord's notes sound, once two moments in a row agree.
+     * Says which of the chord's notes sound, and chimes when none is missing.
      *
      * @param samples What the microphone heard. Type: FloatArray
      * @param sampleRate Samples per second. Type: Int
@@ -189,14 +188,11 @@ class ChordsActivity : WaveFretActivity() {
      */
     @VisibleForTesting
     internal fun onSound(samples: FloatArray, sampleRate: Int) {
-        val chord: TabNote = shape.on(root)
-        val heard = chordDetector.heardTones(samples, sampleRate, listOf(chord.expectedFrequencyHz(BassTunings.STANDARD)) + chord.chordHz(BassTunings.STANDARD))
-        val isSteady = heard == lastHeard
-        lastHeard = heard
-        if (!isSteady || heard.none { it == true }) return
+        val result = chordCheck.onSound(samples, sampleRate) ?: return
+        if (result.isRight) chime(Chime.RIGHT)
         val names = StaffScore(chordLesson()).heads.single().map { it.name }
-        val missing = names.filterIndexed { index, _ -> heard[index] == false }
-        val cantTell = names.filterIndexed { index, _ -> heard[index] == null }
+        val missing = names.filterIndexed { index, _ -> result.heard[index] == false }
+        val cantTell = names.filterIndexed { index, _ -> result.heard[index] == null }
         resultTextView.text = when {
             missing.isNotEmpty() -> getString(R.string.chords_missing, missing.joinToString(NAME_SEPARATOR))
             cantTell.isNotEmpty() -> getString(R.string.chords_heard_but, cantTell.joinToString(NAME_SEPARATOR))

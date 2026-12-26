@@ -2,6 +2,7 @@ package com.example.wavefret.practice
 
 import androidx.annotation.DrawableRes
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.practice.progression.PerformanceRating
 import com.example.wavefret.practice.progression.PracticeSummary
 import com.example.wavefret.practice.showpiece.ShowpieceOutcome
@@ -29,5 +30,15 @@ object SummaryIcon {
         ShowpieceOutcome.READY -> R.drawable.ic_trophy
         ShowpieceOutcome.GOOD_RUN, ShowpieceOutcome.STEP_DONE, ShowpieceOutcome.UNSTUCK, ShowpieceOutcome.STILL_READY -> R.drawable.ic_check_circle
         ShowpieceOutcome.UNEVEN, ShowpieceOutcome.NOT_YET, ShowpieceOutcome.STUCK -> R.drawable.ic_replay
+    }
+
+    /**
+     * @param icon A picture from here. Type: Int
+     * @return The sound that says the same, or null for "again". Type: Chime?
+     */
+    fun chimeFor(@DrawableRes icon: Int): Chime? = when (icon) {
+        R.drawable.ic_trophy -> Chime.ALL_DONE
+        R.drawable.ic_check_circle -> Chime.RIGHT
+        else -> null
     }
 }

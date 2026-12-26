@@ -1,0 +1,54 @@
+package com.example.wavefret.practice.chords
+
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.NoteMapper
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Each strum of a chord is judged once, however long it rings. */
+class ChordCheckTest {
+
+    private val fifth = listOf(31, 38)
+    private val check = ChordCheck(fifth.map(NoteMapper::frequencyOf))
+
+    /** Results while the strums, given by when and what is played, ring on for a few seconds. */
+    private fun play(vararg strums: Pair<Double, List<Int>>): List<ChordCheck.Result> {
+        val sound = FloatArray(((strums.last().first + 5) * SAMPLE_RATE).toInt()) { if (it % 2 == 0) 0.0003f else -0.0003f }
+        strums.forEachIndexed { stroke, (atSeconds, midis) ->
+            val start = (atSeconds * SAMPLE_RATE).toInt()
+            val end = strums.getOrNull(stroke + 1)?.let { (it.first * SAMPLE_RATE).toInt() } ?: sound.size
+            val chord = PluckedStringSynthesizer().pluckTogether(midis.map(NoteMapper::frequencyOf), end - start, SAMPLE_RATE, stroke)
+            for (index in chord.indices) sound[start + index] += chord[index] * 0.3f
+        }
+        return (0..sound.size - WINDOW step HOP).mapNotNull { check.onSound(sound.copyOfRange(it, it + WINDOW), SAMPLE_RATE) }
+    }
+
+    @Test
+    fun aRingingChordIsRightOnce() {
+        val results = play(0.3 to fifth)
+
+        assertEquals(1, results.count { it.isRight })
+        assertTrue("nothing is said after it is right", results.last().isRight)
+    }
+
+    @Test
+    fun everyNewStrumIsRightAgain() = assertEquals(3, play(0.3 to fifth, 1.5 to fifth, 2.7 to fifth).count { it.isRight })
+
+    @Test
+    fun aMissingNoteIsNeverRight() {
+        val results = play(0.3 to listOf(31))
+
+        assertTrue(results.isNotEmpty() && results.none { it.isRight })
+        assertEquals(listOf(true, false), results.first().heard)
+    }
+
+    @Test
+    fun puttingItRightCounts() = assertEquals(1, play(0.3 to listOf(31), 1.5 to fifth).count { it.isRight })
+
+    private companion object {
+        const val SAMPLE_RATE = 44100
+        const val WINDOW = 4096
+        const val HOP = 2048
+    }
+}

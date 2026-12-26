@@ -18,6 +18,7 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.AdaptiveSilenceGate
 import com.example.wavefret.common.audio.AudioRecordPcmSource
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
@@ -69,7 +70,6 @@ class TunerActivity : WaveFretActivity() {
             innerPitchDetector = DecimatingPitchDetector(YinPitchDetector())
         )
     )
-    private var tuneChimePlayer: TuneChimePlayer? = null
     private var readingCollectionJob: Job? = null
 
     private val requestMicrophonePermissionLauncher = registerForActivityResult(
@@ -119,7 +119,6 @@ class TunerActivity : WaveFretActivity() {
     override fun onResume() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        tuneChimePlayer = TuneChimePlayer()
         if (appContainer.microphonePermissionManager.needsPermissionRequest()) {
             requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         } else {
@@ -128,7 +127,7 @@ class TunerActivity : WaveFretActivity() {
     }
 
     /**
-     * Releases the microphone and the chime as soon as the tuner is hidden.
+     * Releases the microphone as soon as the tuner is hidden.
      *
      * @return Unit
      */
@@ -137,8 +136,6 @@ class TunerActivity : WaveFretActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         readingCollectionJob?.cancel()
         readingCollectionJob = null
-        tuneChimePlayer?.release()
-        tuneChimePlayer = null
     }
 
     /**
@@ -221,7 +218,7 @@ class TunerActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun celebrateTuned(tunedStringIndex: Int, isLast: Boolean) {
-        tuneChimePlayer?.play(if (isLast) TuneChime.ALL_TUNED else TuneChime.STRING_TUNED)
+        chime(if (isLast) Chime.ALL_DONE else Chime.RIGHT)
         val hapticConstant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             HapticFeedbackConstants.CONFIRM
         } else {
