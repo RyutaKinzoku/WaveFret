@@ -47,11 +47,60 @@ class PracticeStatsCalculatorTest {
         assertEquals(2, stats.currentStreakDays)
     }
 
-    @Test
-    fun streakIsBrokenByAMissedDay() {
-        val stats = statsAtDay(10, listOf(runOnDay(5), runOnDay(6), runOnDay(8)))
+    private fun statsAfterPlaying(vararg days: Int, today: Int) = statsAtDay(today, days.map { runOnDay(it) })
 
-        assertEquals(0, stats.currentStreakDays)
+    @Test
+    fun oneMissedDayIsForgivenButNotCounted() {
+        val stats = statsAfterPlaying(5, 6, 8, today = 8)
+
+        assertEquals(3, stats.currentStreakDays)
+        assertTrue(stats.wasRestDayCovered)
+    }
+
+    @Test
+    fun yesterdayMissedIsForgivenBeforePlayingToday() {
+        val stats = statsAfterPlaying(5, 6, 8, today = 10)
+
+        assertEquals("two missed days in one week", 0, stats.currentStreakDays)
+        assertEquals(2, statsAfterPlaying(5, 6, today = 8).currentStreakDays)
+    }
+
+    @Test
+    fun twoMissedDaysInARowEndTheStreak() {
+        assertEquals(1, statsAfterPlaying(1, 2, 3, 6, today = 6).currentStreakDays)
+    }
+
+    @Test
+    fun aSecondMissedDayIsForgivenOnlyAWeekAfterTheFirst() {
+        // Day 3 is missed both times; then day 9 (six days later) or day 10 (seven days later)
+        assertEquals(1, statsAfterPlaying(1, 2, 4, 5, 6, 7, 8, 10, today = 10).currentStreakDays)
+        assertEquals(9, statsAfterPlaying(1, 2, 4, 5, 6, 7, 8, 9, 11, today = 11).currentStreakDays)
+    }
+
+    @Test
+    fun aNewStreakStartsWithItsRestDayUnused() {
+        assertEquals(2, statsAfterPlaying(1, 4, 6, today = 6).currentStreakDays)
+    }
+
+    @Test
+    fun todayIsNotMissedUntilItEnds() {
+        assertEquals(3, statsAfterPlaying(5, 7, 8, today = 9).currentStreakDays)
+        assertFalse(statsAfterPlaying(5, 7, 8, today = 9).wasRestDayCovered)
+    }
+
+    @Test
+    fun daysPlayedAreNeverLost() {
+        assertEquals(4, statsAfterPlaying(1, 2, 3, 40, today = 60).daysPlayed)
+    }
+
+    @Test
+    fun forgivingNeverMakesAStreakShorter() {
+        val random = kotlin.random.Random(5)
+        repeat(300) {
+            val days = (1..40).filter { random.nextInt(4) != 0 }
+            val strict = generateSequence(if (40 in days) 40 else 39) { it - 1 }.takeWhile { it in days }.count()
+            assertTrue("$days", statsAfterPlaying(*days.toIntArray(), today = 40).currentStreakDays >= strict)
+        }
     }
 
     @Test

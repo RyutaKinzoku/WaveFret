@@ -1,8 +1,11 @@
 package com.example.wavefret.practice.progression
 
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.TabNote
+import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,6 +66,41 @@ class DifficultyScorerTest {
         val hard = exercise(80, TabNote(0, 1), TabNote(3, 12), TabNote(0, 3), TabNote(3, 14))
 
         assertTrue(difficultyScorer.score(hard).overallScore > difficultyScorer.score(easy).overallScore)
+    }
+
+    private fun withRhythm(noteBeats: List<Double>, restsBefore: List<Double> = noteBeats.map { 0.0 }, isGuess: Boolean = false) =
+        exercise(80, *Array(noteBeats.size) { TabNote(1, 0) }).copy(rhythm = LessonRhythm(noteBeats, restsBefore, isGuess = isGuess))
+
+    @Test
+    fun oneNotePerBeatIsAsHardAsNoRhythmAtAll() {
+        val plain = exercise(80, TabNote(1, 0), TabNote(1, 0), TabNote(1, 0), TabNote(1, 0))
+
+        assertEquals(difficultyScorer.score(plain), difficultyScorer.score(withRhythm(List(4) { 1.0 })))
+    }
+
+    @Test
+    fun quickNotesAreHarderThanOnePerBeat() {
+        assertTrue(difficultyScorer.score(withRhythm(List(8) { 0.5 })).overallScore > difficultyScorer.score(withRhythm(List(8) { 1.0 })).overallScore)
+    }
+
+    @Test
+    fun comingInBetweenTheBeatsIsHarderThanOnThem() {
+        val onTheBeat = withRhythm(List(4) { 0.5 }, restsBefore = listOf(0.0, 0.5, 0.5, 0.5))
+        val offTheBeat = withRhythm(List(4) { 0.5 }, restsBefore = listOf(0.5, 0.5, 0.5, 0.5))
+
+        assertTrue(difficultyScorer.score(offTheBeat).overallScore > difficultyScorer.score(onTheBeat).overallScore)
+    }
+
+    @Test
+    fun aGuessedRhythmSaysNothingAboutDifficulty() {
+        assertEquals(difficultyScorer.score(withRhythm(List(8) { 1.0 })), difficultyScorer.score(withRhythm(List(8) { 0.5 }, isGuess = true)))
+    }
+
+    @Test
+    fun theFirstLessonStaysTheEasiest() {
+        val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
+
+        assertEquals("Open strings", lessons.minBy { difficultyScorer.score(it).overallScore }.title)
     }
 
     @Test

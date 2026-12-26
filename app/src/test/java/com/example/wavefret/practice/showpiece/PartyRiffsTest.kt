@@ -29,6 +29,9 @@ class PartyRiffsTest {
         assertEquals("G G G D# F F F D", namesOf("Beethoven's Fifth"))
         assertEquals("B B B B B B B D G A B", namesOf("Jingle Bells"))
         assertEquals("G G A G C B G G A G D C G G G E C B A F F E C D C", namesOf("Happy Birthday"))
+        // As printed in the traditional score, G major
+        assertEquals("D D G G F# G A F# G A B G A B C C C B A G F# A G F# G A B C A G", namesOf("Las Mañanitas"))
+        assertEquals("B A F# F# G A B G B A F# F# G A B G G C C C C B G F# G A B C A G", namesOf("Las Mañanitas, second half"))
         assertEquals("B B C D D C B A G G A B B A A B B C D D C B A G G A B A G G", namesOf("Ode to Joy"))
         assertEquals("D A F A D A F A D A F A D A F A", namesOf("Habanera"))
         assertEquals("E F# G A B G B A# F# A# A F A E F# G A B G B E D B G B D", namesOf("In the Hall of the Mountain King"))
@@ -42,6 +45,14 @@ class PartyRiffsTest {
 
         assertEquals(riff.title, false, lesson.rhythm?.isGuess)
         assertEquals("${riff.title} ends on a bar line", 0.0, LessonTimeline(lesson).totalBeats % 4, 1e-9)
+    }
+
+    @Test
+    fun bothBirthdaySongsHaveABassPartAsLongAsTheTune() {
+        fun beats(title: String) = LessonTimeline(lessonOf(title)).totalBeats
+
+        assertEquals(beats("Happy Birthday"), beats("Happy Birthday (bass part)"), 1e-9)
+        assertEquals(beats("Las Mañanitas") + beats("Las Mañanitas, second half"), beats("Las Mañanitas (bass part)"), 1e-9)
     }
 
     @Test
