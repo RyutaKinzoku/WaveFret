@@ -32,6 +32,11 @@ class StaffScore(lesson: Exercise) {
         else -> lesson.rhythm.beatsPerBar
     }
 
+    /** What the time signature counts, 4 being quarters. Type: Int */
+    val beatUnit: Int = lesson.rhythm?.beatUnit ?: USUAL_BEAT_UNIT
+
+    private val barBeats: Double? = beatsPerBar?.let { lesson.rhythm?.barBeats ?: it.toDouble() }
+
     /** What each note looks like: one head, or a stack for a chord, lowest first. Type: List<List<StaffPitch>> */
     val heads: List<List<StaffPitch>>
 
@@ -77,7 +82,7 @@ class StaffScore(lesson: Exercise) {
      * @return Its symbols, cut at every bar line it crosses. Type: List<Piece>
      */
     private fun piecesOf(startBeat: Double, beats: Double, pickupBeats: Double): List<Piece> {
-        val barBeats = beatsPerBar?.toDouble() ?: return NoteSymbol.spelling(beats).map { Piece(it, startsBar = false) }
+        val barBeats = barBeats ?: return NoteSymbol.spelling(beats).map { Piece(it, startsBar = false) }
         val found = mutableListOf<Piece>()
         var at = startBeat
         val end = startBeat + beats
@@ -109,6 +114,7 @@ class StaffScore(lesson: Exercise) {
     private companion object {
         const val SEMITONES_PER_OCTAVE = 12
         const val USUAL_BEATS_PER_BAR = 4
+        const val USUAL_BEAT_UNIT = 4
         const val ROUNDING_BEATS = 1e-3
 
         /** Room for a stem that points away from the staff's middle. */

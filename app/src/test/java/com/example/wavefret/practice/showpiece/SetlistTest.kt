@@ -238,7 +238,7 @@ class SetlistTest {
 
     @Test
     fun aRiffThatNeedsItsTabOrAPartIsLeftToTheList() {
-        val longLesson = mapOf("My song" to shortLesson.copy(title = "My song", notes = List(60) { TabNote(0, 0) }))
+        val longLesson = mapOf("My song" to shortLesson.copy(title = "My song", notes = List(Showpiece.LONGEST_WHOLE_NOTES + 1) { TabNote(0, 0) }))
 
         assertNull(Setlist().add("Beat It").riffToOpen(lessonsNamed("Ode to Joy"), MONDAY))
         assertNull(Setlist().add("My song").riffToOpen(longLesson, MONDAY))

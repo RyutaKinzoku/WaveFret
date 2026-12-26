@@ -120,7 +120,7 @@ class MainActivity : WaveFretActivity() {
             startActivity(Intent(this, GigActivity::class.java))
         }
         practiceButton.setOnClickListener {
-            startActivity(PracticeActivity.intentFor(this, recommendedExerciseTitle))
+            startPlaying(PracticeActivity.intentFor(this, recommendedExerciseTitle))
         }
     }
 
@@ -202,7 +202,7 @@ class MainActivity : WaveFretActivity() {
                 text = name
                 setIconResource(if (isDone) R.drawable.ic_check_circle else R.drawable.ic_circle)
                 contentDescription = getString(if (isDone) R.string.daily_step_done else R.string.daily_step_to_do, name)
-                setOnClickListener { startActivity(DailyTexts.intentFor(this@MainActivity, day, part)) }
+                setOnClickListener { startPlaying(DailyTexts.intentFor(this@MainActivity, day, part)) }
                 isEnabled = part == DailyPart.JAM || day.pieceFor(part) != null
             }
         }
@@ -214,7 +214,7 @@ class MainActivity : WaveFretActivity() {
         }
         findViewById<Button>(R.id.homeDailyButton).apply {
             setText(if (next == null) R.string.home_jam_button else if (day.done.isEmpty()) R.string.daily_start else R.string.daily_keep_going)
-            setOnClickListener { startActivity(DailyTexts.intentFor(this@MainActivity, day, next ?: DailyPart.JAM)) }
+            setOnClickListener { startPlaying(DailyTexts.intentFor(this@MainActivity, day, next ?: DailyPart.JAM)) }
         }
     }
 
@@ -246,7 +246,7 @@ class MainActivity : WaveFretActivity() {
      */
     private fun openRiff(title: String) {
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(title))
-        startActivity(PracticeActivity.intentToShow(this, title))
+        startPlaying(PracticeActivity.intentToShow(this, title))
     }
 
     /**

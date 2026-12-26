@@ -169,6 +169,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xl"
                 android:accessibilityHeading="true"
+                android:text="@string/settings_tuning_heading"
+                tools:targetApi="28" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/settingsTuningSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/settings_tuning_switch" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_about_heading"
                 tools:targetApi="28" />
 
@@ -179,7 +196,7 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textIsSelectable="true"
-                tools:text="WaveFret 0.38.1 (build 47)" />
+                tools:text="WaveFret 0.39.0 (build 48)" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

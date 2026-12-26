@@ -231,7 +231,7 @@ class SongLibraryActivity : WaveFretActivity() {
         val lessonsAdapter = ExercisePickerAdapter(
             pickerItems = visibleItems,
             describeExercise = ::describeSong,
-            onExerciseChosen = { libraryItem -> startActivity(PracticeActivity.intentFor(this, libraryItem.exercise.title)) },
+            onExerciseChosen = { libraryItem -> startPlaying(PracticeActivity.intentFor(this, libraryItem.exercise.title)) },
             onDeleteClicked = { libraryItem -> confirmDeleteSong(libraryItem.exercise) },
             onEditClicked = { libraryItem ->
                 startActivity(LessonEditorActivity.intentFor(this, libraryItem.exercise, libraryItem.exercise.title))
@@ -777,7 +777,7 @@ class SongLibraryActivity : WaveFretActivity() {
         }
         Snackbar.make(rootView, getString(R.string.import_song_saved, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
-            .setAction(R.string.practice_start) { startActivity(PracticeActivity.intentFor(this, importedSong.title)) }
+            .setAction(R.string.practice_start) { startPlaying(PracticeActivity.intentFor(this, importedSong.title)) }
             .show()
     }
 

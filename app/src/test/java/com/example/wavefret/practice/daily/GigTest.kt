@@ -91,4 +91,11 @@ class GigTest {
 
         assertNull(repository().load())
     }
+
+    @Test
+    fun aSongThatUsedToBeInTwoHalvesIsPlayedOnce() {
+        repository().save(gig.copy(titles = listOf("Las Mañanitas", "Las Mañanitas, second half", "Two")))
+
+        assertEquals(listOf("Las Mañanitas", "Two"), repository().load()?.titles)
+    }
 }

@@ -1,7 +1,6 @@
 package com.example.wavefret.practice.showpiece
 
 import com.example.wavefret.practice.Exercise
-import com.example.wavefret.practice.SongParts
 import com.example.wavefret.practice.progression.PracticeMode
 import kotlin.math.roundToInt
 
@@ -56,7 +55,7 @@ data class Showpiece(
      * @param lesson The riff's lesson. Type: Exercise
      * @return Whether it is too long to play for someone, so the player should pick a part, or all of it, first. Type: Boolean
      */
-    fun needsPart(lesson: Exercise): Boolean = part == null && lesson.noteCount > SongParts.LONGEST_PART_NOTES
+    fun needsPart(lesson: Exercise): Boolean = part == null && lesson.noteCount > LONGEST_WHOLE_NOTES
 
     /**
      * @param lesson The riff's lesson. Type: Exercise
@@ -65,6 +64,9 @@ data class Showpiece(
     fun lessonFrom(lesson: Exercise): Exercise = if (part != null && part.last < lesson.noteCount) lesson.excerpt(part) else lesson
 
     companion object {
+        /** Longest song learned whole unless the player picks a part. Type: Int */
+        const val LONGEST_WHOLE_NOTES = 60
+
         /** Different days a riff is played from memory before it needs no reminder. Type: Int */
         const val DAYS_TO_STICK = 3
 

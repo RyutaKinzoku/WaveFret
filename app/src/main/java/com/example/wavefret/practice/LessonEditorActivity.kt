@@ -93,6 +93,10 @@ class LessonEditorActivity : WaveFretActivity() {
         notesRecyclerView.layoutManager = LinearLayoutManager(this)
         headerView = LayoutInflater.from(this).inflate(R.layout.header_lesson_editor, notesRecyclerView, false)
         headerView.findViewById<View>(R.id.lessonEditorHelpTextView).isVisible = !isNewSong
+        // A song written here already has its lengths
+        for (id in listOf(R.id.lessonEditorTapRhythmButton, R.id.lessonEditorTapRhythmHelpTextView, R.id.lessonEditorRhythmTextView)) {
+            headerView.findViewById<View>(id).isVisible = !isNewSong
+        }
         tabStaffView = headerView.findViewById(R.id.lessonEditorTabStaffView)
         NotationPreference.bindSwitch(headerView.findViewById(R.id.lessonEditorNotationButton), tabStaffView, ::renderWritingPanel)
         tabStaffView.onPlaceTapped = { place -> write { it.tap(place) } }
@@ -223,6 +227,7 @@ class LessonEditorActivity : WaveFretActivity() {
             }
         )
         tabStaffView.render(lesson, previewState)
+        tabStaffView.selectedRest = lessonWriter.selectedRest
         val rhythm = lesson.rhythm
         headerView.findViewById<TextView>(R.id.lessonEditorRhythmTextView).setText(
             when {
@@ -248,7 +253,9 @@ class LessonEditorActivity : WaveFretActivity() {
         addWritingChips(R.id.writeLengthChipGroup, NoteSymbol.choices.map { symbol -> nameOf(symbol) to symbol }) { writer, symbol ->
             writer.chooseLength(symbol.beats)
         }
-        addWritingChips(R.id.writeBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }, LessonWriter::chooseBeatsPerBar)
+        addWritingChips(R.id.writeBarChipGroup, METERS.map { getString(R.string.write_beats_per_bar, it.first, it.second) to it }) { writer, (beats, unit) ->
+            writer.chooseMeter(beats, unit)
+        }
         addWritingChips(R.id.writeFretChipGroup, WRITABLE_FRETS.map { String.format(Locale.getDefault(), "%d", it) to it }, LessonWriter::chooseFret)
         addWritingChips(
             R.id.writeSignChipGroup,
@@ -260,6 +267,7 @@ class LessonEditorActivity : WaveFretActivity() {
             chip.contentDescription = getString(name)
             (chip as Chip).setTextSize(TypedValue.COMPLEX_UNIT_SP, SIGN_TEXT_SIZE_SP)
         }
+        headerView.findViewById<View>(R.id.writeAddNoteButton).setOnClickListener { write(LessonWriter::addNote) }
         headerView.findViewById<View>(R.id.writeRestButton).setOnClickListener { write(LessonWriter::addRest) }
         headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
         headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
@@ -311,13 +319,19 @@ class LessonEditorActivity : WaveFretActivity() {
     /** Checks the chips that describe the selected note; frets go with a tab and signs with a staff. */
     private fun renderWritingPanel() {
         val showsStaff = tabStaffView.showsStaff
-        headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(if (showsStaff) R.string.write_help_staff else R.string.write_help_tab)
-        headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff
-        headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff
+        val isRest = lessonWriter.selectedRest != null
+        headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(
+            if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
+        )
+        headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
+        headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
+        headerView.findViewById<View>(R.id.writeChordChip).isVisible = !isRest
+        headerView.findViewById<TextView>(R.id.writeLengthHeading).setText(if (isRest) R.string.write_rest_length else R.string.write_note_length)
+        headerView.findViewById<ChipGroup>(R.id.writeLengthChipGroup).children.forEach { showLength(it as Chip, showsStaff, isRest) }
         val written = lessonWriter.writtenPitch().accidental ?: StaffPitch.Accidental.NATURAL
         val shownNow = mapOf(
             R.id.writeLengthChipGroup to NoteSymbol.choices.find { it.beats == lessonWriter.noteBeats },
-            R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.beatsPerBar,
+            R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.let { it.beatsPerBar to it.beatUnit },
             R.id.writeFretChipGroup to lessonWriter.selectedTone.fret,
             R.id.writeSignChipGroup to written
         )
@@ -325,7 +339,28 @@ class LessonEditorActivity : WaveFretActivity() {
             headerView.findViewById<ChipGroup>(groupId).children.forEach { (it as Chip).isChecked = it.tag == value }
         }
         headerView.findViewById<View>(R.id.writeUndoButton).isEnabled = lessonWriter.canUndo
-        headerView.findViewById<View>(R.id.writeDeleteButton).isEnabled = lessonWriter.lesson.noteCount > 1
+        headerView.findViewById<View>(R.id.writeDeleteButton).isEnabled = isRest || lessonWriter.lesson.noteCount > 1
+    }
+
+    /**
+     * Shows a length by its name beside a tab, and by its symbol beside a staff.
+     *
+     * @param chip Chip of the length. Type: Chip
+     * @param showsStaff Whether the staff is showing. Type: Boolean
+     * @param isRest Whether a rest is selected. Type: Boolean
+     * @return Unit
+     */
+    private fun showLength(chip: Chip, showsStaff: Boolean, isRest: Boolean) {
+        val symbol = chip.tag as NoteSymbol
+        chip.text = if (showsStaff) "" else nameOf(symbol)
+        chip.contentDescription = nameOf(symbol)
+        chip.chipIcon = if (showsStaff) NoteSymbolDrawable(this, symbol, isRest) else null
+        chip.isChipIconVisible = showsStaff
+        // Without words the symbol sits in the middle of its chip
+        val textPadding = if (showsStaff) 0f else resources.getDimension(R.dimen.space_s)
+        chip.textStartPadding = textPadding
+        chip.textEndPadding = textPadding
+        chip.chipIconSize = resources.getDimension(R.dimen.length_symbol_size)
     }
 
     /**
@@ -593,7 +628,9 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val HEADER_VIEW_TYPE = 0
         private const val NOTE_VIEW_TYPE = 1
         private val TEMPO_RANGE_BPM = 20..300
-        private val BAR_CHOICES = listOf(2, 3, 4)
+        private val METERS = listOf(
+                2 to 4, 3 to 4, 4 to 4, 5 to 4, 6 to 4, 7 to 4, 2 to 2, 3 to 2, 3 to 8, 5 to 8, 6 to 8, 7 to 8, 9 to 8, 12 to 8
+            )
         private val WRITABLE_FRETS = 0..20
 
         /**

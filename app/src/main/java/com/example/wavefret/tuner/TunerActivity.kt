@@ -13,6 +13,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
@@ -25,6 +27,8 @@ import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
 import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -43,6 +47,9 @@ import kotlinx.coroutines.flow.onEach
  * the tuner moves to the next one. Tapping a tuned string tunes it again;
  * "Start over" or leaving the tuner forgets all marks.
  *
+ * As the day's check before playing it leads on by itself once the four
+ * strings are in tune, and it can be skipped.
+ *
  * Android framework glue — every decision lives in the tested
  * [GuidedTuner] and [TunerDisplayFormatter] — verified on-device.
  */
@@ -58,7 +65,9 @@ class TunerActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
     private val tuning = BassTunings.STANDARD
-    private val guidedTuner = GuidedTuner(tuning)
+    private val isDailyCheck by lazy { intent.getBooleanExtra(DailyTuningCheck.EXTRA_IS_DAILY_CHECK, false) }
+    private val guidedTuner by lazy { if (isDailyCheck) GuidedTuner(tuning, passCents = QUICK_CHECK_CENTS) else GuidedTuner(tuning) }
+    private var lastHeardMillis: Long? = null
     private val tunerDisplayFormatter = TunerDisplayFormatter()
     private val tunerController = TunerController(
         audioSource = SlidingWindowAudioSource(
@@ -95,8 +104,12 @@ class TunerActivity : WaveFretActivity() {
         modeTextView = findViewById(R.id.tunerModeTextView)
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
-        topAppBar.setTitle(R.string.tuner_title)
+        topAppBar.setTitle(if (isDailyCheck) R.string.tuner_check_title else R.string.tuner_title)
         topAppBar.setSubtitle(R.string.tuner_subtitle)
+        findViewById<View>(R.id.tunerSkipButton).apply {
+            isVisible = isDailyCheck
+            setOnClickListener { finish() }
+        }
         topAppBar.setNavigationOnClickListener { finish() }
         topAppBar.inflateMenu(R.menu.menu_tuner)
         topAppBar.setOnMenuItemClickListener { menuItem ->
@@ -162,8 +175,23 @@ class TunerActivity : WaveFretActivity() {
     private fun startListening() {
         if (readingCollectionJob != null) return
         readingCollectionJob = tunerController.pitchReadingStream()
-            .onEach { frequencyHz -> render(guidedTuner.onReading(frequencyHz, SystemClock.elapsedRealtime())) }
+            .onEach { frequencyHz -> onReading(frequencyHz, SystemClock.elapsedRealtime()) }
             .launchIn(lifecycleScope)
+    }
+
+    /**
+     * @param frequencyHz Pitch heard, or null for silence. Type: Double?
+     * @param timeMillis When, on a clock that never jumps. Type: Long
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onReading(frequencyHz: Double?, timeMillis: Long) {
+        val heardMillis = lastHeardMillis
+        if (frequencyHz != null || heardMillis == null) lastHeardMillis = timeMillis
+        render(guidedTuner.onReading(frequencyHz, timeMillis))
+        if (isDailyCheck && heardMillis != null && frequencyHz == null && timeMillis - heardMillis >= NOTHING_HEARD_MILLIS) {
+            modeTextView.setText(R.string.tuner_check_nothing_heard)
+        }
     }
 
     /**
@@ -175,7 +203,7 @@ class TunerActivity : WaveFretActivity() {
         renderStringButtons(state)
         val targetIndex = state.targetStringIndex
         modeTextView.text = if (state.isAutomatic || targetIndex == null) {
-            getString(R.string.tuner_mode_automatic)
+            getString(if (isDailyCheck) R.string.tuner_check_mode else R.string.tuner_mode_automatic)
         } else {
             getString(R.string.tuner_mode_chosen, tuning.strings[targetIndex].name)
         }
@@ -219,6 +247,11 @@ class TunerActivity : WaveFretActivity() {
      */
     private fun celebrateTuned(tunedStringIndex: Int, isLast: Boolean) {
         chime(if (isLast) Chime.ALL_DONE else Chime.RIGHT)
+        if (isLast) {
+            DailyTuningCheck(this).markDone(LocalDay.of(System.currentTimeMillis()))
+            // Leaving the screen silences it, so the chime is heard out first
+            if (isDailyCheck) rootView.postDelayed(::finish, AFTER_LAST_CHIME_MILLIS)
+        }
         val hapticConstant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             HapticFeedbackConstants.CONFIRM
         } else {
@@ -293,5 +326,10 @@ class TunerActivity : WaveFretActivity() {
         const val WINDOW_SAMPLES = 4096
         /** …every 23 ms, so the needle moves in real time. */
         const val HOP_SAMPLES = 1024
+
+        /** Before practice, close enough to sound right; only strings further out need tuning. */
+        const val QUICK_CHECK_CENTS = 12.0
+        const val NOTHING_HEARD_MILLIS = 20_000L
+        const val AFTER_LAST_CHIME_MILLIS = 1_500L
     }
 }

@@ -31,7 +31,7 @@ class MetronomeTest {
     fun clicksOncePerBeatOnTheBeatClock() = runTest {
         val clock = virtualClock()
         val clickPlayer = RecordingClickPlayer(clock)
-        val metronome = Metronome(clickPlayer, clock, beatsPerBar = 4)
+        val metronome = Metronome(clickPlayer, clock, barBeats = 4.0)
 
         metronome.play(BeatClock(tempoBpm = 120, startTimeMillis = 1_000), beatCount = 3)
 
@@ -42,7 +42,7 @@ class MetronomeTest {
     fun accentsTheFirstBeatOfEveryBar() = runTest {
         val clock = virtualClock()
         val clickPlayer = RecordingClickPlayer(clock)
-        val metronome = Metronome(clickPlayer, clock, beatsPerBar = 2)
+        val metronome = Metronome(clickPlayer, clock, barBeats = 2.0)
 
         metronome.play(BeatClock(tempoBpm = 60, startTimeMillis = 0), beatCount = 4)
 
@@ -54,7 +54,7 @@ class MetronomeTest {
         advanceTimeBy(1_200)
         val clock = virtualClock()
         val clickPlayer = RecordingClickPlayer(clock)
-        val metronome = Metronome(clickPlayer, clock, beatsPerBar = 4)
+        val metronome = Metronome(clickPlayer, clock, barBeats = 4.0)
 
         metronome.play(BeatClock(tempoBpm = 60, startTimeMillis = 0), beatCount = 3)
 
@@ -65,7 +65,7 @@ class MetronomeTest {
     fun cancellingStopsFurtherClicks() = runTest {
         val clock = virtualClock()
         val clickPlayer = RecordingClickPlayer(clock)
-        val metronome = Metronome(clickPlayer, clock, beatsPerBar = 4)
+        val metronome = Metronome(clickPlayer, clock, barBeats = 4.0)
 
         val metronomeJob = launch { metronome.play(BeatClock(60, startTimeMillis = 0), beatCount = 10) }
         advanceTimeBy(1_500)
@@ -74,5 +74,17 @@ class MetronomeTest {
         advanceTimeBy(10_000)
 
         assertEquals(2, clickPlayer.clicks.size)
+    }
+
+    @Test
+    fun eighthsAreClickedAndTheBarStartsAfterThePickup() = runTest {
+        val clock = virtualClock()
+        val clickPlayer = RecordingClickPlayer(clock)
+        val metronome = Metronome(clickPlayer, clock, barBeats = 1.5, clickEveryBeats = 0.5, firstBarBeat = 0.5)
+
+        metronome.play(BeatClock(tempoBpm = 60, startTimeMillis = 0), beatCount = 3)
+
+        assertEquals(List(6) { it * 500L }, clickPlayer.clicks.map { it.first })
+        assertEquals(listOf(false, true, false, false, true, false), clickPlayer.clicks.map { it.second })
     }
 }

@@ -1046,3 +1046,34 @@
 ### Fixed
 - A right chord no longer turns into "I can't hear…" as it fades.
 - The build uses the IDE's own Java instead of any Java 25 already running.
+
+## [0.39.0] - 2026-12-26 - In your hands
+
+### Added
+- The first practice of the day opens with the four open strings. One close
+  enough passes with a chime; only a string that is clearly out has to be tuned
+  exactly. It can be skipped for the day, or switched off in Settings.
+- Reading music tells a string that is out of tune from a wrong note. Only the
+  open string is ever blamed, and it doesn't count as a mistake.
+- Following chords starts by finding each note, with no hurry. The tab shows
+  where the current and the next notes are, and a hard run goes back to the
+  notes and 10 BPM slower.
+- A strummed acoustic guitar plays the chords, on the speaker too.
+- Writing a song: "Add note", an empty place where the next note goes, rests
+  that are tapped, given a length and deleted like notes, note and rest symbols
+  beside the staff, and 14 time signatures from 2/4 to 12/8.
+
+### Changed
+- The metronome accents the first beat of the song's own bars, after any
+  pickup, and clicks eighths in 6/8 and the like.
+- Las Mañanitas is one song, with its bass part right after it. Progress on
+  the two old halves is kept.
+- "Tap the rhythm" says what it is for, and is hidden while writing a new song.
+
+### Known limits
+- The guitar on the speaker has no lows, and the string checks were only tried
+  with synthesized sound, not yet with a real bass.
+- Lessons and the jam don't yet tell a string out of tune from a wrong note.
+- Reading music only recognises a string up to about 70 cents out (150 for a
+  low E). Further out it still sounds like another note.
+- A jam opened from its own home-screen icon checks only the open E.

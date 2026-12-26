@@ -54,7 +54,6 @@ object ShownNames {
         "Beethoven's Fifth" to R.string.title_beethovens_fifth,
         "Jingle Bells" to R.string.title_jingle_bells,
         "Happy Birthday" to R.string.title_happy_birthday,
-        "Las Mañanitas, second half" to R.string.title_mananitas_second_half,
         "Happy Birthday (bass part)" to R.string.title_happy_birthday_bass,
         "Las Mañanitas (bass part)" to R.string.title_mananitas_bass,
         "Ode to Joy" to R.string.title_ode_to_joy,

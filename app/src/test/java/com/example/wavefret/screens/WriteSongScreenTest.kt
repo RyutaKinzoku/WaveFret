@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +18,7 @@ import com.example.wavefret.practice.TabStaffView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,5 +81,32 @@ class WriteSongScreenTest {
         assertEquals("D sharp or the note the middle of the staff is on, raised", 1, written.notes[2].fret)
         assertEquals(listOf(1.0, 2.0, 2.0), written.rhythm?.noteBeats)
         assertEquals("the older song is untouched", 1, repository.listExercises().single { it.title == "My song" }.noteCount)
+    }
+
+    @Test
+    fun aLongRestIsOneChoiceAndTheNextNoteOneTap() {
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentForNewSong(application)).use { scenario ->
+            scenario.onActivity { activity ->
+                fun click(id: Int) = activity.findViewById<View>(id).performClick()
+                fun help() = activity.findViewById<TextView>(R.id.writeHelpTextView).text.toString()
+                assertFalse("lengths are chosen here, not tapped", activity.findViewById<View>(R.id.lessonEditorTapRhythmButton).isVisible)
+                activity.chip(R.id.writeBarChipGroup, "6/8").performClick()
+                click(R.id.writeRestButton)
+                assertTrue(help(), "rest" in help())
+                activity.chip(R.id.writeLengthChipGroup, "Whole").performClick()
+                saveScreenshot(activity.window.decorView, "write_rest_tab")
+                click(R.id.lessonEditorNotationButton)
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "write_rest_staff")
+                click(R.id.writeAddNoteButton)
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "write_after_rest_staff")
+                click(R.id.lessonEditorSaveButton)
+            }
+        }
+        val rhythm = repository.listExercises().single().rhythm!!
+        assertEquals(listOf(0.0, 4.0), rhythm.restBeatsBefore)
+        assertEquals(listOf(1.0, 1.0), rhythm.noteBeats)
+        assertEquals(6 to 8, rhythm.beatsPerBar to rhythm.beatUnit)
     }
 }

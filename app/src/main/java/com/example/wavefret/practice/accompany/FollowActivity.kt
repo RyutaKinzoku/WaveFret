@@ -12,6 +12,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.MusicStream
@@ -23,7 +24,12 @@ import com.example.wavefret.common.permission.SystemPermissionChecker
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.NotePlaceTexts
+import com.example.wavefret.practice.PitchReading
+import com.example.wavefret.practice.PracticeDisplayFormatter
+import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.TabStaffView
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -34,14 +40,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
 /**
- * Chords come by one per bar, as they do beside a guitarist, and the
- * player lands on each one's bass note. The next chord always shows, so
- * there is time to get there.
+ * First each chord's bass note waits to be found. Then the chords come by
+ * one per bar, as they do beside a guitarist, and the player lands on each
+ * note. Where to go next always shows, so there is time to get there.
  *
  * Android framework glue around the tested [FollowRun]; verified on-device.
  */
@@ -52,7 +63,18 @@ class FollowActivity : WaveFretActivity() {
     private val positionFinder = FretboardPositionFinder(BassTunings.STANDARD)
     private val usesLatinNames by lazy { AccompanyPreferences(this).usesLatinNames }
     private var playingJob: Job? = null
+    private var findingJob: Job? = null
     private var tempoBpm = 0
+    private val tabFormatter = PracticeDisplayFormatter()
+    private var tab: Exercise? = null
+
+    /** Whether the notes should be found again before the next run. Type: Boolean */
+    @VisibleForTesting
+    internal var needsFinding = true
+        private set
+
+    @VisibleForTesting
+    internal lateinit var finding: FindNotes
 
     @VisibleForTesting
     internal lateinit var run: FollowRun
@@ -63,6 +85,8 @@ class FollowActivity : WaveFretActivity() {
     private lateinit var statusTextView: TextView
     private lateinit var placeSwitch: MaterialSwitch
     private lateinit var startButton: MaterialButton
+    private lateinit var tabView: TabStaffView
+    private lateinit var skipButton: MaterialButton
     private lateinit var fasterButton: MaterialButton
     private lateinit var otherChordsButton: MaterialButton
 
@@ -90,17 +114,29 @@ class FollowActivity : WaveFretActivity() {
         placeSwitch = findViewById(R.id.followPlaceSwitch)
         startButton = findViewById(R.id.followStartButton)
         fasterButton = findViewById(R.id.followFasterButton)
+        tabView = findViewById(R.id.followTabStaffView)
+        skipButton = findViewById(R.id.followSkipButton)
         otherChordsButton = findViewById(R.id.followOtherChordsButton)
         tempoBpm = intent.getIntExtra(EXTRA_TEMPO, 0)
 
-        placeSwitch.setOnCheckedChangeListener { _, isChecked -> placeTextView.isVisible = isChecked }
+        placeSwitch.setOnCheckedChangeListener { _, isChecked ->
+            placeTextView.isVisible = isChecked
+            findViewById<View>(R.id.followTabCard).isVisible = isChecked
+        }
+        skipButton.setOnClickListener {
+            skipButton.isVisible = false
+            findingJob?.cancel()
+        }
         startButton.setOnClickListener { if (playingJob == null) requestStart() else stop() }
         fasterButton.setOnClickListener {
             tempoBpm += FASTER_BPM
             prepare(run.chords)
             requestStart()
         }
-        otherChordsButton.setOnClickListener { prepare(FollowRun.longEnough(GuitarProgressions.surprise())) }
+        otherChordsButton.setOnClickListener {
+            needsFinding = true
+            prepare(FollowRun.longEnough(GuitarProgressions.surprise()))
+        }
         val parsed = ChordSymbolParser().parse(intent.getStringExtra(EXTRA_CHORDS).orEmpty()) as ChordSymbolParser.Parsed.Chords
         prepare(FollowRun.longEnough(parsed.chords))
     }
@@ -118,12 +154,17 @@ class FollowActivity : WaveFretActivity() {
     private fun prepare(chords: List<ChordSymbol>) {
         run = FollowRun(chords, intent.getIntExtra(EXTRA_BEATS_PER_BAR, 0), tempoBpm)
         fasterButton.isVisible = false
+        skipButton.isVisible = false
+        tab = null
         otherChordsButton.isVisible = intent.getBooleanExtra(EXTRA_IS_SURPRISE, false)
         startButton.setText(R.string.follow_start)
         startButton.setIconResource(R.drawable.ic_play)
         show(0.0)
-        statusTextView.text = getString(R.string.follow_ready, tempoBpm)
+        statusTextView.text = readyText()
     }
+
+    /** @return What pressing start does. Type: String */
+    private fun readyText(): String = getString(if (needsFinding) R.string.follow_ready_find else R.string.follow_ready, tempoBpm)
 
     /** Asks for the microphone if needed, then starts. */
     private fun requestStart() {
@@ -131,7 +172,7 @@ class FollowActivity : WaveFretActivity() {
         else start()
     }
 
-    /** Counts one bar in, then plays the chords through once while listening. */
+    /** Lets the notes be found if that helps, then counts one bar in and plays the chords through once while listening. */
     private fun start() {
         if (playingJob != null) return
         run = FollowRun(run.chords, run.beatsPerBar, tempoBpm)
@@ -139,7 +180,17 @@ class FollowActivity : WaveFretActivity() {
         otherChordsButton.isVisible = false
         startButton.setText(R.string.reading_stop)
         startButton.setIconResource(R.drawable.ic_stop)
+        tab = null
         playingJob = lifecycleScope.launch {
+            if (needsFinding) {
+                val job = launch { findNotes() }
+                findingJob = job
+                job.join()
+                findingJob = null
+                needsFinding = false
+                skipButton.isVisible = false
+                tab = null
+            }
             MusicStream(SAMPLE_RATE_HZ, BUFFER_SECONDS).use { music -> playThrough(music) }
             playingJob = null
             showResult()
@@ -147,19 +198,83 @@ class FollowActivity : WaveFretActivity() {
     }
 
     /**
+     * Asks for each different note and waits for it, then says that the beat is coming.
+     *
+     * @return Unit
+     */
+    private suspend fun findNotes() {
+        finding = FindNotes(run.chords)
+        skipButton.isVisible = true
+        showFinding()
+        val playedNoteListener = PlayedNoteListener()
+        bassPitchReadings.pitches().flowOn(Dispatchers.Default).mapNotNull(playedNoteListener::onPitch).takeWhile { midiNumber ->
+            onNoteWhileFinding(midiNumber)
+            finding.current != null
+        }.collect()
+        skipButton.isVisible = false
+        statusTextView.text = getString(R.string.follow_all_found, tempoBpm)
+        delay(GET_READY_MILLIS)
+    }
+
+    /**
+     * @param midiNumber Note the player played. Type: Int
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onNoteWhileFinding(midiNumber: Int) {
+        if (!finding.onNote(midiNumber)) return
+        chime(if (finding.current == null) Chime.ALL_DONE else Chime.RIGHT)
+        showFinding()
+    }
+
+    /** Shows the note asked for now, and the one after it. */
+    private fun showFinding() {
+        val now = finding.current ?: finding.chords.last()
+        nowTextView.text = now.name(usesLatinNames)
+        nowTextView.setTextColor(MaterialColors.getColor(nowTextView, com.google.android.material.R.attr.colorOnSurface))
+        placeTextView.text = placeOf(now)
+        nextTextView.text = nextText(finding.chords.getOrNull(finding.foundCount + 1))
+        statusTextView.text = getString(R.string.follow_find, finding.foundCount, finding.chords.size)
+        findViewById<LinearProgressIndicator>(R.id.followProgressIndicator).progress = finding.foundCount * PERCENT / finding.chords.size
+        showTab(finding.chords, finding.foundCount, position = minOf(finding.foundCount, finding.chords.lastIndex).toDouble())
+    }
+
+    /**
+     * @param chord The chord after this one, or null if there is none. Type: ChordSymbol?
+     * @return It and, unless places are hidden, where to go for it. Type: String
+     */
+    private fun nextText(chord: ChordSymbol?): String = when {
+        chord == null -> getString(R.string.follow_last)
+        placeSwitch.isChecked -> getString(R.string.follow_next_place, chord.name(usesLatinNames), placeOf(chord))
+        else -> getString(R.string.follow_next, chord.name(usesLatinNames))
+    }
+
+    /**
+     * @param chords Chords on the tab, one note each. Type: List<ChordSymbol>
+     * @param current Which one is played now. Type: Int
+     * @param position Where the playhead is, in notes. Type: Double
+     * @param missed Those not caught. Type: Set<Int>
+     * @return Unit
+     */
+    private fun showTab(chords: List<ChordSymbol>, current: Int, position: Double, missed: Set<Int> = emptySet()) {
+        val lesson = tab ?: BassLineWriter().places(chords, run.beatsPerBar, tempoBpm).also { tab = it }
+        val progress = PracticeProgress(current, chords.size, hitCount = 0, missCount = 0, lastReading = PitchReading.SILENT, playheadPosition = position, missedNoteIndices = missed)
+        tabView.render(lesson, tabFormatter.format(lesson, progress))
+    }
+
+    /**
      * @param music Where the band plays. Type: MusicStream
      * @return Unit
      */
     private suspend fun playThrough(music: MusicStream) = coroutineScope {
-        val band = FollowBand(run, playsChords = OutputRoute.current(this@FollowActivity) != OutputRoute.SPEAKER, SAMPLE_RATE_HZ)
+        val isOnSpeaker = OutputRoute.current(this@FollowActivity) == OutputRoute.SPEAKER
+        val band = FollowBand(run, isOnSpeaker, SAMPLE_RATE_HZ)
         val playing = launch(Dispatchers.Default) {
             for (bar in 0..run.chords.size) if (!music.write(band.bar(bar))) return@launch
         }
-        val playedNoteListener = PlayedNoteListener()
-        val listening = bassPitchReadings.pitches().onEach { frequencyHz ->
-            val midiNumber = playedNoteListener.onPitch(frequencyHz) ?: return@onEach
+        val listening = notesHeard(isOnSpeaker).onEach { midiNumber ->
             val seconds = music.secondsAt(System.nanoTime()) ?: return@onEach
-            run.onNote(midiNumber, seconds - HEARING_SECONDS)
+            run.onNote(midiNumber, seconds - FollowHearing.DELAY_SECONDS)
         }.launchIn(this)
         while (true) {
             val seconds = music.secondsAt(System.nanoTime()) ?: 0.0
@@ -169,6 +284,23 @@ class FollowActivity : WaveFretActivity() {
         }
         listening.cancel()
         playing.cancel()
+    }
+
+    /**
+     * @param isOnSpeaker Whether the guitar reaches the microphone. Type: Boolean
+     * @return Each note the player plays, as a MIDI number. Type: Flow<Int>
+     */
+    private fun notesHeard(isOnSpeaker: Boolean): Flow<Int> {
+        if (!isOnSpeaker) {
+            val playedNoteListener = PlayedNoteListener()
+            return bassPitchReadings.pitches().mapNotNull(playedNoteListener::onPitch).flowOn(Dispatchers.Default)
+        }
+        val hearing = FollowHearing(SAMPLE_RATE_HZ)
+        var heardSamples = 0L
+        return AudioRecordPcmSource(SAMPLE_RATE_HZ, FollowHearing.SAMPLES_PER_READING).audioBufferStream().mapNotNull { samples ->
+            heardSamples += samples.size
+            hearing.hear(samples, heardSamples.toDouble() / SAMPLE_RATE_HZ)
+        }.flowOn(Dispatchers.Default)
     }
 
     /** Stops halfway, with nothing to say about it. */
@@ -189,8 +321,8 @@ class FollowActivity : WaveFretActivity() {
         nowTextView.text = if (bar == null) run.countAt(seconds).toString() else now.name(usesLatinNames)
         val color = if (bar != null && run.wasCaught(bar) == true) com.google.android.material.R.attr.colorSecondary else com.google.android.material.R.attr.colorOnSurface
         nowTextView.setTextColor(MaterialColors.getColor(nowTextView, color))
-        val next = if (bar == null) now else run.chords.getOrNull(bar + 1)
-        nextTextView.text = if (next == null) getString(R.string.follow_last) else getString(R.string.follow_next, next.name(usesLatinNames))
+        nextTextView.text = nextText(if (bar == null) now else run.chords.getOrNull(bar + 1))
+        showTab(run.chords, bar ?: 0, position = seconds / run.totalSeconds * (run.chords.size + 1) - 1, missed = run.missedBefore(bar ?: 0))
         placeTextView.text = placeOf(now)
         placeTextView.isVisible = placeSwitch.isChecked
         statusTextView.text = getString(R.string.follow_caught, run.caughtCount, run.changeCount)
@@ -212,6 +344,8 @@ class FollowActivity : WaveFretActivity() {
     internal fun showResult() {
         val share = run.caughtCount.toDouble() / run.changeCount
         if (share >= READY_SHARE) chime(Chime.ALL_DONE)
+        needsFinding = share < HALF
+        if (needsFinding) tempoBpm = maxOf(minOf(tempoBpm, SLOWEST_BPM), tempoBpm - SLOWER_BPM)
         statusTextView.text = listOf(
             getString(R.string.follow_caught, run.caughtCount, run.changeCount),
             getString(
@@ -220,7 +354,8 @@ class FollowActivity : WaveFretActivity() {
                     share >= READY_SHARE -> R.string.follow_result_ready
                     share >= HALF -> R.string.follow_result_close
                     else -> R.string.follow_result_early
-                }
+                },
+                tempoBpm
             )
         ).joinToString("\n")
         fasterButton.isVisible = share >= READY_SHARE
@@ -236,9 +371,9 @@ class FollowActivity : WaveFretActivity() {
         private const val EXTRA_IS_SURPRISE = "com.example.wavefret.practice.accompany.IS_SURPRISE"
         private const val SAMPLE_RATE_HZ = 44_100
         private const val BUFFER_SECONDS = 0.3
-
-        /** How long after its pluck a note is recognised. */
-        private const val HEARING_SECONDS = 0.2
+        private const val GET_READY_MILLIS = 3_000L
+        private const val SLOWER_BPM = 10
+        private const val SLOWEST_BPM = 50
         private const val FRAME_MILLIS = 30L
         private const val FASTER_BPM = 10
         private const val PERCENT = 100

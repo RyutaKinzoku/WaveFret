@@ -94,7 +94,7 @@ class ChordsActivity : WaveFretActivity() {
         for (title in ChordTabs.titles) {
             val button = layoutInflater.inflate(R.layout.item_lesson_link, lessonsGroup, false) as MaterialButton
             button.text = ShownNames.of(resources, title)
-            button.setOnClickListener { startActivity(PracticeActivity.intentFor(this, title)) }
+            button.setOnClickListener { startPlaying(PracticeActivity.intentFor(this, title)) }
             lessonsGroup.addView(button)
         }
         showChord()

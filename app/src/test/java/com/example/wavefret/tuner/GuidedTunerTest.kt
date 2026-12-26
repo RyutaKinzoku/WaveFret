@@ -100,4 +100,30 @@ class GuidedTunerTest {
 
         assertNull(tuner.hear(null, 1_000).last().needleCents)
     }
+
+    @Test
+    fun aQuickCheckLetsAStringThatIsCloseEnoughPass() {
+        val states = GuidedTuner(tuning, passCents = 12.0).hear(41.2 * Math.pow(2.0, 9 / 1200.0), 1_200)
+
+        assertEquals(1, states.count { it.justTunedStringIndex == 0 })
+        assertTrue("and calls it in tune", states.none { it.status == TuningStatus.SHARP })
+    }
+
+    @Test
+    fun aStringThatFailedTheQuickCheckIsTunedProperly() {
+        val tuner = GuidedTuner(tuning, passCents = 12.0)
+        tuner.hear(41.2 * Math.pow(2.0, -40 / 1200.0), 1_500)
+
+        assertTrue("9 cents is no longer enough", tuner.hear(41.2 * Math.pow(2.0, -9 / 1200.0), 1_500).none { it.justTunedStringIndex != null })
+        assertEquals(1, tuner.hear(41.2, 1_500).count { it.justTunedStringIndex == 0 })
+        assertEquals("the next string gets the quick check again", 1, tuner.hear(55.0 * Math.pow(2.0, 9 / 1200.0), 2_500).count { it.justTunedStringIndex == 1 })
+    }
+
+    @Test
+    fun theStringBeforeStillRingingDoesNotMakeTheCheckStricter() {
+        val tuner = GuidedTuner(tuning, passCents = 12.0)
+        tuner.hear(41.2, 4_500)
+
+        assertEquals(1, tuner.hear(55.0 * Math.pow(2.0, 9 / 1200.0), 2_500).count { it.justTunedStringIndex == 1 })
+    }
 }

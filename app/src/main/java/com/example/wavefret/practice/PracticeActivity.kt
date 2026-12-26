@@ -709,7 +709,8 @@ class PracticeActivity : WaveFretActivity() {
         )
         val beatClock = tempoSession.start(monotonicClock.currentTimeMillis())
         val clickPlayer = metronomeClickPlayer ?: ToneGeneratorClickPlayer().also { metronomeClickPlayer = it }
-        val metronome = Metronome(clickPlayer, monotonicClock)
+        val clicks = BarClicks.of(exercise)
+        val metronome = Metronome(clickPlayer, monotonicClock, clicks.barBeats, clicks.everyBeats, countInBeats + clicks.firstBarBeat)
         val lessonTimeline = LessonTimeline(exercise)
         metronomeJob = lifecycleScope.launch {
             metronome.play(beatClock, beatCount = tempoSession.countInBeats + ceil(lessonTimeline.totalBeats).toInt())

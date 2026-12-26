@@ -3,8 +3,8 @@ package com.example.wavefret.settings
 import android.os.Bundle
 import android.widget.RadioGroup
 import android.widget.TextView
-import androidx.core.content.pm.PackageInfoCompat
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.pm.PackageInfoCompat
 import com.example.wavefret.R
 import com.example.wavefret.common.appearance.AppLanguage
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
@@ -13,13 +13,15 @@ import com.example.wavefret.common.appearance.ThemeMode
 import com.example.wavefret.common.appearance.applyLanguage
 import com.example.wavefret.common.appearance.applyThemeMode
 import com.example.wavefret.common.appearance.chosenLanguage
+import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.materialswitch.MaterialSwitch
 
 /**
  * Lets the player choose the language, the theme (follow the phone, light or dark) and
- * the text size used inside WaveFret, and shows the installed version so a
+ * the text size used inside WaveFret and whether to tune before playing, and shows the installed version so a
  * tester knows which build they have. Changes apply at once.
  *
  * Android framework glue; the choices are the tested [ThemeMode] and
@@ -27,6 +29,7 @@ import com.google.android.material.appbar.MaterialToolbar
  */
 class SettingsActivity : WaveFretActivity() {
 
+    private val tuningCheck by lazy { DailyTuningCheck(this) }
     private val appearancePreferencesStore by lazy { AppearancePreferencesStore(this) }
 
     /**
@@ -45,6 +48,10 @@ class SettingsActivity : WaveFretActivity() {
         bindLanguageChoices(findViewById(R.id.settingsLanguageRadioGroup))
         bindThemeChoices(findViewById(R.id.settingsThemeRadioGroup))
         bindTextSizeChoices(findViewById(R.id.settingsTextSizeRadioGroup))
+        findViewById<MaterialSwitch>(R.id.settingsTuningSwitch).apply {
+            isChecked = tuningCheck.isOn
+            setOnCheckedChangeListener { _, isChecked -> tuningCheck.isOn = isChecked }
+        }
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
     }
 

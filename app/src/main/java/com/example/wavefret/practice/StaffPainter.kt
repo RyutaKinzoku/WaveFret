@@ -39,6 +39,7 @@ internal class StaffPainter(context: Context) {
         typeface = Typeface.DEFAULT_BOLD
     }
     private val path = Path()
+    private val restPainter = RestPainter(context)
 
     /** Distance from a line to the space next to it, in px. Type: Float */
     var halfSpace = 0f
@@ -55,6 +56,34 @@ internal class StaffPainter(context: Context) {
         val steps = score.highestStep - score.lowestStep + 1
         halfSpace = minOf(largestHalfSpace, height / steps)
         bottomLineY = height / 2 + (score.highestStep + score.lowestStep) * halfSpace / 2
+    }
+
+    /**
+     * Sizes one symbol drawn without a staff.
+     *
+     * @param newHalfSpace Half the distance between two lines, in px. Type: Float
+     * @param middleY Where the middle of the staff would be, in px. Type: Float
+     * @return Unit
+     */
+    fun sizeTo(newHalfSpace: Float, middleY: Float) {
+        halfSpace = newHalfSpace
+        bottomLineY = middleY + TOP_LINE_STEP / 2f * newHalfSpace
+    }
+
+    /**
+     * Draws the piece of line that tells a whole rest, which hangs, from a half rest, which sits.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param x Centre, in px. Type: Float
+     * @param value The rest's length. Type: NoteValue
+     * @return Unit
+     */
+    fun drawRestLine(canvas: Canvas, x: Float, value: NoteValue) {
+        if (value != NoteValue.WHOLE && value != NoteValue.HALF) return
+        val y = yOf(if (value == NoteValue.WHOLE) TOP_LINE_STEP / 2f + 2 else TOP_LINE_STEP / 2f)
+        stroke.color = quietColor
+        stroke.strokeWidth = halfSpace * STEM_WIDTH
+        canvas.drawLine(x - halfSpace * LEDGER_HALF_WIDTH, y, x + halfSpace * LEDGER_HALF_WIDTH, y, stroke)
     }
 
     /**
@@ -105,7 +134,7 @@ internal class StaffPainter(context: Context) {
         text.color = inkColor
         text.textSize = halfSpace * METER_TEXT_SIZE
         val x = halfSpace * (CLEF_WIDTH + METER_WIDTH / 2 - 1)
-        for ((number, step) in listOf(beatsPerBar to 6f, QUARTERS to 2f)) {
+        for ((number, step) in listOf(beatsPerBar to 6f, score.beatUnit to 2f)) {
             canvas.drawText(number.toString(), x, yOf(step) - (text.ascent() + text.descent()) / 2, text)
         }
     }
@@ -157,15 +186,16 @@ internal class StaffPainter(context: Context) {
      * @param centerX Middle of its slot, in px. Type: Float
      * @param slotWidth Room it may take, in px. Type: Float
      * @param pieces The rest's lengths. Type: List<StaffScore.Piece>
-     * @param drawSymbol Draws a plain rest at a place and size. Type: (Float, Float, Float, NoteValue) -> Unit
      * @return Unit
      */
-    fun drawRest(canvas: Canvas, centerX: Float, slotWidth: Float, pieces: List<StaffScore.Piece>, drawSymbol: (Float, Float, Float, NoteValue) -> Unit) {
+    fun drawRest(canvas: Canvas, centerX: Float, slotWidth: Float, pieces: List<StaffScore.Piece>) {
         val spacing = minOf(halfSpace * PIECE_SPACING, slotWidth * PIECES_SHARE / pieces.size)
         pieces.forEachIndexed { index, piece ->
             val x = centerX + spacing * (index - (pieces.size - 1) / 2f)
             if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2)
-            drawSymbol(x, yOf(TOP_LINE_STEP / 2f), halfSpace * 2, piece.symbol.value)
+            // A whole rest hangs from the line above the middle one
+            val y = yOf(TOP_LINE_STEP / 2f) - if (piece.symbol.value == NoteValue.WHOLE) halfSpace else 0f
+            restPainter.draw(canvas, x, y, halfSpace * 2, piece.symbol.value)
             fill.color = quietColor
             if (piece.symbol.isDotted) canvas.drawCircle(x + halfSpace * DOT_OFFSET, yOf(5f), halfSpace * DOT_RADIUS, fill)
             if (piece.symbol.isTriplet) drawTripletMark(canvas, x, yOf(HIGHEST_MARK_STEP), quietColor)
@@ -291,7 +321,6 @@ internal class StaffPainter(context: Context) {
         const val TOP_LINE_STEP = 8
         const val F_LINE_STEP = 6f
         const val HIGHEST_MARK_STEP = 9.5f
-        const val QUARTERS = 4
         const val TRIPLET_MARK = "3"
         const val LINE_WIDTH = 0.12f
         const val CLEF_WIDTH = 7f

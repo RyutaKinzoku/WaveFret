@@ -15,7 +15,9 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.accompany.FollowActivity
 import com.example.wavefret.practice.accompany.GuitarProgressions
@@ -59,6 +61,9 @@ class SkillsScreenTest {
     @Before
     fun hearChimes() { ChimePlayer.onPlay = { chimes += it } }
 
+    @Before
+    fun tuneFirst() = DailyTuningCheck(application).markDone(LocalDay.of(System.currentTimeMillis()))
+
     @After
     fun stopHearingChimes() { ChimePlayer.onPlay = {} }
 
@@ -87,6 +92,20 @@ class SkillsScreenTest {
         saveScreenshot(activity.window.decorView, "reading_right_dark")
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
         assertFalse(activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
+    }
+
+    @Test
+    fun aStringOutOfTuneIsNotCalledAWrongNote() = on<ReadingActivity> { activity ->
+        settle()
+        val midi = NoteMapper.frequencyOf(listOf(28, 33, 38, 43)[activity.shownNote.notes.single().stringIndex])
+
+        repeat(6) { activity.onPitch(midi * 0.974) }
+
+        assertTrue(activity.text(R.id.readingFeedbackTextView), "too low" in activity.text(R.id.readingFeedbackTextView))
+        assertTrue("the tuner is one tap away", activity.findViewById<View>(R.id.readingTunerButton).isVisible)
+        assertEquals(emptyList<Chime>(), chimes)
+        repeat(6) { activity.onPitch(midi) }
+        assertTrue("and the note still counts at the first try: " + activity.text(R.id.readingStreakTextView), "1/8" in activity.text(R.id.readingStreakTextView))
     }
 
     @Test
@@ -143,7 +162,8 @@ class SkillsScreenTest {
         on<FollowActivity>(follow) { activity ->
             activity.show(3.2)
             assertEquals("G", activity.text(R.id.followNowTextView))
-            assertEquals("Next: D", activity.text(R.id.followNextTextView))
+            assertEquals("Next: D", activity.text(R.id.followNextTextView).substringBefore(" ("))
+            assertTrue("and where it is", "string" in activity.text(R.id.followNextTextView) || "·" in activity.text(R.id.followNextTextView))
             settle()
         saveScreenshot(activity.window.decorView, "follow_dark")
 
@@ -167,6 +187,44 @@ class SkillsScreenTest {
         assertEquals("Mim Re Do Si", activity.text(R.id.accompanyChordsEditText))
         activity.chip(R.id.accompanyProgressionChipGroup, "Sol Re Mim Do").performClick()
         assertEquals("Sol Re Mim Do", activity.text(R.id.accompanyChordsEditText))
+    }
+
+    @Test
+    fun theNotesAreFoundBeforeTheyGoByInTime() {
+        shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        val chords = GuitarProgressions.ALL.first().inKey(GuitarProgressions.KEYS.first())
+        on<FollowActivity>(FollowActivity.intentFor(application, chords, 4, 80, isSurprise = true)) { activity ->
+            activity.click(R.id.followStartButton)
+            settle()
+            val wanted = activity.finding.chords
+            assertEquals(wanted[0].name(latin = false), activity.text(R.id.followNowTextView))
+            assertTrue(activity.findViewById<View>(R.id.followSkipButton).isVisible)
+            saveScreenshot(activity.window.decorView, "follow_find")
+
+            activity.onNoteWhileFinding(wanted[0].bassPitchClass + 25)
+            assertEquals("another note changes nothing", 0, activity.finding.foundCount)
+            activity.onNoteWhileFinding(wanted[0].bassPitchClass + 24)
+            assertEquals(listOf(Chime.RIGHT), chimes)
+            assertEquals(wanted[1].name(latin = false), activity.text(R.id.followNowTextView))
+
+            activity.click(R.id.followSkipButton)
+            // The microphone closes on another thread
+            for (attempt in 1..100) if (activity.needsFinding) { settle(); Thread.sleep(20) }
+            assertFalse("the guitar starts at once", activity.needsFinding)
+            assertFalse(activity.findViewById<View>(R.id.followSkipButton).isVisible)
+            assertEquals("Stop", activity.text(R.id.followStartButton))
+        }
+    }
+
+    @Test
+    fun aHardRunGoesBackToTheNotesAndSlowsDown() {
+        val chords = GuitarProgressions.ALL.first().inKey(GuitarProgressions.KEYS.first())
+        on<FollowActivity>(FollowActivity.intentFor(application, chords, 4, 80, isSurprise = true)) { activity ->
+            activity.showResult()
+
+            assertTrue(activity.text(R.id.followStatusTextView), "70 BPM" in activity.text(R.id.followStatusTextView))
+            assertTrue(activity.needsFinding)
+        }
     }
 
     @Test

@@ -51,6 +51,18 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:gravity="center_horizontal"
                 tools:text="Next: F" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/followTabCard"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m">
+
+                <com.example.wavefret.practice.TabStaffView
+                    android:id="@+id/followTabStaffView"
+                    android:layout_width="match_parent"
+                    android:layout_height="140dp" />
+            </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/followProgressIndicator"
                 android:layout_width="match_parent"
@@ -91,6 +103,16 @@
         android:paddingHorizontal="@dimen/screen_gutter"
         android:paddingBottom="@dimen/space_s">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/followSkipButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/follow_skip"
+                app:icon="@drawable/ic_metronome"
+                android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/followFasterButton"
                 style="@style/Widget.Material3.Button.TonalButton"

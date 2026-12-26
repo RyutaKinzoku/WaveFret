@@ -4,10 +4,16 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.38.1 — any song, any way
+## Status: 0.39.0 — in your hands
 
 The current build lets you:
 
+- start each day in tune (0.39): the first practice checks the four open
+  strings by ear and leads on by itself; it can be skipped or switched off;
+- follow chords from the start (0.39): find each note with no hurry, see where
+  the next one is, then play along with a strummed guitar;
+- write songs with rests of any length, note symbols on the staff and 14 time
+  signatures (0.39);
 - play whole songs (0.38): a long one comes in parts, and then all of it;
 - switch any lesson between tab and bass-clef staff (0.38), and write your
   own songs on either;
@@ -209,6 +215,8 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Any song, any way (0.38)**: full songs in parts, tab or staff everywhere,
   songs written from scratch, a reading course, chords, and following a
   guitarist through chords you haven't seen.
+- **In your hands (0.39)**: tune first, find each chord's note before the
+  guitar plays, and write songs with rests and any common time signature.
 
 ### Ideas, not decided
 

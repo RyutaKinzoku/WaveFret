@@ -37,8 +37,8 @@ object SongParts {
      */
     private fun barOfEachNote(song: Exercise): List<Int>? {
         val rhythm = song.rhythm ?: return null
-        val beatsPerBar = rhythm.beatsPerBar ?: return null
+        val barBeats = rhythm.barBeats ?: return null
         val timeline = LessonTimeline(song)
-        return List(song.noteCount) { floor((timeline.noteStartBeat(it) - rhythm.pickupBeats + ROUNDING_BEATS) / beatsPerBar).toInt() }
+        return List(song.noteCount) { floor((timeline.noteStartBeat(it) - rhythm.pickupBeats + ROUNDING_BEATS) / barBeats).toInt() }
     }
 }

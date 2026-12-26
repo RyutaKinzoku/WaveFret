@@ -72,6 +72,7 @@ class LessonEditor(val lesson: Exercise) {
      */
     fun setRestAfter(noteIndex: Int, restBeats: Double): LessonEditor {
         val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount)
+        // One before the first note is a rest that opens the lesson
         val newRhythm = if (noteIndex == lesson.noteCount - 1) {
             rhythm.copy(restBeatsAtEnd = restBeats)
         } else {
@@ -100,7 +101,10 @@ class LessonEditor(val lesson: Exercise) {
      */
     fun applyTappedRhythm(fromNoteIndex: Int, tapped: LessonRhythm): LessonEditor {
         val tappedCount = tapped.noteBeats.size
-        if (tappedCount == lesson.noteCount) return LessonEditor(lesson.copy(rhythm = tapped.copy(beatsPerBar = lesson.rhythm?.beatsPerBar)))
+        if (tappedCount == lesson.noteCount) {
+            val barsKept = lesson.rhythm?.let { tapped.copy(beatsPerBar = it.beatsPerBar, beatUnit = it.beatUnit, pickupBeats = it.pickupBeats) }
+            return LessonEditor(lesson.copy(rhythm = barsKept ?: tapped))
+        }
         val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount).copy(isGuess = true)
         val noteBeats = rhythm.noteBeats.toMutableList()
         val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()

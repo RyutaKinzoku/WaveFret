@@ -40,6 +40,18 @@ class BassLineWriter {
     }
 
     /**
+     * @param chords Chords, one per bar. Type: List<ChordSymbol>
+     * @param beatsPerBar Beats in a bar. Type: Int
+     * @param tempoBpm Speed. Type: Int
+     * @return Where each one's bass note is, held for its whole bar. Type: Exercise
+     */
+    fun places(chords: List<ChordSymbol>, beatsPerBar: Int, tempoBpm: Int): Exercise = Exercise(
+        "", BassTunings.STANDARD, tempoBpm,
+        chords.map { positionFinder.positionFor(rootMidi(it), previousNote = null) },
+        rhythm = LessonRhythm(chords.map { beatsPerBar.toDouble() }, chords.map { 0.0 }, 0.0, beatsPerBar = beatsPerBar)
+    )
+
+    /**
      * @param chord A chord. Type: ChordSymbol
      * @param beatsPerBar Beats in its bar. Type: Int
      * @return Its root, once in a waltz and twice otherwise. Type: List<LineNote>
