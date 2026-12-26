@@ -6,6 +6,9 @@ import kotlin.math.sqrt
  * Takes a note that is still ringing out of the sound, so the one played
  * over it can be heard: a steady note cancels against itself one period
  * earlier, together with its overtones, while other notes don't.
+ *
+ * Its result has half the samples per second, plenty for a bass, so that
+ * listening to it as well costs a phone little.
  */
 class RingingNoteRemover {
 
@@ -13,19 +16,20 @@ class RingingNoteRemover {
      * @param samples Audio window. Type: FloatArray
      * @param sampleRate Samples per second. Type: Int
      * @param ringingHz Pitch of the note to take out, in Hz. Type: Double
-     * @return What remains, one period shorter, or null if hardly anything does. Type: FloatArray?
+     * @return What remains, at half the sample rate and one period shorter, or null if hardly anything does. Type: FloatArray?
      */
     fun without(samples: FloatArray, sampleRate: Int, ringingHz: Double): FloatArray? {
-        val period = sampleRate / ringingHz
+        val halved = FloatArray(samples.size / 2) { (samples[2 * it] + samples[2 * it + 1]) / 2 }
+        val period = sampleRate / 2.0 / ringingHz
         val wholePeriod = period.toInt()
         val fraction = (period - wholePeriod).toFloat()
-        val remainingCount = samples.size - wholePeriod - 1
+        val remainingCount = halved.size - wholePeriod - 1
         if (remainingCount <= 0) return null
         val remaining = FloatArray(remainingCount) { index ->
-            val onePeriodEarlier = samples[index + 1] * (1 - fraction) + samples[index] * fraction
-            samples[index + 1 + wholePeriod] - onePeriodEarlier
+            val onePeriodEarlier = halved[index + 1] * (1 - fraction) + halved[index] * fraction
+            halved[index + 1 + wholePeriod] - onePeriodEarlier
         }
-        return remaining.takeIf { levelOf(it) >= levelOf(samples) * LEAST_REMAINING }
+        return remaining.takeIf { levelOf(it) >= levelOf(halved) * LEAST_REMAINING }
     }
 
     /**
