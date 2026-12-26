@@ -1,4 +1,4 @@
-package com.example.wavefret.eartraining
+package com.example.wavefret.common.audio
 
 import com.example.wavefret.common.music.NoteMapper
 
