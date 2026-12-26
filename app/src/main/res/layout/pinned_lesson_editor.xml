@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stays above the list, so that the song is always in sight and can always be heard. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lessonEditorPinned"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.example.wavefret.practice.TabStaffView
+            android:id="@+id/lessonEditorTabStaffView"
+            android:layout_width="match_parent"
+            android:layout_height="160dp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="0dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/lessonEditorHearButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/hear_lesson_whole"
+            app:icon="@drawable/ic_hear" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/lessonEditorHearFromButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/hear_lesson_from_note" />
+
+        <include
+            android:id="@+id/lessonEditorNotationButton"
+            layout="@layout/include_notation_button" />
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

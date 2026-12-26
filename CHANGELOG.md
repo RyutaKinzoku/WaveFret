@@ -1077,3 +1077,34 @@
 - Reading music only recognises a string up to about 70 cents out (150 for a
   low E). Further out it still sounds like another note.
 - A jam opened from its own home-screen icon checks only the open E.
+
+## [0.40.0] - 2026-12-26 - Street-proof
+
+### Added
+- Writing a song: "Hear it all" plays it from the start, beside "From this
+  note". Afterwards the note being written is selected again.
+
+### Changed
+- Sound counts only once it starts like a pluck: loud at once, then fading.
+  Vehicles, which swell slowly, pass far less often for notes, chords or the
+  open E that starts a run. This holds in lessons, the tuner, reading, ear training,
+  chords and following a guitarist.
+- Writing a song: the tab or staff stays on screen, shows the notes before the
+  selected one and can be dragged. Title and tempo follow the notes.
+- "Check mine" stops listening once the chord is right.
+- The day's tuning check counts as done only when finished or skipped. Closed
+  halfway, it comes back at the next practice.
+
+### Fixed
+- Street noise after a right chord counted as another strum, which replaced
+  "That's the whole chord!" or chimed again.
+- Chords are analysed away from the screen's own thread, so a slow phone no
+  longer loses pieces of the sound.
+- While writing, the tempo on screen is the one heard.
+
+### Known limits
+- Traffic was only simulated. A vehicle as loud as the bass still hides notes,
+  and one humming near a chord's missing note can now and then pass for it.
+- A string already ringing when the microphone opens isn't heard until it is
+  plucked again.
+- What is counted during a jam's riffs is judged as before.

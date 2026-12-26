@@ -18,12 +18,12 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
@@ -73,7 +73,7 @@ class TunerActivity : WaveFretActivity() {
         audioSource = SlidingWindowAudioSource(
             AudioRecordPcmSource(samplesPerBufferCount = CAPTURE_SAMPLES), WINDOW_SAMPLES, HOP_SAMPLES
         ),
-        signalGate = AdaptiveSilenceGate(),
+        signalGate = PluckGate(),
         pitchDetector = LowPassFilteredPitchDetector(
             lowPassFilter = LowPassFilter(cutoffHz = PITCH_ANALYSIS_CUTOFF_HZ),
             innerPitchDetector = DecimatingPitchDetector(YinPitchDetector())
@@ -108,7 +108,10 @@ class TunerActivity : WaveFretActivity() {
         topAppBar.setSubtitle(R.string.tuner_subtitle)
         findViewById<View>(R.id.tunerSkipButton).apply {
             isVisible = isDailyCheck
-            setOnClickListener { finish() }
+            setOnClickListener {
+                markCheckDone()
+                finish()
+            }
         }
         topAppBar.setNavigationOnClickListener { finish() }
         topAppBar.inflateMenu(R.menu.menu_tuner)
@@ -248,7 +251,7 @@ class TunerActivity : WaveFretActivity() {
     private fun celebrateTuned(tunedStringIndex: Int, isLast: Boolean) {
         chime(if (isLast) Chime.ALL_DONE else Chime.RIGHT)
         if (isLast) {
-            DailyTuningCheck(this).markDone(LocalDay.of(System.currentTimeMillis()))
+            markCheckDone()
             // Leaving the screen silences it, so the chime is heard out first
             if (isDailyCheck) rootView.postDelayed(::finish, AFTER_LAST_CHIME_MILLIS)
         }
@@ -316,6 +319,9 @@ class TunerActivity : WaveFretActivity() {
      * @return The resolved colour. Type: Int
      */
     private fun colorFor(colorAttribute: Int): Int = MaterialColors.getColor(rootView, colorAttribute)
+
+    /** No more checks today; closing the tuner halfway leaves it for the next practice. */
+    private fun markCheckDone() = DailyTuningCheck(this).markDone(LocalDay.of(System.currentTimeMillis()))
 
     private companion object {
         /** Bass fundamentals top out around 400 Hz; above ~1 kHz there is only noise. */

@@ -453,7 +453,8 @@
     </plurals>
     <string name="practice_edit_lesson">Editar lección</string>
     <string name="hear_lesson">Escuchar cómo suena</string>
-    <string name="hear_lesson_from_note">Escuchar desde la nota elegida</string>
+    <string name="hear_lesson_whole">Escuchar todo</string>
+    <string name="hear_lesson_from_note">Desde esta nota</string>
     <string name="hear_lesson_stop">Detener</string>
     <string name="practice_add_youtube">Agregar un video de YouTube para acompañar</string>
     <string name="practice_add_youtube_message">WaveFret escucha el video una vez y alinea las notas de esta lección con él. Las notas no cambian.</string>
@@ -803,7 +804,7 @@
     <string name="chords_notes">%1$s · %2$s</string>
     <string name="chords_hear">Escuchar el acorde</string>
     <string name="chords_check">Revisar el mío</string>
-    <string name="chords_check_hint">Toca todas las cuerdas a la vez y deja que WaveFret las revise.</string>
+    <string name="chords_check_hint">Pulsa «Revisar el mío» y luego toca todas las cuerdas a la vez.</string>
     <string name="chords_listening">Escuchando… toca el acorde y déjalo sonar.</string>
     <string name="chords_heard">¡Ese es el acorde completo!</string>
     <string name="chords_heard_but">Suena bien. No puedo saber si está %1$s: se mezcla con la raíz, así que escúchala tú.</string>

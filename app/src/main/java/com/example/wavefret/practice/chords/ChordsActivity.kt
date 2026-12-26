@@ -36,8 +36,12 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
@@ -58,6 +62,9 @@ class ChordsActivity : WaveFretActivity() {
     private var shape = ChordShape.FIFTH
     private var hearingJob: Job? = null
     private var listeningJob: Job? = null
+
+    /** Of the chord on screen; the listening happens on another thread. */
+    @Volatile
     private lateinit var chordCheck: ChordCheck
 
     private lateinit var tabStaffView: TabStaffView
@@ -134,11 +141,16 @@ class ChordsActivity : WaveFretActivity() {
         rhythm = LessonRhythm(listOf(NoteValue.WHOLE.beats), listOf(0.0), 0.0)
     )
 
+    /** @return A check of the chosen chord from the start. Type: ChordCheck */
+    private fun newCheck(): ChordCheck = chordLesson().run {
+        val chord = notes.single()
+        ChordCheck(listOf(chord.expectedFrequencyHz(tuning)) + chord.chordHz(tuning))
+    }
+
     /** Shows where the chosen chord is played, and what it is good for. */
     private fun showChord() {
         val lesson = chordLesson()
-        val chord = lesson.notes.single()
-        chordCheck = ChordCheck(listOf(chord.expectedFrequencyHz(lesson.tuning)) + chord.chordHz(lesson.tuning))
+        chordCheck = newCheck()
         tabStaffView.render(lesson, PracticeDisplayFormatter().format(lesson, PracticeProgress(0, 1, 0, 0, PitchReading.SILENT)))
         val names = StaffScore(lesson).heads.single().joinToString(NAME_SEPARATOR) { it.name }
         findViewById<TextView>(R.id.chordsNotesTextView).text =
@@ -161,11 +173,17 @@ class ChordsActivity : WaveFretActivity() {
         else startListening()
     }
 
-    /** Listens until told to stop. */
+    /** Listens until the chord is right or the player stops it. */
     private fun startListening() {
         if (listeningJob != null) return
         hearingJob?.cancel()
-        listeningJob = bassPitchReadings.sound().onEach { window -> window?.let { onSound(it, bassPitchReadings.sampleRateHz) } }.launchIn(lifecycleScope)
+        chordCheck = newCheck()
+        listeningJob = bassPitchReadings.sound().filterNotNull()
+            .mapNotNull { window -> chordCheck.let { check -> check.onSound(window, bassPitchReadings.sampleRateHz)?.let { check to it } } }
+            .flowOn(Dispatchers.Default)
+            // Another chord may have been chosen meanwhile
+            .onEach { (check, result) -> if (check === chordCheck) showResult(result) }
+            .launchIn(lifecycleScope)
         resultTextView.setText(R.string.chords_listening)
         checkButton.setText(R.string.reading_stop)
         checkButton.setIconResource(R.drawable.ic_stop)
@@ -180,16 +198,27 @@ class ChordsActivity : WaveFretActivity() {
     }
 
     /**
-     * Says which of the chord's notes sound, and chimes when none is missing.
-     *
      * @param samples What the microphone heard. Type: FloatArray
      * @param sampleRate Samples per second. Type: Int
      * @return Unit
      */
     @VisibleForTesting
     internal fun onSound(samples: FloatArray, sampleRate: Int) {
-        val result = chordCheck.onSound(samples, sampleRate) ?: return
-        if (result.isRight) chime(Chime.RIGHT)
+        chordCheck.onSound(samples, sampleRate)?.let(::showResult)
+    }
+
+    /**
+     * Says which of the chord's notes sound. When none is missing it chimes
+     * and stops listening, so nothing else can chime afterwards.
+     *
+     * @param result What was heard. Type: ChordCheck.Result
+     * @return Unit
+     */
+    private fun showResult(result: ChordCheck.Result) {
+        if (result.isRight) {
+            stopListening()
+            chime(Chime.RIGHT)
+        }
         val names = StaffScore(chordLesson()).heads.single().map { it.name }
         val missing = names.filterIndexed { index, _ -> result.heard[index] == false }
         val cantTell = names.filterIndexed { index, _ -> result.heard[index] == null }

@@ -4,10 +4,14 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.39.0 — in your hands
+## Status: 0.40.0 — street-proof
 
 The current build lets you:
 
+- play beside a street (0.40): only something that starts like a pluck counts,
+  so vehicles passing by are rarely taken for notes;
+- write a song with the notes before in sight, and hear it all with one tap
+  (0.40);
 - start each day in tune (0.39): the first practice checks the four open
   strings by ear and leads on by itself; it can be skipped or switched off;
 - follow chords from the start (0.39): find each note with no hurry, see where
@@ -217,6 +221,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   guitarist through chords you haven't seen.
 - **In your hands (0.39)**: tune first, find each chord's note before the
   guitar plays, and write songs with rests and any common time signature.
+- **Street-proof (0.40)**: passing vehicles are rarely taken for notes, a
+  right chord ends its check, and a song being written stays in sight and is heard
+  whole.
 
 ### Ideas, not decided
 

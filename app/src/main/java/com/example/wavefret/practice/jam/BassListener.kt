@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.jam
 
 import com.example.wavefret.common.audio.BiquadFilter
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.NoteMapper
@@ -23,6 +24,9 @@ class BassListener(sampleRate: Int) : Hearing {
     private val recent = FloatArray((REMEMBERED_SECONDS * lowRate).toInt())
     private val noteCheck = TargetedPitchDetector(confidenceThreshold = MOST_APERIODIC)
     private val pitchDetector = YinPitchDetector()
+    private val pluckGate = PluckGate(minimumRms = FAINTEST_LEVEL)
+    private var isEvenReading = false
+    private var isPluckRinging = false
 
     private val blockLevels = ArrayList<Double>(READINGS_PER_BLOCK)
     private val quietLevels = ArrayDeque<Double>()
@@ -47,6 +51,9 @@ class BassListener(sampleRate: Int) : Hearing {
         nowSeconds = endSeconds
         level = levelOf(recent.size - LEVEL_SAMPLES, recent.size)
         rememberLevel(isPlayersTurn)
+        // Every other reading, so that the windows half overlap
+        isEvenReading = !isEvenReading
+        if (isEvenReading) isPluckRinging = pluckGate.hasSignal(latestWindow())
     }
 
     override fun isSounding(midiNumber: Int): Boolean {
@@ -71,8 +78,8 @@ class BassListener(sampleRate: Int) : Hearing {
         )
     }
 
-    /** @return The pitch of whatever note is sounding, in Hz, or null for none. Type: Double? */
-    fun pitchHz(): Double? = if (isPlayerAudible) pitchDetector.detectPitch(latestWindow(), lowRate) else null
+    /** @return The pitch of the plucked note that is sounding, in Hz, or null for none; an engine passing by is none. Type: Double? */
+    fun pitchHz(): Double? = if (isPlayerAudible && isPluckRinging) pitchDetector.detectPitch(latestWindow(), lowRate) else null
 
     /**
      * The player must be clearly louder than the band's own lows. Someone who

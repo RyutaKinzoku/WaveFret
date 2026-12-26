@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Each strum of a chord is judged once, however long it rings. */
+/** A chord is judged until it is right, and then the check is over. */
 class ChordCheckTest {
 
     private val fifth = listOf(31, 38)
@@ -33,7 +33,12 @@ class ChordCheckTest {
     }
 
     @Test
-    fun everyNewStrumIsRightAgain() = assertEquals(3, play(0.3 to fifth, 1.5 to fifth, 2.7 to fifth).count { it.isRight })
+    fun onceRightNothingMoreIsSaid() {
+        val results = play(0.3 to fifth, 1.5 to fifth, 2.7 to listOf(31))
+
+        assertEquals(1, results.count { it.isRight })
+        assertTrue(results.last().isRight)
+    }
 
     @Test
     fun aMissingNoteIsNeverRight() {

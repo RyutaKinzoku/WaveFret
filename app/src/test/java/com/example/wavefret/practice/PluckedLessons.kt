@@ -1,12 +1,13 @@
 package com.example.wavefret.practice
 
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.FakePcmAudioSource
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.audio.SlidingWindowAudioSource
+import com.example.wavefret.common.audio.StreetSounds
 import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
@@ -27,6 +28,9 @@ abstract class PluckedLessons {
     protected var microphoneLowCutHz = 0.0
     protected var clickDelayMillis = 0L
 
+    /** How loud the vehicles outside get. */
+    protected var trafficLoudness = 0.0
+
     /** How late the phone gets round to a reading. */
     protected var stallMillis: (Int) -> Long = { 0L }
     protected var lesson = lessons.first { it.title == "Habanera" }
@@ -45,6 +49,7 @@ abstract class PluckedLessons {
                 for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
             }
         }
+        if (trafficLoudness > 0) StreetSounds.traffic(sound.size / SAMPLE_RATE + 1, trafficLoudness).let { street -> for (index in sound.indices) sound[index] += street[index] }
         if (microphoneLowCutHz > 0) repeat(2) { cutLows(sound) }
         return sound.toList().chunked(1024).filter { it.size == 1024 }.map { it.toFloatArray() }
     }
@@ -71,7 +76,7 @@ abstract class PluckedLessons {
         val controller = PracticeController(
             audioSource = SlidingWindowAudioSource(FakePcmAudioSource(recordingOf(plucks), SAMPLE_RATE), 4096, 2048),
             samplesBetweenBuffers = 2048,
-            signalGate = AdaptiveSilenceGate(),
+            signalGate = PluckGate(),
             pitchDetector = LowPassFilteredPitchDetector(LowPassFilter(cutoffHz = 1000.0), DecimatingPitchDetector(YinPitchDetector())),
             clock = object : Clock {
                 override fun currentTimeMillis(): Long { reading++; return (seconds() * 1000).toLong() + stallMillis(reading) }

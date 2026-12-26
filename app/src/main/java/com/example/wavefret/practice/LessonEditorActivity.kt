@@ -13,6 +13,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -60,9 +61,16 @@ class LessonEditorActivity : WaveFretActivity() {
     private lateinit var lessonWriter: LessonWriter
     private val lessonEditor get() = LessonEditor(lessonWriter.lesson)
     private var originalTitle: String? = null
-    private val selectedNoteIndex get() = lessonWriter.selectedIndex
+    /** Note the next choice changes, or the one that sounds. Type: Int */
+    @VisibleForTesting
+    internal val selectedNoteIndex get() = lessonWriter.selectedIndex
     private var hasUnsavedChanges = false
     private var hearingJob: Job? = null
+
+    /** What was selected before the lesson was heard, to go on writing there. */
+    private var writerBeforeHearing: LessonWriter? = null
+    private lateinit var hearButton: MaterialButton
+    private lateinit var hearFromButton: View
     private val lessonSynthPlayer = LessonSynthPlayer()
 
     /**
@@ -97,13 +105,25 @@ class LessonEditorActivity : WaveFretActivity() {
         for (id in listOf(R.id.lessonEditorTapRhythmButton, R.id.lessonEditorTapRhythmHelpTextView, R.id.lessonEditorRhythmTextView)) {
             headerView.findViewById<View>(id).isVisible = !isNewSong
         }
-        tabStaffView = headerView.findViewById(R.id.lessonEditorTabStaffView)
-        NotationPreference.bindSwitch(headerView.findViewById(R.id.lessonEditorNotationButton), tabStaffView, ::renderWritingPanel)
+        val pinnedView = findViewById<View>(R.id.lessonEditorPinned)
+        tabStaffView = pinnedView.findViewById(R.id.lessonEditorTabStaffView)
+        hearButton = pinnedView.findViewById(R.id.lessonEditorHearButton)
+        hearFromButton = pinnedView.findViewById(R.id.lessonEditorHearFromButton)
+        val notationButton = pinnedView.findViewById<MaterialButton>(R.id.lessonEditorNotationButton)
+        // Without it the three buttons share one row
+        notationButton.icon = null
+        NotationPreference.bindSwitch(notationButton, tabStaffView, ::renderWritingPanel)
         tabStaffView.onPlaceTapped = { place -> write { it.tap(place) } }
         bindWritingPanel()
         titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
         tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
-        headerView.findViewById<View>(R.id.lessonEditorHearButton).setOnClickListener { onHearClicked() }
+        hearButton.setOnClickListener { if (hearingJob == null) hearFrom(0) else stopHearing(goesBack = false) }
+        hearFromButton.setOnClickListener { hearFrom(selectedNoteIndex) }
+        if (resources.configuration.run { screenHeightDp / fontScale } < LEAST_HEIGHT_TO_PIN_DP) {
+            // Pinned, it would leave no room for the rest
+            (pinnedView.parent as ViewGroup).removeView(pinnedView)
+            (headerView as ViewGroup).addView(pinnedView, 0)
+        }
         headerView.findViewById<View>(R.id.lessonEditorTapRhythmButton).setOnClickListener { showTapRhythm() }
         titleEditText.setText(ShownNames.of(resources, lessonEditor.lesson.title))
         // Plain ASCII digits, so the value parses back with toIntOrNull() in every locale.
@@ -130,27 +150,29 @@ class LessonEditorActivity : WaveFretActivity() {
     }
 
     /**
-     * Plays the lesson on a synthesized bass from the selected note, the
-     * selection following each note as it sounds, or stops it if it is
-     * already playing.
+     * Plays the lesson on a synthesized bass, the selection following each
+     * note as it sounds.
      *
+     * @param noteIndex First note to play. Type: Int
      * @return Unit
      */
     // Modelled in docs/tla/HearLesson.tla; change both together.
-    private fun onHearClicked() {
-        if (hearingJob != null) {
-            stopHearing()
-            return
-        }
-        val hearButton = headerView.findViewById<MaterialButton>(R.id.lessonEditorHearButton)
+    private fun hearFrom(noteIndex: Int) {
+        stopHearing()
+        writerBeforeHearing = lessonWriter
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
+        hearFromButton.isEnabled = false
         hearingJob = lifecycleScope.launch {
-            lessonSynthPlayer.play(lessonEditor.lesson, selectedNoteIndex) { noteIndex -> selectNote(noteIndex) }
+            lessonSynthPlayer.play(lessonToHear(), noteIndex) { soundingIndex -> selectNote(soundingIndex) }
             // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
             stopHearing()
         }
     }
+
+    /** @return The lesson at the tempo written on the screen. Type: Exercise */
+    @VisibleForTesting
+    internal fun lessonToHear(): Exercise = lessonEditor.changeTempo(tempoToPlay()).lesson
 
     /**
      * Lets the player tap the rhythm from the selected note on, then plays
@@ -165,7 +187,7 @@ class LessonEditorActivity : WaveFretActivity() {
             if (fromNoteIndex == 0) tempoEditText.setText(String.format(Locale.ROOT, "%d", tapped.tempoBpm))
             applyEdit(lessonEditor.applyTappedRhythm(fromNoteIndex, tapped.rhythm).changeTempo(tempoToPlay()))
             selectNote(fromNoteIndex)
-            onHearClicked()
+            hearFrom(fromNoteIndex)
         }
     }
 
@@ -174,15 +196,21 @@ class LessonEditorActivity : WaveFretActivity() {
         tempoEditText.text?.toString()?.toIntOrNull()?.takeIf { it in TEMPO_RANGE_BPM } ?: lessonEditor.lesson.tempoBpm
 
     /**
+     * Stops the sound, if there is one.
+     *
+     * @param goesBack Whether to select again what was selected before it, instead of staying at the note that sounded. Type: Boolean
      * @return Unit
      */
-    private fun stopHearing() {
-        hearingJob?.cancel()
+    private fun stopHearing(goesBack: Boolean = true) {
+        hearingJob?.cancel() ?: return
         hearingJob = null
-        val hearButton = headerView.findViewById<MaterialButton>(R.id.lessonEditorHearButton)
-        hearButton.setText(R.string.hear_lesson_from_note)
+        hearButton.setText(R.string.hear_lesson_whole)
         hearButton.setIconResource(R.drawable.ic_hear)
-        renderWritingPanel()
+        hearFromButton.isEnabled = true
+        val soundingIndex = selectedNoteIndex
+        writerBeforeHearing?.takeIf { goesBack }?.let { lessonWriter = it }
+        renderLesson()
+        for (index in setOf(soundingIndex, selectedNoteIndex)) notesRecyclerView.adapter?.notifyItemChanged(index + 1)
     }
 
     /**
@@ -272,6 +300,7 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
         headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
         headerView.findViewById<Chip>(R.id.writeChordChip).setOnCheckedChangeListener { _, isChecked ->
+            stopHearing()
             lessonWriter = lessonWriter.copy(addsToChord = isChecked)
         }
     }
@@ -527,6 +556,9 @@ class LessonEditorActivity : WaveFretActivity() {
         tempoLayout.error = if (tempoBpm == null || tempoBpm !in TEMPO_RANGE_BPM) getString(R.string.lesson_editor_tempo_invalid) else null
         if (title.isBlank() || tempoBpm == null || tempoBpm !in TEMPO_RANGE_BPM) {
             notesRecyclerView.scrollToPosition(0)
+            val wrongField = if (title.isBlank()) titleEditText else tempoEditText
+            // Once the details are back on screen
+            notesRecyclerView.post { wrongField.requestFocus() }
             return
         }
         val editedLesson = lessonEditor.rename(title).changeTempo(tempoBpm).lesson
@@ -626,6 +658,7 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val STATE_DRAFT_TAB_TEXT = "draftTabText"
         private const val STATE_HAS_UNSAVED_CHANGES = "hasUnsavedChanges"
         private const val HEADER_VIEW_TYPE = 0
+        private const val LEAST_HEIGHT_TO_PIN_DP = 600
         private const val NOTE_VIEW_TYPE = 1
         private val TEMPO_RANGE_BPM = 20..300
         private val METERS = listOf(

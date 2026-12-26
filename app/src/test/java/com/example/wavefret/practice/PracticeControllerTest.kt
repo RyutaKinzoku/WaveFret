@@ -2,10 +2,10 @@ package com.example.wavefret.practice
 
 import com.example.wavefret.common.audio.FakePcmAudioSource
 import com.example.wavefret.common.audio.FakePitchDetector
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.SilenceGate
-import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.audio.SyntheticSignals
+import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.SteppingFakeClock
 import kotlinx.coroutines.flow.toList
@@ -101,15 +101,15 @@ class PracticeControllerTest {
         val noise = SyntheticSignals.whiteNoise(SAMPLE_COUNT, amplitude = 0.012, seed = 3L)
         val softNoisyA = FloatArray(SAMPLE_COUNT) { tone[it] * 0.02f + noise[it] }
         val practiceController = PracticeController(
-            audioSource = FakePcmAudioSource(listOf(softNoisyA), SAMPLE_RATE),
+            audioSource = FakePcmAudioSource(List(5) { FloatArray(SAMPLE_COUNT) } + softNoisyA, SAMPLE_RATE),
             samplesBetweenBuffers = SAMPLE_COUNT,
-            signalGate = AdaptiveSilenceGate(),
-            pitchDetector = FakePitchDetector(listOf(null)),
+            signalGate = PluckGate(),
+            pitchDetector = FakePitchDetector(List(6) { null }),
             clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000),
             targetedPitchDetector = TargetedPitchDetector()
         )
 
-        val progress = practiceController.progressStream(waitSession()).toList().single()
+        val progress = practiceController.progressStream(waitSession()).toList().last()
 
         assertEquals(PitchReading.MATCHING, progress.lastReading)
     }

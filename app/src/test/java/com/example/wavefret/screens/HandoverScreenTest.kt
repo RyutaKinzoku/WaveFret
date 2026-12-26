@@ -87,7 +87,8 @@ class HandoverScreenTest {
 
     @Test
     fun aLessonHeardAgainAtOnceCanStillBeStopped() {
-        on<PracticeActivity>(PracticeActivity.intentFor(context, null)) { checkRestartedSoundCanBeStopped(it, R.id.practiceHearButton) }
+        // A long one: here notes take no time, so a short one could be over by itself
+        on<PracticeActivity>(PracticeActivity.intentFor(context, "Las Mañanitas")) { checkRestartedSoundCanBeStopped(it, R.id.practiceHearButton) }
     }
 
     @Test
