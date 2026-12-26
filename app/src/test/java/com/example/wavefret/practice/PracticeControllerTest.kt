@@ -2,10 +2,10 @@ package com.example.wavefret.practice
 
 import com.example.wavefret.common.audio.FakePcmAudioSource
 import com.example.wavefret.common.audio.FakePitchDetector
-import com.example.wavefret.common.audio.AdaptiveSilenceGate
+import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.SilenceGate
-import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.audio.SyntheticSignals
+import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.SteppingFakeClock
 import kotlinx.coroutines.flow.toList
@@ -103,7 +103,7 @@ class PracticeControllerTest {
         val practiceController = PracticeController(
             audioSource = FakePcmAudioSource(listOf(softNoisyA), SAMPLE_RATE),
             samplesBetweenBuffers = SAMPLE_COUNT,
-            signalGate = AdaptiveSilenceGate(),
+            signalGate = PluckGate(),
             pitchDetector = FakePitchDetector(listOf(null)),
             clock = SteppingFakeClock(firstTimeMillis = 0, stepMillis = 1_000),
             targetedPitchDetector = TargetedPitchDetector()

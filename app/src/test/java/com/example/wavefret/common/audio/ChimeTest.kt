@@ -39,7 +39,7 @@ class ChimeTest {
     @Test
     fun aChimeIsNotHeardAsABassNote() = Chime.entries.forEach { chime ->
         val detector = LowPassFilteredPitchDetector(LowPassFilter(1_000.0), DecimatingPitchDetector(YinPitchDetector()))
-        val gate = AdaptiveSilenceGate()
+        val gate = PluckGate()
         val listener = PlayedNoteListener()
         val room = FloatArray(20_000) + chime.samples().map { it / 32_768f }.toFloatArray() + FloatArray(20_000)
 
