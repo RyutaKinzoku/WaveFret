@@ -180,6 +180,21 @@ class DailySetPlannerTest {
 
     /** What the player sees filled must stay filled, or finished work looks lost. */
     @Test
+    fun loopingARiffOwnedForLongIsWarmingUpNotSomethingNew() {
+        val runs = Array(8) { run("Habanera") }
+
+        assertFalse(DailyPart.NEW in plan(*runs, setlist = Setlist(listOf(owned, Showpiece("Jingle Bells", stepsDone = 1)))).done)
+    }
+
+    @Test
+    fun loopingALessonPassedBeforeIsWarmingUpNotSomethingNew() {
+        val passed = listOf(run("Open strings", day = 190), run("Open strings", day = 191), run("Open strings", day = 192))
+        val runs = List(8) { run("Open strings") }
+
+        assertFalse(DailyPart.NEW in plan(*(passed + runs).toTypedArray()).done)
+    }
+
+    @Test
     fun playingMoreNeverEmptiesADot() {
         val random = Random(4)
         val titles = listOf("Jingle Bells", "Jingle Bells (part)", "Habanera", "Open strings", "Open strings (slow)", DailySet.JAM_TITLE)

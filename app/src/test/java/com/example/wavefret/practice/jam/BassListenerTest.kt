@@ -50,6 +50,25 @@ class BassListenerTest {
         assertTrue(listenerAt(1.2, room(1.0 to lowE)).isSounding(lowE))
     }
 
+    /** A phone hears little of a low E itself and a lot of its overtones; the note call must not take it for a high B. */
+    @Test
+    fun aThinSoundingLowNoteIsStillFoundWhenItIsCalled() = (28..36).forEach { midi ->
+        val hz = NoteMapper.frequencyOf(midi)
+        val start = sampleRate
+        val sound = room()
+        for (index in start until sound.size) {
+            val seconds = (index - start).toDouble() / sampleRate
+            val wave = listOf(1 to 0.05, 2 to 0.3, 3 to 1.0, 4 to 0.4, 5 to 0.2).sumOf { (overtone, share) -> share * kotlin.math.sin(2 * Math.PI * hz * overtone * seconds) }
+            sound[index] += (0.05 * wave * kotlin.math.exp(-seconds)).toFloat()
+        }
+        val call = riffOf(RiffNote(0, 2, com.example.wavefret.practice.TabNote(0, midi - 28))).copy(isNoteCall = true)
+        val judge = RiffJudge(call, Pulse(60, 0.5), startSeconds = 1.0)
+        val listener = listenerAt(1.15, sound)
+
+        assertTrue("$midi heard as itself", listener.isSounding(midi))
+        assertEquals("$midi, as a called note", 1, judge.judge(listener).count { it.isHit })
+    }
+
     @Test
     fun aQuietRoomIsNotANote() {
         val listener = listenerAt(1.2, room())

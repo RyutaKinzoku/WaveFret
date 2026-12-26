@@ -156,6 +156,34 @@ class DailySetScreenTest {
         }
     }
 
+    /** Riffs learned before 0.35 were saved without the days they were played from memory. */
+    @Test
+    fun aRiffOwnedSinceBeforeDaysWereCountedIsOnlyAWarmUp() {
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Jingle Bells", stepsDone = 4), Showpiece("Ode to Joy"))))
+        container.gigRepository.save(Gig("Party", today + 40, today, listOf("Ode to Joy")))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
+
+            assertEquals("Today counts. You can stop here or go on.", summary(R.id.practiceSummaryDailyTextView).text)
+            assertEquals("Next: Ode to Joy", summary(R.id.practiceSummaryNextButton).text)
+        }
+    }
+
+    @Test
+    fun aSongForTheDateIsLearnedFromTheDayButtonWithNothingElseSetUp() {
+        container.gigRepository.save(Gig("Party", today + 40, today, listOf("Celebration waltz")))
+        QuietMicrophone.allowIn(application)
+        val day = container.dailySet()
+        val intent = com.example.wavefret.practice.daily.DailyTexts.intentFor(application, day, com.example.wavefret.practice.daily.DailyPart.NEW)
+        ActivityScenario.launch<PracticeActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                val notes = container.allExercises().first { it.title == "Celebration waltz" }.noteCount
+                activity.finishRun("Celebration waltz", hits = notes, PracticeMode.WAIT)
+            }
+        }
+        assertEquals(1, container.setlistRepository.load().pieceNamed("Celebration waltz")?.stepsDone)
+    }
+
     @Test
     fun thePluckThatGoesAgainGoesOnInstead() {
         container.setlistRepository.save(Setlist(listOf(Showpiece("Jingle Bells", stepsDone = 1, goodRuns = 1))))
