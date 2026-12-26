@@ -950,3 +950,21 @@
 - A riff learned from memory comes back on the home screen on other days, until
   it has gone well on three different days; one riff a day at most.
 - Eight groove lessons, from a minor show waltz to fast disco in E minor.
+
+## [0.36.0] - 2026-12-25 - Three times, all right
+
+### Changed
+- A lesson is passed by three runs all right with the metronome, at any speed:
+  the right notes (one miss allowed per 15, because the microphone misses some)
+  and evenly timed. At most two count per day. Bad runs take nothing away.
+  Before, finishing it once in any mode was enough. Old runs are recounted.
+- One run all right leads from slow to medium speed, instead of three.
+- "Next lesson" stays on today's lesson until two runs count or four were
+  played, then brings back one lesson from another day, then a new one.
+- Riffs, lessons and the tricky bit only get faster when the timing is even
+  too. An uneven lesson is offered slower.
+- An uneven run no longer says "usually right on the beat".
+
+### Added
+- The end card of a lesson shows its three dots, which notes were missed and
+  when it is enough for today.

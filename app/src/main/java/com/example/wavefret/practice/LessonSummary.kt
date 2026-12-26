@@ -58,11 +58,13 @@ object LessonSummary {
             resources.getString(R.string.lesson_message_enough).takeIf { verdict.progress.isDoneForToday && !verdict.progress.isPassed }
         )
         val dots = DONE_MARK.repeat(verdict.progress.dots) + TO_DO_MARK.repeat(LessonPass.RUNS_NEEDED - verdict.progress.dots)
+        val dotsInWords = resources.getString(R.string.lesson_dots, verdict.progress.dots, LessonPass.RUNS_NEEDED)
+        val message = (listOf(dots) + reasons).joinToString("\n")
+        val spokenMessage = (listOf(dotsInWords) + reasons).joinToString("\n")
         sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
             isVisible = true
-            text = (listOf(dots) + reasons).joinToString("\n")
-            val dotsInWords = resources.getString(R.string.lesson_dots, verdict.progress.dots, LessonPass.RUNS_NEEDED)
-            contentDescription = (listOf(dotsInWords) + reasons).joinToString("\n")
+            text = message
+            contentDescription = spokenMessage
         }
         bindButtons(sheetView, verdict, lesson, nextLesson, actions)
     }
