@@ -189,7 +189,7 @@ class AccompanyActivity : WaveFretActivity() {
         val title = songName.ifEmpty { getString(R.string.accompany_line_title, namesOf(chords.take(CHORDS_IN_TITLE))) }
         val lesson = BassLineWriter().write(title, chords, chosen(R.id.accompanyStyleChipGroup), chosen(R.id.accompanyBarChipGroup), tempoBpm())
         val saved = appContainer.importedExercisesRepository.saveBeside(lesson)
-        startActivity(PracticeActivity.intentFor(this, saved.title))
+        startPlaying(PracticeActivity.intentFor(this, saved.title))
     }
 
     /**

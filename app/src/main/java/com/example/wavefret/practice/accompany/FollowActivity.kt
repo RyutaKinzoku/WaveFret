@@ -183,7 +183,9 @@ class FollowActivity : WaveFretActivity() {
         tab = null
         playingJob = lifecycleScope.launch {
             if (needsFinding) {
-                findingJob = launch { findNotes() }.also { it.join() }
+                val job = launch { findNotes() }
+                findingJob = job
+                job.join()
                 findingJob = null
                 needsFinding = false
                 skipButton.isVisible = false

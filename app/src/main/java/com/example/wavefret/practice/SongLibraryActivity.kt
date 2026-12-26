@@ -777,7 +777,7 @@ class SongLibraryActivity : WaveFretActivity() {
         }
         Snackbar.make(rootView, getString(R.string.import_song_saved, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
             .setAnchorView(addSongButton)
-            .setAction(R.string.practice_start) { startActivity(PracticeActivity.intentFor(this, importedSong.title)) }
+            .setAction(R.string.practice_start) { startPlaying(PracticeActivity.intentFor(this, importedSong.title)) }
             .show()
     }
 

@@ -125,14 +125,15 @@ class GuidedTuner(
     }
 
     /**
-     * A pluck starts a little sharp, so only a string that stays out counts.
+     * A pluck starts a little sharp, so only a string that stays out counts;
+     * something further away is another string, still ringing or plucked by mistake.
      *
      * @param timeMillis Time of the latest reading. Type: Long
      * @return Unit
      */
     private fun noticeIfOut(timeMillis: Long) {
-        val cents = needleCents ?: return
-        if (abs(cents) <= passCents) outSinceMillis = null
+        val cents = needleCents
+        if (cents == null || abs(cents) <= passCents || abs(cents) > ANOTHER_STRING_CENTS) outSinceMillis = null
         else if (timeMillis - (outSinceMillis ?: timeMillis.also { outSinceMillis = it }) >= CLEARLY_OUT_MILLIS) {
             toleranceCents = InTuneHoldDetector.DEFAULT_TOLERANCE_CENTS
         }
@@ -151,5 +152,6 @@ class GuidedTuner(
     private companion object {
         const val DEFAULT_AFTER_TUNE_QUIET_MILLIS = 1_000L
         const val CLEARLY_OUT_MILLIS = 500L
+        const val ANOTHER_STRING_CENTS = 150.0
     }
 }

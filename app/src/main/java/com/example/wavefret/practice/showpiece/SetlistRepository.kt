@@ -20,7 +20,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         if (!file.exists()) return Setlist()
         val lines = file.readLines()
         val pieces = lines.mapNotNull(::pieceOrNull)
-        return Setlist((if (lines.firstOrNull() == HALVES_JOINED) pieces else withHalvesJoined(pieces)).distinctBy { it.title })
+        val joined = if (lines.firstOrNull() == HALVES_JOINED) pieces else withHalvesJoined(pieces)
+        return Setlist(joined.distinctBy { it.title }.map(::afterKnownHalf))
     }
 
     /**
@@ -82,6 +83,18 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
             else -> (second ?: Showpiece(JOINED_TITLE)).copy(title = JOINED_TITLE, part = SECOND_HALF)
         }
         return pieces.map { if (it.title == JOINED_TITLE || it.title == SECOND_HALF_TITLE) joined else it }
+    }
+
+    /**
+     * @param piece A riff. Type: Showpiece
+     * @return Las Mañanitas moved on once the half being learned is known: to the second half, then to
+     *   the whole song from memory. Anything else as it is. Type: Showpiece
+     */
+    private fun afterKnownHalf(piece: Showpiece): Showpiece = when {
+        piece.title != JOINED_TITLE || !piece.isReady -> piece
+        piece.part == FIRST_HALF -> Showpiece(JOINED_TITLE, part = SECOND_HALF)
+        piece.part == SECOND_HALF -> Showpiece(JOINED_TITLE, stepsDone = ShowStep.FROM_MEMORY.ordinal)
+        else -> piece
     }
 
     /** @return The list's file. Type: File */

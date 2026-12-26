@@ -1074,3 +1074,6 @@
 - The guitar on the speaker has no lows, and the string checks were only tried
   with synthesized sound, not yet with a real bass.
 - Lessons and the jam don't yet tell a string out of tune from a wrong note.
+- Reading music only recognises a string up to about 70 cents out (150 for a
+  low E). Further out it still sounds like another note.
+- A jam opened from its own home-screen icon checks only the open E.

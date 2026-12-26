@@ -7,6 +7,8 @@ import com.example.wavefret.common.music.NoteMapper
  * a note is heard once the same note is read several times in a row, so
  * a passing wrong reading doesn't count, and a note held on is heard only
  * once; after a silence or a different note it can be heard again.
+ * Anything above the bass's last fret is some other sound, such as the
+ * app's own chime, and is left out.
  *
  * @property steadyReadings Readings in a row that make a note count. Type: Int
  */
@@ -28,6 +30,7 @@ class PlayedNoteListener(private val steadyReadings: Int = DEFAULT_STEADY_READIN
             lastHeardMidi = null
             return null
         }
+        if (midi > HIGHEST_BASS_MIDI) return null
         if (midi == candidateMidi) candidateReadings++ else {
             candidateMidi = midi
             candidateReadings = 1
@@ -39,5 +42,8 @@ class PlayedNoteListener(private val steadyReadings: Int = DEFAULT_STEADY_READIN
 
     private companion object {
         const val DEFAULT_STEADY_READINGS = 4
+
+        /** Fret 24 of the G string. */
+        const val HIGHEST_BASS_MIDI = 67
     }
 }
