@@ -64,7 +64,7 @@ harm. The first "no" ends it.
 | JamActivity.kt:190, `JamSession`, `TuneUpWatch` | screen, band, microphone | the set and its end | the microphone sees the set gone before it knows it ended | results skipped | modelled: `JamThreads` |
 | PracticeActivity.kt:1133 going on to the jam (0.37) | player, the next screen's microphone | the string still ringing | plucked → next screen listening | the band starts unasked | modelled: `JamThreads`, whose microphone may now start by waiting for quiet |
 | AudioRecordPcmSource.kt:44, PracticeActivity.kt:586, PracticeActivity.kt:692 | new listener, one still closing | the microphone | told to stop → closed | two listeners at once | modelled: `MicrophoneHandover` |
-| PracticeActivity.kt:656, LessonEditorActivity.kt:126 | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson` |
+| PracticeActivity.kt:656, `LessonEditorActivity.hearFrom` | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson` |
 | CameraXVideoRecorder.kt:51, RecorderActivity.kt:255 | player, CameraX | camera, newest take, what the screen says | asked → answered; stopped → saved | recording that cannot be stopped | modelled: `CameraTakes` |
 | ListenActivity.kt:239, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | approved → listening | listening after leaving | modelled: `ListenStart` |
 | YouTubePlayAlongPlayer.kt:143 | player, web page | player state, poller | posted → handled | loading forever, polling forever | modelled: `VideoPlayer` |
@@ -83,6 +83,7 @@ harm. The first "no" ends it.
 | `FollowActivity.findNotes`, then the guitar (0.39) | player, microphone, band | the microphone, the run | none: the band starts only after the finding job has ended, and the microphone is taken in turns |  | no (3) |
 | `WaveFretActivity.startPlaying`, the tuner before a screen (0.39) | the tuner, the next screen | the microphone | told to stop → closed | two listeners at once | covered by `MicrophoneHandover`: the screen is created only when the tuner has gone |
 | `ReadingActivity.onRight` (0.38) | player, microphone, timer | the note shown | none: all on the main thread, and nothing counts while the timer runs |  | no (3) |
+| `ChordsActivity.startListening` (0.40) | player, listener on a background thread | the chord being checked | heard → shown | another chord's notes shown | no (4): a result is shown only if its check is still the one on screen, and stopping cancels it on the main thread |
 | `ChordsActivity.hearChord` (0.38) | player, a stopped chord ending | the speaker | stopped → silent | none: two sounds overlap for a moment, and nothing is scored | no (4) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 

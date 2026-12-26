@@ -453,7 +453,8 @@
     </plurals>
     <string name="practice_edit_lesson">Editar lección</string>
     <string name="hear_lesson">Escuchar cómo suena</string>
-    <string name="hear_lesson_from_note">Escuchar desde la nota elegida</string>
+    <string name="hear_lesson_whole">Escuchar todo</string>
+    <string name="hear_lesson_from_note">Desde esta nota</string>
     <string name="hear_lesson_stop">Detener</string>
     <string name="practice_add_youtube">Agregar un video de YouTube para acompañar</string>
     <string name="practice_add_youtube_message">WaveFret escucha el video una vez y alinea las notas de esta lección con él. Las notas no cambian.</string>

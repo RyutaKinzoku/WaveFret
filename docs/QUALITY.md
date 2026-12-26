@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.39.0**.
+open. It is updated with every release; the current state is **0.40.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -71,7 +71,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 |---|---|---|
 | Appropriateness recognizability | Home shows progress, the two tools with one-line explanations, and the next exercise. | RT, DEV |
 | Learnability | New players see onboarding copy ("Tune up, then play your first exercise") and a "Start here" recommendation; each mode explains itself under the toggle; empty states explain what to do. | RT |
-| Operability (0.10) | Playing softly is enough: an adaptive noise gate and a detector that listens for the expected note hear quiet plucks, so lessons don't require force. The tuner never guesses the string: you pick it, or it goes lowest first. | UT (`AdaptiveSilenceGate`, `TargetedPitchDetector`, `GuidedTuner`) |
+| Operability (0.10) | Playing softly is enough: a gate that only a plucked string opens (0.40) and a detector that listens for the expected note hear quiet plucks, so lessons don't require force. The tuner never guesses the string: you pick it, or it goes lowest first. | UT (`PluckGate`, `StreetNoiseTest`, `TargetedPitchDetector`, `GuidedTuner`) |
 | Operability (0.12) | Settings let the player choose light, dark or system theme and one of four text sizes on top of the phone's font size. Find a song, photo/PDF tabs and YouTube learning all happen inside the app; Listen mode tells the player not to play during step 1. | UT (`ThemeMode`, `TextSize`), RT (settings, song finder), DEV |
 | Operability | Primary actions in the thumb zone (Practise, Start/Stop, Record); all tap targets ≥ 48 dp; edge-to-edge insets keep every button above the navigation bar; screen stays on while playing. | RT (primary view shown), LINT, DEV |
 | User error protection | Leaving the lesson editor with unsaved edits asks first; a lesson can't lose its last note or its title. Deleting a take or song asks first; import validates input and explains failures; denied microphone access explains why and links to Settings; leaving mid-take saves the take. | DEV |

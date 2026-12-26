@@ -10,6 +10,15 @@
 
     <include layout="@layout/include_top_app_bar" />
 
+    <FrameLayout
+        android:id="@+id/lessonEditorPinnedPlace"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_gutter">
+
+        <include layout="@layout/pinned_lesson_editor" />
+    </FrameLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/lessonEditorNotesRecyclerView"
         android:layout_width="match_parent"

@@ -12,6 +12,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.appearance.AppearancePreferencesStore
+import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonWriter
 import com.example.wavefret.practice.TabStaffView
@@ -116,13 +118,14 @@ class WriteSongScreenTest {
 
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun onNewSong(check: (LessonEditorActivity) -> Unit) =
+    private fun onNewSong(check: (LessonEditorActivity) -> Unit) {
         ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentForNewSong(application)).use { it.onActivity(check) }
+    }
 
-    /** Waits for the sound, which plays on another thread, to get to a note. */
-    private fun LessonEditorActivity.waitUntilSelected(index: Int): Boolean = (0..60).any {
-        Thread.sleep(50)
-        settle()
+    /** Waits for the sound, which plays on another thread, to get to a note; one step at a time, as here it takes no time. */
+    private fun LessonEditorActivity.waitUntilSelected(index: Int): Boolean = (0..3_000).any {
+        if (shadowOf(Looper.getMainLooper()).isIdle) Thread.sleep(1)
+        shadowOf(Looper.getMainLooper()).runOneTask()
         selectedNoteIndex == index
     }
 
@@ -204,7 +207,7 @@ class WriteSongScreenTest {
     @Test
     @Config(qualifiers = "es-rMX-w360dp-h640dp-notnight-xxhdpi")
     fun onASmallPhoneWithTheLargestTextTheControlsAreReachable() {
-        com.example.wavefret.settings.AppearancePreferencesStore(application).textSize = com.example.wavefret.settings.TextSize.entries.last()
+        AppearancePreferencesStore(application).textSize = TextSize.entries.last()
         onNewSong { activity ->
             settle()
             saveScreenshot(activity.window.decorView, "write_es_largest")

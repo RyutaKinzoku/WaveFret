@@ -10,6 +10,8 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
+import androidx.annotation.VisibleForTesting
 import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
@@ -64,21 +66,32 @@ class TabStaffView @JvmOverloads constructor(
             invalidate()
         }
 
+    private var mustShowSelected = true
+
     /** Writes the lesson as notes on a staff instead of tab; as the player last chose, to begin with. Type: Boolean */
     var showsStaff = NotationPreference(context).showsStaff
         set(value) {
             field = value
+            mustShowSelected = true
             tabStaffLayout = null
             invalidate()
         }
 
     /** Called with where the lesson was tapped, or null to ignore taps. Type: ((StaffPlace) -> Unit)? */
     var onPlaceTapped: ((StaffPlace) -> Unit)? = null
+
+    /** While writing there is no playhead: the song stays put and scrolls only to keep the selected note in sight. */
+    private val isWriting get() = onPlaceTapped != null
+    private val writingScroll = WritingScroll()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var touchedX = 0f
+    private var isDragging = false
     private val staffPainter = StaffPainter(context)
 
     /** While writing, the selected rest by the note it comes before, one past the last for a rest at the end; null for none. Type: Int? */
     var selectedRest: Int? = null
         set(value) {
+            if (field != value) mustShowSelected = true
             field = value
             invalidate()
         }
@@ -117,6 +130,7 @@ class TabStaffView @JvmOverloads constructor(
             staffScore = StaffScore(exerciseToShow)
             if (showsStaff) tabStaffLayout = null
         }
+        if (exercise != exerciseToShow || displayState?.playheadPosition != latestDisplayState.playheadPosition) mustShowSelected = true
         exercise = exerciseToShow
         displayState = latestDisplayState
         invalidate()
@@ -133,6 +147,7 @@ class TabStaffView @JvmOverloads constructor(
      */
     override fun onSizeChanged(newWidth: Int, newHeight: Int, oldWidth: Int, oldHeight: Int) {
         super.onSizeChanged(newWidth, newHeight, oldWidth, oldHeight)
+        mustShowSelected = true
         tabStaffLayout = null
     }
 
@@ -145,12 +160,12 @@ class TabStaffView @JvmOverloads constructor(
      * @return Geometry for the current view size. Type: TabStaffLayout
      */
     private fun buildTabStaffLayout(stringCount: Int, slotCount: Int): TabStaffLayout {
-        val widestSpacingPx = NOTE_SPACING_DP * density
+        val widestSpacingPx = (if (isWriting) WRITING_SPACING_DP else NOTE_SPACING_DP) * density
         val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
         // The clef is wider than the string names, and must not cover the note to play
-        playheadX = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
+        playheadX = if (showsWholeLesson || isWriting) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
         return TabStaffLayout(
             noteSpacingPx = noteSpacingPx,
             playheadXPx = playheadX,
@@ -175,6 +190,12 @@ class TabStaffView @JvmOverloads constructor(
             else shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
             buildTabStaffLayout(stringCount, timeline.events.size).also { tabStaffLayout = it }
         }
+        if (isWriting && mustShowSelected) {
+            val selectedSlot = timeline.rests.find { restBefore(timeline, it.slot) == selectedRest }?.slot
+                ?: timeline.slotAtNotePosition(shownState.playheadPosition).toInt()
+            writingScroll.keepInSight(selectedSlot, columnsShown())
+            mustShowSelected = false
+        }
         val playheadPosition = playheadPositionProvider?.invoke() ?: shownState.playheadPosition
         if (showsStaff) {
             drawStaff(canvas, requireNotNull(staffScore), timeline, tabStaffLayout, shownState, playheadPosition)
@@ -192,9 +213,9 @@ class TabStaffView @JvmOverloads constructor(
         val staffWidth = width.toFloat()
         val staffHeight = height.toFloat()
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
-            if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
+            if (hasPlayhead) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
 
-            val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
+            val playheadSlot = slotAtPlayhead(timeline, playheadPosition)
             val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
             val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
             drawWritingMarks(canvas, timeline, tabStaffLayout, playheadSlot)
@@ -233,10 +254,10 @@ class TabStaffView @JvmOverloads constructor(
         val staffWidth = width.toFloat()
         val staffHeight = height.toFloat()
         staffPainter.drawStaff(canvas, score, staffWidth)
-        val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
+        val playheadSlot = slotAtPlayhead(timeline, playheadPosition)
         val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
-            if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
+            if (hasPlayhead) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
             drawWritingMarks(canvas, timeline, layout, playheadSlot)
             for (event in timeline.events) {
                 if (!layout.isSlotVisible(event.slot.toDouble(), playheadSlot, staffWidth)) continue
@@ -263,7 +284,7 @@ class TabStaffView @JvmOverloads constructor(
      * @return Unit
      */
     private fun drawWritingMarks(canvas: Canvas, timeline: LessonTimeline, layout: TabStaffLayout, playheadSlot: Double) {
-        if (onPlaceTapped == null) return
+        if (!isWriting) return
         val halfWidth = WRITING_MARK_HALF_WIDTH_DP * density
         val margin = VERTICAL_PADDING_DP * density / 2
         val radius = WRITING_MARK_RADIUS_DP * density
@@ -294,9 +315,61 @@ class TabStaffView @JvmOverloads constructor(
     @SuppressLint("ClickableViewAccessibility") // What a tap does here has buttons of its own
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val onTapped = onPlaceTapped ?: return super.onTouchEvent(event)
-        if (event.actionMasked == MotionEvent.ACTION_UP) placeAt(event.x, event.y)?.let(onTapped)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                touchedX = event.x
+                isDragging = false
+            }
+            MotionEvent.ACTION_MOVE -> dragTo(event.x)
+            MotionEvent.ACTION_UP -> if (!isDragging) placeAt(event.x, event.y)?.let(onTapped)
+        }
         return true
     }
+
+    /**
+     * @param x Where the finger is now, in px. Type: Float
+     * @return Unit
+     */
+    private fun dragTo(x: Float) {
+        if (!isDragging && abs(x - touchedX) < touchSlop) return
+        isDragging = true
+        parent?.requestDisallowInterceptTouchEvent(true)
+        val slotCount = (lessonTimeline ?: return).events.size + 1
+        writingScroll.dragBy(((touchedX - x) / slotWidth()).toDouble(), columnsShown(), slotCount)
+        touchedX = x
+        invalidate()
+    }
+
+    /** True if the lesson moves past a line that shows what to play now. Type: Boolean */
+    private val hasPlayhead get() = !showsWholeLesson && !isWriting
+
+    /**
+     * @param timeline Slot of each note and rest. Type: LessonTimeline
+     * @param playheadPosition Where the lesson is, in note positions. Type: Double
+     * @return The slot drawn at [playheadX]. Type: Double
+     */
+    private fun slotAtPlayhead(timeline: LessonTimeline, playheadPosition: Double): Double = when {
+        showsWholeLesson -> 0.0
+        isWriting -> writingScroll.firstSlot
+        else -> timeline.slotAtNotePosition(playheadPosition)
+    }
+
+    /** @return Distance between two slots, in px; 1 before anything is drawn. Type: Float */
+    private fun slotWidth(): Float = tabStaffLayout?.let { it.slotCenterXPx(1.0, 0.0) - it.slotCenterXPx(0.0, 0.0) } ?: 1f
+
+    /** @return Slots that fit beside the names or the clef. Type: Double */
+    private fun columnsShown(): Double = ((width - namesWidth) / slotWidth()).toDouble()
+
+    /**
+     * @param slot Slot of a note or rest while writing. Type: Int
+     * @return Its center from the left, in px, as last drawn. Type: Float
+     */
+    @VisibleForTesting
+    internal fun xOfSlot(slot: Int): Float = requireNotNull(tabStaffLayout).slotCenterXPx(slot.toDouble(), writingScroll.firstSlot)
+
+    /** @return Where the names or the clef end and the notes begin, in px. Type: Float */
+    @VisibleForTesting
+    internal fun firstNoteX(): Float = namesWidth
 
     /**
      * @param x Distance from the left, in px. Type: Float
@@ -307,9 +380,7 @@ class TabStaffView @JvmOverloads constructor(
         val layout = tabStaffLayout ?: return null
         val timeline = lessonTimeline ?: return null
         val stringCount = exercise?.tuning?.strings?.size ?: return null
-        val playheadSlot = timeline.slotAtNotePosition(displayState?.playheadPosition ?: 0.0)
-        val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
-        val slot = Math.round(playheadSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth).toInt()
+        val slot = Math.round(writingScroll.firstSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth()).toInt()
         if (slot < 0) return null
         if (timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return StaffPlace(null, restBefore = restBefore(timeline, slot))
         val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
@@ -388,9 +459,10 @@ class TabStaffView @JvmOverloads constructor(
 
     private companion object {
         const val NOTE_SPACING_DP = 72f
+        const val WRITING_SPACING_DP = 56f
         const val WRITING_STROKE_DP = 1.5f
         const val WRITING_DASH_DP = 6f
-        const val WRITING_MARK_HALF_WIDTH_DP = 28f
+        const val WRITING_MARK_HALF_WIDTH_DP = 24f
         const val WRITING_MARK_RADIUS_DP = 12f
         const val WRITING_PLUS_DP = 8f
         const val LARGEST_HALF_SPACE_DP = 9f
