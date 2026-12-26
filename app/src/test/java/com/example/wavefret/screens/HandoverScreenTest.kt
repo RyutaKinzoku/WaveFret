@@ -274,8 +274,19 @@ class HandoverScreenTest {
             settle()
             assertEquals(context.getString(R.string.recorder_status_recording), activity.text(R.id.recorderStatusTextView))
 
-            activity.onVideoTakeFinished(isSaved = false)
+            activity.onVideoTakeFinished(isSaved = false, wasNewest = true)
             assertEquals(context.getString(R.string.recorder_status_idle), activity.text(R.id.recorderStatusTextView))
+        }
+    }
+
+    @Test
+    fun aVideoSavedLateDoesNotHideTheSoundTakeAfterIt() {
+        on<RecorderActivity>(Intent(context, RecorderActivity::class.java)) { activity ->
+            activity.view(R.id.recorderToggleButton).performClick()
+            settle()
+
+            activity.onVideoTakeFinished(isSaved = true, wasNewest = false)
+            assertEquals(context.getString(R.string.recorder_status_recording), activity.text(R.id.recorderStatusTextView))
         }
     }
 }

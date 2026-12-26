@@ -50,6 +50,7 @@ CameraTakes bindsEveryAnswer TheCameraIsOffWhenTheScreenSaysSo
 CameraTakes anyEndClearsTheNewest EveryTakeCanBeStopped
 CameraTakes flipsWhileRecording NothingCutsATakeShort
 CameraTakes staysReadyWhileChanging NothingCutsATakeShort
+CameraTakes anyEndStopsTheScreen ASoundTakeIsShown
 CameraTakes screenIgnoresTheEnd TheScreenNoticesTheEnd
 ListenStart none -
 ListenStart startsTwice StopReachesEveryListener
