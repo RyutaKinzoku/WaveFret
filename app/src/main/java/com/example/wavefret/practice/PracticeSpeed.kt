@@ -50,16 +50,17 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
      * @return Good runs of it at this speed. Type: Int
      */
     fun goodRuns(lessonTitle: String, results: List<PracticeResult>): Int = results.count {
-        it.practiceMode == PracticeMode.TEMPO && isPassed(it.scorePercent) && it.exerciseTitle == resultTitle(lessonTitle)
+        it.practiceMode == PracticeMode.TEMPO && isPassed(it.scorePercent) && it.isSteady && it.exerciseTitle == resultTitle(lessonTitle)
     }
 
     /**
      * @param scorePercent Score of a run at this speed. Type: Int
      * @param goodRuns Good runs at this speed, that one included. Type: Int
+     * @param isSteady Whether its notes came evenly. Type: Boolean
      * @return The speed to try next, or null to stay at this one. Type: PracticeSpeed?
      */
-    fun suggestedAfter(scorePercent: Int, goodRuns: Int): PracticeSpeed? = when {
-        isPassed(scorePercent) -> if (goodRuns >= GOOD_RUNS_NEEDED) entries.getOrNull(ordinal + 1) else null
+    fun suggestedAfter(scorePercent: Int, goodRuns: Int, isSteady: Boolean = true): PracticeSpeed? = when {
+        isPassed(scorePercent) -> if (isSteady && goodRuns >= GOOD_RUNS_NEEDED) entries.getOrNull(ordinal + 1) else null
         scorePercent < TOO_FAST_PERCENT -> entries.getOrNull(ordinal - 1)
         else -> null
     }

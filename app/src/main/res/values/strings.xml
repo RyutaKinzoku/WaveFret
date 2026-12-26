@@ -125,6 +125,8 @@
     <string name="summary_score">%1$d%%</string>
     <string name="summary_hits_misses">Hit %1$d · Missed %2$d</string>
     <string name="summary_timing">On time %1$d of %2$d · %3$s · steady within ±%4$d ms</string>
+    <string name="summary_timing_uneven">On time %1$d of %2$d · %3$s · uneven, ±%4$d ms</string>
+    <string name="summary_timing_usual_mixed">early and late, evenly mixed</string>
     <string name="summary_timing_usual_on_time">usually right on the beat</string>
     <string name="summary_timing_usual_early">usually %1$d ms early</string>
     <string name="summary_timing_usual_late">usually %1$d ms late</string>
@@ -148,6 +150,7 @@
     <string name="tricky_in_time">Now in time</string>
     <string name="tricky_faster">Clean! Now a bit faster</string>
     <string name="tricky_same_speed">Clean! Same speed again</string>
+    <string name="tricky_uneven">Right notes! Now more evenly</string>
     <string name="tricky_again">Once more</string>
     <string name="tricky_got_it">You got it</string>
     <string name="tricky_now_whole">Now the whole thing.</string>
@@ -283,6 +286,8 @@
     <string name="home_setlist_due">From memory, now that a day has passed. That\'s what makes it stay.</string>
     <string name="show_play_again">Play it again</string>
     <string name="show_headline_good_run">Good run %1$d of %2$d</string>
+    <string name="show_headline_uneven">Right notes, uneven timing</string>
+    <string name="show_message_uneven">Same speed until they come evenly. Count out loud, or hear how it sounds first.</string>
     <string name="show_message_good_run">Once can be luck. Again, while your hands remember.</string>
     <string name="show_message_good_run_faster">The next one is a little faster.</string>
     <string name="show_message_another_day">From memory, day %1$d of %2$d. Come back to it another day, and it stays.</string>

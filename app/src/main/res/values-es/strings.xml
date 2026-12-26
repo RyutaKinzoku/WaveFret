@@ -114,6 +114,8 @@
     <string name="summary_score">%1$d%%</string>
     <string name="summary_hits_misses">Aciertos: %1$d · Fallos: %2$d</string>
     <string name="summary_timing">A tiempo %1$d de %2$d · %3$s · estable dentro de ±%4$d ms</string>
+    <string name="summary_timing_uneven">A tiempo %1$d de %2$d · %3$s · irregular, ±%4$d ms</string>
+    <string name="summary_timing_usual_mixed">unas antes y otras tarde</string>
     <string name="summary_timing_usual_on_time">casi siempre justo en el tiempo</string>
     <string name="summary_timing_usual_early">casi siempre %1$d ms antes</string>
     <string name="summary_timing_usual_late">casi siempre %1$d ms tarde</string>
@@ -138,6 +140,7 @@
     <string name="tricky_in_time">Ahora a tiempo</string>
     <string name="tricky_faster">¡Bien! Ahora un poco más rápido</string>
     <string name="tricky_same_speed">¡Bien! Otra vez a esta velocidad</string>
+    <string name="tricky_uneven">¡Notas bien! Ahora más parejas</string>
     <string name="tricky_again">Una vez más</string>
     <string name="tricky_got_it">Ya te sale</string>
     <string name="tricky_now_whole">Ahora completo.</string>
@@ -265,6 +268,8 @@
     <string name="home_setlist_due">De memoria, ahora que ya pasó un día. Así es como se queda.</string>
     <string name="show_play_again">Tocarlo otra vez</string>
     <string name="show_headline_good_run">Vas %1$d de %2$d buenas</string>
+    <string name="show_headline_uneven">Notas bien, ritmo irregular</string>
+    <string name="show_message_uneven">Sigue a esta velocidad hasta que salgan parejas. Cuenta en voz alta, o escucha primero cómo suena.</string>
     <string name="show_message_good_run">Una vez puede ser suerte. Otra, ahora que tus manos se acuerdan.</string>
     <string name="show_message_good_run_faster">La siguiente va un poco más rápido.</string>
     <string name="show_message_another_day">De memoria, día %1$d de %2$d. Vuelve otro día y ya no se te olvida.</string>

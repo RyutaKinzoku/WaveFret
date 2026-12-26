@@ -43,6 +43,7 @@ object ShowpieceTexts {
     fun headlineFor(resources: Resources, piece: Showpiece, title: String, outcome: ShowpieceOutcome): String = when (outcome) {
         ShowpieceOutcome.GOOD_RUN -> resources.getString(R.string.show_headline_good_run, piece.goodRuns, piece.attempt().step.goodRunsNeeded)
         ShowpieceOutcome.STEP_DONE -> resources.getString(R.string.show_headline_step_done, piece.stepsDone, ShowStep.entries.size)
+        ShowpieceOutcome.UNEVEN -> resources.getString(R.string.show_headline_uneven)
         ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_headline_not_yet)
         ShowpieceOutcome.STUCK -> resources.getString(R.string.show_headline_stuck)
         ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_headline_unstuck)
@@ -63,6 +64,7 @@ object ShowpieceTexts {
         val message = when (outcome) {
             ShowpieceOutcome.GOOD_RUN -> resources.getString(messageAfterGoodRun(piece))
             ShowpieceOutcome.STEP_DONE -> piece.nextStep?.let { resources.getString(R.string.show_message_step_done, resources.getString(nameOf(it))) }
+            ShowpieceOutcome.UNEVEN -> resources.getString(R.string.show_message_uneven)
             ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_message_not_yet)
             ShowpieceOutcome.STUCK -> resources.getString(R.string.show_message_stuck)
             ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_message_unstuck)
