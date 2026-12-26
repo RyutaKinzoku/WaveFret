@@ -1,6 +1,10 @@
 package com.example.wavefret.common.audio
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Gives the microphone to one listener at a time.
@@ -12,9 +16,13 @@ import kotlinx.coroutines.flow.Flow
  */
 internal class MicrophoneTurns {
 
+    private val microphone = Mutex()
+
     /**
      * @param listening What a listener hears once the microphone is its own. Type: Flow<T>
      * @return The same, starting only when nobody else is listening. Type: Flow<T>
      */
-    fun <T> take(listening: Flow<T>): Flow<T> = listening
+    fun <T> take(listening: Flow<T>): Flow<T> = flow {
+        microphone.withLock { emitAll(listening) }
+    }
 }

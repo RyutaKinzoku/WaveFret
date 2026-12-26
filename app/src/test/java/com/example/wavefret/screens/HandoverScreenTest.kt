@@ -1,6 +1,5 @@
 package com.example.wavefret.screens
 
-import android.Manifest
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -54,13 +53,13 @@ class HandoverScreenTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Before
-    fun allowTheMicrophone() = shadowOf(context as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+    fun allowTheMicrophone() = QuietMicrophone.allowIn(context as Application)
 
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
-    /** Lets work on other threads finish and come back, for a moment of real time. */
-    private fun letWorkFinish() = repeat(15) {
-        Thread.sleep(20)
+    /** Lets a stopped sound end. One that plays goes no further meanwhile: it waits here before each note. */
+    private fun letStoppedSoundsEnd() {
+        Thread.sleep(300)
         settle()
     }
 
@@ -81,7 +80,7 @@ class HandoverScreenTest {
     private fun checkRestartedSoundCanBeStopped(activity: Activity, hearButtonId: Int) {
         val hearButton = activity.view(hearButtonId)
         repeat(3) { hearButton.performClick() }
-        letWorkFinish()
+        letStoppedSoundsEnd()
         assertEquals("the second sound still plays", context.getString(R.string.hear_lesson_stop), activity.text(hearButtonId))
         hearButton.performClick()
     }
@@ -116,7 +115,7 @@ class HandoverScreenTest {
                 row.performClick()
                 shownNoteCount().takeIf { it != before }
             }
-            letWorkFinish()
+            letStoppedSoundsEnd()
 
             assertEquals("the old lesson doesn't come back", chosen, shownNoteCount())
         }

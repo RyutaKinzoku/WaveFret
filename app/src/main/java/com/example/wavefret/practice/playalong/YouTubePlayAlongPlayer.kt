@@ -25,6 +25,7 @@ import androidx.core.view.isVisible
  * @param onReady Called once the player can be controlled. Type: () -> Unit
  * @param onError Called with YouTube's error code (e.g. 101/150: embedding not allowed). Type: (Int) -> Unit
  */
+// Modelled in docs/tla/VideoPlayer.tla; change both together.
 @SuppressLint("SetJavaScriptEnabled")
 class YouTubePlayAlongPlayer(
     private val webView: WebView,
@@ -39,6 +40,7 @@ class YouTubePlayAlongPlayer(
     private val mainHandler = Handler(Looper.getMainLooper())
     private var latestPositionMillis = 0L
     private var isReady = false
+    private var currentLoad = 0
     private var latestIsPlaying = false
 
     private val positionPoller = object : Runnable {
@@ -56,7 +58,6 @@ class YouTubePlayAlongPlayer(
         require(videoId.matches(VIDEO_ID_FORMAT)) { "Not a YouTube video id" }
         webView.settings.javaScriptEnabled = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
-        webView.addJavascriptInterface(PlayerEvents(), JAVASCRIPT_BRIDGE_NAME)
         retryButton.setOnClickListener { load() }
         load()
     }
@@ -64,6 +65,10 @@ class YouTubePlayAlongPlayer(
     /** @return Unit */
     private fun load() {
         stopWaiting()
+        mainHandler.removeCallbacks(positionPoller)
+        isReady = false
+        // The page being replaced keeps its own object, so what it still says is told apart.
+        webView.addJavascriptInterface(PlayerEvents(++currentLoad), JAVASCRIPT_BRIDGE_NAME)
         onLoading()
         webView.loadDataWithBaseURL(EMBED_ORIGIN, playerPage(videoId), "text/html", "utf-8", null)
         mainHandler.postDelayed(loadTimeout, LOAD_TIMEOUT_MILLIS)
@@ -109,51 +114,58 @@ class YouTubePlayAlongPlayer(
 
     /** @return Unit */
     override fun release() {
+        currentLoad++
         mainHandler.removeCallbacks(positionPoller)
         mainHandler.removeCallbacks(loadTimeout)
         webView.removeJavascriptInterface(JAVASCRIPT_BRIDGE_NAME)
         webView.loadUrl("about:blank")
     }
 
-    /** Receives player events from the page's JavaScript (on a background thread). */
-    private inner class PlayerEvents {
+    /**
+     * Receives player events from one load of the page (on a background
+     * thread). They wait their turn on the main thread, and by then the
+     * player may have been loaded again or released: those are ignored.
+     *
+     * @property load Number of the load they come from. Type: Int
+     */
+    private inner class PlayerEvents(private val load: Int) {
 
-        /** @return Unit */
-        @JavascriptInterface
-        fun onReady() {
-            mainHandler.post {
-                stopWaiting()
-                isReady = true
-                mainHandler.post(positionPoller)
-                this@YouTubePlayAlongPlayer.onReady()
-            }
+        /**
+         * @param event What to do on the main thread if this load is still the current one. Type: () -> Unit
+         * @return Unit
+         */
+        private fun onMainThread(event: () -> Unit) {
+            mainHandler.post { if (load == currentLoad) event() }
         }
 
         /** @return Unit */
         @JavascriptInterface
-        fun onLoadFailed() {
-            mainHandler.post { failLoading() }
+        fun onReady() = onMainThread {
+            stopWaiting()
+            isReady = true
+            mainHandler.post(positionPoller)
+            this@YouTubePlayAlongPlayer.onReady()
         }
+
+        /** @return Unit */
+        @JavascriptInterface
+        fun onLoadFailed() = onMainThread { failLoading() }
 
         /**
          * @param playerState YouTube player state (1 = playing). Type: Int
          * @return Unit
          */
         @JavascriptInterface
-        fun onStateChange(playerState: Int) {
-            mainHandler.post { latestIsPlaying = playerState == YOUTUBE_STATE_PLAYING }
-        }
+        fun onStateChange(playerState: Int) = onMainThread { latestIsPlaying = playerState == YOUTUBE_STATE_PLAYING }
 
         /**
          * @param errorCode YouTube error code. Type: Int
          * @return Unit
          */
         @JavascriptInterface
-        fun onError(errorCode: Int) {
-            mainHandler.post {
-                stopWaiting()
-                this@YouTubePlayAlongPlayer.onError(errorCode)
-            }
+        fun onError(errorCode: Int) = onMainThread {
+            stopWaiting()
+            this@YouTubePlayAlongPlayer.onError(errorCode)
         }
     }
 

@@ -25,6 +25,6 @@ internal class NewestTake<T : Any> {
      * @return Unit
      */
     fun end(finishedTake: T) {
-        take = null
+        if (take === finishedTake) take = null
     }
 }

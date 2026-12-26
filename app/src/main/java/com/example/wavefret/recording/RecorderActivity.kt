@@ -286,11 +286,7 @@ class RecorderActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun stopRecording() {
-        timerJob?.cancel()
-        timerJob = null
-        recordingUiController.onStopClicked()
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        renderRecordingState()
+        showStopped()
         if (isCameraOn) {
             cameraXVideoRecorder.stopRecording()
         } else {
@@ -300,11 +296,26 @@ class RecorderActivity : WaveFretActivity() {
     }
 
     /**
+     * @return Unit
+     */
+    private fun showStopped() {
+        timerJob?.cancel()
+        timerJob = null
+        recordingUiController.onStopClicked()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        renderRecordingState()
+    }
+
+    /**
+     * A take can also end by itself, for example when storage is full.
+     *
      * @param isSaved Whether CameraX finished writing the video file. Type: Boolean
      * @return Unit
      */
     @VisibleForTesting
     internal fun onVideoTakeFinished(isSaved: Boolean) {
+        val isStillShown = recordingUiController.currentState() == RecordingState.RECORDING
+        if (isStillShown && !cameraXVideoRecorder.isTakeRunning) showStopped()
         if (isSaved) {
             onTakeSaved()
         } else {
@@ -352,6 +363,7 @@ class RecorderActivity : WaveFretActivity() {
             setTitle(if (isCameraOn) R.string.recorder_camera_off else R.string.recorder_camera_on)
             isEnabled = !isRecording
         }
+        findViewById<View>(R.id.recorderFlipCameraButton).isEnabled = !isRecording
         if (!isRecording) timerTextView.setText(R.string.recorder_timer_zero)
     }
 

@@ -69,7 +69,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -129,8 +128,6 @@ class PracticeActivity : WaveFretActivity() {
     /** Waits for the open E that starts a riff's run, or null while something else goes on. */
     private var pluckJob: Job? = null
 
-    /** Whatever used the microphone last; the next one waits until it has let go of it. */
-    private var microphoneJob: Job? = null
     private var openSummary: BottomSheetDialog? = null
 
     /** False while the screen shows a riff that was just learned: a stray pluck must not hide that. */
@@ -594,9 +591,7 @@ class PracticeActivity : WaveFretActivity() {
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
         showRunning()
 
-        val microphoneBefore = microphoneJob
         practiceProgressJob = practiceController.progressStream(practiceSession)
-            .onStart { microphoneBefore?.join() }
             .transformWhile { progress ->
                 emit(progress)
                 !progress.isComplete
@@ -608,7 +603,6 @@ class PracticeActivity : WaveFretActivity() {
                 }
             }
             .launchIn(lifecycleScope)
-        microphoneJob = practiceProgressJob
         renderProgress(exercise, practiceSession.currentProgress())
     }
 
@@ -658,11 +652,13 @@ class PracticeActivity : WaveFretActivity() {
      *
      * @return Unit
      */
+    // Modelled in docs/tla/HearLesson.tla; change both together.
     private fun onHearClicked() {
         val exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return
         if (hearingJob != null) {
             stopHearing()
             showPreview(exercise)
+            listenForPluck()
             return
         }
         if (practiceProgressJob != null) {
@@ -675,17 +671,13 @@ class PracticeActivity : WaveFretActivity() {
         hearButton.setIconResource(R.drawable.ic_stop)
         val previewProgress = buildWaitSession(exercise).currentProgress()
         hearingJob = lifecycleScope.launch {
-            try {
-                lessonSynthPlayer.play(exercise, fromNoteIndex = 0) { noteIndex ->
-                    renderProgress(exercise, previewProgress.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble()))
-                }
-            } finally {
-                hearingJob = null
-                hearButton.setText(R.string.hear_lesson)
-                hearButton.setIconResource(R.drawable.ic_hear)
-                if (!isFinishing && practiceProgressJob == null) showPreview(exercise)
-                listenForPluck()
+            lessonSynthPlayer.play(exercise, fromNoteIndex = 0) { noteIndex ->
+                renderProgress(exercise, previewProgress.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble()))
             }
+            // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
+            stopHearing()
+            showPreview(exercise)
+            listenForPluck()
         }
     }
 
@@ -700,12 +692,9 @@ class PracticeActivity : WaveFretActivity() {
     private fun listenForPluck() {
         val isBusy = pluckJob != null || practiceProgressJob != null || hearingJob != null || trickyDrill != null
         if (!isInFront || isBusy || !canStartByPluck || !canHearPlucks()) return
-        val microphoneBefore = microphoneJob
         pluckJob = lifecycleScope.launch {
-            microphoneBefore?.join()
             OpenEPluck.stream().collect(::onPluck)
         }
-        microphoneJob = pluckJob
     }
 
     /** @return Unit */
@@ -741,6 +730,9 @@ class PracticeActivity : WaveFretActivity() {
     private fun stopHearing() {
         hearingJob?.cancel()
         hearingJob = null
+        val hearButton = findViewById<MaterialButton>(R.id.practiceHearButton)
+        hearButton.setText(R.string.hear_lesson)
+        hearButton.setIconResource(R.drawable.ic_hear)
     }
 
     /**

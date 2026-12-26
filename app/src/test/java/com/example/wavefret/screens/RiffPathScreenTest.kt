@@ -7,7 +7,6 @@ import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.TabStaffView
-import android.Manifest
 import android.app.Application
 import android.os.Looper
 import android.view.View
@@ -51,7 +50,7 @@ class RiffPathScreenTest {
     }
 
     private fun onRiff(title: String, check: (PracticeActivity) -> Unit) {
-        shadowOf(application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        QuietMicrophone.allowIn(application)
         ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentToShow(application, title)).use { it.onActivity(check) }
     }
 
