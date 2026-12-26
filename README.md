@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.33.0 — birthday songs
+## Status: 0.33.1 — one pluck, one note, and birthday songs
 
 The current build lets you:
 

@@ -12,6 +12,9 @@ import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.Clock
 import java.util.Random
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.pow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -23,13 +26,15 @@ class PluckCountingTest {
     private class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0, val playedInstead: TabNote? = null)
 
     private val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
+    private var centsOff = 0.0
+    private var microphoneLowCutHz = 0.0
     private var lesson = lessons.first { it.title == "Habanera" }
 
     private fun recordingOf(plucks: List<Pluck>): List<FloatArray> {
         val random = Random(3)
         val sound = FloatArray(((plucks.maxOf { it.atSeconds } + 2.5) * SAMPLE_RATE).toInt()) { (random.nextGaussian() * 0.0005).toFloat() }
         plucks.forEachIndexed { stroke, pluck ->
-            val hz = noteOf(pluck).expectedFrequencyHz(lesson.tuning)
+            val hz = noteOf(pluck).expectedFrequencyHz(lesson.tuning) * 2.0.pow(centsOff / 1200)
             // Playing a string again ends the note it was still ringing with
             val nextOnString = plucks.drop(stroke + 1).firstOrNull { stringOf(it) == stringOf(pluck) }?.atSeconds ?: Double.MAX_VALUE
             val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds)
@@ -37,7 +42,21 @@ class PluckCountingTest {
             val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
             for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
         }
+        if (microphoneLowCutHz > 0) repeat(2) { cutLows(sound) }
         return sound.toList().chunked(1024).filter { it.size == 1024 }.map { it.toFloatArray() }
+    }
+
+    /** Phone microphones hear little of a bass's lowest notes. */
+    private fun cutLows(sound: FloatArray) {
+        val keep = exp(-2 * PI * microphoneLowCutHz / SAMPLE_RATE).toFloat()
+        var lastIn = 0f
+        var lastOut = 0f
+        for (index in sound.indices) {
+            val current = sound[index]
+            lastOut = keep * (lastOut + current - lastIn)
+            lastIn = current
+            sound[index] = lastOut
+        }
     }
 
     private fun noteOf(pluck: Pluck) = pluck.playedInstead ?: lesson.notes[pluck.noteIndex]
@@ -99,8 +118,8 @@ class PluckCountingTest {
     @Test
     fun frettingTheNextNoteWithoutPluckingItDoesNotCount() = runTest {
         val dThenA = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0))
-        // Pressing a ringing string turns what is left of it into the new note
-        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.2)
+        // Pressing a ringing string turns what is left of it, about an eighth after two seconds, into the new note
+        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.12)
 
         assertEquals(2, hitTimes(dThenA + pressed, isTempo = false).size)
     }
@@ -114,6 +133,18 @@ class PluckCountingTest {
             val count = minOf(10, lesson.noteCount)
             assertEachPluckCountsOnce(List(count) { Pluck((1 + timeline.noteStartBeat(it)) * beatSeconds, it, 9.0) }, isTempo = true, "${lesson.title} in time")
             assertEachPluckCountsOnce(List(count) { Pluck(0.5 + it * 0.8, it, 9.0) }, isTempo = false, "${lesson.title} waiting")
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun aBassSlightlyOutOfTuneIsHeardThroughAPhoneMicrophone() = runTest {
+        val inTime = listOf(0.6, 1.5, 1.8, 2.4, 3.0, 3.9, 4.2, 4.8)
+        for (cents in listOf(-20.0, -5.0, 5.0, 20.0)) for (lowCutHz in listOf(100.0, 200.0)) for (loudness in listOf(1.0, 0.6)) {
+            centsOff = cents
+            microphoneLowCutHz = lowCutHz
+            val plucks = inTime.mapIndexed { index, at -> Pluck(at, index, 9.0, if (index % 2 == 0) loudness else 1.0) }
+            for (isTempo in listOf(true, false)) assertEachPluckCountsOnce(plucks, isTempo, "$cents cents off, no lows under $lowCutHz, loudness $loudness, tempo $isTempo")
         }
         assertEquals("", wrong.joinToString("\n"))
     }
