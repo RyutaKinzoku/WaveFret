@@ -37,13 +37,6 @@
                     app:singleSelection="true"
                     app:selectionRequired="true" />
             </HorizontalScrollView>
-            <TextView
-                android:id="@+id/readingTipTextView"
-                style="@style/Widget.WaveFret.SecondaryText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                tools:text="The five lines are G B D F A." />
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -71,6 +64,13 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:gravity="center_horizontal"
                 tools:text="3 of 8 in a row" />
+            <TextView
+                android:id="@+id/readingTipTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                tools:text="The five lines are G B D F A." />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/readingShowMeButton"
                 style="@style/Widget.Material3.Button.TextButton"

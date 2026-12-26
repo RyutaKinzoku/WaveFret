@@ -1002,3 +1002,34 @@
 ### Known limits
 - "About 10 minutes" is an estimate, not measured.
 - The chords of the "Las Mañanitas" bass part are our own.
+
+## [0.38.0] - 2026-12-26 - Any song, any way
+
+### Added
+- Songs of any length are suggested. A long one is split into parts of up to 40
+  notes, with "All of it" for the whole song.
+- A button that switches every lesson between tab and bass-clef staff.
+- Writing a song from scratch, by tapping on the tab or the staff: notes,
+  chords, lengths, rests, sharps and flats, with undo.
+- "Skills" on the home screen, with ear training and three new pages:
+  - Read music: five levels, from the open strings to the notes above the
+    staff. Eight in a row at the first try unlock the next level.
+  - Chords on the bass: eight kinds on any root, to see, hear and have checked
+    note by note, and four lessons that use them.
+  - Play with a guitarist: chords in C D E or Do Re Mi, capo, common and
+    surprise progressions, practice in following them, and written bass lines.
+- Chords in the tab model, in text tabs, in playback and in the difficulty
+  score. A chord counts only when all its notes sound.
+
+### Changed
+- Songs over 60 notes used to be left out of the suggestions.
+- Ear training moved from the home screen into Skills.
+
+### Known limits
+- The upper note of an octave blends into the lower one, so it can't be checked.
+- Guitar Pro, MusicXML and MIDI files still bring only the lowest note of a
+  chord, and no beats per bar.
+- The staff has no key signatures or beams, and the jam stays on tab.
+- Without headphones, following plays only a count: the microphone would take
+  the chords for the bass.
+- Chords were tested with synthesized strings, not yet with a real bass.
