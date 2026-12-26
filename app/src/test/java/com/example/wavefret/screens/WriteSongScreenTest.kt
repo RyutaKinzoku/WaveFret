@@ -41,9 +41,7 @@ class WriteSongScreenTest {
         val view = findViewById<TabStaffView>(R.id.lessonEditorTabStaffView)
         // The preview draws first: only then is it known where each column is
         saveScreenshot(window.decorView, "write_song_touch")
-        val density = resources.displayMetrics.density
-        val playheadX = if (view.showsStaff) (99 + 0.8f * 72) * density else view.width * 0.25f
-        val x = playheadX + 72 * density
+        val x = view.xOfSlot(selectedNoteIndex + 1)
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
             val now = SystemClock.uptimeMillis()
             view.dispatchTouchEvent(MotionEvent.obtain(now, now, action, x, view.height * heightShare, 0))
@@ -108,5 +106,110 @@ class WriteSongScreenTest {
         assertEquals(listOf(0.0, 4.0), rhythm.restBeatsBefore)
         assertEquals(listOf(1.0, 1.0), rhythm.noteBeats)
         assertEquals(6 to 8, rhythm.beatsPerBar to rhythm.beatUnit)
+    }
+
+    /** A song of [count] notes going up one string, with the last one selected. */
+    private fun LessonEditorActivity.writeNotes(count: Int) {
+        repeat(count - 1) { findViewById<View>(R.id.writeAddNoteButton).performClick(); chip(R.id.writeFretChipGroup, "${it % 9 + 1}").performClick() }
+        settle()
+    }
+
+    private fun settle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun onNewSong(check: (LessonEditorActivity) -> Unit) =
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentForNewSong(application)).use { it.onActivity(check) }
+
+    /** Waits for the sound, which plays on another thread, to get to a note. */
+    private fun LessonEditorActivity.waitUntilSelected(index: Int): Boolean = (0..60).any {
+        Thread.sleep(50)
+        settle()
+        selectedNoteIndex == index
+    }
+
+    @Test
+    fun theNotesBeforeStayInSight() = onNewSong { activity ->
+        val view = activity.findViewById<TabStaffView>(R.id.lessonEditorTabStaffView)
+        for (staff in listOf(false, true)) {
+            if (staff) activity.findViewById<View>(R.id.lessonEditorNotationButton).performClick() else activity.writeNotes(9)
+            settle()
+            saveScreenshot(activity.window.decorView, if (staff) "write_long_staff" else "write_long_tab")
+
+            val spacing = view.xOfSlot(1) - view.xOfSlot(0)
+            assertTrue("two notes before the selected one", view.xOfSlot(8 - 2) - spacing / 2 >= view.firstNoteX())
+            assertTrue("and the place for the next", view.xOfSlot(9) + spacing / 2 <= view.width)
+        }
+    }
+
+    @Test
+    fun draggingShowsTheFirstNotesAndATapSelectsOne() = onNewSong { activity ->
+        activity.writeNotes(9)
+        val view = activity.findViewById<TabStaffView>(R.id.lessonEditorTabStaffView)
+        saveScreenshot(activity.window.decorView, "write_song_touch")
+        fun touch(action: Int, x: Float) = SystemClock.uptimeMillis().let { view.dispatchTouchEvent(MotionEvent.obtain(it, it, action, x, view.height / 2f, 0)) }
+        touch(MotionEvent.ACTION_DOWN, 100f)
+        touch(MotionEvent.ACTION_MOVE, 3_000f)
+        touch(MotionEvent.ACTION_UP, 3_000f)
+        assertEquals("a drag selects nothing", 8, activity.selectedNoteIndex)
+
+        assertTrue(view.xOfSlot(0) >= view.firstNoteX())
+        touch(MotionEvent.ACTION_DOWN, view.xOfSlot(0))
+        touch(MotionEvent.ACTION_UP, view.xOfSlot(0))
+        assertEquals(0, activity.selectedNoteIndex)
+    }
+
+    @Test
+    fun theWholeSongIsHeardFromItsStart() = onNewSong { activity ->
+        activity.writeNotes(4)
+        val hearAll = activity.findViewById<TextView>(R.id.lessonEditorHearButton)
+        val hearFrom = activity.findViewById<View>(R.id.lessonEditorHearFromButton)
+        hearAll.performClick()
+        assertEquals("Stop", hearAll.text.toString())
+        assertFalse("one sound, one Stop", hearFrom.isEnabled)
+        assertTrue("it starts at the first note", activity.waitUntilSelected(0))
+
+        activity.findViewById<View>(R.id.writeAddNoteButton).performClick()
+        assertEquals("the next note still goes after the last one", 4, activity.selectedNoteIndex)
+        assertEquals("Hear it all", hearAll.text.toString())
+        assertTrue(hearFrom.isEnabled)
+    }
+
+    @Test
+    fun stoppingStaysAtTheNoteThatSounded() = onNewSong { activity ->
+        activity.writeNotes(4)
+        val hearAll = activity.findViewById<View>(R.id.lessonEditorHearButton)
+        hearAll.performClick()
+        assertTrue(activity.waitUntilSelected(0))
+        hearAll.performClick()
+
+        assertEquals(0, activity.selectedNoteIndex)
+    }
+
+    @Test
+    fun theTempoOnTheScreenIsTheOneHeard() = onNewSong { activity ->
+        activity.findViewById<EditText>(R.id.lessonEditorTempoEditText).setText("150")
+
+        assertEquals(150, activity.lessonToHear().tempoBpm)
+    }
+
+    @Test
+    fun aMissingTitleIsShownWhereverTheScreenIs() = onNewSong { activity ->
+        activity.findViewById<EditText>(R.id.lessonEditorTitleEditText).setText("")
+        activity.findViewById<View>(R.id.lessonEditorSaveButton).performClick()
+        settle()
+
+        assertTrue(activity.findViewById<View>(R.id.lessonEditorTitleEditText).isFocused)
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h640dp-notnight-xxhdpi")
+    fun onASmallPhoneWithTheLargestTextTheControlsAreReachable() {
+        com.example.wavefret.settings.AppearancePreferencesStore(application).textSize = com.example.wavefret.settings.TextSize.entries.last()
+        onNewSong { activity ->
+            settle()
+            saveScreenshot(activity.window.decorView, "write_es_largest")
+            val list = activity.findViewById<View>(R.id.lessonEditorNotesRecyclerView)
+            assertTrue("room to scroll: ${list.height}", list.height >= 240 * application.resources.displayMetrics.density)
+        }
     }
 }
