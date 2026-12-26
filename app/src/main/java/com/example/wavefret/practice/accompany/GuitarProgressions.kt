@@ -15,11 +15,10 @@ object GuitarProgressions {
     }
 
     /**
-     * @property name The degrees as musicians write them. Type: String
      * @property isMinor Whether it belongs in a minor key. Type: Boolean
      * @property degrees Distance of each chord from the key's home note, and its kind. Type: List<Pair<Int, ChordKind>>
      */
-    data class Progression(val name: String, val isMinor: Boolean, val degrees: List<Pair<Int, ChordKind>>) {
+    data class Progression(val isMinor: Boolean, val degrees: List<Pair<Int, ChordKind>>) {
         /**
          * @param key Key to play it in. Type: Key
          * @return Its chords. Type: List<ChordSymbol>
@@ -43,14 +42,14 @@ object GuitarProgressions {
 
     /** Most common first. Type: List<Progression> */
     val ALL: List<Progression> = listOf(
-        Progression("I – V – vi – IV", false, listOf(I, V, VI_MINOR, IV)),
-        Progression("I – IV – V – I", false, listOf(I, IV, V, I)),
-        Progression("I – vi – IV – V", false, listOf(I, VI_MINOR, IV, V)),
-        Progression("I – vi – ii – V", false, listOf(I, VI_MINOR, II_MINOR, V)),
-        Progression("i – iv – V – i", true, listOf(I_MINOR, IV_MINOR, V, I_MINOR)),
-        Progression("i – VII – VI – V", true, listOf(I_MINOR, VII, VI, V)),
-        Progression("i – VI – III – VII", true, listOf(I_MINOR, VI, III, VII)),
-        Progression("12-bar blues", false, listOf(I, I, I, I, IV, IV, I, I, V, IV, I, V).map { (degree, _) -> degree to ChordKind.SEVENTH })
+        Progression(false, listOf(I, V, VI_MINOR, IV)),
+        Progression(false, listOf(I, IV, V, I)),
+        Progression(false, listOf(I, VI_MINOR, IV, V)),
+        Progression(false, listOf(I, VI_MINOR, II_MINOR, V)),
+        Progression(true, listOf(I_MINOR, IV_MINOR, V, I_MINOR)),
+        Progression(true, listOf(I_MINOR, VII, VI, V)),
+        Progression(true, listOf(I_MINOR, VI, III, VII)),
+        Progression(false, listOf(I, I, I, I, IV, IV, I, I, V, IV, I, V).map { (degree, _) -> degree to ChordKind.SEVENTH })
     )
 
     /**

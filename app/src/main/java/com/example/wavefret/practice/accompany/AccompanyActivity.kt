@@ -30,7 +30,8 @@ class AccompanyActivity : WaveFretActivity() {
     private val appContainer = AppContainer(this)
     private val preferences by lazy { AccompanyPreferences(this) }
     private var progression = GuitarProgressions.ALL.first()
-    private var key = GuitarProgressions.KEYS.first()
+    private var majorKey = GuitarProgressions.KEYS.first { !it.isMinor }
+    private var minorKey = GuitarProgressions.KEYS.first { it.isMinor }
 
     private lateinit var chordsLayout: TextInputLayout
     private lateinit var chordsEditText: TextInputEditText
@@ -50,14 +51,10 @@ class AccompanyActivity : WaveFretActivity() {
         }
         chordsLayout = findViewById(R.id.accompanyChordsLayout)
         chordsEditText = findViewById(R.id.accompanyChordsEditText)
-        chordsEditText.setText(preferences.chordsText.ifEmpty { namesOf(progression.inKey(key)) })
+        chordsEditText.setText(preferences.chordsText.ifEmpty { namesOf(progression.inKey(keyOf(progression))) })
 
         addChips(R.id.accompanyNamesChipGroup, listOf(ENGLISH_NAMES to false, LATIN_NAMES to true), preferences.usesLatinNames, ::useNames)
-        addChips(R.id.accompanyProgressionChipGroup, GuitarProgressions.ALL.map { it.name to it }, null) {
-            progression = it
-            showKeys()
-            writeProgression()
-        }
+        showProgressions()
         showKeys()
         addChips(R.id.accompanyCapoChipGroup, CAPO_FRETS.map { (if (it == 0) getString(R.string.accompany_no_capo) else numberText(it)) to it }, 0) {}
         addChips(R.id.accompanyBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }, BAR_CHOICES.last()) {}
@@ -114,20 +111,41 @@ class AccompanyActivity : WaveFretActivity() {
     @Suppress("UNCHECKED_CAST") // Each group holds one type, set in onCreate
     private fun <V> chosen(groupId: Int): V = findViewById<ChipGroup>(groupId).children.first { (it as Chip).isChecked }.tag as V
 
-    /** Offers the keys the chosen progression goes in, and keeps the key if it is one of them. */
-    private fun showKeys() {
-        val keys = GuitarProgressions.keysFor(progression)
-        if (key !in keys) key = keys.first()
-        addChips(R.id.accompanyKeyChipGroup, keys.map { it.chord.name(preferences.usesLatinNames) to it }, key) {
-            key = it
+    /**
+     * @param progression A progression. Type: GuitarProgressions.Progression
+     * @return The key it is offered in. Type: GuitarProgressions.Key
+     */
+    private fun keyOf(progression: GuitarProgressions.Progression): GuitarProgressions.Key = if (progression.isMinor) minorKey else majorKey
+
+    /** Offers the common progressions by their chords, in the keys last chosen. */
+    private fun showProgressions() {
+        val choices = GuitarProgressions.ALL.map {
+            val key = keyOf(it)
+            val isBlues = it.degrees.size > CHORDS_IN_TITLE
+            (if (isBlues) getString(R.string.accompany_blues, key.chord.name(preferences.usesLatinNames)) else namesOf(it.inKey(key))) to it
+        }
+        val written = chordsEditText.text?.toString().orEmpty()
+        addChips(R.id.accompanyProgressionChipGroup, choices, progression.takeIf { written == namesOf(it.inKey(keyOf(it))) }) {
+            progression = it
+            showKeys()
             writeProgression()
+        }
+    }
+
+    /** Offers the keys the chosen progression goes in. */
+    private fun showKeys() {
+        val choices = GuitarProgressions.keysFor(progression).map { it.chord.name(preferences.usesLatinNames) to it }
+        addChips(R.id.accompanyKeyChipGroup, choices, keyOf(progression)) {
+            if (it.isMinor) minorKey = it else majorKey = it
+            writeProgression()
+            showProgressions()
         }
     }
 
     /** Puts the chosen progression, in the chosen key, in the chords field. */
     private fun writeProgression() {
         chordsLayout.error = null
-        chordsEditText.setText(namesOf(progression.inKey(key)))
+        chordsEditText.setText(namesOf(progression.inKey(keyOf(progression))))
     }
 
     /**
@@ -138,6 +156,7 @@ class AccompanyActivity : WaveFretActivity() {
         val written = ChordSymbolParser().parse(chordsEditText.text?.toString().orEmpty())
         preferences.usesLatinNames = latin
         if (written is ChordSymbolParser.Parsed.Chords) chordsEditText.setText(namesOf(written.chords))
+        showProgressions()
         showKeys()
     }
 

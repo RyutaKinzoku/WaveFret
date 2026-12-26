@@ -790,7 +790,7 @@
     <string name="reading_stop">Detener</string>
     <string name="reading_start_hint">¿Sabes dónde está esta nota?</string>
     <string name="reading_play_it">Toca esta nota</string>
-    <string name="reading_streak">Leídas seguidas: %1$d de %2$d para notas nuevas</string>
+    <string name="reading_streak">Leídas seguidas: %1$d/%2$d, y luego notas nuevas</string>
     <string name="reading_streak_last_level">Leídas seguidas: %1$d</string>
     <string name="reading_name_and_place">%1$s (%2$s)</string>
     <string name="reading_it_is">Es %1$s</string>
@@ -857,4 +857,5 @@
     <string name="follow_result_hide_places">Lo tienes. Ahora prueba sin ver dónde están las notas.</string>
     <string name="follow_result_close">Vas bien. Mira el siguiente acorde con tiempo y muévete antes de que termine el compás.</string>
     <string name="follow_result_early">Primero toca solo una nota por compás: la del acorde nuevo, justo en el primer tiempo.</string>
+    <string name="accompany_blues">Blues de 12 compases en %1$s</string>
 </resources>

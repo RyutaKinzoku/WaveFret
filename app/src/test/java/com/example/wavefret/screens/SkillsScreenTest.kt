@@ -16,6 +16,7 @@ import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.accompany.FollowActivity
+import com.example.wavefret.practice.accompany.GuitarProgressions
 import com.example.wavefret.practice.chords.ChordsActivity
 import com.example.wavefret.practice.reading.ReadingActivity
 import com.example.wavefret.skills.SkillsActivity
@@ -53,6 +54,7 @@ class SkillsScreenTest {
 
     @Test
     fun everySkillOpensItsScreen() = on<SkillsActivity> { activity ->
+        settle()
         saveScreenshot(activity.window.decorView, "skills_dark")
         for (row in listOf(R.id.skillAccompany, R.id.skillChords, R.id.skillReading, R.id.skillEarTraining)) {
             activity.click(row)
@@ -62,11 +64,13 @@ class SkillsScreenTest {
 
     @Test
     fun aReadNoteLeadsToTheNextOneByItself() = on<ReadingActivity> { activity ->
+        settle()
         saveScreenshot(activity.window.decorView, "reading_dark")
         fun play(midi: Int) = repeat(5) { activity.onPitch(NoteMapper.frequencyOf(midi)) }
         for (midi in listOf(28, 33, 38, 43)) play(midi)
 
         assertTrue(activity.text(R.id.readingFeedbackTextView), activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
+        settle()
         saveScreenshot(activity.window.decorView, "reading_right_dark")
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
         assertFalse(activity.text(R.id.readingFeedbackTextView).startsWith("Yes!"))
@@ -80,6 +84,7 @@ class SkillsScreenTest {
         }
         play(31)
         assertTrue(activity.text(R.id.chordsResultTextView), activity.text(R.id.chordsResultTextView).contains("can't hear D"))
+        settle()
         saveScreenshot(activity.window.decorView, "chords_dark")
         play(31, 38)
         assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
@@ -88,11 +93,13 @@ class SkillsScreenTest {
         activity.click(R.id.chordsNotationButton)
         settle()
         assertEquals("G, D, B · E3 + A5 + G4", activity.text(R.id.chordsNotesTextView))
+        settle()
         saveScreenshot(activity.window.decorView, "chords_staff_dark")
     }
 
     @Test
     fun chordsWithACapoBecomeABassLine() = on<AccompanyActivity> { activity ->
+        settle()
         saveScreenshot(activity.window.decorView, "accompany_dark")
         activity.findViewById<TextView>(R.id.accompanyChordsEditText).text = "Do Sol Lam Fa"
         activity.chip(R.id.accompanyCapoChipGroup, "2").performClick()
@@ -123,12 +130,58 @@ class SkillsScreenTest {
             activity.show(3.2)
             assertEquals("G", activity.text(R.id.followNowTextView))
             assertEquals("Next: D", activity.text(R.id.followNextTextView))
-            saveScreenshot(activity.window.decorView, "follow_dark")
+            settle()
+        saveScreenshot(activity.window.decorView, "follow_dark")
 
             for (bar in 0 until 16) activity.run.onNote(activity.run.chords[bar].bassPitchClass + 24, (bar + 1) * 3.0)
             activity.showResult()
             assertTrue(activity.findViewById<View>(R.id.followFasterButton).isVisible)
-            saveScreenshot(activity.window.decorView, "follow_result_dark")
+            settle()
+        saveScreenshot(activity.window.decorView, "follow_result_dark")
+        }
+    }
+
+    /** The names of the chords, not their degrees: a beginner can read them. */
+    @Test
+    fun commonProgressionsAreWrittenAsChords() = on<AccompanyActivity> { activity ->
+        activity.chip(R.id.accompanyProgressionChipGroup, "Am G F E").performClick()
+        assertEquals("Am G F E", activity.text(R.id.accompanyChordsEditText))
+        activity.chip(R.id.accompanyKeyChipGroup, "Em").performClick()
+        assertEquals("Em D C B", activity.text(R.id.accompanyChordsEditText))
+        activity.chip(R.id.accompanyNamesChipGroup, "Do Re Mi").performClick()
+        assertEquals("Mim Re Do Si", activity.text(R.id.accompanyChordsEditText))
+        activity.chip(R.id.accompanyProgressionChipGroup, "Sol Re Mim Do").performClick()
+        assertEquals("Sol Re Mim Do", activity.text(R.id.accompanyChordsEditText))
+    }
+
+    @Test
+    fun followingCanBeStoppedAndStartedAgain() {
+        shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        val chords = GuitarProgressions.ALL.first().inKey(GuitarProgressions.KEYS.first())
+        on<FollowActivity>(FollowActivity.intentFor(application, chords, 4, 80, isSurprise = true)) { activity ->
+            repeat(2) {
+                activity.click(R.id.followStartButton)
+                settle()
+                assertEquals("Stop", activity.text(R.id.followStartButton))
+                activity.click(R.id.followStartButton)
+                settle()
+                assertEquals("Start", activity.text(R.id.followStartButton))
+            }
+            assertTrue(activity.findViewById<View>(R.id.followOtherChordsButton).isVisible)
+        }
+    }
+
+    /** Spanish, a small phone and text half as big again. */
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h640dp-notnight-xhdpi", fontScale = 1.5f)
+    fun everythingFitsASmallPhoneWithLargeText() {
+        on<ReadingActivity> { settle(); saveScreenshot(it.window.decorView, "reading_es_large") }
+        on<ChordsActivity> { settle(); saveScreenshot(it.window.decorView, "chords_es_large") }
+        on<AccompanyActivity> { activity ->
+            settle()
+            saveScreenshot(activity.window.decorView, "accompany_es_large")
+            activity.click(R.id.accompanyFollowButton)
+            on<FollowActivity>(shadowOf(activity).nextStartedActivity) { settle(); saveScreenshot(it.window.decorView, "follow_es_large") }
         }
     }
 }

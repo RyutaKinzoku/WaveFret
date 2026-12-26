@@ -836,7 +836,7 @@
     <string name="reading_stop">Stop</string>
     <string name="reading_start_hint">Do you know where this note is?</string>
     <string name="reading_play_it">Play this note</string>
-    <string name="reading_streak">Read in a row: %1$d of %2$d for new notes</string>
+    <string name="reading_streak">Read in a row: %1$d/%2$d, then new notes</string>
     <string name="reading_streak_last_level">Read in a row: %1$d</string>
     <string name="reading_name_and_place">%1$s (%2$s)</string>
     <string name="reading_it_is">It\'s %1$s</string>
@@ -903,4 +903,5 @@
     <string name="follow_result_hide_places">You\'ve got it. Now try without seeing where the notes are.</string>
     <string name="follow_result_close">Getting there. Look at the next chord early and move before the bar ends.</string>
     <string name="follow_result_early">Play only one note per bar at first: the new chord, right on the first beat.</string>
+    <string name="accompany_blues">12-bar blues in %1$s</string>
 </resources>
