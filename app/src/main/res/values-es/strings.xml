@@ -5,7 +5,6 @@
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
     <string name="open_settings">Ajustes</string>
-    <string name="home_jam_label">Jam · unos minutos</string>
     <string name="home_jam_body">Toca una cuerda y entra una banda. Ella toca un riff y tú respondes.</string>
     <string name="home_jam_button">Que entre la banda</string>
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>

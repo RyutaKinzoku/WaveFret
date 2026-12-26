@@ -6,7 +6,6 @@
     <string name="open_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_jam_label">Jam · a few minutes</string>
     <string name="home_jam_body">Pluck a string and a band starts. It plays a riff, you answer.</string>
     <string name="home_jam_button">Start the band</string>
     <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
