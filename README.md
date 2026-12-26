@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.33.1 — one pluck, one note, and birthday songs
+## Status: 0.34.0 — groove lessons
 
 The current build lets you:
 
@@ -15,6 +15,8 @@ The current build lets you:
   minutes, hands on the bass the whole time;
 - collect a mineral for every jam level you finish, from Salt to Diamond:
   15 levels, one skill each (0.28);
+- practise 20 grooves (0.34) on the chords and rhythms behind well-known songs,
+  from a four-chord circle to a walking bass, without any song's own notes;
 - put the jam where your feed app is, with a home-screen icon and one
   optional reminder a day (0.21);
 - use it in English or Spanish, following the phone or chosen in Settings (0.25);

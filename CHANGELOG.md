@@ -916,3 +916,15 @@
 ### Fixed
 - A soft pluck while another string still rings is heard through a microphone
   that catches little of the lows, also on a bass up to 20 cents out of tune.
+
+## [0.34.0] - 2026-12-25 - Groove lessons
+
+### Added
+- 20 groove lessons on the chords and rhythms behind the songs that can only be
+  looked up: four-chord circle, disco octaves, twelve-bar blues, walking bass,
+  celebration waltz in minor and major, and more. They contain no song's melody
+  or signature riff, and name no song.
+
+### Known limits
+- When one note is repeated quickly (about three times a second), one or two in
+  thirty can be missed. An octave over its own root needs the root stopped.
