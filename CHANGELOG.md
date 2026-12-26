@@ -902,3 +902,11 @@
 ### Known limits
 - A soft pluck right after a loud one on the same string can be missed.
 - Checked with synthesized strings, not yet with a real bass.
+
+## [0.33.0] - 2026-12-25 - Birthday songs
+
+### Added
+- "Happy Birthday" (Patty and Mildred Hill, 1893, public domain) among the
+  riffs people recognise, with its notes and rhythm, on the first three frets.
+- "Qué lindo es el firmamento" among the songs to look up. Its notes are not
+  included: it is sung as traditional, but its authorship is unclear.
