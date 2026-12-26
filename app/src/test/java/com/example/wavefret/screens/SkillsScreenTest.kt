@@ -143,7 +143,8 @@ class SkillsScreenTest {
         on<FollowActivity>(follow) { activity ->
             activity.show(3.2)
             assertEquals("G", activity.text(R.id.followNowTextView))
-            assertEquals("Next: D", activity.text(R.id.followNextTextView))
+            assertEquals("Next: D", activity.text(R.id.followNextTextView).substringBefore(" ("))
+            assertTrue("and where it is", "string" in activity.text(R.id.followNextTextView) || "·" in activity.text(R.id.followNextTextView))
             settle()
         saveScreenshot(activity.window.decorView, "follow_dark")
 
@@ -167,6 +168,42 @@ class SkillsScreenTest {
         assertEquals("Mim Re Do Si", activity.text(R.id.accompanyChordsEditText))
         activity.chip(R.id.accompanyProgressionChipGroup, "Sol Re Mim Do").performClick()
         assertEquals("Sol Re Mim Do", activity.text(R.id.accompanyChordsEditText))
+    }
+
+    @Test
+    fun theNotesAreFoundBeforeTheyGoByInTime() {
+        shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        val chords = GuitarProgressions.ALL.first().inKey(GuitarProgressions.KEYS.first())
+        on<FollowActivity>(FollowActivity.intentFor(application, chords, 4, 80, isSurprise = true)) { activity ->
+            activity.click(R.id.followStartButton)
+            settle()
+            val wanted = activity.finding.chords
+            assertEquals(wanted[0].name(latin = false), activity.text(R.id.followNowTextView))
+            assertTrue(activity.findViewById<View>(R.id.followSkipButton).isVisible)
+            saveScreenshot(activity.window.decorView, "follow_find")
+
+            activity.onNoteWhileFinding(wanted[0].bassPitchClass + 25)
+            assertEquals("another note changes nothing", 0, activity.finding.foundCount)
+            activity.onNoteWhileFinding(wanted[0].bassPitchClass + 24)
+            assertEquals(listOf(Chime.RIGHT), chimes)
+            assertEquals(wanted[1].name(latin = false), activity.text(R.id.followNowTextView))
+
+            activity.click(R.id.followSkipButton)
+            settle()
+            assertFalse(activity.findViewById<View>(R.id.followSkipButton).isVisible)
+            assertEquals("Stop", activity.text(R.id.followStartButton))
+        }
+    }
+
+    @Test
+    fun aHardRunGoesBackToTheNotesAndSlowsDown() {
+        val chords = GuitarProgressions.ALL.first().inKey(GuitarProgressions.KEYS.first())
+        on<FollowActivity>(FollowActivity.intentFor(application, chords, 4, 80, isSurprise = true)) { activity ->
+            activity.showResult()
+
+            assertTrue(activity.text(R.id.followStatusTextView), "70 BPM" in activity.text(R.id.followStatusTextView))
+            assertTrue(activity.needsFinding)
+        }
     }
 
     @Test

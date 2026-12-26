@@ -151,7 +151,7 @@ class FollowActivity : WaveFretActivity() {
      * @return Unit
      */
     private suspend fun playThrough(music: MusicStream) = coroutineScope {
-        val band = FollowBand(run, playsChords = OutputRoute.current(this@FollowActivity) != OutputRoute.SPEAKER, SAMPLE_RATE_HZ)
+        val band = FollowBand(run, isOnSpeaker = OutputRoute.current(this@FollowActivity) == OutputRoute.SPEAKER, SAMPLE_RATE_HZ)
         val playing = launch(Dispatchers.Default) {
             for (bar in 0..run.chords.size) if (!music.write(band.bar(bar))) return@launch
         }
