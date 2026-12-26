@@ -928,3 +928,25 @@
 ### Known limits
 - When one note is repeated quickly (about three times a second), one or two in
   thirty can be missed. An octave over its own root needs the root stopped.
+
+## [0.35.0] - 2026-12-25 - Fair timing and learning that lasts
+
+### Fixed
+- Notes are judged by when they were played. The time the phone takes to play
+  the click, record the bass and analyse it no longer counts as being late, nor
+  turns short notes into misses. The phone's own delay is learned from steady
+  runs, separately for the speaker, wired and wireless headphones.
+- Listening no longer runs on the thread that draws the tab and plays the click.
+
+### Changed
+- Each timed step of a riff takes three good runs. A bad run takes none away.
+- The speed rises a little at a time (60, 70, 70, 80, 90, 100 %) instead of
+  jumping from 70 to 100 %, and drops at once after a run below 60 %.
+- The tricky bit takes three clean passes at full speed, instead of one.
+- Lessons also take three good runs at a speed before suggesting the next.
+- Seven groove lessons use chords and keys found for the songs they prepare for.
+
+### Added
+- A riff learned from memory comes back on the home screen on other days, until
+  it has gone well on three different days; one riff a day at most.
+- Eight groove lessons, from a minor show waltz to fast disco in E minor.

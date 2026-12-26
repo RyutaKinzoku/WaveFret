@@ -17,6 +17,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.OutputRoute
+import com.example.wavefret.practice.ClickDelay
+import com.example.wavefret.practice.ClickDelayStore
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.PracticeProgress
@@ -134,7 +137,7 @@ class RiffPathScreenTest {
 
     @Test
     fun aRiffJustLearnedIsNotStartedAgainByAStrayPluck() {
-        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 3)))
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 3, goodRuns = 2)))
         onRiff("Jingle Bells") { activity ->
             activity.finishRun(hits = 11, PracticeMode.TEMPO)
             assertFalse(ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible)
@@ -142,6 +145,40 @@ class RiffPathScreenTest {
 
             assertFalse(activity.isRunning)
         }
+    }
+
+    @Test
+    fun aGoodRunSaysHowManyAreLeftAndThePluckPlaysTheNext() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 1)))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 11, PracticeMode.TEMPO)
+            val summary = ShadowDialog.getLatestDialog()
+            saveScreenshot(summary.window!!.decorView, "riff_good_run_dark")
+
+            assertEquals(activity.getString(R.string.show_headline_good_run, 1, 3), summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text)
+            activity.onPluck(TuneUp.Ready)
+            assertTrue(activity.isRunning)
+        }
+        assertEquals(1, setlistRepository.load().next!!.goodRuns)
+    }
+
+    @Test
+    fun aRiffToPlayAgainTodayIsOnTheHomeScreen() {
+        setlistRepository.save(Setlist().add("Beat It").update(Showpiece("Jingle Bells", stepsDone = 4, daysFromMemory = 1, lastDayFromMemory = 1)))
+        onHome { activity ->
+            saveScreenshot(activity.window.decorView, "home_due_dark")
+            assertEquals(activity.getString(R.string.home_riff_again, "Jingle Bells"), activity.findViewById<TextView>(R.id.homeRiffButton).text)
+        }
+    }
+
+    /** Late by the same amount on every note is the phone, not the player. */
+    @Test
+    fun aSteadilyLateRunTeachesTheAppThePhonesDelay() = onRiff("Jingle Bells") { activity ->
+        val riff = AppContainer(activity).allExercises().first { it.title == "Jingle Bells" }
+        val late = PracticeProgress(riff.noteCount, riff.noteCount, 11, 0, PitchReading.SILENT, hitOffsetsMillis = (0 until 11).associateWith { 100L })
+        activity.onPracticeCompleted(riff, PracticeMode.TEMPO, late)
+
+        assertEquals(ClickDelay.STARTING_MILLIS + 100, ClickDelayStore(activity).load(OutputRoute.SPEAKER))
     }
 
     @Test

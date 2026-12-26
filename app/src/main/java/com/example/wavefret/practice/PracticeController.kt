@@ -1,5 +1,6 @@
 package com.example.wavefret.practice
 
+import com.example.wavefret.common.audio.CaptureClock
 import com.example.wavefret.common.audio.NotePluckDetector
 import com.example.wavefret.common.audio.PcmAudioSource
 import com.example.wavefret.common.audio.PitchDetector
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
  * expected note was played.
  *
  * @param audioSource Where live audio buffers come from. Type: PcmAudioSource
+ * @param samplesBetweenBuffers New samples in each buffer; the rest overlaps the one before. Type: Int
  * @param signalGate Filters out buffers with no meaningful signal. Type: SignalGate
  * @param pitchDetector Estimates the fundamental frequency of a buffer. Type: PitchDetector
  * @param clock Monotonic time source used to timestamp each buffer. Type: Clock
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.map
  */
 class PracticeController(
     private val audioSource: PcmAudioSource,
+    private val samplesBetweenBuffers: Int,
     private val signalGate: SignalGate,
     private val pitchDetector: PitchDetector,
     private val clock: Clock,
@@ -45,11 +48,14 @@ class PracticeController(
      * @return A stream with the session's progress after every buffer. Type: Flow<PracticeProgress>
      */
     fun progressStream(practiceSession: PracticeSession): Flow<PracticeProgress> {
+        val captureClock = CaptureClock(audioSource.sampleRateHz)
         return audioSource.audioBufferStream().map { audioBuffer ->
+            // Taken before the work of listening, and corrected for a phone that was busy
+            val recordedAtNanos = captureClock.onSamples(samplesBetweenBuffers, clock.currentTimeMillis() * NANOS_PER_MILLI)
             if (startsPluckOfExpectedNote(audioBuffer, practiceSession)) practiceSession.onAttack()
             val hitsBefore = practiceSession.currentProgress().hitCount
             val heardHz = detectPitchOrNull(audioBuffer, practiceSession)
-            practiceSession.onPitchDetected(heardHz, clock.currentTimeMillis()).also {
+            practiceSession.onPitchDetected(heardHz, recordedAtNanos / NANOS_PER_MILLI).also {
                 if (it.hitCount != hitsBefore) {
                     notePluckDetector.onNoteCounted()
                     lastPlayedHz = heardHz
@@ -93,5 +99,9 @@ class PracticeController(
                 ?.let { return it }
         }
         return pitchDetector.detectPitch(audioBuffer, audioSource.sampleRateHz)
+    }
+
+    private companion object {
+        const val NANOS_PER_MILLI = 1_000_000L
     }
 }

@@ -28,8 +28,14 @@ class TrickyDrillTest {
         assertEquals(60, drill().play().lesson.tempoBpm)
         assertEquals(80, drill().play(0).lesson.tempoBpm)
         assertEquals(100, drill().play(0, 0).lesson.tempoBpm)
-        assertNull(drill().play(0, 0).ending)
-        assertEquals(TrickyEnding.GOT_IT, drill().play(0, 0, 0).ending)
+    }
+
+    /** Two clean passes can still be luck. */
+    @Test
+    fun itTakesThreeCleanPassesAtTheSpeedOfTheRun() {
+        assertEquals(listOf(100, 100, 100), listOf(drill().play(0, 0), drill().play(0, 0, 0), drill().play(0, 0, 0, 0)).map { it.lesson.tempoBpm })
+        assertNull(drill().play(0, 0, 0, 0).ending)
+        assertEquals(TrickyEnding.GOT_IT, drill().play(0, 0, 0, 0, 0).ending)
     }
 
     @Test
@@ -49,10 +55,10 @@ class TrickyDrillTest {
     }
 
     @Test
-    fun itEndsAfterSixTimedPassesHoweverTheyWent() {
-        assertNull(drill().play(3, 3, 3, 3, 3).ending)
-        assertEquals(TrickyEnding.ENOUGH_FOR_NOW, drill().play(3, 3, 3, 3, 3, 3).ending)
-        assertEquals("the sixth can still do it", TrickyEnding.GOT_IT, drill().play(3, 3, 0, 3, 0, 0).ending)
+    fun itEndsAfterNineTimedPassesHoweverTheyWent() {
+        assertNull(drill().play(*IntArray(8) { 3 }).ending)
+        assertEquals(TrickyEnding.ENOUGH_FOR_NOW, drill().play(*IntArray(9) { 3 }).ending)
+        assertEquals("the ninth can still do it", TrickyEnding.GOT_IT, drill().play(3, 3, 0, 3, 0, 0, 3, 0, 0).ending)
     }
 
     @Test

@@ -7,7 +7,7 @@ import kotlin.math.roundToLong
 
 /**
  * How fast a lesson is played in tempo mode. A lesson starts slow and
- * speeds up once it has been played well, so its written tempo is where
+ * speeds up once it has been played well three times, so its written tempo is where
  * practice leads and not where it begins.
  *
  * @property tempoShare Share of the lesson's own tempo. Type: Double
@@ -45,16 +45,28 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
     fun resultTitle(lessonTitle: String): String = lessonTitle + resultSuffix
 
     /**
+     * @param lessonTitle A lesson's title. Type: String
+     * @param results Practice history. Type: List<PracticeResult>
+     * @return Good runs of it at this speed. Type: Int
+     */
+    fun goodRuns(lessonTitle: String, results: List<PracticeResult>): Int = results.count {
+        it.practiceMode == PracticeMode.TEMPO && isPassed(it.scorePercent) && it.exerciseTitle == resultTitle(lessonTitle)
+    }
+
+    /**
      * @param scorePercent Score of a run at this speed. Type: Int
+     * @param goodRuns Good runs at this speed, that one included. Type: Int
      * @return The speed to try next, or null to stay at this one. Type: PracticeSpeed?
      */
-    fun suggestedAfter(scorePercent: Int): PracticeSpeed? = when {
-        isPassed(scorePercent) -> entries.getOrNull(ordinal + 1)
+    fun suggestedAfter(scorePercent: Int, goodRuns: Int): PracticeSpeed? = when {
+        isPassed(scorePercent) -> if (goodRuns >= GOOD_RUNS_NEEDED) entries.getOrNull(ordinal + 1) else null
         scorePercent < TOO_FAST_PERCENT -> entries.getOrNull(ordinal - 1)
         else -> null
     }
 
     companion object {
+        /** Good runs at a speed before the next one; one can be luck. Type: Int */
+        const val GOOD_RUNS_NEEDED = 3
         private const val PASS_PERCENT = 80
         private const val TOO_FAST_PERCENT = 60
 
@@ -67,15 +79,16 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
         /**
          * @param lessonTitle A lesson's title. Type: String
          * @param results Practice history. Type: List<PracticeResult>
-         * @return The speed after the fastest one the player has passed, or slow if none. Type: PracticeSpeed
+         * @return The speed after the fastest one the player has mastered, or slow if none. Type: PracticeSpeed
          */
         fun startingFor(lessonTitle: String, results: List<PracticeResult>): PracticeSpeed {
-            val fastestPassed = entries.lastOrNull { speed ->
-                results.any {
-                    it.practiceMode == PracticeMode.TEMPO && isPassed(it.scorePercent) && it.exerciseTitle == speed.resultTitle(lessonTitle)
-                }
+            val fastestMastered = entries.lastOrNull { speed ->
+                val goodRuns = speed.goodRuns(lessonTitle, results)
+                // Before 0.35 one good run was enough, so whoever has already played a faster speed stays there
+                val hasMovedOn = entries.any { faster -> faster > speed && results.any { it.practiceMode == PracticeMode.TEMPO && it.exerciseTitle == faster.resultTitle(lessonTitle) } }
+                goodRuns >= GOOD_RUNS_NEEDED || goodRuns > 0 && (hasMovedOn || speed == FULL)
             } ?: return SLOW
-            return entries.getOrElse(fastestPassed.ordinal + 1) { FULL }
+            return entries.getOrElse(fastestMastered.ordinal + 1) { FULL }
         }
     }
 }

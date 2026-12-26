@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 /** How practising a tricky bit ended. */
 enum class TrickyEnding {
-    /** Played clean at the speed it went wrong at. */
+    /** Played clean three times at the speed it went wrong at. */
     GOT_IT,
 
     /** Not yet, but more of the same would stop helping. */
@@ -63,10 +63,10 @@ data class TrickyDrill(
         (passage.tempoBpm * SPEED_SHARES[cleanPassCount]).roundToInt().coerceAtLeast(minOf(SLOWEST_BPM, passage.tempoBpm))
 
     companion object {
-        /** Shares of the run's speed, one per clean pass; only the last one proves anything. */
-        private val SPEED_SHARES = listOf(0.6, 0.8, 1.0)
+        /** Shares of the run's speed, one per clean pass; three at its own speed, because one or two can be luck. */
+        private val SPEED_SHARES = listOf(0.6, 0.8, 1.0, 1.0, 1.0)
         private const val SLOWEST_BPM = 40
-        private const val MOST_TIMED_PASSES = 6
+        private const val MOST_TIMED_PASSES = 9
         private const val NOTES_TO_FORGIVE_A_MISS = 6
 
         /** Type: Int */

@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
@@ -194,12 +195,19 @@ class MainActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun renderSetlist(setlist: Setlist, lessons: List<Exercise>) {
-        val openable = setlist.riffToOpen(lessons.associateBy { it.title })
+        val today = LocalDay.of(appContainer.clock.currentTimeMillis())
+        val openable = setlist.riffToOpen(lessons.associateBy { it.title }, today)
+        val isDueToday = openable != null && setlist.dueOn(today)?.title == openable
         riffToOpen = openable
         findViewById<Button>(R.id.homeRiffButton).apply {
             isVisible = openable != null
             if (openable != null) text = getString(
-                if (setlist.pieces.isEmpty()) R.string.home_riff_learn else R.string.home_riff_continue, ShownNames.of(resources, openable)
+                when {
+                    setlist.pieces.isEmpty() -> R.string.home_riff_learn
+                    isDueToday -> R.string.home_riff_again
+                    else -> R.string.home_riff_continue
+                },
+                ShownNames.of(resources, openable)
             )
         }
         val readyCount = setlist.ready.size
@@ -210,6 +218,7 @@ class MainActivity : WaveFretActivity() {
             else resources.getQuantityString(R.plurals.home_setlist_ready, readyCount, readyCount)
         findViewById<TextView>(R.id.homeSetlistDetailTextView).text =
             if (setlist.pieces.isEmpty()) getString(R.string.setlist_first_riff_body)
+            else if (isDueToday) getString(R.string.home_setlist_due)
             else if (next == null) getString(R.string.home_setlist_choose)
             else getString(R.string.home_setlist_next, ShownNames.of(resources, next.title), next.attempt().step.ordinal + 1, ShowStep.entries.size)
     }

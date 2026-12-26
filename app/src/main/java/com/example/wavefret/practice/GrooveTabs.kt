@@ -60,13 +60,13 @@ internal object GrooveTabs {
         """,
         """
         title: Long notes
-        tempo: 70
-        # i, VI, III and VII in A minor. Let each note sing for its whole length, then stop it
-        A0 D2
-        E1 A3
-        A3 E3
+        tempo: 77
+        # i, VI and iv in D minor. Let each note sing for its whole length, then stop it
+        D0 A0
+        A1 D3
         E3 D0
-        A0
+        A1 A0
+        D0
         beats: 2 2 2 2 2 2 2 2 4
         rests: 0 0 0 0 0 0 0 0 0 0
         """,
@@ -104,23 +104,23 @@ internal object GrooveTabs {
         """
         title: Slow minor groove
         tempo: 75
-        # i, v and iv in D minor, with the last beat left empty
-        D0 D0 D3
-        D0 D0 D3
+        # i, VI, iv and V in A minor, with the last beat left empty
         A0 A0 A3
-        E3 E3 A1
-        D0
+        E1 E1 A0
+        D0 D0 D3
+        E0 E0 E4
+        A0
         beats: 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 4
         rests: 0 0 0 1 0 0 1 0 0 1 0 0 1 0
         """,
         """
         title: String skipping
         tempo: 85
-        # i, iv and III in E minor: root, octave, fifth, octave
+        # i, v, VI and III in E minor: root, octave, fifth, octave
         E0 D2 A2 D2
-        A0 G2 D2 G2
+        A2 G4 D4 G4
+        A3 G5 D5 G5
         E3 D5 A5 D5
-        E0 D2 A2 D2
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -128,12 +128,12 @@ internal object GrooveTabs {
         """
         title: Short fast notes
         tempo: 120
-        # i, VII, VI and V in D minor. Every note is half a beat of sound and half of silence
-        D0 D3 A0 D0
-        A3 D2 E3 A3
-        A1 D0 E1 A1
-        A0 A4 D2 A0
-        D0
+        # i, VI, iv and V in C minor. Every note is half a beat of sound and half of silence
+        A3 D5 E3 A3
+        E4 A3 A6 E4
+        E1 A3 D3 E1
+        E3 A5 D5 E3
+        A3
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0
         """,
@@ -152,12 +152,12 @@ internal object GrooveTabs {
         """
         title: Minor swing walk
         tempo: 90
-        # i, iv and V in D minor, four notes a bar
-        D0 D3 G2 D3
-        E3 A1 A5 A1
-        A0 A4 D2 G0
-        D0 D3 G2 D3
-        E3 A1 A0 A4
+        # i, VI and V in D minor, four notes a bar, the last leading on
+        D0 D3 A0 A3
+        A1 D0 D3 A2
+        A0 A4 D2 D1
+        D0 D3 A0 A3
+        A1 D0 A0 A4
         D0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -180,23 +180,23 @@ internal object GrooveTabs {
         """
         title: Broken chords in three
         tempo: 80
-        # i, VI, III and VII in A minor, one chord note at a time. Let them ring together
+        # I, VI, ii and V in C, one chord note at a time. Let them ring together
+        A3 D2 G0
         A0 D2 G2
-        E1 A3 D3
-        A3 E3 D2
+        D0 G2 D3
         E3 D0 G0
-        A0
+        A3
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 3
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
         """,
         """
         title: Fast minor waltz
         tempo: 140
-        # i, VI, VII and V in E minor: a strong first beat and two light ones
+        # i, VI and VII in E minor: a strong first beat and two light ones
         E0 A2 A2
         A3 E3 E3
         D0 A0 A0
-        A2 E2 E2
+        A3 E3 E3
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 3
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -263,6 +263,110 @@ internal object GrooveTabs {
         A0
         beats: 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 3
         rests: 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0
+        """,
+        """
+        title: Minor show waltz
+        tempo: 110
+        # VI, iv, V and i in E minor. It starts away from home and lands there
+        A3 E3 E3
+        A0 D2 D2
+        A2 E2 E2
+        E0 A2 A2
+        A3 E3 E3
+        A0 D2 D2
+        A2 E2 E2
+        E0
+        beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Theatre swing
+        tempo: 100
+        # I, III, vi, v and I in D. The third chord note of III is the surprise
+        D0 A0 D4 A0
+        E2 A1 A4 E2
+        A2 D4 E2 A2
+        A0 D2 A3 A0
+        D0 A0 D4 A0
+        D0
+        beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Bright pop roots
+        tempo: 95
+        # I, IV, iii and ii in C, a new root every bar
+        A3 A3 E3 A3
+        E1 E1 A3 E1
+        A3 A3 E3 A3
+        E0 E0 A2 E0
+        A3 A3 E3 A3
+        D0 D0 A0 D0
+        E1 E1 A3 E1
+        A3 A3 E3 A3
+        A3
+        beats: 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Bouncy major roots
+        tempo: 105
+        # I, V, IV and vi in F, short notes with air between them
+        E1 A3 E1 A3
+        A3 E3 A3 E3
+        A1 E1 A1 E1
+        D0 A0 D0 A0
+        E1
+        beats: 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 4
+        rests: 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0
+        """,
+        """
+        title: Major turns minor
+        tempo: 90
+        # I, ii, IV and iv in A. The bass stays on D while the chord above turns sad
+        A0 E0 A0
+        A2 E2 A2
+        D0 A0 D0
+        D0 A0 D3
+        A0
+        beats: 2 1 1 2 1 1 2 1 1 2 1 1 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Spy minor
+        tempo: 110
+        # i, iv and V in G minor, creeping between the chords
+        E3 A1 D0 A1
+        E3 A1 D0 A1
+        A3 D1 D5 D1
+        D0 A0 D4 A0
+        E3
+        beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Punk roots
+        tempo: 100
+        # I, V, vi and III in E, all eighths. Same force on every note
+        E0 E0 E0 E0 E0 E0 E0 E0
+        A2 A2 A2 A2 A2 A2 A2 A2
+        A4 A4 A4 A4 A4 A4 A4 A4
+        E4 E4 E4 E4 E4 E4 E4 E4
+        E0
+        beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        """,
+        """
+        title: Fast disco in E minor
+        tempo: 120
+        # i, VI, V and iv in E minor: root on the beat, fifth between
+        E0 A2 E0 E0 A2
+        A3 E3 A3 A3 E3
+        A2 E2 A2 A2 E2
+        A0 D2 A0 A0 D2
+        E0
+        beats: 1 0.5 0.5 1 1 1 0.5 0.5 1 1 1 0.5 0.5 1 1 1 0.5 0.5 1 1 4
+        rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
         """
     )
 }

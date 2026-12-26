@@ -179,7 +179,7 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textIsSelectable="true"
-                tools:text="WaveFret 0.34.0 (build 42)" />
+                tools:text="WaveFret 0.35.0 (build 43)" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

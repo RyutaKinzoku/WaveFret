@@ -74,6 +74,7 @@ harm. The first "no" ends it.
 | TunerActivity.kt:165 | player, microphone | `GuidedTuner` | none: all on the main thread |  | no (3) |
 | SongLibraryActivity.kt:567, SongLibraryActivity.kt:703 | player, reader | the progress dialog | none: the dialog blocks the screen, Cancel cancels the work |  | no (3) |
 | SongLibraryActivity.kt:632 import | player, a second import | the saved songs | import → save | none: each import saves its own song | no (4) |
+| `PracticeController`, listening on a background thread since 0.35 | a new run, the one just stopped | what the controller remembers of the last note | none: a run listens only while it holds the microphone's turn, which it gives back after its last buffer |  | no (3) |
 | `TapRhythmSheet`, `RiffPartDialog` | player, a stopped sound ending | the speaker | stopped → silent | none: two sounds overlap for a moment | no (4) |
 | RecorderActivity.kt:289 sound takes | player | `RecordingSessionController` | none: starts and stops at once on the main thread |  | no (3) |
 | `SetlistRepository`, `ImportedExercisesRepository`, `DailyReminder` | player, reminder, a reader | saved songs and results | none: every write is on the main thread |  | no (3) |

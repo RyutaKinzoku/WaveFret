@@ -31,6 +31,7 @@ object PracticeListeningPipeline {
      */
     fun createController(clock: Clock): PracticeController = PracticeController(
         audioSource = SlidingWindowAudioSource(AudioRecordPcmSource(samplesPerBufferCount = CAPTURE_SAMPLES), WINDOW_SAMPLES, HOP_SAMPLES),
+        samplesBetweenBuffers = HOP_SAMPLES,
         signalGate = AdaptiveSilenceGate(),
         pitchDetector = LowPassFilteredPitchDetector(
             lowPassFilter = LowPassFilter(cutoffHz = PITCH_ANALYSIS_CUTOFF_HZ),

@@ -38,14 +38,24 @@ class PracticeSpeedTest {
         assertEquals(PracticeSpeed.SLOW, PracticeSpeed.startingFor("Scale", listOf(run(PracticeSpeed.FULL, 40))))
     }
 
+    /** One good run can be luck. */
     @Test
-    fun playingItWellMovesTheStartingSpeedUpAndABadDayNeverMovesItDown() {
-        val passedSlow = listOf(run(PracticeSpeed.SLOW, 85), run(PracticeSpeed.SLOW, 20))
+    fun threeGoodRunsMoveTheStartingSpeedUpAndABadDayNeverMovesItDown() {
+        val passedSlow = List(3) { run(PracticeSpeed.SLOW, 85) } + run(PracticeSpeed.SLOW, 20)
 
+        assertEquals(PracticeSpeed.SLOW, PracticeSpeed.startingFor("Scale", passedSlow.drop(1)))
         assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.startingFor("Scale", passedSlow))
-        assertEquals(PracticeSpeed.FULL, PracticeSpeed.startingFor("Scale", passedSlow + run(PracticeSpeed.MEDIUM, 80)))
+        assertEquals(PracticeSpeed.FULL, PracticeSpeed.startingFor("Scale", passedSlow + List(3) { run(PracticeSpeed.MEDIUM, 80) }))
         assertEquals(PracticeSpeed.FULL, PracticeSpeed.startingFor("Scale", listOf(run(PracticeSpeed.FULL, 90))))
         assertEquals("other lessons don't count", PracticeSpeed.SLOW, PracticeSpeed.startingFor("Riff", passedSlow))
+    }
+
+    /** Earlier versions moved on after one good run; nobody is sent back for that. */
+    @Test
+    fun aSpeedAlreadyReachedIsKept() {
+        val movedOn = listOf(run(PracticeSpeed.SLOW, 85), run(PracticeSpeed.MEDIUM, 40))
+
+        assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.startingFor("Scale", movedOn))
     }
 
     @Test
@@ -55,12 +65,20 @@ class PracticeSpeedTest {
     }
 
     @Test
-    fun afterARunTheNextSpeedIsSuggested() {
-        assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.SLOW.suggestedAfter(80))
-        assertEquals(PracticeSpeed.FULL, PracticeSpeed.MEDIUM.suggestedAfter(95))
-        assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.FULL.suggestedAfter(45))
-        assertNull("nothing faster", PracticeSpeed.FULL.suggestedAfter(100))
-        assertNull("nothing slower", PracticeSpeed.SLOW.suggestedAfter(10))
-        assertNull("nearly there, so once more", PracticeSpeed.MEDIUM.suggestedAfter(70))
+    fun afterThreeGoodRunsTheNextSpeedIsSuggested() {
+        assertNull(PracticeSpeed.SLOW.suggestedAfter(80, goodRuns = 2))
+        assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.SLOW.suggestedAfter(80, goodRuns = 3))
+        assertEquals(PracticeSpeed.FULL, PracticeSpeed.MEDIUM.suggestedAfter(95, goodRuns = 4))
+        assertEquals(PracticeSpeed.MEDIUM, PracticeSpeed.FULL.suggestedAfter(45, goodRuns = 0))
+        assertNull("nothing faster", PracticeSpeed.FULL.suggestedAfter(100, goodRuns = 3))
+        assertNull("nothing slower", PracticeSpeed.SLOW.suggestedAfter(10, goodRuns = 0))
+        assertNull("nearly there, so once more", PracticeSpeed.MEDIUM.suggestedAfter(70, goodRuns = 3))
+    }
+
+    @Test
+    fun goodRunsAreCountedForThisLessonAndSpeed() {
+        val results = listOf(run(PracticeSpeed.SLOW, 85), run(PracticeSpeed.SLOW, 79), run(PracticeSpeed.MEDIUM, 90), run(PracticeSpeed.SLOW, 90, title = "Riff"))
+
+        assertEquals(1, PracticeSpeed.SLOW.goodRuns("Scale", results))
     }
 }

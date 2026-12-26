@@ -20,11 +20,22 @@ data class Setlist(val pieces: List<Showpiece> = emptyList()) {
     val next: Showpiece? get() = learning.firstOrNull()
 
     /**
-     * @param lessons Every lesson, by title. Type: Map<String, Exercise>
-     * @return The riff that can be practised right now, the first one for someone new; null if the player
-     *   has to choose, find a tab or pick a part first. Type: String?
+     * Asks for one riff a day, however it goes, so that old riffs never stand in the way of new ones.
+     *
+     * @param today Local day number. Type: Long
+     * @return A riff the player knows but should play again today, so that it stays; null if none. Type: Showpiece?
      */
-    fun riffToOpen(lessons: Map<String, Exercise>): String? {
+    fun dueOn(today: Long): Showpiece? =
+        if (ready.any { it.lastDayPlayedAgain == today }) null else ready.firstOrNull { it.isDue(today) }
+
+    /**
+     * @param lessons Every lesson, by title. Type: Map<String, Exercise>
+     * @param today Local day number. Type: Long
+     * @return The riff that can be practised right now: one to play again today, or the next to learn, or the
+     *   first one for someone new; null if the player has to choose, find a tab or pick a part first. Type: String?
+     */
+    fun riffToOpen(lessons: Map<String, Exercise>, today: Long): String? {
+        dueOn(today)?.let { if (it.title in lessons) return it.title }
         val piece = if (pieces.isEmpty()) Showpiece(PartyRiffs.all.first().title) else next ?: return null
         val lesson = lessons[piece.title] ?: return null
         return piece.title.takeUnless { piece.needsPart(lesson) }
