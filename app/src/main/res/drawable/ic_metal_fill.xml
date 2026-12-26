@@ -1,0 +1,10 @@
+<!-- A bar of metal, tinted with its mineral's colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M3,31l5,-12l6,-7h18l5,11l-6,8z" />
+</vector>

@@ -472,7 +472,7 @@ class JamActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showNailedRiffs(nailed: List<Turn>) {
-        val worthKeeping = nailed.filter { it.card > 1 }.distinctBy { it.riff.name }
+        val worthKeeping = nailed.filter { it.card > 1 && !it.riff.isNoteCall }.distinctBy { it.riff.name }
         findViewById<View>(R.id.jamRecapKeepTextView).isVisible = worthKeeping.isNotEmpty()
         val riffsGroup = findViewById<ChipGroup>(R.id.jamRecapRiffsGroup)
         riffsGroup.removeAllViews()

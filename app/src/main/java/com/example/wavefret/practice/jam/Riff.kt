@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.jam
 
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.TabNote
@@ -17,6 +18,9 @@ data class RiffNote(val step: Int, val lengthSteps: Int, val tabNote: TabNote) {
     /** Pitch as a MIDI note number, in standard tuning. Type: Int */
     val midiNumber: Int get() = OPEN_E_MIDI + tabNote.stringIndex * SEMITONES_BETWEEN_STRINGS + tabNote.fret
 
+    /** Its name without the octave, such as "G". Type: String */
+    val letter: String get() = NoteMapper.nameOf(midiNumber)
+
     private companion object {
         const val OPEN_E_MIDI = 28
         const val SEMITONES_BETWEEN_STRINGS = 5
@@ -32,8 +36,9 @@ data class RiffNote(val step: Int, val lengthSteps: Int, val tabNote: TabNote) {
  * @property skill What it practises. Type: JamSkill
  * @property chords The band's chord behind each row. Type: List<Chord>
  * @property notes Its notes, first to last. Type: List<RiffNote>
+ * @property isNoteCall True if the band only names the notes, so any octave of them counts. Type: Boolean
  */
-data class Riff(val name: String, val skill: JamSkill, val chords: List<Chord>, val notes: List<RiffNote>) {
+data class Riff(val name: String, val skill: JamSkill, val chords: List<Chord>, val notes: List<RiffNote>, val isNoteCall: Boolean = false) {
 
     init {
         require(notes.isNotEmpty()) { "A riff needs at least one note" }

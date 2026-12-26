@@ -487,6 +487,8 @@
     <string name="jam_label_rematch">Revancha: %1$s</string>
     <string name="jam_label_again">Una vez más: %1$s</string>
     <string name="jam_label_simpler">Solo lo esencial</string>
+    <string name="jam_label_note_call">Encuentra las notas: %1$s</string>
+    <string name="jam_hint_note_call">Cualquier cuerda, cualquier octava. Tu oído también la encuentra.</string>
     <string name="jam_label_encore">¡Otra! %1$s</string>
     <plurals name="jam_run">
         <item quantity="one">%1$d nota seguida</item>

@@ -13,6 +13,14 @@ enum class Mineral {
     /** The level that earns it, starting at 1. Type: Int */
     val level: Int get() = ordinal + 1
 
+    /** What it looks like. Type: MineralShape */
+    val shape: MineralShape get() = when (this) {
+        SALT, COAL -> MineralShape.ROCK
+        IRON, COPPER, SILVER, GOLD -> MineralShape.METAL
+        QUARTZ, AMETHYST, GARNET, AQUAMARINE, OPAL -> MineralShape.CRYSTAL
+        SAPPHIRE, EMERALD, RUBY, DIAMOND -> MineralShape.GEM
+    }
+
     /** What the player can play once they have it. Type: JamSkill */
     val skill: JamSkill get() = JamSkill.forLevel(level)
 }

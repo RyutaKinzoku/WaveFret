@@ -228,6 +228,16 @@ class JamScreenTest {
     }
 
     @Test
+    fun aNoteCallShowsNamesAndNoPlaces() = onJam { activity ->
+        val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)
+        activity.showFrame(JamFrame(turn(TurnLabel.NOTE_CALL, TurnPhase.PLAY).copy(riff = call), step = 4.3, notes = listOf(true, null, null, null), run = 1))
+
+        assertEquals("Find the notes: ${call.name}", activity.text(R.id.jamLabelTextView))
+        assertEquals(activity.getString(R.string.jam_hint_note_call), activity.text(R.id.jamTipTextView))
+        screenshot(activity, "jam_note_call_dark")
+    }
+
+    @Test
     fun aBandThatHeardNothingSaysWhatToDoAboutIt() = onJam { activity ->
         activity.showRecap(JamRecap(0, 0, false, 0, 0, emptyList(), 1.0, 1.0, isAbandoned = true))
 

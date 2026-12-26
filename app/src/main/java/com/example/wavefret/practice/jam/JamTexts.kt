@@ -98,6 +98,7 @@ object JamTexts {
         TurnLabel.AGAIN -> resources.getString(R.string.jam_label_again, turn.riff.name)
         TurnLabel.SIMPLER -> resources.getString(R.string.jam_label_simpler)
         TurnLabel.ENCORE -> resources.getString(R.string.jam_label_encore, turn.riff.name)
+        TurnLabel.NOTE_CALL -> resources.getString(R.string.jam_label_note_call, turn.riff.name)
         TurnLabel.NEW_RIFF -> turn.riff.name
     }
 
@@ -109,6 +110,7 @@ object JamTexts {
     fun hintFor(turn: Turn): Int = when {
         turn.phase == TurnPhase.GET_READY -> R.string.jam_hint_get_ready
         turn.label == TurnLabel.NEW_SKILL || turn.label == TurnLabel.WARM_UP -> tipFor(turn.riff.skill)
+        turn.hidesPlaces -> R.string.jam_hint_note_call
         turn.phase == TurnPhase.PLAY -> R.string.jam_hint_play
         turn.label == TurnLabel.SIMPLER -> R.string.jam_hint_simpler
         turn.label == TurnLabel.AGAIN -> R.string.jam_hint_again

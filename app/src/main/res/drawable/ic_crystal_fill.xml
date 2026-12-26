@@ -1,0 +1,10 @@
+<!-- A crystal as it grows, tinted with its mineral's colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M20,3l9,9v18l-9,7l-9,-7v-18z" />
+</vector>

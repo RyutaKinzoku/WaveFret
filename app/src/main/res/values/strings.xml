@@ -526,6 +526,8 @@
     <string name="jam_label_rematch">Rematch: %1$s</string>
     <string name="jam_label_again">Once more: %1$s</string>
     <string name="jam_label_simpler">Just the bones</string>
+    <string name="jam_label_note_call">Find the notes: %1$s</string>
+    <string name="jam_hint_note_call">Any string, any octave. Your ear finds it too.</string>
     <string name="jam_label_encore">Encore: %1$s</string>
     <plurals name="jam_run">
         <item quantity="one">%1$d note in a row</item>

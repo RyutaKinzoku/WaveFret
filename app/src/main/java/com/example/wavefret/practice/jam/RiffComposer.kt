@@ -32,6 +32,26 @@ class RiffComposer(private val random: Random = Random.Default) {
     }
 
     /**
+     * Names two notes, a bar each, over the chords a guitarist would call by
+     * the same names.
+     *
+     * @param level The player's level, from 1; it decides which frets they know. Type: Int
+     * @return The notes to find. Type: Riff
+     */
+    fun noteCall(level: Int): Riff {
+        val places = CALLED_PLACES.filter { (skill, _) -> skill.level <= level }.flatMap { it.second }
+        val first = RiffNote(0, Riff.STEPS_PER_BEAT, places.random(random))
+        val second = places.map { first.copy(tabNote = it) }.filter { it.letter != first.letter }.random(random)
+        return Riff(
+            name = "${first.letter} · ${second.letter}",
+            skill = JamSkill.OPEN_STRINGS,
+            chords = listOf(first, second).map { Chord(it.midiNumber, ChordQuality.DOMINANT_SEVENTH) },
+            notes = CALLED_STEPS.map { step -> (if (step < Riff.STEPS_PER_ROW) first else second).copy(step = step) },
+            isNoteCall = true
+        )
+    }
+
+    /**
      * @param skill What to practise. Type: JamSkill
      * @return A new riff for it. Type: Riff
      */
@@ -149,6 +169,14 @@ class RiffComposer(private val random: Random = Random.Default) {
         const val LONGEST_NOTE_STEPS = 3
         const val FOURTH_SEMITONES = 5
         const val HIGHEST_STRING = 3
+        val CALLED_STEPS = listOf(0, 4, 8, 12)
+
+        /** The natural notes, as the skills that teach their frets are reached. */
+        val CALLED_PLACES = listOf(
+            JamSkill.OPEN_STRINGS to listOf(TabNote(0, 0), TabNote(1, 0), TabNote(2, 0), TabNote(3, 0)),
+            JamSkill.THIRD_FRET to listOf(TabNote(0, 3), TabNote(1, 3), TabNote(2, 3)),
+            JamSkill.SECOND_FRET to listOf(TabNote(1, 2), TabNote(2, 2))
+        )
         val WARM_UP_STEPS = listOf(0, 2, 4, 6, 8, 10, 12)
 
         val ADJECTIVES = listOf(
