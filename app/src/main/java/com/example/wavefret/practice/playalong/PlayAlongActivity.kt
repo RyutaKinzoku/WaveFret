@@ -143,7 +143,13 @@ class PlayAlongActivity : WaveFretActivity() {
             is LessonMediaSource.YouTubeVideo -> {
                 findViewById<View>(R.id.songMediaVideoFrame).isVisible = true
                 audioPanel.isVisible = false
-                YouTubePlayAlongPlayer(webView, mediaSource.videoId, onReady = ::onMediaReady, onError = { onMediaError() })
+                YouTubePlayAlongPlayer(
+                    webView, findViewById(R.id.songMediaRetryButton), mediaSource.videoId,
+                    onLoading = { feedbackTextView.setText(R.string.play_along_loading) },
+                    onLoadFailed = { feedbackTextView.setText(R.string.play_along_load_failed) },
+                    onReady = ::onMediaReady,
+                    onError = { onMediaError() }
+                )
             }
             is LessonMediaSource.StoredAudio -> {
                 findViewById<TextView>(R.id.songMediaAudioTextView).setText(R.string.play_along_original_recording)

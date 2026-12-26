@@ -5,6 +5,8 @@ Reviewed: tuner, recorder, library, add-a-song and edit-note sheets, ear trainin
 Score: ~15/24 Admitted  Task path 3 · Truth 2 · Native fit ~3 · States ~2 · Access ~2 · Specificity 3
 Performance: Not profiled.
 
+Treated in 0.31.0: all Critical and Noticeable findings, and the same squeezing in the edit-note sheet. Still open: Minor and Ask first.
+
 Critical
 - app/src/main/res/layout/bottom_sheet_add_song.xml:2 The sheet doesn't scroll. At the largest text size "Tab or sheet music from a photo or PDF" measures 0 dp high, so it can't be reached (17 dp on a 360 x 640 dp phone with normal text). -> Put the options in a NestedScrollView, as the songs-to-learn sheet has.
 - app/src/main/java/com/example/wavefret/practice/SongLibraryActivity.kt:245 A search with no match shows "No songs here yet. Add a tab...", though the library is full. -> Say nothing matches the words searched, and offer to find that song.

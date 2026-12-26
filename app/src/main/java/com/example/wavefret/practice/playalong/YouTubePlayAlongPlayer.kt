@@ -3,8 +3,10 @@ package com.example.wavefret.practice.playalong
 import android.annotation.SuppressLint
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.core.view.isVisible
 
 /**
  * Plays a YouTube video through YouTube's official embedded IFrame Player
@@ -16,14 +18,20 @@ import android.webkit.WebView
  * against YouTube's id format before it is placed in the page.
  *
  * @param webView WebView to show the player in. Type: WebView
+ * @param retryButton Shown when the video doesn't load, to load it again. Type: View
  * @param videoId 11-character YouTube video id. Type: String
+ * @param onLoading Called each time the video starts to load. Type: () -> Unit
+ * @param onLoadFailed Called if it can't load or takes too long; [onReady] may still follow. Type: () -> Unit
  * @param onReady Called once the player can be controlled. Type: () -> Unit
  * @param onError Called with YouTube's error code (e.g. 101/150: embedding not allowed). Type: (Int) -> Unit
  */
 @SuppressLint("SetJavaScriptEnabled")
 class YouTubePlayAlongPlayer(
     private val webView: WebView,
-    videoId: String,
+    private val retryButton: View,
+    private val videoId: String,
+    private val onLoading: () -> Unit,
+    private val onLoadFailed: () -> Unit,
     private val onReady: () -> Unit,
     private val onError: (Int) -> Unit
 ) : PlayAlongMediaPlayer {
@@ -42,12 +50,36 @@ class YouTubePlayAlongPlayer(
         }
     }
 
+    private val loadTimeout = Runnable { failLoading() }
+
     init {
         require(videoId.matches(VIDEO_ID_FORMAT)) { "Not a YouTube video id" }
         webView.settings.javaScriptEnabled = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.addJavascriptInterface(PlayerEvents(), JAVASCRIPT_BRIDGE_NAME)
+        retryButton.setOnClickListener { load() }
+        load()
+    }
+
+    /** @return Unit */
+    private fun load() {
+        stopWaiting()
+        onLoading()
         webView.loadDataWithBaseURL(EMBED_ORIGIN, playerPage(videoId), "text/html", "utf-8", null)
+        mainHandler.postDelayed(loadTimeout, LOAD_TIMEOUT_MILLIS)
+    }
+
+    /** @return Unit */
+    private fun failLoading() {
+        stopWaiting()
+        retryButton.isVisible = true
+        onLoadFailed()
+    }
+
+    /** @return Unit */
+    private fun stopWaiting() {
+        mainHandler.removeCallbacks(loadTimeout)
+        retryButton.isVisible = false
     }
 
     /** Latest polled position, in milliseconds. Type: Long */
@@ -78,6 +110,7 @@ class YouTubePlayAlongPlayer(
     /** @return Unit */
     override fun release() {
         mainHandler.removeCallbacks(positionPoller)
+        mainHandler.removeCallbacks(loadTimeout)
         webView.removeJavascriptInterface(JAVASCRIPT_BRIDGE_NAME)
         webView.loadUrl("about:blank")
     }
@@ -89,10 +122,17 @@ class YouTubePlayAlongPlayer(
         @JavascriptInterface
         fun onReady() {
             mainHandler.post {
+                stopWaiting()
                 isReady = true
                 mainHandler.post(positionPoller)
                 this@YouTubePlayAlongPlayer.onReady()
             }
+        }
+
+        /** @return Unit */
+        @JavascriptInterface
+        fun onLoadFailed() {
+            mainHandler.post { failLoading() }
         }
 
         /**
@@ -110,7 +150,10 @@ class YouTubePlayAlongPlayer(
          */
         @JavascriptInterface
         fun onError(errorCode: Int) {
-            mainHandler.post { this@YouTubePlayAlongPlayer.onError(errorCode) }
+            mainHandler.post {
+                stopWaiting()
+                this@YouTubePlayAlongPlayer.onError(errorCode)
+            }
         }
     }
 
@@ -119,6 +162,7 @@ class YouTubePlayAlongPlayer(
         const val EMBED_ORIGIN = "https://com.example.wavefret"
         const val JAVASCRIPT_BRIDGE_NAME = "WaveFret"
         const val POSITION_POLL_MILLIS = 50L
+        const val LOAD_TIMEOUT_MILLIS = 15_000L
         const val MILLIS_PER_SECOND = 1_000L
         const val YOUTUBE_STATE_PLAYING = 1
         val VIDEO_ID_FORMAT = Regex("[A-Za-z0-9_-]{11}")
@@ -132,7 +176,7 @@ class YouTubePlayAlongPlayer(
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <style>html,body{margin:0;height:100%;background:#000}#player{width:100%;height:100%}</style>
             </head><body><div id="player"></div>
-            <script src="https://www.youtube.com/iframe_api"></script>
+            <script src="https://www.youtube.com/iframe_api" onerror="WaveFret.onLoadFailed()"></script>
             <script>
             var player;
             function onYouTubeIframeAPIReady() {

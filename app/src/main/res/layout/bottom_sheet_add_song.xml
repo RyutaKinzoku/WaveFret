@@ -2,50 +2,61 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingBottom="@dimen/space_l">
+    android:orientation="vertical">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <TextView
-        style="@style/Widget.WaveFret.SectionHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/screen_gutter"
-        android:layout_marginBottom="@dimen/space_s"
-        android:text="@string/add_song_title" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    <include
-        android:id="@+id/addSongFindOption"
-        layout="@layout/item_add_song_option" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_l">
 
-    <include
-        android:id="@+id/addSongToLearnOption"
-        layout="@layout/item_add_song_option" />
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_gutter"
+                android:layout_marginBottom="@dimen/space_s"
+                android:text="@string/add_song_title" />
 
-    <include
-        android:id="@+id/addSongOpenFileOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongFindOption"
+                layout="@layout/item_add_song_option" />
 
-    <include
-        android:id="@+id/addSongAudioOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongToLearnOption"
+                layout="@layout/item_add_song_option" />
 
-    <include
-        android:id="@+id/addSongYouTubeOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongOpenFileOption"
+                layout="@layout/item_add_song_option" />
 
-    <include
-        android:id="@+id/addSongListenOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongAudioOption"
+                layout="@layout/item_add_song_option" />
 
-    <include
-        android:id="@+id/addSongPasteTabOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongYouTubeOption"
+                layout="@layout/item_add_song_option" />
 
-    <include
-        android:id="@+id/addSongSheetMusicOption"
-        layout="@layout/item_add_song_option" />
+            <include
+                android:id="@+id/addSongListenOption"
+                layout="@layout/item_add_song_option" />
+
+            <include
+                android:id="@+id/addSongPasteTabOption"
+                layout="@layout/item_add_song_option" />
+
+            <include
+                android:id="@+id/addSongSheetMusicOption"
+                layout="@layout/item_add_song_option" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

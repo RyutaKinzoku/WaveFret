@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -14,6 +15,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.IntentCompat
+import androidx.core.view.isVisible
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -56,6 +58,7 @@ class SongFinderActivity : WaveFretActivity() {
     private lateinit var hintTextView: TextView
     private lateinit var useButton: MaterialButton
     private lateinit var progressIndicator: LinearProgressIndicator
+    private lateinit var errorPanel: View
 
     private val songSearchLinks = SongSearchLinks()
     private val youTubeLinkParser = YouTubeLinkParser()
@@ -63,6 +66,12 @@ class SongFinderActivity : WaveFretActivity() {
     private var songTitle = ""
     private var searchText = ""
     private var searchKind = SearchKind.VIDEO
+
+    /** True once the page can be seen, so its tab can be read. Type: Boolean */
+    private var isPageShown = false
+
+    /** True from a failed load until the next page is asked for. Type: Boolean */
+    private var hasLoadFailed = false
 
     /**
      * @param savedInstanceState Previously saved state, or null on first creation. Type: Bundle?
@@ -79,6 +88,7 @@ class SongFinderActivity : WaveFretActivity() {
         hintTextView = findViewById(R.id.songFinderHintTextView)
         useButton = findViewById(R.id.songFinderUseButton)
         progressIndicator = findViewById(R.id.songFinderProgressIndicator)
+        errorPanel = findViewById(R.id.songFinderErrorPanel)
 
         songTitle = intent.getStringExtra(EXTRA_SONG_TITLE).orEmpty()
         searchText = intent.getStringExtra(EXTRA_SEARCH_TEXT) ?: songTitle
@@ -94,7 +104,9 @@ class SongFinderActivity : WaveFretActivity() {
         webView.webViewClient = SongFinderWebViewClient()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                if (!webView.canGoBack()) return finish()
+                expectPage()
+                webView.goBack()
             }
         })
 
@@ -107,6 +119,10 @@ class SongFinderActivity : WaveFretActivity() {
             }
         }
         useButton.setOnClickListener { onUseClicked() }
+        findViewById<View>(R.id.songFinderRetryButton).setOnClickListener {
+            expectPage()
+            webView.reload()
+        }
         startSearch()
     }
 
@@ -144,8 +160,28 @@ class SongFinderActivity : WaveFretActivity() {
             if (searchKind == SearchKind.VIDEO) songSearchLinks.youTubeBassCoverSearch(searchText)
             else songSearchLinks.webBassTabSearch(searchText)
         }.getOrNull() ?: return finish()
+        expectPage()
         webView.loadUrl(searchUrl)
         refreshBottomPanel(searchUrl)
+    }
+
+    /**
+     * Clears an earlier failure, because another page was asked for.
+     *
+     * @return Unit
+     */
+    private fun expectPage() {
+        hasLoadFailed = false
+        errorPanel.isVisible = false
+    }
+
+    /**
+     * @param pageUrl Page that can now be read. Type: String?
+     * @return Unit
+     */
+    private fun onPageShown(pageUrl: String?) {
+        isPageShown = true
+        refreshBottomPanel(pageUrl)
     }
 
     /**
@@ -158,11 +194,11 @@ class SongFinderActivity : WaveFretActivity() {
         if (searchKind == SearchKind.VIDEO) {
             val isVideoOpen = pageUrl?.let(youTubeLinkParser::videoIdFrom) != null
             useButton.setText(R.string.song_finder_use_video)
-            useButton.isEnabled = isVideoOpen
+            useButton.isEnabled = isVideoOpen && !hasLoadFailed
             hintTextView.setText(if (isVideoOpen) R.string.song_finder_video_ready_hint else R.string.song_finder_videos_hint)
         } else {
             useButton.setText(R.string.song_finder_use_tab)
-            useButton.isEnabled = true
+            useButton.isEnabled = isPageShown && !hasLoadFailed
             hintTextView.setText(R.string.song_finder_tabs_hint)
         }
     }
@@ -232,6 +268,30 @@ class SongFinderActivity : WaveFretActivity() {
          */
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             progressIndicator.visibility = View.VISIBLE
+            isPageShown = false
+            refreshBottomPanel(url)
+        }
+
+        /**
+         * @param view The finder's browser. Type: WebView
+         * @param url Page that can now be seen, often long before its ads finish. Type: String?
+         * @return Unit
+         */
+        override fun onPageCommitVisible(view: WebView, url: String?) = onPageShown(url)
+
+        /**
+         * Only a page that fails matters, not a picture or an advert on it.
+         *
+         * @param view The finder's browser. Type: WebView
+         * @param request What failed to load. Type: WebResourceRequest
+         * @param error Why. Type: WebResourceError?
+         * @return Unit
+         */
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError?) {
+            if (!request.isForMainFrame) return
+            hasLoadFailed = true
+            errorPanel.isVisible = true
+            refreshBottomPanel(request.url.toString())
         }
 
         /**
@@ -241,7 +301,7 @@ class SongFinderActivity : WaveFretActivity() {
          */
         override fun onPageFinished(view: WebView, url: String?) {
             progressIndicator.visibility = View.INVISIBLE
-            refreshBottomPanel(url)
+            onPageShown(url)
         }
 
         /**

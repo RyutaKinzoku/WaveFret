@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.30.0 — clearer screens
+## Status: 0.31.0 — nothing stuck
 
 The current build lets you:
 
@@ -167,15 +167,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Fun first (0.20 to 0.28)**: the jam, home-screen icon and daily reminder,
   a rhythm for any tab, riffs people recognise, a more natural bass sound,
   Spanish, and 15 levels with a mineral each.
-- **Less in the way (0.29 to 0.30)**: riffs in fewer taps, started by
-  plucking the open E; the whole tab visible while playing.
-
-### Next: fixes from the design review of the other screens
-
-1. Make every way of adding a song reachable with large text.
-2. Tell "nothing matches your search" apart from "no songs yet".
-3. Say so, and offer to try again, when a song or page can't load offline.
-4. In ear training, accept answers only once the notes have been played.
+- **Less in the way (0.29 to 0.31)**: riffs in fewer taps, started by
+  plucking the open E; the whole tab visible while playing; no screen left
+  waiting forever or out of reach.
 
 ### Ideas, not decided
 

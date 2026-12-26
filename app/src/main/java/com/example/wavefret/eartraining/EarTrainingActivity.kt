@@ -7,6 +7,8 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.core.view.children
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
@@ -149,8 +151,8 @@ class EarTrainingActivity : WaveFretActivity() {
         promptTextView.setText(if (isPlayingBack) R.string.ear_training_play_on_bass else R.string.ear_training_choose)
         choiceGroup.isVisible = !isPlayingBack
         showMeButton.isVisible = isPlayingBack
-        listeningTextView.isVisible = isPlayingBack
-        listeningTextView.setText(R.string.ear_training_tap_play)
+        listeningTextView.isVisible = true
+        listeningTextView.setText(if (isPlayingBack) R.string.ear_training_tap_play else R.string.ear_training_listen_first)
         choiceGroup.removeAllViews()
         if (!isPlayingBack) question.choiceMidis.forEach(::addChoiceChip)
         renderProgress()
@@ -165,6 +167,7 @@ class EarTrainingActivity : WaveFretActivity() {
         choiceChip.id = View.generateViewId()
         choiceChip.text = NoteMapper.nameOf(choiceMidi)
         choiceChip.isCheckable = false
+        choiceChip.isEnabled = false
         choiceChip.setOnClickListener { onChoice(choiceMidi) }
         choiceGroup.addView(choiceChip)
     }
@@ -176,7 +179,7 @@ class EarTrainingActivity : WaveFretActivity() {
     private fun onChoice(chosenMidi: Int) {
         if (isSettled) return
         val answer = earTrainingQuiz.answer(chosenMidi)
-        for (index in 0 until choiceGroup.childCount) choiceGroup.getChildAt(index).isEnabled = false
+        choiceGroup.children.forEach { it.isEnabled = false }
         settle(answer, if (answer.isCorrect) R.string.ear_training_right else R.string.ear_training_wrong)
     }
 
@@ -221,9 +224,9 @@ class EarTrainingActivity : WaveFretActivity() {
         feedbackTextView.isVisible = true
         nextButton.isVisible = true
         showMeButton.isVisible = false
-        listeningTextView.isVisible = false
+        if (mode == Mode.PLAY_IT_BACK) listeningTextView.isVisible = false
         renderProgress()
-        play(listOf(SynthNote(NoteMapper.frequencyOf(answer.targetMidi), 0, NOTE_MILLIS)), thenListen = false)
+        play(listOf(SynthNote(NoteMapper.frequencyOf(answer.targetMidi), 0, NOTE_MILLIS)), isQuestion = false)
     }
 
     /**
@@ -248,24 +251,38 @@ class EarTrainingActivity : WaveFretActivity() {
                 SynthNote(NoteMapper.frequencyOf(question.referenceMidi), 0, NOTE_MILLIS),
                 SynthNote(NoteMapper.frequencyOf(question.targetMidi), NOTE_MILLIS + PAUSE_MILLIS, NOTE_MILLIS)
             ),
-            thenListen = mode == Mode.PLAY_IT_BACK && !isSettled
+            isQuestion = true
         )
     }
 
     /**
      * @param notes Notes to play, replacing whatever is playing. Type: List<SynthNote>
-     * @param thenListen True to listen to the microphone once the notes have died away. Type: Boolean
+     * @param isQuestion True for the open E and the mystery note, which are answered next. Type: Boolean
      * @return Unit
      */
-    private fun play(notes: List<SynthNote>, thenListen: Boolean) {
+    private fun play(notes: List<SynthNote>, isQuestion: Boolean) {
         stopPlaying()
         stopListening()
         playbackJob = lifecycleScope.launch {
             synthNotePlayer.play(notes)
-            if (thenListen) {
-                delay(SETTLE_AFTER_PLAYBACK_MILLIS)
-                requestListening()
-            }
+            if (isQuestion) onQuestionHeard()
+        }
+    }
+
+    /**
+     * Takes answers from now on: nobody can name a note before hearing it.
+     *
+     * @return Unit
+     */
+    internal suspend fun onQuestionHeard() {
+        if (isSettled) return
+        if (mode == Mode.PLAY_IT_BACK) {
+            delay(SETTLE_AFTER_PLAYBACK_MILLIS)
+            requestListening()
+        } else {
+            choiceGroup.children.forEach { it.isEnabled = true }
+            // Keeps its place, so the answers don't move under a finger.
+            listeningTextView.isInvisible = true
         }
     }
 

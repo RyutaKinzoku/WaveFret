@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.30.0**.
+open. It is updated with every release; the current state is **0.31.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -40,6 +40,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.28.1) | In every order the jam's threads can run in, the results are never skipped by a ringing string, only turns that were heard count, and a broken speaker ends the set. Every possible set has six riffs, hears each one before asking for it, asks at most three times and brings at most one new skill. | TLA+ model (`docs/tla`), UT (`TuneUpWatch`, `JamSession`, `JamConductor`) |
 | Functional correctness (0.29.0) | The home screen opens the next riff that can be practised, and leaves one that needs a tab or a part to the list. The next step starts by itself after a visible count of 8 beats. The open E starts a run but is never taken for its first note, and can't start one over a riff just learned. | UT (`Setlist`, `SetlistRows`, `PluckStartedSession`, `TempoModePracticeSession`), RT (`RiffPathScreenTest`) |
 | Usability (0.30.0) | While playing, the whole tab shows at up to twice the normal text size on a 360 x 740 dp screen, and notes never cover the strings' names. The trophy marks only what was just learned or mastered, and a new player sees no row of zeros. | UT (`SummaryIcon`), RT (`RiffPathScreenTest`) |
+| Reliability (0.31.0) | A song or page that fails to load, or a song that takes over 15 seconds, says so and can be tried again. At the largest text size on a 360 x 640 dp screen no button in the add-song or note sheet is squeezed. | RT (`NothingStuckScreenTest`); being offline on a device not yet checked |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

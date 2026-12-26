@@ -122,21 +122,33 @@
                     app:tint="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:id="@+id/songLibraryEmptyTitleTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_m"
+                    android:gravity="center"
                     android:text="@string/song_library_empty_title"
                     android:textAppearance="@style/TextAppearance.WaveFret.Body"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/songLibraryEmptyBodyTextView"
                     style="@style/Widget.WaveFret.SecondaryText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
                     android:gravity="center"
                     android:text="@string/song_library_empty_body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/songLibraryFindButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:text="@string/song_library_find_song"
+                    android:visibility="gone" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

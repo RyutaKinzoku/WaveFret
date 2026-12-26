@@ -142,9 +142,10 @@ class ListenActivity : WaveFretActivity() {
             findViewById<View>(R.id.songMediaVideoFrame).isVisible = true
             findViewById<View>(R.id.songMediaAudioTextView).isVisible = false
             toggleButton.isEnabled = false
-            statusTextView.setText(R.string.play_along_loading)
             mediaPlayer = YouTubePlayAlongPlayer(
-                findViewById(R.id.songMediaWebView), videoId,
+                findViewById(R.id.songMediaWebView), findViewById(R.id.songMediaRetryButton), videoId,
+                onLoading = { statusTextView.setText(R.string.play_along_loading) },
+                onLoadFailed = { statusTextView.setText(R.string.play_along_load_failed) },
                 onReady = {
                     toggleButton.isEnabled = true
                     val lessonToSync = syncLessonTitle()

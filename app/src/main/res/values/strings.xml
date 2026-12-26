@@ -27,6 +27,7 @@
     <string name="ear_training_mode_name">Name it</string>
     <string name="ear_training_mode_play_back">Play it back</string>
     <string name="ear_training_play_on_bass">Play it on your bass</string>
+    <string name="ear_training_listen_first">Tap Play the notes and listen, then choose.</string>
     <string name="ear_training_tap_play">Tap Play the notes, then play what you heard.</string>
     <string name="ear_training_listening">Listening… play the note you heard, in any octave.</string>
     <string name="ear_training_show_me">Show me</string>
@@ -164,6 +165,9 @@
     <string name="song_library_sort_title">A–Z</string>
     <string name="song_library_sort_description">Sort: %1$s</string>
     <string name="song_library_add_song">Add a song</string>
+    <string name="song_library_no_match_title">Nothing here matches “%1$s”</string>
+    <string name="song_library_no_match_body">Check the spelling or choose another filter above. Or find the song on the web.</string>
+    <string name="song_library_find_song">Find this song</string>
     <string name="song_library_empty_title">No songs here yet</string>
     <string name="song_library_empty_body">Add a tab, sheet music, MIDI or Guitar Pro file and it will be sorted by difficulty for you.</string>
     <string name="add_song_title">Add a song</string>
@@ -323,6 +327,7 @@
     <string name="play_along_pause">Pause</string>
     <string name="play_along_restart">Start the song again</string>
     <string name="play_along_loading">Loading the song…</string>
+    <string name="play_along_load_failed">The song didn\'t load. Check your internet connection, then try again.</string>
     <string name="play_along_listening_for_note">Your turn: play this note</string>
     <string name="play_along_song_playing">Get ready…</string>
     <string name="play_along_complete">You played the whole song!</string>
@@ -415,6 +420,7 @@
     <string name="song_finder_use_tab">Use the tab on this page</string>
     <string name="song_finder_videos_hint">Open a bass cover video to use it.</string>
     <string name="song_finder_video_ready_hint">Use this video to learn its bass line, then play along.</string>
+    <string name="song_finder_load_failed">This page didn\'t load. Check your internet connection, then try again.</string>
     <string name="song_finder_tabs_hint">Open a page that shows the bass tab as text (numbers on four lines), then tap the button.</string>
     <string name="song_finder_no_tab_on_page">No bass tab text on this page. Try another result, or a page with a text tab.</string>
 
