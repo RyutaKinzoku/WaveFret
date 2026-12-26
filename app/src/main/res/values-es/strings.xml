@@ -266,7 +266,7 @@
     <string name="show_headline_good_run">Vas %1$d de %2$d buenas</string>
     <string name="show_message_good_run">Una vez puede ser suerte. Otra, ahora que tus manos se acuerdan.</string>
     <string name="show_message_good_run_faster">La siguiente va un poco más rápido.</string>
-    <string name="show_message_another_day">Te salió de memoria en %1$d de %2$d días. Vuelve otro día y ya no se te olvida.</string>
+    <string name="show_message_another_day">De memoria, día %1$d de %2$d. Vuelve otro día y ya no se te olvida.</string>
     <string name="show_step_notes">encuentra las notas</string>
     <string name="show_step_slowly">lento y a tiempo</string>
     <string name="show_step_full_speed">a velocidad real</string>

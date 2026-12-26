@@ -284,7 +284,7 @@
     <string name="show_headline_good_run">Good run %1$d of %2$d</string>
     <string name="show_message_good_run">Once can be luck. Again, while your hands remember.</string>
     <string name="show_message_good_run_faster">The next one is a little faster.</string>
-    <string name="show_message_another_day">Good runs from memory on %1$d of %2$d days. Come back to it another day, and it stays.</string>
+    <string name="show_message_another_day">From memory, day %1$d of %2$d. Come back to it another day, and it stays.</string>
     <string name="show_step_notes">find the notes</string>
     <string name="show_step_slowly">slowly, in time</string>
     <string name="show_step_full_speed">full speed</string>
