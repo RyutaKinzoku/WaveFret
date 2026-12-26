@@ -20,4 +20,10 @@ data class PracticeResult(
     val missCount: Int,
     val completedAtMillis: Long,
     val isSteady: Boolean = true
-)
+) {
+    companion object {
+
+        /** Ends the title of a run at a riff's part or reduced speed, which doesn't count towards the lesson. Type: String */
+        const val PART_SUFFIX = " (part)"
+    }
+}

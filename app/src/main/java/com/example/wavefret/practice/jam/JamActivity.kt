@@ -35,6 +35,7 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.chip.Chip
@@ -266,7 +267,7 @@ class JamActivity : WaveFretActivity() {
         if (!recap.isAbandoned) {
             appContainer.practiceResultsRepository.record(
                 PracticeResult(
-                    exerciseTitle = getString(R.string.jam_history_title),
+                    exerciseTitle = DailySet.JAM_TITLE,
                     practiceMode = PracticeMode.TEMPO,
                     scorePercent = recap.hitPercent,
                     hitCount = recap.hits,

@@ -548,7 +548,6 @@
     <string name="jam_recap_again">One more set</string>
     <string name="jam_recap_again_hint">or pluck your open E</string>
     <string name="jam_recap_done">Done for now</string>
-    <string name="jam_history_title" translatable="false">Jam</string>
 
     <!-- What each jam level teaches, and the tip shown when it is new. -->
     <string name="jam_skill_open_strings">Open strings</string>

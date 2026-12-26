@@ -960,7 +960,7 @@ class PracticeActivity : WaveFretActivity() {
         val wholeLesson = exercisePickerItems.lastOrNull { it.exercise.title == exercise.title }?.exercise
         val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
         // A part or a slow run counts as practice, but not towards mastering the lesson.
-        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PARTIAL_RUN_SUFFIX
+        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PracticeResult.PART_SUFFIX
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         val finishedResult = PracticeResult(
             exerciseTitle = resultTitle,
@@ -1169,7 +1169,6 @@ class PracticeActivity : WaveFretActivity() {
     companion object {
         private const val EXTRA_EXERCISE_TITLE = "com.example.wavefret.practice.EXERCISE_TITLE"
         private const val EXTRA_IS_SHOWPIECE = "com.example.wavefret.practice.IS_SHOWPIECE"
-        private const val PARTIAL_RUN_SUFFIX = " (part)"
         private val SPEED_BUTTONS = mapOf(
             PracticeSpeed.SLOW to R.id.practiceSlowSpeedButton,
             PracticeSpeed.MEDIUM to R.id.practiceMediumSpeedButton,
