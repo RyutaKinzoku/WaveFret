@@ -39,6 +39,7 @@ import com.example.wavefret.practice.playalong.YouTubeLinkParser
 import com.example.wavefret.practice.progression.ExercisePickerItem
 import com.example.wavefret.practice.progression.ExercisePickerItemsBuilder
 import com.example.wavefret.practice.progression.PerformanceRating
+import com.example.wavefret.practice.progression.LessonPass
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.progression.PracticeSummary
@@ -259,7 +260,9 @@ class PracticeActivity : WaveFretActivity() {
     private fun refreshExercises(preferredTitle: String?) {
         val results = appContainer.practiceResultsRepository.listResults()
         val importedTitles = appContainer.importedExercisesRepository.listExercises().map { it.title }.toSet()
-        exercisePickerItems = exercisePickerItemsBuilder.build(appContainer.allExercises(), results, importedTitles)
+        exercisePickerItems = exercisePickerItemsBuilder.build(
+            appContainer.allExercises(), results, LocalDay.of(appContainer.clock.currentTimeMillis()), importedTitles
+        )
         val chosenItem = exercisePickerItems.lastOrNull { it.exercise.title == preferredTitle }
             ?: exercisePickerItems.lastOrNull { it.exercise.title == selectedExercise?.title }
             ?: exercisePickerItems.firstOrNull { it.isRecommended }
@@ -418,6 +421,7 @@ class PracticeActivity : WaveFretActivity() {
             )
         )
         pickerItem.bestScorePercent?.let { detailParts += getString(R.string.practice_exercise_best, it) }
+        pickerItem.progressText(resources)?.let { detailParts += it }
         return detailParts.joinToString(DETAIL_SEPARATOR)
     }
 
@@ -781,7 +785,8 @@ class PracticeActivity : WaveFretActivity() {
     @VisibleForTesting
     internal fun onPassCompleted(progress: PracticeProgress) {
         val before = trickyDrill ?: return
-        val drill = before.afterPass(progress.missCount)
+        val isSteady = !before.hasFoundNotes || TimingSummary.of(progress.hitOffsetsMillis.values)?.isSteadyAt(before.lesson.tempoBpm) ?: true
+        val drill = before.afterPass(progress.missCount, isSteady)
         if (drill.ending != null) {
             leaveTrickyBit()
             showTrickyEnding(drill)
@@ -797,6 +802,7 @@ class PracticeActivity : WaveFretActivity() {
                 !before.hasFoundNotes -> R.string.tricky_in_time
                 drill.lesson.tempoBpm > before.lesson.tempoBpm -> R.string.tricky_faster
                 drill.cleanPasses > before.cleanPasses -> R.string.tricky_same_speed
+                !isSteady && before.hasRightNotes(progress.missCount) -> R.string.tricky_uneven
                 else -> R.string.tricky_again
             }
         )
@@ -955,29 +961,37 @@ class PracticeActivity : WaveFretActivity() {
         val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
         // A part or a slow run counts as practice, but not towards mastering the lesson.
         val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PARTIAL_RUN_SUFFIX
+        val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         val finishedResult = PracticeResult(
             exerciseTitle = resultTitle,
             practiceMode = practiceMode,
             scorePercent = practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0,
             hitCount = progress.hitCount,
             missCount = progress.missCount,
-            completedAtMillis = appContainer.clock.currentTimeMillis()
+            completedAtMillis = appContainer.clock.currentTimeMillis(),
+            isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true
         )
         appContainer.practiceResultsRepository.record(finishedResult)
-        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises().filterNot { it.title == exercise.title })
+        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises(), exercise.title)
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
-        val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (attempt == null) {
-            val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent, speed.goodRuns(exercise.title, earlierResults + finishedResult)) else null
-            val isTooFast = suggestedSpeed != null && suggestedSpeed < speed
-            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed, trickyPassage = trickyPassage.takeUnless { isTooFast },
-                goodRuns = if (practiceMode == PracticeMode.TEMPO && speed != PracticeSpeed.FULL) speed.goodRuns(exercise.title, earlierResults + finishedResult) else null)
+            val today = LocalDay.of(finishedResult.completedAtMillis)
+            val verdict = LessonVerdict.of(
+                finishedResult, speed,
+                before = LessonPass.progressOf(exercise.title, earlierResults, today),
+                after = LessonPass.progressOf(exercise.title, earlierResults + finishedResult, today)
+            )
+            val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
+            showSummary(
+                practiceSummary, timingSummary, lessonVerdict = verdict,
+                missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast || verdict.movesOn }
+            )
             return
         }
-        val showpieceResult = attempt.finish(finishedResult.scorePercent, LocalDay.of(finishedResult.completedAtMillis))
+        val showpieceResult = attempt.finish(finishedResult.scorePercent, LocalDay.of(finishedResult.completedAtMillis), finishedResult.isSteady)
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
@@ -988,18 +1002,18 @@ class PracticeActivity : WaveFretActivity() {
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
-     * @param suggestedSpeed Speed to try this lesson at before moving on, or null. Type: PracticeSpeed?
+     * @param lessonVerdict What the run was worth for a lesson, or null. Type: LessonVerdict?
+     * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
      * @param trickyPassage Part to offer practising by itself, or null. Type: TrickyPassage?
-     * @param goodRuns Good runs at a slower speed than the lesson's own, or null if they don't matter. Type: Int?
      * @return Unit
      */
     private fun showSummary(
         practiceSummary: PracticeSummary,
         timingSummary: TimingSummary?,
         showpieceResult: ShowpieceResult? = null,
-        suggestedSpeed: PracticeSpeed? = null,
-        trickyPassage: TrickyPassage? = null,
-        goodRuns: Int? = null
+        lessonVerdict: LessonVerdict? = null,
+        missedNoteIndices: Set<Int> = emptySet(),
+        trickyPassage: TrickyPassage? = null
     ) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
@@ -1013,44 +1027,38 @@ class PracticeActivity : WaveFretActivity() {
             getString(R.string.summary_hits_misses, practiceSummary.result.hitCount, practiceSummary.result.missCount)
         val timingTextView = sheetView.findViewById<TextView>(R.id.practiceSummaryTimingTextView)
         timingTextView.isVisible = timingSummary != null
-        if (timingSummary != null) timingTextView.text = describeTiming(timingSummary)
+        if (timingSummary != null) timingTextView.text = describeTiming(timingSummary, practiceSummary.result.isSteady)
         sheetView.findViewById<View>(R.id.practiceSummaryNewBestChip).isVisible = practiceSummary.isNewBest
         sheetView.findViewById<View>(R.id.practiceSummaryMasteredChip).isVisible = practiceSummary.isJustMastered
 
-        val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
-        val nextExercise = practiceSummary.nextExercise
         val lesson = selectedExercise
-        val needsAnotherGo = practiceSummary.result.practiceMode == PracticeMode.TEMPO && !PracticeSpeed.isPassed(practiceSummary.result.scorePercent)
-        val tryAgainButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
-        val tryAgain = View.OnClickListener {
-            summarySheet.dismiss()
-            startPractice()
-        }
-        tryAgainButton.setOnClickListener(tryAgain)
-        if (suggestedSpeed != null && lesson != null) {
-            nextButton.text = getString(R.string.summary_try_speed, suggestedSpeed.tempoFor(lesson.tempoBpm))
-            nextButton.setOnClickListener {
-                summarySheet.dismiss()
-                selectSpeed(suggestedSpeed)
-            }
-        } else if (needsAnotherGo) {
-            nextButton.setText(R.string.summary_try_again)
-            nextButton.setOnClickListener(tryAgain)
-            tryAgainButton.isVisible = false
-        } else if (goodRuns != null && goodRuns < PracticeSpeed.GOOD_RUNS_NEEDED) {
-            sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = getString(R.string.show_headline_good_run, goodRuns, PracticeSpeed.GOOD_RUNS_NEEDED)
-            nextButton.setText(R.string.show_play_again)
-            nextButton.setOnClickListener(tryAgain)
-            tryAgainButton.isVisible = false
-        } else if (nextExercise != null) {
-            nextButton.text = getString(R.string.summary_next, ShownNames.of(resources, nextExercise.title))
-            nextButton.setOnClickListener {
-                summarySheet.dismiss()
-                refreshExercises(preferredTitle = nextExercise.title)
-            }
-        } else {
-            nextButton.setText(R.string.summary_done)
-            nextButton.setOnClickListener { summarySheet.dismiss() }
+        if (lessonVerdict != null && lesson != null) {
+            val nextExercise = practiceSummary.nextExercise
+            LessonSummary.bind(
+                sheetView, lessonVerdict, lesson, missedNoteIndices, practiceSummary.isJustMastered,
+                nextLesson = nextExercise?.let { ShownNames.of(resources, it.title) },
+                actions = object : LessonSummary.Actions {
+                    override fun playAgain() {
+                        summarySheet.dismiss()
+                        startPractice()
+                    }
+
+                    override fun changeSpeed(speed: PracticeSpeed) {
+                        summarySheet.dismiss()
+                        selectSpeed(speed)
+                    }
+
+                    override fun useMetronome() {
+                        summarySheet.dismiss()
+                        practiceModeToggleGroup.check(R.id.practiceTempoModeButton)
+                    }
+
+                    override fun openNext() {
+                        summarySheet.dismiss()
+                        if (nextExercise != null) refreshExercises(preferredTitle = nextExercise.title)
+                    }
+                }
+            )
         }
         showpieceResult?.let {
             ShowpieceSummary.bind(
@@ -1128,16 +1136,17 @@ class PracticeActivity : WaveFretActivity() {
 
     /**
      * @param timingSummary How well a run kept time. Type: TimingSummary
+     * @param isSteady Whether its notes came evenly. Type: Boolean
      * @return A line such as "On time 7 of 9 · usually 30 ms late · steady within ±20 ms". Type: String
      */
-    private fun describeTiming(timingSummary: TimingSummary): String {
+    private fun describeTiming(timingSummary: TimingSummary, isSteady: Boolean): String {
         val usualOffsetMillis = abs(timingSummary.usualOffsetMillis).toInt()
         val usual = when (timingSummary.tendency) {
-            TimingJudgement.ON_TIME -> getString(R.string.summary_timing_usual_on_time)
+            TimingJudgement.ON_TIME -> getString(if (isSteady) R.string.summary_timing_usual_on_time else R.string.summary_timing_usual_mixed)
             TimingJudgement.EARLY -> getString(R.string.summary_timing_usual_early, usualOffsetMillis)
             TimingJudgement.LATE -> getString(R.string.summary_timing_usual_late, usualOffsetMillis)
         }
-        return getString(R.string.summary_timing, timingSummary.onTimeCount, timingSummary.hitCount, usual, timingSummary.spreadMillis.toInt())
+        return getString(if (isSteady) R.string.summary_timing else R.string.summary_timing_uneven, timingSummary.onTimeCount, timingSummary.hitCount, usual, timingSummary.spreadMillis.toInt())
     }
 
     /**

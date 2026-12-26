@@ -93,9 +93,10 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
     /**
      * @param scorePercent How the run went. Type: Int
      * @param today Local day number. Type: Long
+     * @param isSteady Whether the notes came evenly. Type: Boolean
      * @return The piece after it, and what changed. Type: ShowpieceResult
      */
-    fun finish(scorePercent: Int, today: Long): ShowpieceResult {
+    fun finish(scorePercent: Int, today: Long, isSteady: Boolean = true): ShowpieceResult {
         val measured = if (step.practiceMode != PracticeMode.TEMPO) piece else piece.copy(
             firstPercent = piece.firstPercent ?: scorePercent,
             bestPercent = maxOf(piece.bestPercent ?: 0, scorePercent)
@@ -103,6 +104,8 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
         val isPassed = scorePercent >= step.passPercent
         return when {
             piece.isReady -> ShowpieceResult((if (isPassed) playedFromMemory(measured, today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
+            // Neither good nor rough: the speed stays until the notes come evenly
+            isPassed && !isSteady -> ShowpieceResult(measured, ShowpieceOutcome.UNEVEN)
             isPassed && piece.isStuck -> ShowpieceResult(measured.copy(roughRuns = 0), ShowpieceOutcome.UNSTUCK)
             isPassed && piece.goodRuns + 1 < step.goodRunsNeeded ->
                 ShowpieceResult(measured.copy(goodRuns = piece.goodRuns + 1, roughRuns = 0), ShowpieceOutcome.GOOD_RUN)
@@ -150,6 +153,9 @@ enum class ShowpieceOutcome {
 
     /** The step is done; the next one is waiting. */
     STEP_DONE,
+
+    /** The right notes, but too unevenly to go faster. */
+    UNEVEN,
 
     /** The step needs another go. */
     NOT_YET,

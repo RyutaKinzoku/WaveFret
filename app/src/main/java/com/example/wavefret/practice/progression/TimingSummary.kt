@@ -24,7 +24,26 @@ data class TimingSummary(
     /** Whether the player tends to be early, on time or late. Type: TimingJudgement */
     val tendency: TimingJudgement get() = HitTiming(usualOffsetMillis).judgement
 
+    /**
+     * Whether the notes came evenly enough to play faster. Notes that fall
+     * anywhere near their beat are about a quarter of a beat off.
+     *
+     * @param tempoBpm Tempo the run was played at. Type: Int
+     * @return False only if there were enough notes to tell and they were uneven. Type: Boolean
+     */
+    fun isSteadyAt(tempoBpm: Int): Boolean =
+        hitCount < FEWEST_HITS_TO_TELL || spreadMillis <= maxOf(ALWAYS_STEADY_MILLIS, MILLIS_PER_MINUTE * STEADY_SHARE_OF_BEAT / tempoBpm)
+
     companion object {
+        private const val FEWEST_HITS_TO_TELL = 6
+        private const val MILLIS_PER_MINUTE = 60_000
+
+        /** Gentle on purpose: a beginner should pass with care, not with precision. */
+        private const val STEADY_SHARE_OF_BEAT = 0.16
+
+        /** Listening to a real bass is not exact enough to ask for less. */
+        private const val ALWAYS_STEADY_MILLIS = 100.0
+
         /**
          * @param offsetsMillis Each hit's offset from its beat, in ms. Type: Collection<Long>
          * @return The summary, or null when nothing was hit. Type: TimingSummary?

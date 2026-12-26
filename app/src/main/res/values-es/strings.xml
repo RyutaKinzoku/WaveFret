@@ -48,6 +48,8 @@
     <string name="home_continue_label_all_mastered">Todo terminado</string>
     <string name="home_continue_all_mastered_body">Importa una canción o repite una favorita.</string>
     <string name="home_practice_button">Practicar %1$s</string>
+    <string name="home_continue_label_enough">Ya basta de lecciones por hoy</string>
+    <string name="home_continue_enough_body">Toca con la banda, o repite una favorita.</string>
     <string name="home_open_practice_button">Ir a practicar</string>
     <string name="recorder_title">Grabadora</string>
     <string name="recorder_status_idle">Presiona el botón para empezar una toma</string>
@@ -100,7 +102,7 @@
     <string name="exercise_picker_title">Elige un ejercicio</string>
     <string name="exercise_picker_recommended">Recomendado</string>
     <string name="exercise_picker_mastered_description">Dominado</string>
-    <string name="exercise_picker_finished_description">Terminado</string>
+    <string name="exercise_picker_passed_description">Superada</string>
     <string name="exercise_picker_delete_description">Eliminar %1$s</string>
     <string name="delete_song_title">¿Eliminar esta canción?</string>
     <string name="delete_song_message">%1$s se quitará de tus canciones. Tus puntajes se conservan.</string>
@@ -114,6 +116,8 @@
     <string name="summary_score">%1$d%%</string>
     <string name="summary_hits_misses">Aciertos: %1$d · Fallos: %2$d</string>
     <string name="summary_timing">A tiempo %1$d de %2$d · %3$s · estable dentro de ±%4$d ms</string>
+    <string name="summary_timing_uneven">A tiempo %1$d de %2$d · %3$s · irregular, ±%4$d ms</string>
+    <string name="summary_timing_usual_mixed">unas antes y otras tarde</string>
     <string name="summary_timing_usual_on_time">casi siempre justo en el tiempo</string>
     <string name="summary_timing_usual_early">casi siempre %1$d ms antes</string>
     <string name="summary_timing_usual_late">casi siempre %1$d ms tarde</string>
@@ -122,6 +126,15 @@
     <string name="practice_timing_late">%1$d ms tarde</string>
     <string name="summary_new_best">Nuevo récord</string>
     <string name="summary_mastered">Dominado</string>
+    <string name="lesson_headline_all_right">Todo bien: %1$d de %2$d</string>
+    <string name="lesson_headline_passed">¡Lección superada!</string>
+    <string name="lesson_dots">Todo bien %1$d de %2$d</string>
+    <string name="lesson_played">Tocada</string>
+    <string name="lesson_message_rule">Para superarla, tócala bien 3 veces con el metrónomo, a cualquier velocidad.</string>
+    <string name="lesson_message_enough">Ya basta de esta por hoy. Vuelve otro día.</string>
+    <string name="lesson_message_uneven_slower">Más lento tendrás más tiempo para colocar cada nota.</string>
+    <string name="lesson_message_missed">Fallaste: %1$s</string>
+    <string name="lesson_with_metronome">Ahora con el metrónomo</string>
     <string name="summary_try_again">Otra vez</string>
     <string name="summary_try_speed">Pruébalo a %1$d BPM</string>
     <string name="summary_next">Siguiente: %1$s</string>
@@ -138,6 +151,7 @@
     <string name="tricky_in_time">Ahora a tiempo</string>
     <string name="tricky_faster">¡Bien! Ahora un poco más rápido</string>
     <string name="tricky_same_speed">¡Bien! Otra vez a esta velocidad</string>
+    <string name="tricky_uneven">¡Notas bien! Ahora más parejas</string>
     <string name="tricky_again">Una vez más</string>
     <string name="tricky_got_it">Ya te sale</string>
     <string name="tricky_now_whole">Ahora completo.</string>
@@ -265,6 +279,8 @@
     <string name="home_setlist_due">De memoria, ahora que ya pasó un día. Así es como se queda.</string>
     <string name="show_play_again">Tocarlo otra vez</string>
     <string name="show_headline_good_run">Vas %1$d de %2$d buenas</string>
+    <string name="show_headline_uneven">Notas bien, ritmo irregular</string>
+    <string name="show_message_uneven">Sigue a esta velocidad hasta que salgan parejas. Cuenta en voz alta, o escucha primero cómo suena.</string>
     <string name="show_message_good_run">Una vez puede ser suerte. Otra, ahora que tus manos se acuerdan.</string>
     <string name="show_message_good_run_faster">La siguiente va un poco más rápido.</string>
     <string name="show_message_another_day">De memoria, día %1$d de %2$d. Vuelve otro día y ya no se te olvida.</string>

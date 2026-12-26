@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.35.0 — fair timing, gentler speeds and three good runs
+## Status: 0.36.0 — lessons passed by three runs all right
 
 The current build lets you:
 
@@ -177,6 +177,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 
 - **One hard place at a time (0.32)**: practise just the notes that went
   wrong, then the whole piece again.
+- **Learned, not just played (0.33 to 0.36)**: birthday songs and 28 grooves,
+  timing that is fair to your phone, speeds that rise only when you play
+  evenly, and lessons passed by three runs all right on two days or more.
 
 ### Ideas, not decided
 

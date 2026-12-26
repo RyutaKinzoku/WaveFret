@@ -28,6 +28,7 @@ import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.playalong.LessonAudioStore
 import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.YouTubeLinkParser
@@ -215,7 +216,8 @@ class SongLibraryActivity : WaveFretActivity() {
     private fun reloadLibrary() {
         val importedTitles = appContainer.importedExercisesRepository.listExercises().map { it.title }.toSet()
         libraryItems = exercisePickerItemsBuilder.build(
-            appContainer.allExercises(), appContainer.practiceResultsRepository.listResults(), importedTitles
+            appContainer.allExercises(), appContainer.practiceResultsRepository.listResults(),
+            LocalDay.of(appContainer.clock.currentTimeMillis()), importedTitles
         )
         renderLibrary()
     }
@@ -262,6 +264,7 @@ class SongLibraryActivity : WaveFretActivity() {
             )
         )
         libraryItem.bestScorePercent?.let { detailParts += getString(R.string.practice_exercise_best, it) }
+        libraryItem.progressText(resources)?.let { detailParts += it }
         return detailParts.joinToString(DETAIL_SEPARATOR)
     }
 

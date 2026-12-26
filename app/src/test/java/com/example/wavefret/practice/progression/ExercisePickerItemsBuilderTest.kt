@@ -16,7 +16,7 @@ class ExercisePickerItemsBuilderTest {
 
     @Test
     fun itemsAreOrderedEasiestFirstWithTheirLevel() {
-        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), emptyList())
+        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), emptyList(), TODAY)
 
         assertEquals(listOf("Easy", "Hard"), pickerItems.map { it.exercise.title })
         assertEquals(DifficultyLevel.BEGINNER, pickerItems.first().difficultyLevel)
@@ -24,7 +24,7 @@ class ExercisePickerItemsBuilderTest {
 
     @Test
     fun itemsCarryMasteryAndBestScore() {
-        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), listOf(masteredEasy))
+        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), listOf(masteredEasy), TODAY)
 
         assertEquals(true, pickerItems[0].isMastered)
         assertEquals(95, pickerItems[0].bestScorePercent)
@@ -34,16 +34,22 @@ class ExercisePickerItemsBuilderTest {
 
     @Test
     fun onlyTheNextExerciseToLearnIsRecommended() {
-        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), listOf(masteredEasy))
+        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), emptyList(), TODAY)
 
-        assertEquals(listOf(false, true), pickerItems.map { it.isRecommended })
+        assertEquals(listOf(true, false), pickerItems.map { it.isRecommended })
     }
 
     @Test
-    fun itemsCarryWhetherTheExerciseIsFinished() {
-        val finishedInWaitMode = PracticeResult("Hard", PracticeMode.WAIT, 50, 5, 5, completedAtMillis = 0)
-        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), listOf(finishedInWaitMode))
+    fun itemsCarryHowFarTheLessonIsFromPassed() {
+        val inWaitMode = PracticeResult("Hard", PracticeMode.WAIT, 50, 5, 5, completedAtMillis = 0)
+        val pickerItems = exercisePickerItemsBuilder.build(listOf(hard, easy), listOf(inWaitMode, masteredEasy), TODAY)
 
-        assertEquals(listOf(false, true), pickerItems.map { it.isFinished })
+        assertEquals(listOf(1, 0), pickerItems.map { it.dots })
+        assertEquals(listOf(true, true), pickerItems.map { it.wasPlayed })
+        assertEquals(listOf(false, false), pickerItems.map { it.isPassed })
+    }
+
+    private companion object {
+        const val TODAY = 20_000L
     }
 }

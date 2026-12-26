@@ -1,5 +1,6 @@
 package com.example.wavefret.practice
 
+import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.R
 import com.example.wavefret.practice.progression.ExercisePickerItem
+import com.example.wavefret.practice.progression.LessonPass
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 
@@ -101,19 +103,19 @@ class ExercisePickerAdapter(
             recommendedTextView.isVisible = pickerItem.isRecommended
             val statusIconResource = when {
                 pickerItem.isMastered -> R.drawable.ic_trophy
-                pickerItem.isFinished -> R.drawable.ic_check_circle
+                pickerItem.isPassed -> R.drawable.ic_check_circle
                 else -> R.drawable.ic_music_note
             }
             val statusDescription = when {
                 pickerItem.isMastered -> context.getString(R.string.exercise_picker_mastered_description)
-                pickerItem.isFinished -> context.getString(R.string.exercise_picker_finished_description)
+                pickerItem.isPassed -> context.getString(R.string.exercise_picker_passed_description)
                 else -> null
             }
             statusImageView.setImageResource(statusIconResource)
             statusImageView.setColorFilter(
                 MaterialColors.getColor(
                     rowView,
-                    if (pickerItem.isFinished || pickerItem.isMastered) com.google.android.material.R.attr.colorSecondary
+                    if (pickerItem.isPassed || pickerItem.isMastered) com.google.android.material.R.attr.colorSecondary
                     else com.google.android.material.R.attr.colorOnSurfaceVariant
                 )
             )
@@ -129,4 +131,15 @@ class ExercisePickerAdapter(
             editButton.setOnClickListener { onEdit?.invoke() }
         }
     }
+}
+
+/**
+ * @param resources The app's resources. Type: Resources
+ * @return How far a lesson already played is from passed, or null if there is nothing to add. Type: String?
+ */
+internal fun ExercisePickerItem.progressText(resources: Resources): String? = when {
+    isPassed -> null
+    dots > 0 -> resources.getString(R.string.lesson_dots, dots, LessonPass.RUNS_NEEDED)
+    wasPlayed -> resources.getString(R.string.lesson_played)
+    else -> null
 }

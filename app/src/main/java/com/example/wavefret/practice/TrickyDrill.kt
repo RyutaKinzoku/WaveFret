@@ -47,13 +47,19 @@ data class TrickyDrill(
 
     /**
      * @param missCount Notes missed in the pass just played. Type: Int
+     * @param isSteady Whether its notes came evenly. Type: Boolean
      * @return Where that leaves the player. Type: TrickyDrill
      */
-    fun afterPass(missCount: Int): TrickyDrill {
+    fun afterPass(missCount: Int, isSteady: Boolean = true): TrickyDrill {
         if (!hasFoundNotes) return copy(hasFoundNotes = true)
-        val missesForgiven = if (passage.noteCount >= NOTES_TO_FORGIVE_A_MISS) 1 else 0
-        return copy(cleanPasses = if (missCount <= missesForgiven) cleanPasses + 1 else cleanPasses, timedPasses = timedPasses + 1)
+        return copy(cleanPasses = if (hasRightNotes(missCount) && isSteady) cleanPasses + 1 else cleanPasses, timedPasses = timedPasses + 1)
     }
+
+    /**
+     * @param missCount Notes missed in a pass. Type: Int
+     * @return Whether that few still make it a clean one. Type: Boolean
+     */
+    fun hasRightNotes(missCount: Int): Boolean = missCount <= if (passage.noteCount >= NOTES_TO_FORGIVE_A_MISS) 1 else 0
 
     /**
      * @param cleanPassCount Clean passes before the pass. Type: Int

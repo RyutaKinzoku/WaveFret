@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.progression
 
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.PracticeSpeed
 
 /**
  * Builds the exercise picker's rows: easiest first, each with its level,
@@ -13,15 +14,17 @@ class ExercisePickerItemsBuilder(private val exerciseProgression: ExerciseProgre
     /**
      * @param exercises Exercises available. Type: List<Exercise>
      * @param results Practice history. Type: List<PracticeResult>
+     * @param today Local day number. Type: Long
      * @param importedTitles Titles of songs the player added. Type: Set<String>
      * @return Picker rows, easiest first. Type: List<ExercisePickerItem>
      */
     fun build(
         exercises: List<Exercise>,
         results: List<PracticeResult>,
+        today: Long,
         importedTitles: Set<String> = emptySet()
     ): List<ExercisePickerItem> {
-        val recommendedExercise = exerciseProgression.recommendNext(exercises, results)
+        val recommendedExercise = exerciseProgression.recommendNext(exercises, results, today)
         return exerciseProgression.orderedByDifficulty(exercises).map { rankedExercise ->
             val title = rankedExercise.exercise.title
             ExercisePickerItem(
@@ -32,7 +35,8 @@ class ExercisePickerItemsBuilder(private val exerciseProgression: ExerciseProgre
                 isRecommended = rankedExercise.exercise == recommendedExercise,
                 difficultyScore = rankedExercise.difficultyScore.overallScore,
                 isImported = title in importedTitles,
-                isFinished = exerciseProgression.isFinished(title, results)
+                dots = LessonPass.progressOf(title, results, today).dots,
+                wasPlayed = PracticeSpeed.entries.any { speed -> results.any { it.exerciseTitle == speed.resultTitle(title) } }
             )
         }
     }

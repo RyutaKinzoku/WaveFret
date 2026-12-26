@@ -74,6 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
+                android:gravity="center"
                 android:visibility="gone"
                 tools:text="On time 7 of 9 · usually 30 ms late · steady within ±20 ms"
                 tools:visibility="visible" />

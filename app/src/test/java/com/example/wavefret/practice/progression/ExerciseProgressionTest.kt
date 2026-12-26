@@ -34,37 +34,61 @@ class ExerciseProgressionTest {
         assertFalse(exerciseProgression.isMastered("Easy", listOf(result("Easy", PracticeMode.WAIT, 100))))
     }
 
+    /** Runs with the metronome, all right unless told otherwise, on days counted back from today. */
+    private fun played(title: String, daysAgo: Int, times: Int = 1, misses: Int = 0) =
+        List(times) { PracticeResult(title, PracticeMode.TEMPO, 100, 10, misses, (TODAY - daysAgo) * 86_400_000L + 43_200_000L + it) }
+
+    private fun next(vararg results: List<PracticeResult>) =
+        exerciseProgression.recommendNext(listOf(hard, medium, easy), results.asList().flatten(), TODAY)?.title
+
     @Test
-    fun recommendsTheEasiestExerciseWhenNothingIsMastered() {
-        assertEquals("Easy", exerciseProgression.recommendNext(listOf(hard, medium, easy), emptyList())?.title)
+    fun startsWithTheEasiest() {
+        assertEquals("Easy", next())
+        assertEquals("wait mode passes nothing", "Easy", next(listOf(result("Easy", PracticeMode.WAIT, 100))))
     }
 
     @Test
-    fun exerciseIsFinishedOnceCompletedInAnyMode() {
-        assertTrue(exerciseProgression.isFinished("Easy", listOf(result("Easy", PracticeMode.WAIT, 40))))
-        assertTrue(exerciseProgression.isFinished("Easy", listOf(result("Easy", PracticeMode.TEMPO, 10))))
-        assertFalse(exerciseProgression.isFinished("Easy", listOf(result("Medium", PracticeMode.WAIT, 100))))
+    fun staysOnTodaysLessonUntilItIsEnoughForToday() {
+        assertEquals("Medium", next(played("Medium", daysAgo = 0)))
+        assertEquals("Easy", next(played("Medium", daysAgo = 0, times = 2)))
+        assertEquals("Medium", next(played("Medium", daysAgo = 0, times = 3, misses = 5)))
+        assertEquals("Easy", next(played("Medium", daysAgo = 0, times = 4, misses = 5)))
     }
 
     @Test
-    fun recommendsTheEasiestExerciseNotYetFinished() {
-        val results = listOf(result("Easy", PracticeMode.WAIT, 60))
-
-        assertEquals("Medium", exerciseProgression.recommendNext(listOf(hard, medium, easy), results)?.title)
+    fun aNewDayStartsWithTheLessonThatHasWaitedLongest() {
+        assertEquals("Hard", next(played("Medium", daysAgo = 1, times = 2), played("Hard", daysAgo = 2, times = 2)))
     }
 
     @Test
-    fun neverRecommendsAFinishedExerciseAgain() {
-        val results = listOf(result("Easy", PracticeMode.WAIT, 60), result("Medium", PracticeMode.WAIT, 70))
+    fun onlyOneLessonADayComesBack() {
+        val passedToday = played("Hard", daysAgo = 2, times = 2) + played("Hard", daysAgo = 0)
 
-        assertEquals("Hard", exerciseProgression.recommendNext(listOf(hard, medium, easy), results)?.title)
+        assertEquals("Easy", next(passedToday, played("Medium", daysAgo = 1, times = 2)))
     }
 
     @Test
-    fun recommendsNothingOnceEverythingIsFinished() {
-        val results = listOf("Easy", "Medium", "Hard").map { result(it, PracticeMode.WAIT, 50) }
+    fun aLessonLeftLongAgoComesBackOnlyWhenNothingIsNew() {
+        val longAgo = played("Medium", daysAgo = 30, misses = 5)
 
-        assertNull(exerciseProgression.recommendNext(listOf(hard, medium, easy), results))
+        assertEquals("Easy", next(longAgo))
+        assertEquals("Medium", next(longAgo, passed("Easy"), passed("Hard")))
+    }
+
+    private fun passed(title: String) = played(title, daysAgo = 9, times = 2) + played(title, daysAgo = 8)
+
+    @Test
+    fun recommendsNothingOnceEverythingIsPassed() {
+        assertNull(next(passed("Easy"), passed("Medium"), passed("Hard")))
+    }
+
+    @Test
+    fun veryLongSongsAreNeverSuggested() {
+        val song = Exercise("Song", BassTunings.STANDARD, 60, List(61) { TabNote(0, 0) })
+
+        assertNull(exerciseProgression.recommendNext(listOf(song), emptyList(), TODAY))
+        assertTrue("nor waited for", exerciseProgression.isEverythingPassed(listOf(easy, song), passed("Easy"), TODAY))
+        assertFalse(exerciseProgression.isEverythingPassed(listOf(easy, song), emptyList(), TODAY))
     }
 
     @Test
@@ -73,5 +97,9 @@ class ExerciseProgressionTest {
 
         assertEquals(100, exerciseProgression.bestScorePercent("Easy", results))
         assertNull(exerciseProgression.bestScorePercent("Hard", results))
+    }
+
+    private companion object {
+        const val TODAY = 20_000L
     }
 }

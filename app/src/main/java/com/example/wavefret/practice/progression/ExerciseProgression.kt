@@ -1,12 +1,12 @@
 package com.example.wavefret.practice.progression
 
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.Exercise
 
 /**
  * Turns difficulty ratings and practice history into a learning path:
- * exercises ordered easiest first, which ones are finished or mastered,
- * and what to play next. Finishing a run in any mode marks an exercise
- * as finished, so it is never suggested again (it can still be replayed).
+ * exercises ordered easiest first, which ones are mastered, and what to
+ * play next, which is never one lesson over and over.
  * Mastery requires playing in time, so only tempo-mode runs count
  * towards it.
  *
@@ -41,25 +41,49 @@ class ExerciseProgression(
     }
 
     /**
-     * @param exerciseTitle Exercise to check. Type: String
+     * Today's lesson until it is enough for today, then one lesson waiting
+     * from an earlier day, then the easiest new one. Once none are new,
+     * whichever has been left the longest.
+     *
+     * @param exercises Exercises available. Type: List<Exercise>
      * @param results Practice history. Type: List<PracticeResult>
-     * @return True if a run of the exercise was finished in any mode. Type: Boolean
+     * @param today Local day number. Type: Long
+     * @param justPlayed Title of the lesson to move on from, or null. Type: String?
+     * @return What to play next, or null if everything is passed or was played enough today. Type: Exercise?
      */
-    fun isFinished(exerciseTitle: String, results: List<PracticeResult>): Boolean {
-        return results.any { it.exerciseTitle == exerciseTitle }
+    fun recommendNext(exercises: List<Exercise>, results: List<PracticeResult>, today: Long, justPlayed: String? = null): Exercise? {
+        val lessons = orderedByDifficulty(suggestable(exercises)).map { it.exercise }
+            .map { it to LessonPass.progressOf(it.title, results, today) }
+        val (playedToday, notToday) = lessons.partition { (_, progress) -> progress.wasPlayedToday }
+        val unpassed = notToday.filterNot { (lesson, progress) -> progress.isPassed || lesson.title == justPlayed }
+        val (new, started) = unpassed.partition { (_, progress) -> progress.lastRunAtMillis == null }
+        val longestLeft = started.sortedBy { (_, progress) -> progress.lastRunAtMillis }
+
+        val openToday = playedToday.filterNot { (lesson, progress) ->
+            progress.isPassed || progress.isDoneForToday || lesson.title == justPlayed
+        }
+            .maxByOrNull { (_, progress) -> progress.lastRunAtMillis ?: 0 }
+        val hasOneComeBackToday = playedToday.any { (_, progress) -> (progress.firstDay ?: today) < today && !progress.wasPassedBeforeToday }
+        val waiting = longestLeft.firstOrNull { (_, progress) ->
+            progress.dots > 0 || today - LocalDay.of(progress.lastRunAtMillis ?: 0) <= DAYS_WORTH_COMING_BACK
+        }.takeUnless { hasOneComeBackToday }
+        return (openToday ?: waiting ?: new.firstOrNull() ?: longestLeft.firstOrNull())?.first
     }
 
     /**
      * @param exercises Exercises available. Type: List<Exercise>
      * @param results Practice history. Type: List<PracticeResult>
-     * @return The easiest exercise not yet finished, or null if all are. Type: Exercise?
+     * @param today Local day number. Type: Long
+     * @return Whether every lesson that would be suggested is passed. Type: Boolean
      */
-    fun recommendNext(exercises: List<Exercise>, results: List<PracticeResult>): Exercise? {
-        val finishedTitles = results.mapTo(HashSet()) { it.exerciseTitle }
-        return orderedByDifficulty(exercises)
-            .firstOrNull { it.exercise.title !in finishedTitles }
-            ?.exercise
-    }
+    fun isEverythingPassed(exercises: List<Exercise>, results: List<PracticeResult>, today: Long): Boolean =
+        suggestable(exercises).all { LessonPass.progressOf(it.title, results, today).isPassed }
+
+    /**
+     * @param exercises Exercises available. Type: List<Exercise>
+     * @return Those short enough to suggest. Type: List<Exercise>
+     */
+    private fun suggestable(exercises: List<Exercise>): List<Exercise> = exercises.filter { it.noteCount <= LONGEST_LESSON_NOTES }
 
     /**
      * @param exerciseTitle Exercise to check. Type: String
@@ -72,5 +96,9 @@ class ExerciseProgression(
 
     private companion object {
         const val DEFAULT_MASTERY_SCORE_PERCENT = 90
+        const val DAYS_WORTH_COMING_BACK = 7
+
+        /** Three runs of a longer song are a job, not a lesson; it can still be chosen and passed. */
+        const val LONGEST_LESSON_NOTES = 60
     }
 }

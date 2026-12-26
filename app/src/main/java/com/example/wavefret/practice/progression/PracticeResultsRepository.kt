@@ -26,7 +26,8 @@ class PracticeResultsRepository(private val appStorageDirectoryProvider: AppStor
             practiceResult.scorePercent,
             practiceResult.hitCount,
             practiceResult.missCount,
-            practiceResult.completedAtMillis
+            practiceResult.completedAtMillis,
+            practiceResult.isSteady
         )
         resultsFile().appendText(fields.joinToString(FIELD_SEPARATOR) + "\n")
     }
@@ -46,7 +47,7 @@ class PracticeResultsRepository(private val appStorageDirectoryProvider: AppStor
      */
     private fun parseLineOrNull(line: String): PracticeResult? {
         val fields = line.split(FIELD_SEPARATOR)
-        if (fields.size != FIELD_COUNT) return null
+        if (fields.size != FIELD_COUNT && fields.size != FIELD_COUNT_BEFORE_STEADINESS) return null
         return try {
             PracticeResult(
                 exerciseTitle = URLDecoder.decode(fields[0], Charsets.UTF_8.name()),
@@ -54,7 +55,8 @@ class PracticeResultsRepository(private val appStorageDirectoryProvider: AppStor
                 scorePercent = fields[2].toInt(),
                 hitCount = fields[3].toInt(),
                 missCount = fields[4].toInt(),
-                completedAtMillis = fields[5].toLong()
+                completedAtMillis = fields[5].toLong(),
+                isSteady = fields.getOrNull(6) != false.toString()
             )
         } catch (malformedField: IllegalArgumentException) {
             null
@@ -67,6 +69,9 @@ class PracticeResultsRepository(private val appStorageDirectoryProvider: AppStor
     private companion object {
         const val FILE_NAME = "practice_results.tsv"
         const val FIELD_SEPARATOR = "\t"
-        const val FIELD_COUNT = 6
+        const val FIELD_COUNT = 7
+
+        /** Runs recorded up to version 0.35. */
+        const val FIELD_COUNT_BEFORE_STEADINESS = 6
     }
 }

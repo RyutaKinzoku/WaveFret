@@ -135,11 +135,12 @@ class MainActivity : WaveFretActivity() {
         renderSetlist(appContainer.setlistRepository.load(), exercises)
         renderJam(appContainer.jamProfileRepository.load())
 
-        val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results)
+        val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
         recommendedExerciseTitle = recommendedExercise?.title
         if (recommendedExercise == null) {
-            continueLabelTextView.setText(R.string.home_continue_label_all_mastered)
-            continueTitleTextView.setText(R.string.home_continue_all_mastered_body)
+            val isEverythingPassed = appContainer.exerciseProgression.isEverythingPassed(exercises, results, LocalDay.of(nowMillis))
+            continueLabelTextView.setText(if (isEverythingPassed) R.string.home_continue_label_all_mastered else R.string.home_continue_label_enough)
+            continueTitleTextView.setText(if (isEverythingPassed) R.string.home_continue_all_mastered_body else R.string.home_continue_enough_body)
             continueDetailTextView.isVisible = false
             practiceButton.setText(R.string.home_open_practice_button)
         } else {

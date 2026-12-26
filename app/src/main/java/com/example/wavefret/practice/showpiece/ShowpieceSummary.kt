@@ -40,7 +40,7 @@ object ShowpieceSummary {
             piece.isReady -> bindNext(nextButton, R.string.summary_done, onDone)
             outcome == ShowpieceOutcome.STEP_DONE || outcome == ShowpieceOutcome.UNSTUCK ->
                 bindNext(nextButton, R.string.show_next_step, onNextStep)
-            outcome == ShowpieceOutcome.GOOD_RUN -> bindNext(nextButton, R.string.show_play_again, onRunAgain)
+            outcome == ShowpieceOutcome.GOOD_RUN || outcome == ShowpieceOutcome.UNEVEN -> bindNext(nextButton, R.string.show_play_again, onRunAgain)
             else -> bindNext(nextButton, R.string.summary_try_again, onRunAgain)
         }
     }
