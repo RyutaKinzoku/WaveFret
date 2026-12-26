@@ -4,10 +4,20 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.37.0 — one button for today's practice
+## Status: 0.38.0 — any song, any way
 
 The current build lets you:
 
+- play whole songs (0.38): a long one comes in parts, and then all of it;
+- switch any lesson between tab and bass-clef staff (0.38), and write your
+  own songs on either;
+- learn to read music (0.38): a written note, found on the bass, a few new
+  ones at a time;
+- play chords (0.38): shapes to see, hear and check note by note, and four
+  lessons that use them;
+- get ready to play with a guitarist (0.38): write the chords of any song, in
+  C D E or Do Re Mi and with a capo, then practise following them, or get a
+  bass line to learn;
 - press one button a day (0.37): a warm-up on something you know, one new
   thing and the jam, about ten minutes. Any finished run keeps the streak, one
   missed day a week is forgiven, and each part names the next, or says when
@@ -144,10 +154,14 @@ Top-level packages under `com.example.wavefret`:
 - **`settings`** — the Settings screen.
 - **`recording`** — recording, listing, playback and deletion of clips.
 - **`tuner`** — the live tuner pipeline and needle display.
-- **`practice`** — the tab model and text-tab parser, built-in
+- **`skills`** — the page that links to the skills below and to ear training;
+  the one feature that knows others.
+- **`practice`** — the tab and staff model and text-tab parser, built-in
   exercises, wait/tempo practice sessions, the practice pipeline and the
   scrolling tab display; `practice.songimport` holds the ASCII-tab and
   MusicXML importers and the imported-songs repository;
+  `practice.reading`, `practice.chords` and `practice.accompany` hold the
+  reading course, chords and playing with a guitarist;
   `practice.progression` holds difficulty scoring, practice history and
   recommendations.
 
@@ -192,10 +206,15 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Every day, and for someone (0.37)**: one button for today's practice, a
   forgiving streak, a date to prepare for, notes called by name in the jam,
   rhythm in the difficulty score and a shape for each kind of mineral.
+- **Any song, any way (0.38)**: full songs in parts, tab or staff everywhere,
+  songs written from scratch, a reading course, chords, and following a
+  guitarist through chords you haven't seen.
 
 ### Ideas, not decided
 
-- None waiting: every idea listed here was built in 0.37.
+- Key signatures and beams on the staff.
+- Chords kept from Guitar Pro, MusicXML and MIDI files, which now bring only
+  the lowest note of each. Text tabs already keep them.
 
 ### Not planned
 

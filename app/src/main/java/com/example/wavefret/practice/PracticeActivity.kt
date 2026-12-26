@@ -131,6 +131,14 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The tricky bit being practised, pauses between passes included, or null. */
     private var trickyDrill: TrickyDrill? = null
+
+    /** The song's parts, and which one is practised, or null for the whole song. */
+    private var songParts: List<IntRange> = emptyList()
+    private var partIndex: Int? = null
+
+    /** What is on screen, and the note whose place the player asked to see while reading the staff. */
+    private var shownProgress: Pair<Exercise, PracticeProgress>? = null
+    private var revealedNoteIndex: Int? = null
     private var nextPassJob: Job? = null
 
     /** The tricky bit the open summary offers, which the open E would start, or null. */
@@ -215,6 +223,12 @@ class PracticeActivity : WaveFretActivity() {
         }
         startStopButton.setOnClickListener { onStartStopClicked() }
         findViewById<View>(R.id.practiceHearButton).setOnClickListener { onHearClicked() }
+        findViewById<View>(R.id.practicePartButton).setOnClickListener { showParts() }
+        NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) { renderCurrentNote() }
+        currentNoteTextView.setOnClickListener {
+            revealedNoteIndex = shownProgress?.second?.currentNoteIndex
+            renderCurrentNote()
+        }
 
         if (isShowpiece()) {
             topAppBar.setTitle(R.string.setlist_title)
@@ -285,7 +299,13 @@ class PracticeActivity : WaveFretActivity() {
         stopPractice()
         trickyDrill = null
         val isNewChoice = selectedExercise?.title != pickerItem.exercise.title
-        selectedExercise = pickerItem.exercise
+        songParts = if (isShowpiece()) emptyList() else SongParts.of(pickerItem.exercise)
+        if (isNewChoice) partIndex = null
+        selectedExercise = partIndex?.let { pickerItem.exercise.excerpt(songParts[it]) } ?: pickerItem.exercise
+        findViewById<MaterialButton>(R.id.practicePartButton).apply {
+            isVisible = songParts.size > 1
+            text = nameOfPart(partIndex)
+        }
         showSpeeds(pickerItem.exercise)
         if (isNewChoice) {
             selectSpeed(PracticeSpeed.startingFor(pickerItem.exercise.title, appContainer.practiceResultsRepository.listResults()))
@@ -304,6 +324,40 @@ class PracticeActivity : WaveFretActivity() {
         }
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
         selectedExercise?.let(::showPreview)
+    }
+
+    /**
+     * @param index One of the song's parts, or null for all of it. Type: Int?
+     * @return Its name. Type: String
+     */
+    private fun nameOfPart(index: Int?): String =
+        if (index == null) getString(R.string.part_whole_song) else getString(R.string.part_name, index + 1, songParts.size)
+
+    /** Lets the player choose which part of a long song to practise. */
+    private fun showParts() {
+        val choices = listOf<Int?>(null) + songParts.indices
+        val labels = choices.map { index ->
+            val range = index?.let(songParts::get) ?: return@map nameOfPart(null)
+            listOf(nameOfPart(index), getString(R.string.part_notes, range.first + 1, range.last + 1)).joinToString(DETAIL_SEPARATOR)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.part_choose)
+            .setSingleChoiceItems(labels.toTypedArray(), choices.indexOf(partIndex)) { dialog, position ->
+                dialog.dismiss()
+                choosePart(choices[position])
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * @param index One of the song's parts, or null for all of it. Type: Int?
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun choosePart(index: Int?) {
+        partIndex = index
+        exercisePickerItems.lastOrNull { it.exercise.title == selectedExercise?.title }?.let(::selectExercise)
     }
 
     /**
@@ -904,34 +958,36 @@ class PracticeActivity : WaveFretActivity() {
         progressIndicator.max = displayState.noteCount
         progressIndicator.setProgressCompat(progress.hitCount + progress.missCount, true)
 
-        val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
-        val currentStringName = displayState.currentStringName.takeUnless { isFromMemory }
-        val currentFret = displayState.currentFret
-        if (currentStringName != null && currentFret != null) {
-            val isOpenString = currentFret == 0
-            currentNoteTextView.text = if (isOpenString) {
-                getString(R.string.practice_current_note_open, currentStringName)
-            } else {
-                getString(R.string.practice_current_note, currentStringName, currentFret)
-            }
-            currentNoteTextView.contentDescription = if (isOpenString) {
-                getString(R.string.practice_current_note_open_description, currentStringName)
-            } else {
-                getString(R.string.practice_current_note_description, currentStringName, currentFret)
-            }
-        } else if (isFromMemory) {
-            currentNoteTextView.text = ShowpieceTexts.startOf(resources, exercise)
-            currentNoteTextView.contentDescription = null
-        } else {
-            currentNoteTextView.text = getString(R.string.summary_score, displayState.scorePercent ?: 0)
-            currentNoteTextView.contentDescription = null
-        }
+        shownProgress = exercise to progress
+        renderCurrentNote()
 
         val isCountingIn = progress.beatsUntilStart > 0 && !progress.isComplete
         feedbackTextView.text =
             if (isCountingIn) getString(R.string.practice_feedback_count_in, progress.beatsUntilStart) else getString(feedbackTextFor(displayState.feedback))
         feedbackTextView.setTextColor(colorFor(feedbackColorAttributeFor(displayState.feedback)))
         renderTiming(displayState.latestHitTiming)
+    }
+
+    /**
+     * Names the note to play now. While reading the staff its place on the
+     * neck is the answer, so it is shown only when asked for.
+     *
+     * @return Unit
+     */
+    private fun renderCurrentNote() {
+        val (exercise, progress) = shownProgress ?: return
+        val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
+        val note = exercise.notes.getOrNull(progress.currentNoteIndex).takeUnless { progress.isComplete || isFromMemory }
+        val isHidden = note != null && tabStaffView.showsStaff && revealedNoteIndex != progress.currentNoteIndex
+        currentNoteTextView.text = when {
+            isHidden -> getString(R.string.notation_where)
+            note != null -> NotePlaceTexts.shortNameOf(resources, note, exercise.tuning)
+            isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
+            else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
+        }
+        currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
+        currentNoteTextView.isClickable = isHidden
+        if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
     }
 
     /**
@@ -972,7 +1028,8 @@ class PracticeActivity : WaveFretActivity() {
         val wholeLesson = exercisePickerItems.lastOrNull { it.exercise.title == exercise.title }?.exercise
         val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
         // A part or a slow run counts as practice, but not towards mastering the lesson.
-        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PracticeResult.PART_SUFFIX
+        val isPart = partIndex != null || (attempt != null && !isWholeLessonAtTempo)
+        val resultTitle = if (isPart) exercise.title + PracticeResult.PART_SUFFIX else speed.resultTitle(exercise.title)
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         val finishedResult = PracticeResult(
             exerciseTitle = resultTitle,
@@ -989,6 +1046,10 @@ class PracticeActivity : WaveFretActivity() {
         refreshExercises(preferredTitle = exercise.title)
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
+        if (partIndex != null) {
+            showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), trickyPassage = trickyPassage)
+            return
+        }
         if (attempt == null) {
             val today = LocalDay.of(finishedResult.completedAtMillis)
             val verdict = LessonVerdict.of(
@@ -1071,6 +1132,20 @@ class PracticeActivity : WaveFretActivity() {
                         summarySheet.dismiss()
                         if (nextExercise != null) refreshExercises(preferredTitle = nextExercise.title)
                     }
+                }
+            )
+        }
+        partIndex?.let { played ->
+            val next = (played + 1).takeIf { it in songParts.indices }
+            PartSummary.bind(
+                sheetView, nameOfPart(next),
+                onNext = {
+                    summarySheet.dismiss()
+                    choosePart(next)
+                },
+                onAgain = {
+                    summarySheet.dismiss()
+                    startPractice()
                 }
             )
         }

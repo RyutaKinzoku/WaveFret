@@ -60,6 +60,7 @@ class RiffPartDialog(private val activity: Activity, private val scope: Coroutin
             .setMessage(R.string.riff_part_body)
             .setView(view)
             .setPositiveButton(R.string.riff_part_use) { _, _ -> onChosen(chosen()) }
+            .setNeutralButton(R.string.riff_part_all) { _, _ -> onChosen(0 until lesson.noteCount) }
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener { hearing?.cancel() }
             .show()

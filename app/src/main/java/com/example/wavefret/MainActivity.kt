@@ -8,14 +8,17 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.isVisible
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
-import com.example.wavefret.eartraining.EarTrainingActivity
-import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.practice.daily.GigActivity
 import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamTexts
 import com.example.wavefret.practice.jam.Mineral
@@ -26,22 +29,19 @@ import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.ShowStep
+import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
+import com.example.wavefret.skills.SkillsActivity
 import com.example.wavefret.tuner.TunerActivity
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
 import java.util.TimeZone
-import com.example.wavefret.practice.daily.DailyPart
-import com.example.wavefret.practice.daily.DailySet
-import com.example.wavefret.practice.daily.DailyTexts
-import com.example.wavefret.practice.daily.GigActivity
-import com.example.wavefret.practice.showpiece.PartyRiffs
-import com.example.wavefret.practice.showpiece.Showpiece
-import com.google.android.material.button.MaterialButton
 
 /**
  * Home: one tap from music. Today's practice is the primary action in the
@@ -94,8 +94,8 @@ class MainActivity : WaveFretActivity() {
         findViewById<MaterialCardView>(R.id.homeTunerCard).setOnClickListener {
             startActivity(Intent(this, TunerActivity::class.java))
         }
-        findViewById<MaterialCardView>(R.id.homeEarTrainingCard).setOnClickListener {
-            startActivity(Intent(this, EarTrainingActivity::class.java))
+        findViewById<MaterialCardView>(R.id.homeSkillsCard).setOnClickListener {
+            startActivity(Intent(this, SkillsActivity::class.java))
         }
         findViewById<MaterialCardView>(R.id.homeRecorderCard).setOnClickListener {
             startActivity(Intent(this, RecorderActivity::class.java))

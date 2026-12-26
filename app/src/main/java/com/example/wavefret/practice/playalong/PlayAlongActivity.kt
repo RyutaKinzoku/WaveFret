@@ -22,6 +22,7 @@ import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.HitConfirmer
 import com.example.wavefret.practice.LessonMediaSource
+import com.example.wavefret.practice.NotationPreference
 import com.example.wavefret.practice.NoteMatcher
 import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeListeningPipeline
@@ -89,6 +90,7 @@ class PlayAlongActivity : WaveFretActivity() {
         currentNoteTextView = findViewById(R.id.playAlongCurrentNoteTextView)
         feedbackTextView = findViewById(R.id.playAlongFeedbackTextView)
         tabStaffView = findViewById(R.id.playAlongTabStaffView)
+        NotationPreference.bindSwitch(findViewById(R.id.playAlongNotationButton), tabStaffView)
         progressIndicator = findViewById(R.id.playAlongProgressIndicator)
         noteProgressTextView = findViewById(R.id.playAlongNoteProgressTextView)
         startPauseButton = findViewById(R.id.playAlongStartButton)

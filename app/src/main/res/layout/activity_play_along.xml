@@ -56,6 +56,10 @@
                     android:layout_height="160dp" />
             </com.google.android.material.card.MaterialCardView>
 
+            <include
+                android:id="@+id/playAlongNotationButton"
+                layout="@layout/include_notation_button" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/playAlongProgressIndicator"
                 android:layout_width="match_parent"

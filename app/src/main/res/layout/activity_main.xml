@@ -514,7 +514,7 @@
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/homeEarTrainingCard"
+                android:id="@+id/homeSkillsCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_m"
@@ -534,7 +534,7 @@
                         android:background="@drawable/bg_icon_badge"
                         android:importantForAccessibility="no"
                         android:padding="@dimen/space_s"
-                        android:src="@drawable/ic_hear"
+                        android:src="@drawable/ic_music_note"
                         app:tint="?attr/colorOnPrimaryContainer" />
 
                     <LinearLayout
@@ -547,7 +547,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/home_ear_training_title"
+                            android:text="@string/home_skills_title"
                             android:textAppearance="@style/TextAppearance.WaveFret.Body"
                             android:textColor="?attr/colorOnSurface"
                             android:textStyle="bold" />
@@ -556,7 +556,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xs"
-                            android:text="@string/home_ear_training_body"
+                            android:text="@string/home_skills_body"
                             android:textAppearance="@style/TextAppearance.WaveFret.Label"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>

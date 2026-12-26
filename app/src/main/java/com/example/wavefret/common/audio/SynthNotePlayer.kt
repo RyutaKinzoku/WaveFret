@@ -57,7 +57,7 @@ class SynthNotePlayer(private val synthesizer: PluckedStringSynthesizer = Plucke
             // The next notes are made while this one plays, so a long note never leaves a gap.
             val sounds = notes.asFlow().withIndex().map { (position, note) ->
                 val sampleCount = (note.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()
-                synthesizer.pluck(note.frequencyHz, sampleCount, SAMPLE_RATE_HZ, strokeIndex = position)
+                synthesizer.pluckTogether(listOf(note.frequencyHz) + note.chordHz, sampleCount, SAMPLE_RATE_HZ, strokeIndex = position)
             }.buffer(NOTES_MADE_AHEAD)
             sounds.withIndex().collect { (position, samples) ->
                 val note = notes[position]

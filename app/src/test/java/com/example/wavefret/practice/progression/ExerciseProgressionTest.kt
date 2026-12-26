@@ -82,13 +82,19 @@ class ExerciseProgressionTest {
         assertNull(next(passed("Easy"), passed("Medium"), passed("Hard")))
     }
 
+    /** A song is worth the work, once the short lessons have taught what it needs. */
     @Test
-    fun veryLongSongsAreNeverSuggested() {
-        val song = Exercise("Song", BassTunings.STANDARD, 60, List(61) { TabNote(0, 0) })
+    fun longSongsAreSuggestedOnceTheShortLessonsArePassed() {
+        val song = Exercise("Song", BassTunings.STANDARD, 60, List(300) { TabNote(0, 0) })
+        fun next(vararg results: List<PracticeResult>) =
+            exerciseProgression.recommendNext(listOf(song, easy, medium), results.asList().flatten(), TODAY)?.title
 
-        assertNull(exerciseProgression.recommendNext(listOf(song), emptyList(), TODAY))
-        assertTrue("nor waited for", exerciseProgression.isEverythingPassed(listOf(easy, song), passed("Easy"), TODAY))
-        assertFalse(exerciseProgression.isEverythingPassed(listOf(easy, song), emptyList(), TODAY))
+        assertEquals("Easy", next())
+        assertEquals("Medium", next(passed("Easy")))
+        assertEquals("Song", next(passed("Easy"), passed("Medium")))
+        assertEquals("one already started is gone on with", "Song", next(played("Song", daysAgo = 0)))
+        assertFalse(exerciseProgression.isEverythingPassed(listOf(easy, song), passed("Easy"), TODAY))
+        assertTrue(exerciseProgression.isEverythingPassed(listOf(easy, song), passed("Easy") + passed("Song"), TODAY))
     }
 
     @Test

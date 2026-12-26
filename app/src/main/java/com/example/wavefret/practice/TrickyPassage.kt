@@ -35,7 +35,10 @@ data class TrickyPassage(val lesson: Exercise, val missedNoteIndices: Set<Int>) 
             return TrickyPassage(
                 lesson = part.copy(
                     noteOnsetsMillis = null,
-                    rhythm = part.rhythm?.let { it.copy(restBeatsBefore = listOf(restBefore) + it.restBeatsBefore.drop(1)) }
+                    rhythm = part.rhythm?.let { it.copy(
+                            restBeatsBefore = listOf(restBefore) + it.restBeatsBefore.drop(1),
+                            pickupBeats = it.pickupFrom(-restBefore)
+                        ) }
                 ),
                 missedNoteIndices = missedNoteIndices.filter { it in range }.map { it - range.first }.toSet()
             )

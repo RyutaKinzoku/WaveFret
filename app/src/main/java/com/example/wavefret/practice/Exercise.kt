@@ -27,7 +27,7 @@ data class Exercise(
     init {
         require(notes.isNotEmpty()) { "Exercise must contain at least one note" }
         require(tempoBpm > 0) { "Tempo must be positive, was $tempoBpm" }
-        require(notes.all { it.stringIndex < tuning.strings.size }) {
+        require(notes.all { note -> note.allTones.all { it.stringIndex < tuning.strings.size } }) {
             "Every note must be on a string of the ${tuning.name} tuning"
         }
         require(rhythm == null || rhythm.noteBeats.size == notes.size) { "The rhythm must give every note a length" }
@@ -62,7 +62,8 @@ data class Exercise(
                 whole.copy(
                     noteBeats = whole.noteBeats.slice(noteRange),
                     restBeatsBefore = listOf(0.0) + whole.restBeatsBefore.slice(noteRange).drop(1),
-                    restBeatsAtEnd = whole.restBeatsBefore.getOrNull(noteRange.last + 1) ?: whole.restBeatsAtEnd
+                    restBeatsAtEnd = whole.restBeatsBefore.getOrNull(noteRange.last + 1) ?: whole.restBeatsAtEnd,
+                    pickupBeats = whole.pickupFrom(LessonTimeline(this).noteStartBeat(noteRange.first))
                 )
             }
         )

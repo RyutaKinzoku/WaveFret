@@ -1,11 +1,13 @@
 package com.example.wavefret.practice
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.MotionEvent
 import android.view.View
 import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
@@ -18,6 +20,10 @@ import kotlin.math.abs
  * symbols in its own slot. All geometry comes from the tested
  * [TabStaffLayout] and [LessonTimeline]; this class only paints, so it is
  * verified on-device.
+ *
+ * With [showsStaff] the same lesson is written as notes on a bass-clef
+ * staff instead, each in the slot it has in the tab; [StaffPainter] draws
+ * it from the tested [StaffScore].
  *
  * In tempo mode a [playheadPositionProvider] is set and the view redraws
  * every frame from it, so scrolling is smooth between audio buffers.
@@ -45,6 +51,7 @@ class TabStaffView @JvmOverloads constructor(
 
     /** Room on the left for the strings' names, which notes pass behind. */
     private var namesWidth = 0f
+    private var playheadX = 0f
 
     private val restPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
@@ -61,6 +68,19 @@ class TabStaffView @JvmOverloads constructor(
             tabStaffLayout = null
             invalidate()
         }
+
+    /** Writes the lesson as notes on a staff instead of tab; as the player last chose, to begin with. Type: Boolean */
+    var showsStaff = NotationPreference(context).showsStaff
+        set(value) {
+            field = value
+            tabStaffLayout = null
+            invalidate()
+        }
+
+    /** Called with where the lesson was tapped, or null to ignore taps. Type: ((StaffPlace) -> Unit)? */
+    var onPlaceTapped: ((StaffPlace) -> Unit)? = null
+    private val staffPainter = StaffPainter(context)
+    private var staffScore: StaffScore? = null
 
     /** Shrinks notes that would otherwise touch. */
     private var noteScale = 1f
@@ -84,7 +104,11 @@ class TabStaffView @JvmOverloads constructor(
      */
     fun render(exerciseToShow: Exercise, latestDisplayState: PracticeDisplayState) {
         if (exercise?.tuning != exerciseToShow.tuning || (showsWholeLesson && exercise != exerciseToShow)) tabStaffLayout = null
-        if (exercise != exerciseToShow) lessonTimeline = LessonTimeline(exerciseToShow)
+        if (exercise != exerciseToShow) {
+            lessonTimeline = LessonTimeline(exerciseToShow)
+            staffScore = StaffScore(exerciseToShow)
+            if (showsStaff) tabStaffLayout = null
+        }
         exercise = exerciseToShow
         displayState = latestDisplayState
         invalidate()
@@ -117,9 +141,11 @@ class TabStaffView @JvmOverloads constructor(
         val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
+        // The clef is wider than the string names, and must not cover the note to play
+        playheadX = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
         return TabStaffLayout(
             noteSpacingPx = noteSpacingPx,
-            playheadXPx = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else width * PLAYHEAD_FRACTION_OF_WIDTH,
+            playheadXPx = playheadX,
             topPaddingPx = VERTICAL_PADDING_DP * density,
             stringSpacingPx = stringSpacingPx
         )
@@ -136,10 +162,17 @@ class TabStaffView @JvmOverloads constructor(
         val timeline = lessonTimeline ?: return
         val stringCount = shownExercise.tuning.strings.size
         val tabStaffLayout = tabStaffLayout ?: run {
-            namesWidth = shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
+            staffScore?.let { staffPainter.fit(it, height.toFloat(), LARGEST_HALF_SPACE_DP * density) }
+            namesWidth = if (showsStaff) staffPainter.headerWidth(requireNotNull(staffScore))
+            else shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
             buildTabStaffLayout(stringCount, timeline.events.size).also { tabStaffLayout = it }
         }
         val playheadPosition = playheadPositionProvider?.invoke() ?: shownState.playheadPosition
+        if (showsStaff) {
+            drawStaff(canvas, requireNotNull(staffScore), timeline, tabStaffLayout, shownState, playheadPosition)
+            if (playheadPositionProvider != null) postInvalidateOnAnimation()
+            return
+        }
 
         for (stringIndex in 0 until stringCount) {
             val stringLineY = tabStaffLayout.stringLineYPx(stringIndex, stringCount)
@@ -151,7 +184,6 @@ class TabStaffView @JvmOverloads constructor(
         val staffWidth = width.toFloat()
         val staffHeight = height.toFloat()
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
-            val playheadX = staffWidth * PLAYHEAD_FRACTION_OF_WIDTH
             if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
 
             val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
@@ -165,16 +197,82 @@ class TabStaffView @JvmOverloads constructor(
                 val noteSlot = timeline.slotOfNote(noteIndex)
                 if (!tabStaffLayout.isSlotVisible(noteSlot, playheadSlot, staffWidth)) continue
                 val tabNote = shownExercise.notes[noteIndex]
-                drawNote(
+                for (tone in tabNote.allTones) drawNote(
                     canvas = canvas,
                     centerX = tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot),
-                    centerY = tabStaffLayout.stringLineYPx(tabNote.stringIndex, stringCount),
-                    fret = tabNote.fret,
+                    centerY = tabStaffLayout.stringLineYPx(tone.stringIndex, stringCount),
+                    fret = tone.fret,
                     tabNoteStatus = shownState.noteStatuses[noteIndex]
                 )
             }
         }
         if (playheadPositionProvider != null) postInvalidateOnAnimation()
+    }
+
+    /**
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param score The lesson as written music. Type: StaffScore
+     * @param timeline Slot of each note and rest. Type: LessonTimeline
+     * @param layout Where each slot is. Type: TabStaffLayout
+     * @param state Status of each note. Type: PracticeDisplayState
+     * @param playheadPosition Where the lesson is, in note positions. Type: Double
+     * @return Unit
+     */
+    private fun drawStaff(
+        canvas: Canvas, score: StaffScore, timeline: LessonTimeline, layout: TabStaffLayout, state: PracticeDisplayState, playheadPosition: Double
+    ) {
+        val staffWidth = width.toFloat()
+        val staffHeight = height.toFloat()
+        staffPainter.drawStaff(canvas, score, staffWidth)
+        val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
+        val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
+        canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
+            if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
+            for (event in timeline.events) {
+                if (!layout.isSlotVisible(event.slot.toDouble(), playheadSlot, staffWidth)) continue
+                val centerX = layout.slotCenterXPx(event.slot.toDouble(), playheadSlot)
+                val pieces = score.pieces[event.slot]
+                if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2)
+                when (event) {
+                    is LessonTimeline.NoteEvent -> staffPainter.drawNote(
+                        canvas, centerX, slotWidth, score.heads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
+                    )
+                    is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces) { x, y, unit, value ->
+                        drawRestSymbol(canvas, x, y, unit, value)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * @param event A touch. Type: MotionEvent
+     * @return True if the view takes it. Type: Boolean
+     */
+    @SuppressLint("ClickableViewAccessibility") // What a tap does here has buttons of its own
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val onTapped = onPlaceTapped ?: return super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP) placeAt(event.x, event.y)?.let(onTapped)
+        return true
+    }
+
+    /**
+     * @param x Distance from the left, in px. Type: Float
+     * @param y Distance from the top, in px. Type: Float
+     * @return What is there, or null before anything is drawn. Type: StaffPlace?
+     */
+    private fun placeAt(x: Float, y: Float): StaffPlace? {
+        val layout = tabStaffLayout ?: return null
+        val timeline = lessonTimeline ?: return null
+        val stringCount = exercise?.tuning?.strings?.size ?: return null
+        val playheadSlot = timeline.slotAtNotePosition(displayState?.playheadPosition ?: 0.0)
+        val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
+        val slot = Math.round(playheadSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth).toInt()
+        // A rest is changed from the note before it
+        if (slot < 0 || timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return null
+        val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
+        return if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
+        else StaffPlace(noteIndex, stringIndex = (0 until stringCount).minBy { abs(layout.stringLineYPx(it, stringCount) - y) })
     }
 
     /**
@@ -292,6 +390,7 @@ class TabStaffView @JvmOverloads constructor(
 
     private companion object {
         const val NOTE_SPACING_DP = 72f
+        const val LARGEST_HALF_SPACE_DP = 9f
         const val NOTE_RADIUS_DP = 16f
         const val CURRENT_NOTE_RADIUS_DP = 20f
         const val VERTICAL_PADDING_DP = 24f
@@ -301,6 +400,9 @@ class TabStaffView @JvmOverloads constructor(
         const val STRING_NAME_TEXT_SIZE_SP = 14f
         const val STRING_NAME_PADDING_DP = 8f
         const val PLAYHEAD_FRACTION_OF_WIDTH = 0.25f
+
+        /** Slots between the clef and the playhead, so that a note's sign shows too. */
+        const val ROOM_BEFORE_PLAYHEAD = 0.8f
         const val REST_STROKE_WIDTH_DP = 2.5f
         const val REST_SYMBOL_WIDTH_UNITS = 0.9f
         const val HALF = 0.5f

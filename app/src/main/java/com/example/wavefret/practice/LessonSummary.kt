@@ -143,8 +143,8 @@ object LessonSummary {
      * @return The first few places on the neck to look at, or null if unknown. Type: String?
      */
     private fun missedNotes(resources: Resources, lesson: Exercise, missedNoteIndices: Set<Int>): String? {
-        val places = missedNoteIndices.sorted().mapNotNull(lesson.notes::getOrNull).distinctBy { it.stringIndex to it.fret }
-            .map { resources.getString(R.string.practice_current_note, it.stringName(lesson.tuning), it.fret) }
+        val places = missedNoteIndices.sorted().mapNotNull(lesson.notes::getOrNull).distinct()
+            .map { NotePlaceTexts.shortNameOf(resources, it, lesson.tuning) }
         if (places.isEmpty()) return null
         val ellipsis = if (places.size > MOST_NOTES_NAMED) "…" else ""
         return resources.getString(R.string.lesson_message_missed, places.take(MOST_NOTES_NAMED).joinToString() + ellipsis)

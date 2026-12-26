@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.showpiece
 
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.SongParts
 import com.example.wavefret.practice.progression.PracticeMode
 import kotlin.math.roundToInt
 
@@ -53,9 +54,9 @@ data class Showpiece(
 
     /**
      * @param lesson The riff's lesson. Type: Exercise
-     * @return Whether it is too long to play for someone, so the player should pick a part first. Type: Boolean
+     * @return Whether it is too long to play for someone, so the player should pick a part, or all of it, first. Type: Boolean
      */
-    fun needsPart(lesson: Exercise): Boolean = part == null && lesson.noteCount > LONGEST_RIFF_NOTES
+    fun needsPart(lesson: Exercise): Boolean = part == null && lesson.noteCount > SongParts.LONGEST_PART_NOTES
 
     /**
      * @param lesson The riff's lesson. Type: Exercise
@@ -69,7 +70,6 @@ data class Showpiece(
 
         /** Runs in a row without a good one after which the next is slower. Type: Int */
         const val ROUGH_RUNS_UNTIL_STUCK = 3
-        private const val LONGEST_RIFF_NOTES = 40
     }
 }
 

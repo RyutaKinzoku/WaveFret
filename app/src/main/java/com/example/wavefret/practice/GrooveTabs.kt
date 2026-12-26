@@ -21,6 +21,7 @@ internal object GrooveTabs {
         A0
         beats: 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: One-string climb
@@ -33,6 +34,7 @@ internal object GrooveTabs {
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Short notes and silence
@@ -45,6 +47,7 @@ internal object GrooveTabs {
         A0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0.5 0.5 1.5 0.5 0.5 1.5 0.5 0.5 1.5 0.5 0.5 1.5 0
+        bar: 4
         """,
         """
         title: Disco octaves
@@ -57,6 +60,7 @@ internal object GrooveTabs {
         A0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Long notes
@@ -69,6 +73,7 @@ internal object GrooveTabs {
         D0
         beats: 2 2 2 2 2 2 2 2 4
         rests: 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Steady eighths
@@ -81,6 +86,7 @@ internal object GrooveTabs {
         A0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Twelve-bar blues
@@ -100,6 +106,7 @@ internal object GrooveTabs {
         A0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Slow minor groove
@@ -112,6 +119,7 @@ internal object GrooveTabs {
         A0
         beats: 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 1.5 0.5 1 4
         rests: 0 0 0 1 0 0 1 0 0 1 0 0 1 0
+        bar: 4
         """,
         """
         title: String skipping
@@ -124,6 +132,7 @@ internal object GrooveTabs {
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Short fast notes
@@ -136,6 +145,7 @@ internal object GrooveTabs {
         A3
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0
+        bar: 4
         """,
         """
         title: Show-tune two-beat
@@ -148,6 +158,7 @@ internal object GrooveTabs {
         A3
         beats: 1 1 1 1 1 1 1 1 4
         rests: 0 1 1 1 1 1 1 1 1 0
+        bar: 4
         """,
         """
         title: Minor swing walk
@@ -161,6 +172,7 @@ internal object GrooveTabs {
         D0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Walking through fourths
@@ -176,6 +188,7 @@ internal object GrooveTabs {
         A0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Broken chords in three
@@ -188,6 +201,7 @@ internal object GrooveTabs {
         A3
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 3
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 3
         """,
         """
         title: Fast minor waltz
@@ -200,6 +214,7 @@ internal object GrooveTabs {
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 3
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 3
         """,
         """
         title: Roots with fills
@@ -212,6 +227,7 @@ internal object GrooveTabs {
         D0
         beats: 2 1 1 2 1 1 2 1 1 2 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Loud rock roots
@@ -224,6 +240,7 @@ internal object GrooveTabs {
         E0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Tight and muted
@@ -236,6 +253,7 @@ internal object GrooveTabs {
         E0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0 0.5 0.5 0 0.5 0 0.5 0.5 0 0.5 0 0.5 0.5 0 0.5 0 0.5 0.5 0 0.5 0
+        bar: 4
         """,
         """
         title: Latin one-four-five
@@ -248,6 +266,7 @@ internal object GrooveTabs {
         A3
         beats: 1.5 1.5 1 1.5 1.5 1 1.5 1.5 1 1.5 1.5 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Celebration waltz
@@ -263,6 +282,7 @@ internal object GrooveTabs {
         A0
         beats: 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 1 0.5 1 3
         rests: 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0.5 0 0 0
+        bar: 3
         """,
         """
         title: Minor show waltz
@@ -278,6 +298,7 @@ internal object GrooveTabs {
         E0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 3
         """,
         """
         title: Theatre swing
@@ -291,6 +312,7 @@ internal object GrooveTabs {
         D0
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Bright pop roots
@@ -307,6 +329,7 @@ internal object GrooveTabs {
         A3
         beats: 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 1.5 0.5 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Bouncy major roots
@@ -319,6 +342,7 @@ internal object GrooveTabs {
         E1
         beats: 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 0.5 1 4
         rests: 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0.5 0 0
+        bar: 4
         """,
         """
         title: Major turns minor
@@ -331,6 +355,7 @@ internal object GrooveTabs {
         A0
         beats: 2 1 1 2 1 1 2 1 1 2 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Spy minor
@@ -343,6 +368,7 @@ internal object GrooveTabs {
         E3
         beats: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Punk roots
@@ -355,6 +381,7 @@ internal object GrooveTabs {
         E0
         beats: 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """,
         """
         title: Fast disco in E minor
@@ -367,6 +394,7 @@ internal object GrooveTabs {
         E0
         beats: 1 0.5 0.5 1 1 1 0.5 0.5 1 1 1 0.5 0.5 1 1 1 0.5 0.5 1 1 4
         rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        bar: 4
         """
     )
 }

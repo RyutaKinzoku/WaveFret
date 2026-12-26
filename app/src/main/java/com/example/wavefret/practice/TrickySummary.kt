@@ -33,6 +33,9 @@ object TrickySummary {
             showsWholeLesson = true
             render(lesson, PracticeDisplayFormatter().format(lesson, result))
         }
+        NotationPreference.bindSwitch(
+            sheetView.findViewById(R.id.practiceSummaryNotationButton), sheetView.findViewById(R.id.practiceSummaryTrickyTabStaffView)
+        )
         sheetView.findViewById<TextView>(R.id.practiceSummaryTrickyTextView).text =
             resources.getQuantityString(R.plurals.tricky_promise, TrickyDrill.CLEAN_PASSES_NEEDED, TrickyDrill.CLEAN_PASSES_NEEDED)
         // The notes say more than the picture and the encouragement, which would talk about repeating it all.
