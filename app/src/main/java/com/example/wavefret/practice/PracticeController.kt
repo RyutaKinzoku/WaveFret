@@ -1,11 +1,14 @@
 package com.example.wavefret.practice
 
-import com.example.wavefret.common.audio.AttackDetector
+import com.example.wavefret.common.audio.NotePluckDetector
 import com.example.wavefret.common.audio.PcmAudioSource
 import com.example.wavefret.common.audio.PitchDetector
+import com.example.wavefret.common.audio.RingingNoteRemover
 import com.example.wavefret.common.audio.SignalGate
 import com.example.wavefret.common.audio.TargetedPitchDetector
+import com.example.wavefret.common.music.centsBetween
 import com.example.wavefret.common.time.Clock
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -21,7 +24,7 @@ import kotlinx.coroutines.flow.map
  * @param pitchDetector Estimates the fundamental frequency of a buffer. Type: PitchDetector
  * @param clock Monotonic time source used to timestamp each buffer. Type: Clock
  * @param targetedPitchDetector Listens specifically for the expected note, or null to skip. Type: TargetedPitchDetector?
- * @param attackDetector Tells the session when a new pluck starts. Type: AttackDetector
+ * @param notePluckDetector Tells the session when the expected note is plucked. Type: NotePluckDetector
  */
 class PracticeController(
     private val audioSource: PcmAudioSource,
@@ -29,8 +32,13 @@ class PracticeController(
     private val pitchDetector: PitchDetector,
     private val clock: Clock,
     private val targetedPitchDetector: TargetedPitchDetector? = null,
-    private val attackDetector: AttackDetector = AttackDetector()
+    private val notePluckDetector: NotePluckDetector = NotePluckDetector()
 ) {
+
+    private val ringingNoteRemover = RingingNoteRemover()
+
+    /** Pitch of the last note that counted, as it was heard; it may still be ringing. */
+    private var lastPlayedHz: Double? = null
 
     /**
      * @param practiceSession Session that judges each reading. Type: PracticeSession
@@ -38,20 +46,31 @@ class PracticeController(
      */
     fun progressStream(practiceSession: PracticeSession): Flow<PracticeProgress> {
         return audioSource.audioBufferStream().map { audioBuffer ->
-            if (attackDetector.onLevel(rootMeanSquare(audioBuffer))) practiceSession.onAttack()
-            practiceSession.onPitchDetected(detectPitchOrNull(audioBuffer, practiceSession), clock.currentTimeMillis())
+            if (startsPluckOfExpectedNote(audioBuffer, practiceSession)) practiceSession.onAttack()
+            val hitsBefore = practiceSession.currentProgress().hitCount
+            val heardHz = detectPitchOrNull(audioBuffer, practiceSession)
+            practiceSession.onPitchDetected(heardHz, clock.currentTimeMillis()).also {
+                if (it.hitCount != hitsBefore) {
+                    notePluckDetector.onNoteCounted()
+                    lastPlayedHz = heardHz
+                }
+            }
         }
     }
 
     /**
-     * @param audioBuffer Audio window. Type: FloatArray
-     * @return Its root-mean-square level. Type: Double
+     * @param audioBuffer One buffer of normalized audio samples. Type: FloatArray
+     * @param practiceSession Session whose expected note to listen for. Type: PracticeSession
+     * @return True if a new pluck of that note starts in this buffer. Type: Boolean
      */
-    private fun rootMeanSquare(audioBuffer: FloatArray): Double {
-        if (audioBuffer.isEmpty()) return 0.0
-        var sumOfSquares = 0.0
-        for (sample in audioBuffer) sumOfSquares += sample * sample.toDouble()
-        return kotlin.math.sqrt(sumOfSquares / audioBuffer.size)
+    private fun startsPluckOfExpectedNote(audioBuffer: FloatArray, practiceSession: PracticeSession): Boolean {
+        val expectedFrequencyHz = practiceSession.expectedFrequencyHz() ?: return false
+        val notes = practiceSession.exercise.notes
+        val noteIndex = practiceSession.currentProgress().currentNoteIndex
+        val isFrettedWhileRinging = noteIndex > 0 && notes[noteIndex - 1].let {
+            it.stringIndex == notes[noteIndex].stringIndex && it.fret != notes[noteIndex].fret
+        }
+        return notePluckDetector.startsPluck(audioBuffer, audioSource.sampleRateHz, expectedFrequencyHz, isFrettedWhileRinging)
     }
 
     /**
@@ -63,7 +82,13 @@ class PracticeController(
         if (!signalGate.hasSignal(audioBuffer)) return null
         val expectedFrequencyHz = practiceSession.expectedFrequencyHz()
         if (targetedPitchDetector != null && expectedFrequencyHz != null) {
-            targetedPitchDetector.detectNear(audioBuffer, audioSource.sampleRateHz, expectedFrequencyHz)?.let { return it }
+            val sampleRateHz = audioSource.sampleRateHz
+            val withoutRinging = lastPlayedHz?.let { ringingHz -> ringingNoteRemover.without(audioBuffer, sampleRateHz, ringingHz) }
+            // A ringing string can hide the note or bend its pitch, so the reading nearest to it is the clean one
+            listOfNotNull(audioBuffer, withoutRinging)
+                .mapNotNull { targetedPitchDetector.detectNear(it, sampleRateHz, expectedFrequencyHz) }
+                .minByOrNull { abs(centsBetween(expectedFrequencyHz, it)) }
+                ?.let { return it }
         }
         return pitchDetector.detectPitch(audioBuffer, audioSource.sampleRateHz)
     }

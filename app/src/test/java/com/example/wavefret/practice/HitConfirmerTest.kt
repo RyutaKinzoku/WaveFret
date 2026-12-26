@@ -93,6 +93,17 @@ class HitConfirmerTest {
     }
 
     @Test
+    fun aPluckNotHeardAsTheNoteWithinAMomentIsForgotten() {
+        val hitConfirmer = HitConfirmer(requiredConsecutiveMatches = 1)
+        hitConfirmer.requireFreshAttack()
+
+        hitConfirmer.onAttack()
+        repeat(5) { hitConfirmer.onReading(PitchReading.NOT_MATCHING) }
+
+        assertEquals(false, hitConfirmer.onReading(PitchReading.MATCHING))
+    }
+
+    @Test
     fun resetDropsTheFreshPluckRequirement() {
         val hitConfirmer = HitConfirmer(requiredConsecutiveMatches = 1)
         hitConfirmer.requireFreshAttack()
