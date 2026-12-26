@@ -884,3 +884,21 @@
 - `practice.songimport.AsciiTabWriter`, `LessonSynchronizer`;
   `OnDeviceLessonTranscriber.transcribeNotes`.
 
+## [0.32.2] - 2026-12-25 - One pluck, one note
+
+### Fixed
+- A string left ringing no longer counts as a later note. In Habanera, the A
+  still sounding when the F stopped was taken for the next A; in tempo mode two
+  plucks could count as four notes.
+- A note played over a string that still rings is heard, instead of only once
+  that string fades.
+- A wrong note no longer lets the right one, still ringing, count after it.
+
+### Changed
+- `NotePluckDetector` replaces `AttackDetector`: it listens for the expected
+  note getting louder instead of the whole sound. `RingingNoteRemover` takes the
+  last note played out of the sound.
+
+### Known limits
+- A soft pluck right after a loud one on the same string can be missed.
+- Checked with synthesized strings, not yet with a real bass.
