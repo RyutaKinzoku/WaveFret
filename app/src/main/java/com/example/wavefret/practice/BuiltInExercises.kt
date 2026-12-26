@@ -91,6 +91,17 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             rests: 0 0 0 0 0 0 0 0 0 0 0 0
             """,
             """
+            title: Happy Birthday
+            tempo: 90
+            # In three: the two quick notes lead into each line
+            E3 E3 A0 E3 A3 A2
+            E3 E3 A0 E3 D0 A3
+            E3 E3 G0 D2 A3 A2 A0
+            D3 D3 D2 A3 D0 A3
+            beats: 0.5 0.5 1 1 1 2 0.5 0.5 1 1 1 2 0.5 0.5 1 1 1 1 1 0.5 0.5 1 1 1 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
             title: Ode to Joy
             tempo: 110
             A2 A2 A3 D0 D0 A3 A2 A0 E3 E3 A0 A2 A2 A0 A0

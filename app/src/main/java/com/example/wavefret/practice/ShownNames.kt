@@ -21,6 +21,7 @@ object ShownNames {
         "Octave jumps" to R.string.title_octave_jumps,
         "Beethoven's Fifth" to R.string.title_beethovens_fifth,
         "Jingle Bells" to R.string.title_jingle_bells,
+        "Happy Birthday" to R.string.title_happy_birthday,
         "Ode to Joy" to R.string.title_ode_to_joy,
         "Habanera" to R.string.title_habanera,
         "In the Hall of the Mountain King" to R.string.title_mountain_king,

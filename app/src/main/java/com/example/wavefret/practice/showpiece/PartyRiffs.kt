@@ -37,6 +37,7 @@ object PartyRiffs {
         PartyRiff("Shave and a Haircut", "Traditional", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Beethoven's Fifth", "Ludwig van Beethoven", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Jingle Bells", "James Lord Pierpont", RiffEffort.EASY, isBuiltIn = true),
+        PartyRiff("Happy Birthday", "Patty and Mildred Hill", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Habanera", "Georges Bizet", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Ode to Joy", "Ludwig van Beethoven", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("In the Hall of the Mountain King", "Edvard Grieg", RiffEffort.MEDIUM, isBuiltIn = true),
@@ -48,6 +49,8 @@ object PartyRiffs {
         PartyRiff("Come As You Are", "Nirvana", RiffEffort.EASY),
         PartyRiff("Psycho Killer", "Talking Heads", RiffEffort.EASY),
         PartyRiff("Under Pressure", "Queen and David Bowie", RiffEffort.EASY),
+        // Sung as traditional, but it may be by Claudio Ferrer (died 1979), so its notes are not included
+        PartyRiff("Qué lindo es el firmamento", "Cumpleaños boricua", RiffEffort.EASY),
         PartyRiff("Beat It", "Michael Jackson", RiffEffort.MEDIUM, impressedListeners = true),
         PartyRiff("La Bamba", "Ritchie Valens", RiffEffort.MEDIUM, impressedListeners = true),
         PartyRiff("Peace Sells", "Megadeth", RiffEffort.MEDIUM, impressedListeners = true),
