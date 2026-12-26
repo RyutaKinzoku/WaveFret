@@ -10,7 +10,7 @@ class LessonPassTest {
 
     private fun run(
         notes: Int = 16, misses: Int = 0, isSteady: Boolean = true, mode: PracticeMode = PracticeMode.TEMPO,
-        speed: PracticeSpeed = PracticeSpeed.SLOW, day: Long = TODAY
+        speed: PracticeSpeed = PracticeSpeed.MEDIUM, day: Long = TODAY
     ) = PracticeResult(
         speed.resultTitle("Scale"), mode, (notes - misses) * 100 / notes, notes - misses, misses, day * MILLIS_PER_DAY + NOON, isSteady
     )
@@ -33,11 +33,20 @@ class LessonPassTest {
     }
 
     @Test
-    fun threeRunsAtAnySpeedPassTheLesson() {
+    fun threeRunsAtMediumOrFullSpeedPassTheLesson() {
         val twoYesterday = arrayOf(run(day = TODAY - 1), run(day = TODAY - 1, speed = PracticeSpeed.MEDIUM))
 
         assertFalse(progress(*twoYesterday).isPassed)
         assertTrue(progress(*twoYesterday, run(speed = PracticeSpeed.FULL)).isPassed)
+    }
+
+    /** A song played at half speed is not the song yet, and a band does not wait. */
+    @Test
+    fun slowRunsArePracticeAndDoNotCount() {
+        val slow = progress(*Array(3) { run(speed = PracticeSpeed.SLOW, day = TODAY - it) })
+
+        assertEquals(0, slow.dots)
+        assertTrue("it was played today all the same", slow.wasPlayedToday)
     }
 
     @Test

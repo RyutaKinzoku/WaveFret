@@ -366,7 +366,7 @@ class ScreenRenderTest {
                 val summary = ShadowDialog.getLatestDialog()
                 val nextButton = summary.findViewById<Button>(R.id.practiceSummaryNextButton)
                 assertEquals("Try it at 53 BPM", nextButton.text.toString())
-                assertEquals("All right: 1 of 3", summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text.toString())
+                assertEquals("Ready to go faster", summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text.toString())
                 assertFalse("a slow run masters nothing yet", summary.findViewById<View>(R.id.practiceSummaryMasteredChip).isVisible)
                 saveScreenshot(summary.window!!.decorView, "practice_speed_summary_dark")
 

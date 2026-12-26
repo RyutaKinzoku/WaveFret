@@ -18,7 +18,10 @@ class LessonVerdictTest {
 
     @Test
     fun oneAllRightSlowRunLeadsToTheMediumSpeedAndItStaysThere() {
-        assertEquals(PracticeSpeed.MEDIUM, verdict(PracticeSpeed.SLOW).nextSpeed)
+        val slow = verdict(PracticeSpeed.SLOW, after = LessonProgress(runsToday = 1))
+
+        assertEquals(LessonOutcome.READY_FOR_SPEED, slow.outcome)
+        assertEquals(PracticeSpeed.MEDIUM, slow.nextSpeed)
         assertEquals(LessonOutcome.ALL_RIGHT, verdict(PracticeSpeed.MEDIUM).outcome)
         assertNull(verdict(PracticeSpeed.MEDIUM).nextSpeed)
     }
