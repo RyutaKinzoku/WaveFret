@@ -87,6 +87,7 @@ class LessonEditorActivity : WaveFretActivity() {
         notesRecyclerView.layoutManager = LinearLayoutManager(this)
         headerView = LayoutInflater.from(this).inflate(R.layout.header_lesson_editor, notesRecyclerView, false)
         tabStaffView = headerView.findViewById(R.id.lessonEditorTabStaffView)
+        NotationPreference.bindSwitch(headerView.findViewById(R.id.lessonEditorNotationButton), tabStaffView)
         titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
         tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         headerView.findViewById<View>(R.id.lessonEditorHearButton).setOnClickListener { onHearClicked() }
@@ -451,12 +452,7 @@ class LessonEditorActivity : WaveFretActivity() {
             val tabNote = lesson.notes[noteIndex]
             val number = lessonNoteFormatter.formatNumber(noteIndex)
             val time = lessonNoteFormatter.formatTime(lesson.noteOnsetsMillis?.get(noteIndex))
-            val stringName = tabNote.stringName(lesson.tuning)
-            val notePosition = if (tabNote.fret == 0) {
-                getString(R.string.practice_current_note_open, stringName)
-            } else {
-                getString(R.string.practice_current_note, stringName, tabNote.fret)
-            }
+            val notePosition = NotePlaceTexts.shortNameOf(resources, tabNote, lesson.tuning)
             holder.itemView.findViewById<TextView>(R.id.lessonNoteNumberTextView).text = number
             holder.itemView.findViewById<TextView>(R.id.lessonNoteTimeTextView).text = time
             holder.itemView.findViewById<TextView>(R.id.lessonNotePositionTextView).text = notePosition

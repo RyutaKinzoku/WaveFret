@@ -119,6 +119,10 @@
                     android:layout_height="128dp"
                     android:contentDescription="@string/tricky_name" />
 
+                <include
+                    android:id="@+id/practiceSummaryNotationButton"
+                    layout="@layout/include_notation_button" />
+
                 <TextView
                     android:id="@+id/practiceSummaryTrickyTextView"
                     style="@style/Widget.WaveFret.SecondaryText"

@@ -37,7 +37,7 @@ class StaffScoreTest {
 
     @Test
     fun aNoteTakesItsSignBackAfterASharp() {
-        val heads = StaffScore(lesson(TabNote(0, 2), TabNote(0, 1), TabNote(0, 1))).heads.map { it.single().accidental }
+        val heads = StaffScore(lesson(TabNote(0, 3), TabNote(1, 0), TabNote(1, 2), TabNote(0, 2), TabNote(0, 1), TabNote(0, 1))).heads.drop(3).map { it.single().accidental }
 
         assertEquals(listOf(Accidental.SHARP, Accidental.NATURAL, null), heads)
     }

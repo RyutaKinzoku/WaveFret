@@ -56,6 +56,10 @@
             android:layout_height="160dp" />
     </com.google.android.material.card.MaterialCardView>
 
+    <include
+        android:id="@+id/lessonEditorNotationButton"
+        layout="@layout/include_notation_button" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/lessonEditorHearButton"
         style="@style/Widget.Material3.Button.TonalButton"

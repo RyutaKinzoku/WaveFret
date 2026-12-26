@@ -1,0 +1,124 @@
+package com.example.wavefret.practice
+
+import com.example.wavefret.practice.songimport.FretboardPositionFinder
+
+/**
+ * A lesson as written music: which line or space each note goes on, with
+ * which sign, how long it is and where the bars begin. Everything keeps the
+ * slot it has in the tab, so both scroll alike.
+ *
+ * Every raised or lowered note carries its own sign instead of relying on a
+ * key signature, which a beginner would have to remember.
+ *
+ * @param lesson Lesson to write. Type: Exercise
+ */
+class StaffScore(lesson: Exercise) {
+
+    /**
+     * One symbol of a note or rest; a length no single symbol has takes several.
+     *
+     * @property symbol Its length. Type: NoteSymbol
+     * @property startsBar Whether a bar line comes just before it. Type: Boolean
+     */
+    data class Piece(val symbol: NoteSymbol, val startsBar: Boolean)
+
+    /** Whether the note lengths are known, and so can be written. Type: Boolean */
+    val hasRhythm: Boolean = lesson.rhythm?.let { !it.isGuess } ?: (lesson.noteOnsetsMillis == null)
+
+    /** Beats in a bar, or null if the lesson doesn't say. Type: Int? */
+    val beatsPerBar: Int? = when {
+        !hasRhythm -> null
+        lesson.rhythm == null -> USUAL_BEATS_PER_BAR
+        else -> lesson.rhythm.beatsPerBar
+    }
+
+    /** What each note looks like: one head, or a stack for a chord, lowest first. Type: List<List<StaffPitch>> */
+    val heads: List<List<StaffPitch>>
+
+    /** Symbols in each slot, by [LessonTimeline.Event.slot]. Type: List<List<Piece>> */
+    val pieces: List<List<Piece>>
+
+    /** Whether a bar line comes before each slot. Type: List<Boolean> */
+    val startsBar: List<Boolean> get() = pieces.map { it.first().startsBar }
+
+    /** Lowest step that needs room. Type: Int */
+    val lowestStep: Int
+
+    /** Highest step that needs room. Type: Int */
+    val highestStep: Int
+
+    init {
+        val openStrings = FretboardPositionFinder(lesson.tuning).openStringMidiNumbers()
+        val pitches = lesson.notes.map { note -> note.allTones.map { openStrings[it.stringIndex] + it.fret } }
+        val flats = flatPitchClasses(pitches.flatten())
+        val altered = mutableSetOf<Int>()
+        heads = pitches.map { chord ->
+            chord.sorted().map { midi ->
+                val pitch = StaffPitch.of(midi, prefersFlat = midi.mod(SEMITONES_PER_OCTAVE) in flats)
+                when {
+                    pitch.accidental != null -> pitch.also { altered += it.step }
+                    altered.remove(pitch.step) -> pitch.copy(accidental = StaffPitch.Accidental.NATURAL)
+                    else -> pitch
+                }
+            }
+        }
+        val pickupBeats = lesson.rhythm?.pickupBeats ?: 0.0
+        pieces = LessonTimeline(lesson).events.map { event ->
+            if (hasRhythm) piecesOf(event.startBeat, event.beats, pickupBeats) else listOf(Piece(NoteSymbol(NoteValue.QUARTER), startsBar = false))
+        }
+        lowestStep = minOf(LOWEST_STEP_SHOWN, heads.minOf { it.first().step } - 1)
+        highestStep = maxOf(HIGHEST_STEP_SHOWN, heads.maxOf { it.last().step } + 1)
+    }
+
+    /**
+     * @param startBeat When the note or rest starts. Type: Double
+     * @param beats How long it lasts. Type: Double
+     * @param pickupBeats Beats before the first full bar. Type: Double
+     * @return Its symbols, cut at every bar line it crosses. Type: List<Piece>
+     */
+    private fun piecesOf(startBeat: Double, beats: Double, pickupBeats: Double): List<Piece> {
+        val barBeats = beatsPerBar?.toDouble() ?: return NoteSymbol.spelling(beats).map { Piece(it, startsBar = false) }
+        val found = mutableListOf<Piece>()
+        var at = startBeat
+        val end = startBeat + beats
+        while (end - at > ROUNDING_BEATS) {
+            val intoBar = (at - pickupBeats + ROUNDING_BEATS).mod(barBeats) - ROUNDING_BEATS
+            val next = minOf(end, at + barBeats - intoBar)
+            val isOnBarLine = intoBar < ROUNDING_BEATS && at > ROUNDING_BEATS
+            NoteSymbol.spelling(next - at).forEachIndexed { index, symbol -> found += Piece(symbol, isOnBarLine && index == 0) }
+            at = next
+        }
+        return found.ifEmpty { listOf(Piece(NoteSymbol(NoteValue.SIXTEENTH), startsBar = false)) }
+    }
+
+    /**
+     * Finds the key that has most of the notes, simplest first, because the
+     * same black key is a sharp in some keys and a flat in others.
+     *
+     * @param midiNumbers Every pitch in the lesson. Type: List<Int>
+     * @return Pitch classes to write as flats. Type: Set<Int>
+     */
+    private fun flatPitchClasses(midiNumbers: List<Int>): Set<Int> {
+        val pitchClasses = midiNumbers.map { it.mod(SEMITONES_PER_OCTAVE) }
+        val key = KEYS_SIMPLEST_FIRST.maxBy { key -> pitchClasses.count { (it - key).mod(SEMITONES_PER_OCTAVE) in MAJOR_SCALE } }
+        if (key !in FLAT_KEYS) return emptySet()
+        // The note that leads into the relative minor is a raised one, even in a flat key
+        return (0 until SEMITONES_PER_OCTAVE).toSet() - (key + LEADING_NOTE_OF_RELATIVE_MINOR).mod(SEMITONES_PER_OCTAVE)
+    }
+
+    private companion object {
+        const val SEMITONES_PER_OCTAVE = 12
+        const val USUAL_BEATS_PER_BAR = 4
+        const val ROUNDING_BEATS = 1e-3
+
+        /** Room for a stem that points away from the staff's middle. */
+        const val LOWEST_STEP_SHOWN = -3
+        const val HIGHEST_STEP_SHOWN = 11
+        const val LEADING_NOTE_OF_RELATIVE_MINOR = 8
+        val MAJOR_SCALE = setOf(0, 2, 4, 5, 7, 9, 11)
+
+        /** C, then G and F, D and B flat, and so on. */
+        val KEYS_SIMPLEST_FIRST = listOf(0, 7, 5, 2, 10, 9, 3, 4, 8, 11, 1, 6)
+        val FLAT_KEYS = setOf(5, 10, 3, 8, 1)
+    }
+}

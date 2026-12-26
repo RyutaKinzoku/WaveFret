@@ -49,20 +49,21 @@ class SongPartsScreenTest {
         container.importedExercisesRepository.save(song)
     }
 
-    private fun onSong(check: (PracticeActivity) -> Unit) =
-        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, song.title)).use { it.onActivity(check) }
+    private fun onSong(title: String = song.title, check: (PracticeActivity) -> Unit) {
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, title)).use { it.onActivity(check) }
+    }
 
     private fun PracticeActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
     @Test
-    fun theWholeSongIsPlayedUnlessAPartIsChosen() = onSong { activity ->
+    fun theWholeSongIsPlayedUnlessAPartIsChosen(): Unit = onSong { activity ->
         assertTrue(activity.findViewById<View>(R.id.practicePartButton).isVisible)
         assertEquals("Whole song", activity.text(R.id.practicePartButton))
         assertEquals("Note 1 of 100", activity.text(R.id.practiceNoteProgressTextView))
     }
 
     @Test
-    fun aPartIsPracticeAndLeadsToTheNextOne() = onSong { activity ->
+    fun aPartIsPracticeAndLeadsToTheNextOne(): Unit = onSong { activity ->
         activity.choosePart(1)
         saveScreenshot(activity.window.decorView, "song_part_dark")
         assertEquals("Part 2 of 3", activity.text(R.id.practicePartButton))
@@ -83,7 +84,5 @@ class SongPartsScreenTest {
     }
 
     @Test
-    fun aShortLessonHasNoParts() = ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, "Ode to Joy")).use { scenario ->
-        scenario.onActivity { assertFalse(it.findViewById<View>(R.id.practicePartButton).isVisible) }
-    }
+    fun aShortLessonHasNoParts(): Unit = onSong("Ode to Joy") { assertFalse(it.findViewById<View>(R.id.practicePartButton).isVisible) }
 }

@@ -784,4 +784,13 @@
         <item quantity="other">%1$d of %2$d songs ready from memory</item>
     </plurals>
     <string name="gig_rehearsal_body">Rehearsal time: every song once a day, without stopping.</string>
+    <!-- Songs in parts; tab and staff -->
+    <string name="part_whole_song">Whole song</string>
+    <string name="part_name">Part %1$d of %2$d</string>
+    <string name="part_notes">notes %1$d to %2$d</string>
+    <string name="part_choose">What do you want to practise?</string>
+    <string name="riff_part_all">All of it</string>
+    <string name="notation_show_staff">Show the staff</string>
+    <string name="notation_show_tab">Show the tab</string>
+    <string name="notation_where">Where is it?</string>
 </resources>

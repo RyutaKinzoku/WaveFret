@@ -738,4 +738,13 @@
         <item quantity="other">%1$d de %2$d canciones listas de memoria</item>
     </plurals>
     <string name="gig_rehearsal_body">Hora de ensayar: cada canción una vez al día, sin parar.</string>
+    <!-- Songs in parts; tab and staff -->
+    <string name="part_whole_song">Canción completa</string>
+    <string name="part_name">Parte %1$d de %2$d</string>
+    <string name="part_notes">notas %1$d a %2$d</string>
+    <string name="part_choose">¿Qué quieres practicar?</string>
+    <string name="riff_part_all">Todo</string>
+    <string name="notation_show_staff">Ver el pentagrama</string>
+    <string name="notation_show_tab">Ver la tablatura</string>
+    <string name="notation_where">¿Dónde está?</string>
 </resources>
