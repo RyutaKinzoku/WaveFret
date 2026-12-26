@@ -22,9 +22,11 @@ internal class NewestTake<T : Any> {
 
     /**
      * @param finishedTake Take that is saved or lost. Type: T
-     * @return Unit
+     * @return True if it was the newest take, so nothing is recorded after it. Type: Boolean
      */
-    fun end(finishedTake: T) {
-        if (take === finishedTake) take = null
+    fun end(finishedTake: T): Boolean {
+        val wasNewest = take === finishedTake
+        if (wasNewest) take = null
+        return wasNewest
     }
 }

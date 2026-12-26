@@ -251,6 +251,7 @@ class RecorderActivity : WaveFretActivity() {
     /**
      * @return Unit
      */
+    // Modelled in docs/tla/CameraTakes.tla; change both together.
     private fun startRecording() {
         playbackController.stopPlayback()
         if (isCameraOn) {
@@ -310,12 +311,14 @@ class RecorderActivity : WaveFretActivity() {
      * A take can also end by itself, for example when storage is full.
      *
      * @param isSaved Whether CameraX finished writing the video file. Type: Boolean
+     * @param wasNewest False if the player has since stopped using the camera or started another take. Type: Boolean
      * @return Unit
      */
+    // Modelled in docs/tla/CameraTakes.tla; change both together.
     @VisibleForTesting
-    internal fun onVideoTakeFinished(isSaved: Boolean) {
+    internal fun onVideoTakeFinished(isSaved: Boolean, wasNewest: Boolean) {
         val isStillShown = recordingUiController.currentState() == RecordingState.RECORDING
-        if (isStillShown && !cameraXVideoRecorder.isTakeRunning) showStopped()
+        if (isStillShown && wasNewest) showStopped()
         if (isSaved) {
             onTakeSaved()
         } else {

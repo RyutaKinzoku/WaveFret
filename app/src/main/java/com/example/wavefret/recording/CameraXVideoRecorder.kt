@@ -40,9 +40,6 @@ class CameraXVideoRecorder(
     private val newestTake = NewestTake<Recording>()
     private var newestRequest = 0
 
-    /** True until the newest take is saved or lost. Type: Boolean */
-    val isTakeRunning: Boolean get() = newestTake.take != null
-
     /**
      * Opens the chosen camera and starts showing its preview.
      *
@@ -75,11 +72,11 @@ class CameraXVideoRecorder(
      * Starts recording a video take with sound.
      *
      * @param outputFile Where the .mp4 is written. Type: File
-     * @param onFinished Called once the file is complete, with true on success. Type: (Boolean) -> Unit
+     * @param onFinished Called once the file is complete, with whether it was saved and whether it is still the newest take. Type: (Boolean, Boolean) -> Unit
      * @return True if recording started, false if the camera isn't ready yet. Type: Boolean
      */
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun startRecording(outputFile: File, onFinished: (Boolean) -> Unit): Boolean {
+    fun startRecording(outputFile: File, onFinished: (isSaved: Boolean, wasNewest: Boolean) -> Unit): Boolean {
         val readyVideoCapture = videoCapture ?: return false
         var startedTake: Recording? = null
         startedTake = readyVideoCapture.output
@@ -87,8 +84,8 @@ class CameraXVideoRecorder(
             .withAudioEnabled()
             .start(ContextCompat.getMainExecutor(context)) { videoRecordEvent ->
                 if (videoRecordEvent is VideoRecordEvent.Finalize) {
-                    startedTake?.let(newestTake::end)
-                    onFinished(!videoRecordEvent.hasError())
+                    val wasNewest = startedTake?.let(newestTake::end) ?: false
+                    onFinished(!videoRecordEvent.hasError(), wasNewest)
                 }
             }
         newestTake.begin(startedTake)
