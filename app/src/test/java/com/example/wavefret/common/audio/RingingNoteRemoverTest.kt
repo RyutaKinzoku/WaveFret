@@ -16,7 +16,7 @@ class RingingNoteRemoverTest {
         val remaining = RingingNoteRemover().without(both, SAMPLE_RATE, ringingHz = 110.0)!!
 
         assertNull(TargetedPitchDetector().detectNear(both, SAMPLE_RATE, 87.31))
-        assertEquals(87.31, TargetedPitchDetector().detectNear(remaining, SAMPLE_RATE, 87.31)!!, 0.5)
+        assertEquals(87.31, TargetedPitchDetector().detectNear(remaining, SAMPLE_RATE / 2, 87.31)!!, 0.5)
     }
 
     @Test

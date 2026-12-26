@@ -8,8 +8,8 @@ package com.example.wavefret.practice
  */
 class BuiltInExercises(private val tabTextParser: TabTextParser) {
 
-    /** @return Every built-in exercise, easiest first, then riffs to play for people. Type: List<Exercise> */
-    fun all(): List<Exercise> = (BUILT_IN_TAB_TEXTS + PARTY_RIFF_TAB_TEXTS).map(tabTextParser::parse)
+    /** @return Every built-in exercise, easiest first, then the grooves, then riffs to play for people. Type: List<Exercise> */
+    fun all(): List<Exercise> = (BUILT_IN_TAB_TEXTS + GrooveTabs.all + PARTY_RIFF_TAB_TEXTS).map(tabTextParser::parse)
 
     private companion object {
         val BUILT_IN_TAB_TEXTS = listOf(

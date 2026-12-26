@@ -85,8 +85,10 @@ class PracticeController(
             val sampleRateHz = audioSource.sampleRateHz
             val withoutRinging = lastPlayedHz?.let { ringingHz -> ringingNoteRemover.without(audioBuffer, sampleRateHz, ringingHz) }
             // A ringing string can hide the note or bend its pitch, so the reading nearest to it is the clean one
-            listOfNotNull(audioBuffer, withoutRinging)
-                .mapNotNull { targetedPitchDetector.detectNear(it, sampleRateHz, expectedFrequencyHz) }
+            listOfNotNull(
+                targetedPitchDetector.detectNear(audioBuffer, sampleRateHz, expectedFrequencyHz),
+                withoutRinging?.let { targetedPitchDetector.detectNear(it, sampleRateHz / 2, expectedFrequencyHz) }
+            )
                 .minByOrNull { abs(centsBetween(expectedFrequencyHz, it)) }
                 ?.let { return it }
         }
