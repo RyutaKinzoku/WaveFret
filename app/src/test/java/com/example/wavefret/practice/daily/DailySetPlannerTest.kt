@@ -188,7 +188,7 @@ class DailySetPlannerTest {
 
     @Test
     fun loopingALessonPassedBeforeIsWarmingUpNotSomethingNew() {
-        val passed = listOf(run("Open strings", day = 190), run("Open strings", day = 191), run("Open strings", day = 192))
+        val passed = listOf(run("Open strings", score = 100, day = 190), run("Open strings", score = 100, day = 191), run("Open strings", score = 100, day = 192))
         val runs = List(8) { run("Open strings") }
 
         assertFalse(DailyPart.NEW in plan(*(passed + runs).toTypedArray()).done)

@@ -44,15 +44,18 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         if (fields.size != FIELD_COUNT && fields.size != FIELD_COUNT_BEFORE_GOOD_RUNS) return null
         val firstNote = fields[5].toIntOrNull()
         val lastNote = fields[6].toIntOrNull()
+        val stepsDone = fields[1].toIntOrNull()?.coerceIn(0, ShowStep.entries.size) ?: return null
+        // Learning a riff counts as its first day; before 0.35 days were not saved
+        val fewestDays = if (stepsDone == ShowStep.entries.size) 1 else 0
         return Showpiece(
             title = runCatching { URLDecoder.decode(fields[0], Charsets.UTF_8.name()) }.getOrNull() ?: return null,
-            stepsDone = fields[1].toIntOrNull()?.coerceIn(0, ShowStep.entries.size) ?: return null,
+            stepsDone = stepsDone,
             firstPercent = fields[2].toIntOrNull(),
             bestPercent = fields[3].toIntOrNull(),
             roughRuns = fields[4].toIntOrNull() ?: 0,
             part = if (firstNote != null && lastNote != null && firstNote in 0..lastNote) firstNote..lastNote else null,
             goodRuns = fields.getOrNull(7)?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
-            daysFromMemory = fields.getOrNull(8)?.toIntOrNull()?.coerceIn(0, Showpiece.DAYS_TO_STICK) ?: 0,
+            daysFromMemory = fields.getOrNull(8)?.toIntOrNull()?.coerceIn(fewestDays, Showpiece.DAYS_TO_STICK) ?: fewestDays,
             lastDayFromMemory = fields.getOrNull(9)?.toLongOrNull(),
             lastDayPlayedAgain = fields.getOrNull(10)?.toLongOrNull()
         )

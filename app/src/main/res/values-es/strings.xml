@@ -10,7 +10,6 @@
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>
     <string name="home_greeting_streak">Qué bueno verte. Llevas %1$d días seguidos, sigue así.</string>
     <string name="home_greeting_returning">Qué bueno verte. ¿Listo para tocar hoy?</string>
-    <string name="home_progress_heading">Tu progreso</string>
     <string name="home_stat_streak">Días seguidos</string>
     <string name="home_stat_week">Esta semana</string>
     <string name="home_stat_riffs">Riffs tuyos</string>

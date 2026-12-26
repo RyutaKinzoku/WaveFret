@@ -11,7 +11,6 @@
     <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
     <string name="home_greeting_streak">Welcome back. Keep your %1$d-day streak going.</string>
     <string name="home_greeting_returning">Welcome back. Ready for today\'s practice?</string>
-    <string name="home_progress_heading">Your progress</string>
     <string name="home_stat_streak">Day streak</string>
     <string name="home_stat_week">Runs this week</string>
     <string name="home_stat_riffs">Riffs you own</string>

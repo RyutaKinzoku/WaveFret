@@ -67,12 +67,14 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
      */
     private fun isEnough(title: String, runsToday: List<PracticeResult>, results: List<PracticeResult>, setlist: Setlist, today: Long): Boolean {
         val runs = runsToday.filter { titleOf(it) == title }
+        val piece = setlist.pieceNamed(title)
+        // Known already, a riff or lesson is a warm-up however often it is played
+        if (piece?.isReady == true) return piece.daysFromMemory == 1 && piece.lastDayFromMemory == today
+        val progress = LessonPass.progressOf(title, results, today)
+        if (progress.wasPassedBeforeToday && piece == null) return false
         val goodRuns = runs.count { it.practiceMode == PracticeMode.TEMPO && it.isSteady && it.scorePercent >= GOOD_PERCENT }
         if (goodRuns >= GOOD_RUNS_ENOUGH || runs.size >= TRIES_ENOUGH) return true
-        val piece = setlist.pieceNamed(title)
-        if (piece != null) return piece.isReady && piece.daysFromMemory == 1 && piece.lastDayFromMemory == today
-        val progress = LessonPass.progressOf(title, results, today)
-        return progress.isDoneForToday || (progress.isPassed && !progress.wasPassedBeforeToday)
+        return piece == null && (progress.isDoneForToday || progress.isPassed)
     }
 
     /**
