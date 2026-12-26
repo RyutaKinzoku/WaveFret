@@ -345,7 +345,7 @@ class ScreenRenderTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun playingInTimeStartsSlowAndSpeedsUpWhenItGoesWell() {
+    fun playingInTimeStartsSlowAndSpeedsUpAfterOneRunAllRight() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(context, "E minor pentatonic")).use { scenario ->
             scenario.onActivity { activity ->
@@ -361,18 +361,12 @@ class ScreenRenderTest {
 
                 val lesson = AppContainer(activity).allExercises().single { it.title == "E minor pentatonic" }
                 val perfectRun = PracticeProgress(lesson.noteCount, lesson.noteCount, hitCount = lesson.noteCount, missCount = 0, PitchReading.MATCHING)
-                repeat(2) { earlierRuns ->
-                    activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, perfectRun)
-                    shadowOf(Looper.getMainLooper()).idle()
-                    val goodRun = ShadowDialog.getLatestDialog()
-                    assertEquals("Good run ${earlierRuns + 1} of 3", goodRun.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text.toString())
-                    goodRun.dismiss()
-                }
                 activity.onPracticeCompleted(PracticeSpeed.SLOW.applyTo(lesson), PracticeMode.TEMPO, perfectRun)
                 shadowOf(Looper.getMainLooper()).idle()
                 val summary = ShadowDialog.getLatestDialog()
                 val nextButton = summary.findViewById<Button>(R.id.practiceSummaryNextButton)
                 assertEquals("Try it at 53 BPM", nextButton.text.toString())
+                assertEquals("All right: 1 of 3", summary.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text.toString())
                 assertFalse("a slow run masters nothing yet", summary.findViewById<View>(R.id.practiceSummaryMasteredChip).isVisible)
                 saveScreenshot(summary.window!!.decorView, "practice_speed_summary_dark")
 
