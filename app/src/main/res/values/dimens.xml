@@ -13,4 +13,6 @@
     <dimen name="jam_prompt_height">96dp</dimen>
     <dimen name="jam_prompt_text">72dp</dimen>
     <dimen name="jam_label_margin">32dp</dimen>
+    <!-- A note with its stem inside a chip. -->
+    <dimen name="length_symbol_size">32dp</dimen>
 </resources>

@@ -61,6 +61,29 @@
         layout="@layout/include_notation_button" />
 
     <!-- Writes by tapping the tab or staff above; these choose what is written. -->
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeAddNoteButton"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_add_note"
+            app:icon="@drawable/ic_add" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeRestButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_rest"
+            app:icon="@drawable/ic_add" />
+    </com.google.android.material.chip.ChipGroup>
+
     <TextView
         android:id="@+id/writeHelpTextView"
         style="@style/Widget.WaveFret.SecondaryText"
@@ -91,6 +114,14 @@
         app:selectionRequired="true"
         app:singleSelection="true" />
 
+    <TextView
+        android:id="@+id/writeLengthHeading"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/write_note_length" />
+
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -108,15 +139,6 @@
     <com.google.android.material.chip.ChipGroup
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/writeRestButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/touch_target"
-            android:text="@string/write_rest"
-            app:icon="@drawable/ic_add" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/writeUndoButton"
@@ -143,6 +165,14 @@
             android:layout_height="wrap_content"
             android:text="@string/write_chord" />
     </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/writeMeterHeading"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/write_meter" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -183,6 +213,13 @@
         android:minHeight="@dimen/touch_target"
         android:text="@string/tap_rhythm_button"
         app:icon="@drawable/ic_metronome" />
+
+    <TextView
+        android:id="@+id/lessonEditorTapRhythmHelpTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/tap_rhythm_what_for" />
 
     <TextView
         android:id="@+id/lessonEditorNotesHeading"

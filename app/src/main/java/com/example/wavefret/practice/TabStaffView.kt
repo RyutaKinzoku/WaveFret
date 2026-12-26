@@ -3,6 +3,7 @@ package com.example.wavefret.practice
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
@@ -53,13 +54,7 @@ class TabStaffView @JvmOverloads constructor(
     private var namesWidth = 0f
     private var playheadX = 0f
 
-    private val restPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
-        strokeWidth = REST_STROKE_WIDTH_DP * density
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val restPath = Path()
+    private val restPainter = RestPainter(context)
 
     /** Draws every note at once, without a playhead, instead of scrolling; for a few notes to read. Type: Boolean */
     var showsWholeLesson = false
@@ -80,6 +75,19 @@ class TabStaffView @JvmOverloads constructor(
     /** Called with where the lesson was tapped, or null to ignore taps. Type: ((StaffPlace) -> Unit)? */
     var onPlaceTapped: ((StaffPlace) -> Unit)? = null
     private val staffPainter = StaffPainter(context)
+
+    /** While writing, the selected rest by the note it comes before, one past the last for a rest at the end; null for none. Type: Int? */
+    var selectedRest: Int? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+    private val writingPaint = strokePaint(androidx.appcompat.R.attr.colorPrimary, WRITING_STROKE_DP).apply {
+        pathEffect = DashPathEffect(floatArrayOf(WRITING_DASH_DP * density, WRITING_DASH_DP * density), 0f)
+    }
+    private val selectedRestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorPrimaryContainer)
+    }
     private var staffScore: StaffScore? = null
 
     /** Shrinks notes that would otherwise touch. */
@@ -189,6 +197,7 @@ class TabStaffView @JvmOverloads constructor(
             val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
             val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
             val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
+            drawWritingMarks(canvas, timeline, tabStaffLayout, playheadSlot)
             for (rest in timeline.rests) {
                 if (!tabStaffLayout.isSlotVisible(rest.slot.toDouble(), playheadSlot, staffWidth)) continue
                 drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
@@ -228,6 +237,7 @@ class TabStaffView @JvmOverloads constructor(
         val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
             if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
+            drawWritingMarks(canvas, timeline, layout, playheadSlot)
             for (event in timeline.events) {
                 if (!layout.isSlotVisible(event.slot.toDouble(), playheadSlot, staffWidth)) continue
                 val centerX = layout.slotCenterXPx(event.slot.toDouble(), playheadSlot)
@@ -237,13 +247,45 @@ class TabStaffView @JvmOverloads constructor(
                     is LessonTimeline.NoteEvent -> staffPainter.drawNote(
                         canvas, centerX, slotWidth, score.heads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
                     )
-                    is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces) { x, y, unit, value ->
-                        drawRestSymbol(canvas, x, y, unit, value)
-                    }
+                    is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces)
                 }
             }
         }
     }
+
+    /**
+     * While writing, marks the selected rest and the empty place where the next note goes.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param timeline Where notes and rests are. Type: LessonTimeline
+     * @param layout Where slots are. Type: TabStaffLayout
+     * @param playheadSlot Slot at the playhead. Type: Double
+     * @return Unit
+     */
+    private fun drawWritingMarks(canvas: Canvas, timeline: LessonTimeline, layout: TabStaffLayout, playheadSlot: Double) {
+        if (onPlaceTapped == null) return
+        val halfWidth = WRITING_MARK_HALF_WIDTH_DP * density
+        val margin = VERTICAL_PADDING_DP * density / 2
+        val radius = WRITING_MARK_RADIUS_DP * density
+
+        fun markAt(slot: Int, paint: Paint) {
+            val x = layout.slotCenterXPx(slot.toDouble(), playheadSlot)
+            canvas.drawRoundRect(x - halfWidth, margin, x + halfWidth, height - margin, radius, radius, paint)
+        }
+        timeline.rests.find { restBefore(timeline, it.slot) == selectedRest }?.let { markAt(it.slot, selectedRestPaint) }
+        markAt(timeline.events.size, writingPaint)
+        val x = layout.slotCenterXPx(timeline.events.size.toDouble(), playheadSlot)
+        val arm = WRITING_PLUS_DP * density
+        canvas.drawLine(x - arm, height / 2f, x + arm, height / 2f, playheadPaint)
+        canvas.drawLine(x, height / 2f - arm, x, height / 2f + arm, playheadPaint)
+    }
+
+    /**
+     * @param timeline Where notes and rests are. Type: LessonTimeline
+     * @param slot Slot of a rest. Type: Int
+     * @return The note it comes before, one past the last for a rest at the end. Type: Int
+     */
+    private fun restBefore(timeline: LessonTimeline, slot: Int): Int = timeline.events.take(slot).count { it is LessonTimeline.NoteEvent }
 
     /**
      * @param event A touch. Type: MotionEvent
@@ -268,8 +310,8 @@ class TabStaffView @JvmOverloads constructor(
         val playheadSlot = timeline.slotAtNotePosition(displayState?.playheadPosition ?: 0.0)
         val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
         val slot = Math.round(playheadSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth).toInt()
-        // A rest is changed from the note before it
-        if (slot < 0 || timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return null
+        if (slot < 0) return null
+        if (timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return StaffPlace(null, restBefore = restBefore(timeline, slot))
         val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
         return if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
         else StaffPlace(noteIndex, stringIndex = (0 until stringCount).minBy { abs(layout.stringLineYPx(it, stringCount) - y) })
@@ -306,52 +348,8 @@ class TabStaffView @JvmOverloads constructor(
         val symbolWidth = unit * REST_SYMBOL_WIDTH_UNITS
         var symbolCenterX = centerX - symbolWidth * (spelling.size - 1) / 2
         for (value in spelling) {
-            drawRestSymbol(canvas, symbolCenterX, middleY, unit, value)
+            restPainter.draw(canvas, symbolCenterX, middleY, unit, value)
             symbolCenterX += symbolWidth
-        }
-    }
-
-    /**
-     * @param canvas Canvas to draw on. Type: Canvas
-     * @param x Horizontal center of the symbol. Type: Float
-     * @param y Vertical middle of the staff. Type: Float
-     * @param unit Distance between string lines. Type: Float
-     * @param value Rest value to draw. Type: NoteValue
-     * @return Unit
-     */
-    private fun drawRestSymbol(canvas: Canvas, x: Float, y: Float, unit: Float, value: NoteValue) {
-        val half = unit * HALF
-        restPath.reset()
-        when (value) {
-            NoteValue.WHOLE -> {
-                restPaint.style = Paint.Style.FILL
-                canvas.drawRect(x - half * BLOCK_HALF_WIDTH, y - half, x + half * BLOCK_HALF_WIDTH, y - half * BLOCK_HEIGHT_FRACTION, restPaint)
-            }
-            NoteValue.HALF -> {
-                restPaint.style = Paint.Style.FILL
-                canvas.drawRect(x - half * BLOCK_HALF_WIDTH, y - half * BLOCK_HEIGHT_FRACTION, x + half * BLOCK_HALF_WIDTH, y, restPaint)
-            }
-            NoteValue.QUARTER -> {
-                restPaint.style = Paint.Style.STROKE
-                restPath.moveTo(x - half * QUARTER_ZIG, y - unit)
-                restPath.lineTo(x + half * QUARTER_ZIG, y - half)
-                restPath.lineTo(x - half * QUARTER_ZIG, y)
-                restPath.lineTo(x + half * QUARTER_ZIG, y + half)
-                restPath.quadTo(x - half, y + half, x, y + unit)
-                canvas.drawPath(restPath, restPaint)
-            }
-            NoteValue.EIGHTH, NoteValue.SIXTEENTH -> {
-                val flagCount = if (value == NoteValue.EIGHTH) 1 else 2
-                restPaint.style = Paint.Style.STROKE
-                restPath.moveTo(x + half * FLAG_REACH, y - half)
-                restPath.lineTo(x - half * STEM_LEAN, y + unit)
-                canvas.drawPath(restPath, restPaint)
-                restPaint.style = Paint.Style.FILL
-                repeat(flagCount) { flag ->
-                    val flagY = y - half + flag * half
-                    canvas.drawCircle(x - half * FLAG_REACH + flag * half * STEM_LEAN, flagY, half * DOT_RADIUS, restPaint)
-                }
-            }
         }
     }
 
@@ -390,6 +388,11 @@ class TabStaffView @JvmOverloads constructor(
 
     private companion object {
         const val NOTE_SPACING_DP = 72f
+        const val WRITING_STROKE_DP = 1.5f
+        const val WRITING_DASH_DP = 6f
+        const val WRITING_MARK_HALF_WIDTH_DP = 28f
+        const val WRITING_MARK_RADIUS_DP = 12f
+        const val WRITING_PLUS_DP = 8f
         const val LARGEST_HALF_SPACE_DP = 9f
         const val NOTE_RADIUS_DP = 16f
         const val CURRENT_NOTE_RADIUS_DP = 20f
@@ -403,14 +406,6 @@ class TabStaffView @JvmOverloads constructor(
 
         /** Slots between the clef and the playhead, so that a note's sign shows too. */
         const val ROOM_BEFORE_PLAYHEAD = 0.8f
-        const val REST_STROKE_WIDTH_DP = 2.5f
         const val REST_SYMBOL_WIDTH_UNITS = 0.9f
-        const val HALF = 0.5f
-        const val BLOCK_HALF_WIDTH = 0.8f
-        const val BLOCK_HEIGHT_FRACTION = 0.45f
-        const val QUARTER_ZIG = 0.45f
-        const val FLAG_REACH = 0.6f
-        const val STEM_LEAN = 0.3f
-        const val DOT_RADIUS = 0.32f
     }
 }

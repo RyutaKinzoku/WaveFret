@@ -57,7 +57,7 @@ class AccompanyActivity : WaveFretActivity() {
         showProgressions()
         showKeys()
         addChips(R.id.accompanyCapoChipGroup, CAPO_FRETS.map { (if (it == 0) getString(R.string.accompany_no_capo) else numberText(it)) to it }, 0) {}
-        addChips(R.id.accompanyBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }, BAR_CHOICES.last()) {}
+        addChips(R.id.accompanyBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it, QUARTERS) to it }, BAR_CHOICES.last()) {}
         addChips(
             R.id.accompanyStyleChipGroup,
             listOf(
@@ -199,6 +199,7 @@ class AccompanyActivity : WaveFretActivity() {
     private fun numberText(number: Int): String = String.format(Locale.getDefault(), "%d", number)
 
     private companion object {
+        const val QUARTERS = 4
         const val ENGLISH_NAMES = "C D E"
         const val LATIN_NAMES = "Do Re Mi"
         const val USUAL_TEMPO_BPM = 80
