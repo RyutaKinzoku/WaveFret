@@ -16,6 +16,7 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 
 /**
@@ -28,7 +29,10 @@ import java.io.File
  *
  * @param context Context used to reach the camera service. Type: Context
  */
-class CameraXVideoRecorder(private val context: Context) {
+class CameraXVideoRecorder(
+    private val context: Context,
+    private val requestCamera: () -> ListenableFuture<ProcessCameraProvider> = { ProcessCameraProvider.getInstance(context) }
+) {
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var videoCapture: VideoCapture<Recorder>? = null
@@ -43,7 +47,7 @@ class CameraXVideoRecorder(private val context: Context) {
      * @return Unit
      */
     fun startPreview(lifecycleOwner: LifecycleOwner, previewView: PreviewView, useFrontCamera: Boolean) {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        val cameraProviderFuture = requestCamera()
         cameraProviderFuture.addListener({
             val provider = cameraProviderFuture.get()
             cameraProvider = provider

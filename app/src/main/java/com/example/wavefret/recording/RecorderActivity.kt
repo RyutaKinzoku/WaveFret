@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
@@ -302,7 +303,8 @@ class RecorderActivity : WaveFretActivity() {
      * @param isSaved Whether CameraX finished writing the video file. Type: Boolean
      * @return Unit
      */
-    private fun onVideoTakeFinished(isSaved: Boolean) {
+    @VisibleForTesting
+    internal fun onVideoTakeFinished(isSaved: Boolean) {
         if (isSaved) {
             onTakeSaved()
         } else {

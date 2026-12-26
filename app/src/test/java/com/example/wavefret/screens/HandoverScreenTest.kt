@@ -103,17 +103,18 @@ class HandoverScreenTest {
     fun choosingAnotherLessonWhileOneSoundsShowsTheNewOne() {
         on<PracticeActivity>(PracticeActivity.intentFor(context, null)) { activity ->
             fun shownNoteCount() = activity.text(R.id.practiceNoteProgressTextView)
-            activity.view(R.id.practiceHearButton).performClick()
-            letWorkFinish()
+            val before = shownNoteCount()
             activity.view(R.id.practiceExerciseCard).performClick()
             settle()
-            val lessons = ShadowDialog.getLatestDialog().findViewById<RecyclerView>(R.id.exercisePickerRecyclerView)
-            val before = shownNoteCount()
-            var chosen = before
-            for (position in 0 until lessons.childCount) {
-                lessons.getChildAt(position).performClick()
-                chosen = shownNoteCount()
-                if (chosen.substringAfterLast(' ') != before.substringAfterLast(' ')) break
+            val sheet = ShadowDialog.getLatestDialog()
+            val lessons = sheet.findViewById<RecyclerView>(R.id.exercisePickerRecyclerView)
+            lessons.measure(View.MeasureSpec.makeMeasureSpec(1_000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(9_000, View.MeasureSpec.EXACTLY))
+            lessons.layout(0, 0, 1_000, 9_000)
+            activity.view(R.id.practiceHearButton).performClick()
+            assertEquals(context.getString(R.string.hear_lesson_stop), activity.text(R.id.practiceHearButton))
+            val chosen = (0 until lessons.childCount).map(lessons::getChildAt).firstNotNullOf { row ->
+                row.performClick()
+                shownNoteCount().takeIf { it != before }
             }
             letWorkFinish()
 

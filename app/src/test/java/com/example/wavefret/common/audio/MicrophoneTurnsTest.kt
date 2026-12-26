@@ -50,13 +50,14 @@ class MicrophoneTurnsTest {
         second.cancel()
         val third = turns.take(microphone("third", closesAtOnce)).launchIn(this)
         letEveryoneRun()
-        assertEquals("the first is still closing", listOf("first"), opened)
-
+        val openedWhileClosing = opened.toList()
         firstMayClose.complete(Unit)
         letEveryoneRun()
+        third.cancelAndJoin()
+
+        assertEquals("the first is still closing", listOf("first"), openedWhileClosing)
         assertEquals(listOf("first", "third"), opened)
         assertEquals(1, mostOpenAtOnce)
-        third.cancelAndJoin()
     }
 
     @Test
