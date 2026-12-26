@@ -177,6 +177,23 @@ class WriteSongScreenTest {
     }
 
     @Test
+    fun whatIsChosenWhileTheSongSoundsIsKept() = onNewSong { activity ->
+        activity.writeNotes(4)
+        activity.findViewById<View>(R.id.lessonEditorHearButton).performClick()
+        assertTrue(activity.waitUntilSelected(0))
+        activity.chip(R.id.writeBarChipGroup, "3/4").performClick()
+        settle()
+        assertEquals(3, activity.lessonToHear().rhythm?.beatsPerBar)
+        assertEquals(3, activity.selectedNoteIndex)
+
+        activity.findViewById<View>(R.id.lessonEditorHearButton).performClick()
+        assertTrue(activity.waitUntilSelected(0))
+        activity.findViewById<View>(R.id.writeChordChip).performClick()
+        assertEquals("the chord is built where the player was writing", 3, activity.selectedNoteIndex)
+        assertEquals("Hear it all", activity.findViewById<TextView>(R.id.lessonEditorHearButton).text.toString())
+    }
+
+    @Test
     fun stoppingStaysAtTheNoteThatSounded() = onNewSong { activity ->
         activity.writeNotes(4)
         val hearAll = activity.findViewById<View>(R.id.lessonEditorHearButton)
