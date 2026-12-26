@@ -15,7 +15,9 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.accompany.FollowActivity
 import com.example.wavefret.practice.accompany.GuitarProgressions
@@ -59,6 +61,9 @@ class SkillsScreenTest {
     @Before
     fun hearChimes() { ChimePlayer.onPlay = { chimes += it } }
 
+    @Before
+    fun tuneFirst() = DailyTuningCheck(application).markDone(LocalDay.of(System.currentTimeMillis()))
+
     @After
     fun stopHearingChimes() { ChimePlayer.onPlay = {} }
 
@@ -100,7 +105,7 @@ class SkillsScreenTest {
         assertTrue("the tuner is one tap away", activity.findViewById<View>(R.id.readingTunerButton).isVisible)
         assertEquals(emptyList<Chime>(), chimes)
         repeat(6) { activity.onPitch(midi) }
-        assertTrue("and the note still counts at the first try", "1 " in activity.text(R.id.readingStreakTextView))
+        assertTrue("and the note still counts at the first try: " + activity.text(R.id.readingStreakTextView), "1/8" in activity.text(R.id.readingStreakTextView))
     }
 
     @Test

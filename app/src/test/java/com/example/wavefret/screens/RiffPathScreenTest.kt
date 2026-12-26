@@ -1,15 +1,9 @@
 package com.example.wavefret.screens
 
-import com.example.wavefret.practice.progression.PracticeResult
-import com.example.wavefret.practice.PracticeSpeed
+import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
-import com.example.wavefret.common.appearance.TextSize
-import com.example.wavefret.common.appearance.AppearancePreferencesStore
-import com.example.wavefret.practice.PracticeDisplayFormatter
-import com.example.wavefret.practice.TabStaffView
-import android.app.Application
 import android.os.Looper
 import android.view.View
 import android.widget.TextView
@@ -19,20 +13,29 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
+import com.example.wavefret.common.appearance.AppearancePreferencesStore
+import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.audio.OutputRoute
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.ClickDelay
 import com.example.wavefret.practice.ClickDelayStore
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.PracticeSpeed
+import com.example.wavefret.practice.TabStaffView
 import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.Showpiece
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +69,9 @@ class RiffPathScreenTest {
     }
 
     private val PracticeActivity.isRunning get() = findViewById<TextView>(R.id.practiceStartButton).text == getString(R.string.practice_stop)
+
+    @Before
+    fun tuneFirst() = DailyTuningCheck(application).markDone(LocalDay.of(System.currentTimeMillis()))
 
     @Test
     fun aNewPlayerIsOneTapFromTheFirstRiff() = onHome { activity ->

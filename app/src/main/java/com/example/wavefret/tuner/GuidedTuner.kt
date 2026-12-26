@@ -37,18 +37,24 @@ data class GuidedTunerState(
  * @property needleSmoother Smooths the needle. Type: NeedleSmoother
  * @property inTuneHoldDetector Confirms a string is in tune. Type: InTuneHoldDetector
  * @property afterTuneQuietMillis How long readings are ignored after a string is confirmed. Type: Long
+ * @property passCents How close a string that hasn't sounded clearly out may be to pass, in cents. Type: Double
  */
 class GuidedTuner(
     private val tuning: BassTuning,
     private val targetedTuningEvaluator: TargetedTuningEvaluator = TargetedTuningEvaluator(),
     private val needleSmoother: NeedleSmoother = NeedleSmoother(),
     private val inTuneHoldDetector: InTuneHoldDetector = InTuneHoldDetector(),
-    private val afterTuneQuietMillis: Long = DEFAULT_AFTER_TUNE_QUIET_MILLIS
+    private val afterTuneQuietMillis: Long = DEFAULT_AFTER_TUNE_QUIET_MILLIS,
+    private val passCents: Double = InTuneHoldDetector.DEFAULT_TOLERANCE_CENTS
 ) {
 
     private val tuningSession = TuningSession(tuning.strings.size)
     private var needleCents: Double? = null
     private var quietUntilMillis = Long.MIN_VALUE
+
+    /** How close the current string must be; once it has been clearly out, it is tuned properly. */
+    private var toleranceCents = passCents
+    private var outSinceMillis: Long? = null
 
     /**
      * @param frequencyHz Latest pitch reading, or null for silence. Type: Double?
@@ -60,7 +66,8 @@ class GuidedTuner(
         if (timeMillis < quietUntilMillis) return currentState()
         val rawCents = frequencyHz?.let { targetedTuningEvaluator.centsFrom(tuning.strings[targetIndex], it) }
         needleCents = needleSmoother.onReading(rawCents, timeMillis)
-        if (!inTuneHoldDetector.onReading(needleCents, timeMillis)) return currentState()
+        noticeIfOut(timeMillis)
+        if (!inTuneHoldDetector.onReading(needleCents, timeMillis, toleranceCents)) return currentState()
 
         tuningSession.markTuned(targetIndex)
         quietUntilMillis = timeMillis + afterTuneQuietMillis
@@ -113,6 +120,22 @@ class GuidedTuner(
         needleSmoother.reset()
         inTuneHoldDetector.reset()
         needleCents = null
+        toleranceCents = passCents
+        outSinceMillis = null
+    }
+
+    /**
+     * A pluck starts a little sharp, so only a string that stays out counts.
+     *
+     * @param timeMillis Time of the latest reading. Type: Long
+     * @return Unit
+     */
+    private fun noticeIfOut(timeMillis: Long) {
+        val cents = needleCents ?: return
+        if (abs(cents) <= passCents) outSinceMillis = null
+        else if (timeMillis - (outSinceMillis ?: timeMillis.also { outSinceMillis = it }) >= CLEARLY_OUT_MILLIS) {
+            toleranceCents = InTuneHoldDetector.DEFAULT_TOLERANCE_CENTS
+        }
     }
 
     /**
@@ -120,12 +143,13 @@ class GuidedTuner(
      * @return Whether that is flat, in tune or sharp. Type: TuningStatus
      */
     private fun statusFor(cents: Double): TuningStatus = when {
-        abs(cents) <= InTuneHoldDetector.DEFAULT_TOLERANCE_CENTS -> TuningStatus.IN_TUNE
+        abs(cents) <= toleranceCents -> TuningStatus.IN_TUNE
         cents < 0 -> TuningStatus.FLAT
         else -> TuningStatus.SHARP
     }
 
     private companion object {
         const val DEFAULT_AFTER_TUNE_QUIET_MILLIS = 1_000L
+        const val CLEARLY_OUT_MILLIS = 500L
     }
 }

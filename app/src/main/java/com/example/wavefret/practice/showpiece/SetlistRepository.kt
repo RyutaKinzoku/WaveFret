@@ -66,20 +66,22 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
 
     /**
      * Up to version 0.38 Las Mañanitas came as two lessons. What was learned
-     * of the first is now a part of the whole song.
+     * of them carries over: a known first half leads on to the second, and
+     * two known halves leave only the whole song from memory.
      *
      * @param pieces Riffs as saved then. Type: List<Showpiece>
      * @return Them with the song listed once. Type: List<Showpiece>
      */
     private fun withHalvesJoined(pieces: List<Showpiece>): List<Showpiece> {
-        val hasFirstHalf = pieces.any { it.title == JOINED_TITLE }
-        return pieces.mapNotNull { piece ->
-            when (piece.title) {
-                JOINED_TITLE -> if (piece.part == null) piece.copy(part = FIRST_HALF) else piece
-                SECOND_HALF_TITLE -> if (hasFirstHalf) null else Showpiece(JOINED_TITLE)
-                else -> piece
-            }
+        val first = pieces.find { it.title == JOINED_TITLE }
+        val second = pieces.find { it.title == SECOND_HALF_TITLE }
+        val joined = when {
+            first == null || first.part != null -> first ?: Showpiece(JOINED_TITLE)
+            !first.isReady -> first.copy(part = FIRST_HALF)
+            second?.isReady == true -> Showpiece(JOINED_TITLE, stepsDone = ShowStep.FROM_MEMORY.ordinal)
+            else -> (second ?: Showpiece(JOINED_TITLE)).copy(title = JOINED_TITLE, part = SECOND_HALF)
         }
+        return pieces.map { if (it.title == JOINED_TITLE || it.title == SECOND_HALF_TITLE) joined else it }
     }
 
     /** @return The list's file. Type: File */
@@ -99,5 +101,6 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         const val JOINED_TITLE = "Las Mañanitas"
         const val SECOND_HALF_TITLE = "Las Mañanitas, second half"
         val FIRST_HALF = 0..29
+        val SECOND_HALF = 30..59
     }
 }

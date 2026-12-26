@@ -48,7 +48,7 @@ class SetlistRepositoryTest {
     }
 
     @Test
-    fun aSongThatUsedToBeInTwoHalvesIsOneWithWhatWasLearnedOfIt() {
+    fun aLearnedFirstHalfLeadsOnToTheSecond() {
         folder.newFile("setlist.tsv").writeText(
             line("Las Mañanitas", stepsDone = 4) + line("Las Mañanitas, second half", stepsDone = 1) + line("Habanera", stepsDone = 2)
         )
@@ -56,8 +56,26 @@ class SetlistRepositoryTest {
         val pieces = repository.load().pieces
 
         assertEquals(listOf("Las Mañanitas", "Habanera"), pieces.map { it.title })
-        assertEquals("only the first half was learned", 0..29, pieces[0].part)
-        assertEquals(4, pieces[0].stepsDone)
+        assertEquals("the first half is known already", 30..59, pieces[0].part)
+        assertEquals(1, pieces[0].stepsDone)
+    }
+
+    @Test
+    fun aFirstHalfStillBeingLearnedGoesOn() {
+        folder.newFile("setlist.tsv").writeText(line("Las Mañanitas", stepsDone = 2) + line("Las Mañanitas, second half", stepsDone = 0))
+
+        val piece = repository.load().pieces.single()
+        assertEquals(0..29, piece.part)
+        assertEquals(2, piece.stepsDone)
+    }
+
+    @Test
+    fun withBothHalvesLearnedOnlyTheWholeFromMemoryIsLeft() {
+        folder.newFile("setlist.tsv").writeText(line("Las Mañanitas", stepsDone = 4) + line("Las Mañanitas, second half", stepsDone = 4))
+
+        val piece = repository.load().pieces.single()
+        assertEquals(null, piece.part)
+        assertEquals(ShowStep.FROM_MEMORY, piece.nextStep)
     }
 
     @Test

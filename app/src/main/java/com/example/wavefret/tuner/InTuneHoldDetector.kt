@@ -25,9 +25,10 @@ class InTuneHoldDetector(
     /**
      * @param cents Needle position in cents, or null when nothing is heard. Type: Double?
      * @param timeMillis When the reading was taken. Type: Long
+     * @param toleranceCents How close counts as in tune for this reading, in cents. Type: Double
      * @return True exactly when the string has just been confirmed in tune. Type: Boolean
      */
-    fun onReading(cents: Double?, timeMillis: Long): Boolean {
+    fun onReading(cents: Double?, timeMillis: Long, toleranceCents: Double = this.toleranceCents): Boolean {
         when {
             cents == null -> if (timeMillis - lastInTuneMillis > gapToleranceMillis) reset()
             abs(cents) > toleranceCents -> reset()

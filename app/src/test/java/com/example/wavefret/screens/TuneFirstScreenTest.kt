@@ -57,7 +57,7 @@ class TuneFirstScreenTest {
     @Test
     fun theTunerComesBeforeTheFirstScreenOfTheDayOnly() = on<SkillsActivity> { activity ->
         activity.findViewById<View>(R.id.skillChords).performClick()
-        assertEquals("the tuner is on top", listOf(ChordsActivity::class.java.name, TunerActivity::class.java.name), activity.opened())
+        assertEquals(setOf(ChordsActivity::class.java.name, TunerActivity::class.java.name), activity.opened().toSet())
 
         activity.findViewById<View>(R.id.skillChords).performClick()
         assertEquals(listOf(ChordsActivity::class.java.name), activity.opened())

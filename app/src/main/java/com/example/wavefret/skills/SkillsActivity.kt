@@ -54,6 +54,11 @@ class SkillsActivity : WaveFretActivity() {
         row.findViewById<ImageView>(R.id.addSongOptionIcon).setImageResource(icon)
         row.findViewById<TextView>(R.id.addSongOptionTitle).setText(title)
         row.findViewById<TextView>(R.id.addSongOptionBody).setText(body)
-        row.setOnClickListener { startActivity(Intent(this, screen)) }
+        row.setOnClickListener { if (screen in PLAYED_AT_ONCE) startPlaying(Intent(this, screen)) else startActivity(Intent(this, screen)) }
+    }
+
+    private companion object {
+        /** Screens that start listening to the bass; the others first ask for something else. */
+        val PLAYED_AT_ONCE = setOf(ReadingActivity::class.java, ChordsActivity::class.java)
     }
 }

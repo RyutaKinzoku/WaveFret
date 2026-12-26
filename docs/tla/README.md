@@ -80,6 +80,8 @@ harm. The first "no" ends it.
 | RecorderActivity.kt:289 sound takes | player | `RecordingSessionController` | none: starts and stops at once on the main thread |  | no (3) |
 | `SetlistRepository`, `ImportedExercisesRepository`, `DailyReminder` | player, reminder, a reader | saved songs and results | none: every write is on the main thread |  | no (3) |
 | `FollowActivity.start` (0.38) | player, band, microphone | the run | none: the screen and the listener are on the main thread, cancelled together; the band only writes to its own stream; the microphone is taken in turns |  | no (3) |
+| `FollowActivity.findNotes`, then the guitar (0.39) | player, microphone, band | the microphone, the run | none: the band starts only after the finding job has ended, and the microphone is taken in turns |  | no (3) |
+| `WaveFretActivity.startPlaying`, the tuner before a screen (0.39) | the tuner, the next screen | the microphone | told to stop → closed | two listeners at once | covered by `MicrophoneHandover`: the screen is created only when the tuner has gone |
 | `ReadingActivity.onRight` (0.38) | player, microphone, timer | the note shown | none: all on the main thread, and nothing counts while the timer runs |  | no (3) |
 | `ChordsActivity.hearChord` (0.38) | player, a stopped chord ending | the speaker | stopped → silent | none: two sounds overlap for a moment, and nothing is scored | no (4) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |

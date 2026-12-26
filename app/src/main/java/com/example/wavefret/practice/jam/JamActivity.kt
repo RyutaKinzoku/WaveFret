@@ -32,13 +32,18 @@ import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.CaptureClock
 import com.example.wavefret.common.audio.MusicStream
 import com.example.wavefret.common.audio.OutputRoute
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
-import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
@@ -47,10 +52,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.example.wavefret.practice.daily.DailyStep
-import com.example.wavefret.practice.daily.DailyTexts
-import com.example.wavefret.common.time.LocalDay
-import com.google.android.material.button.MaterialButton
 
 /**
  * The jam. Plucking the open E starts a band; from then on the bass, not
@@ -127,7 +128,7 @@ class JamActivity : WaveFretActivity() {
         findViewById<View>(R.id.jamRecapHabitButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         findViewById<View>(R.id.jamStartAnywayButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamTunerButton).setOnClickListener {
-            startActivity(Intent().setClassName(this, TUNER_ACTIVITY))
+            startActivity(Intent().setClassName(this, DailyTuningCheck.TUNER_ACTIVITY))
         }
     }
 
@@ -543,6 +544,5 @@ class JamActivity : WaveFretActivity() {
         private const val PERCENT = 100
 
         /** Another feature's screen, so it is opened by name rather than imported. */
-        private const val TUNER_ACTIVITY = "com.example.wavefret.tuner.TunerActivity"
     }
 }

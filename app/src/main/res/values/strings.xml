@@ -914,4 +914,15 @@
     <string name="follow_all_found">You found them all! Now with the guitar, at %1$d BPM. One bar is counted first.</string>
     <string name="follow_skip">Skip to the guitar</string>
     <string name="follow_next_place">Next: %1$s (%2$s)</string>
+    <string name="tuner_check_title">Tune first</string>
+    <string name="tuner_check_mode">Before today\'s first practice, pluck each open string, thickest first. A chime means it\'s in tune.</string>
+    <string name="tuner_check_nothing_heard">WaveFret can\'t hear your bass. Bring the phone closer, or skip this for today.</string>
+    <string name="tuner_check_skip">Skip for today</string>
+    <string name="settings_tuning_heading">Tuning</string>
+    <string name="settings_tuning_switch">Check the strings before the first practice of the day</string>
+    <string name="reading_string_low">Right string, but %1$s is too low. Tighten it a little: this doesn\'t count as a mistake.</string>
+    <string name="reading_string_high">Right string, but %1$s is too high. Loosen it a little: this doesn\'t count as a mistake.</string>
+    <string name="reading_check_open_string">That\'s a bit off. It may be the string: play the %1$s string open, without pressing any fret.</string>
+    <string name="reading_open_string_fine">The %1$s string is in tune, so it was the fret. Try the note again.</string>
+    <string name="reading_open_tuner">Open the tuner</string>
 </resources>

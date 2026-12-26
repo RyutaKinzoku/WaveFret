@@ -82,4 +82,15 @@
                 tools:text="Automatic: lowest string first. Tap a string to choose it." />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tunerSkipButton"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/screen_gutter"
+        android:layout_marginBottom="@dimen/space_s"
+        android:minHeight="@dimen/touch_target"
+        android:text="@string/tuner_check_skip"
+        android:visibility="gone" />
 </LinearLayout>

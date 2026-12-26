@@ -56,6 +56,15 @@
                 android:gravity="center_horizontal"
                 android:accessibilityLiveRegion="polite"
                 tools:text="Play this note" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/readingTunerButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/reading_open_tuner"
+                android:visibility="gone" />
             <TextView
                 android:id="@+id/readingStreakTextView"
                 style="@style/Widget.WaveFret.SecondaryText"

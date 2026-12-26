@@ -68,10 +68,10 @@ class AccompanyActivity : WaveFretActivity() {
             BassLineStyle.ROOTS
         ) {}
         findViewById<View>(R.id.accompanyFollowButton).setOnClickListener {
-            soundingChords()?.let { startActivity(FollowActivity.intentFor(this, it, chosen(R.id.accompanyBarChipGroup), tempoBpm(), isSurprise = false)) }
+            soundingChords()?.let { startPlaying(FollowActivity.intentFor(this, it, chosen(R.id.accompanyBarChipGroup), tempoBpm(), isSurprise = false)) }
         }
         findViewById<View>(R.id.accompanySurpriseButton).setOnClickListener {
-            startActivity(FollowActivity.intentFor(this, GuitarProgressions.surprise(), chosen(R.id.accompanyBarChipGroup), tempoBpm(), isSurprise = true))
+            startPlaying(FollowActivity.intentFor(this, GuitarProgressions.surprise(), chosen(R.id.accompanyBarChipGroup), tempoBpm(), isSurprise = true))
         }
         findViewById<View>(R.id.accompanyWriteButton).setOnClickListener { writeBassLine() }
     }

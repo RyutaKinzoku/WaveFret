@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
+import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
@@ -33,6 +34,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -82,6 +84,9 @@ class DailySetScreenTest {
     }
 
     private fun summary(id: Int) = ShadowDialog.getLatestDialog().findViewById<TextView>(id)
+
+    @Before
+    fun tuneFirst() = DailyTuningCheck(application).markDone(LocalDay.of(System.currentTimeMillis()))
 
     @Test
     fun aNewPlayerStartsTheDayWithOneTap() = onHome { activity ->

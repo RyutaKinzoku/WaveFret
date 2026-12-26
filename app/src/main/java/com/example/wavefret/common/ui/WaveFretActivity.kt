@@ -1,6 +1,7 @@
 package com.example.wavefret.common.ui
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
@@ -8,6 +9,8 @@ import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.ChimePlayer
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 
 /**
  * Base screen that applies the player's in-app text size on top of the
@@ -57,6 +60,23 @@ open class WaveFretActivity : AppCompatActivity() {
     protected fun chime(chime: Chime) {
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         (chimePlayer ?: ChimePlayer().also { chimePlayer = it }).play(chime)
+    }
+
+    /**
+     * Opens a screen where the player plays, after the day's look at the
+     * open strings if that hasn't been done.
+     *
+     * @param screen What to open. Type: Intent
+     * @return Unit
+     */
+    protected fun startPlaying(screen: Intent) {
+        val tuningCheck = DailyTuningCheck(this)
+        val today = LocalDay.of(System.currentTimeMillis())
+        if (!tuningCheck.isDue(today)) return startActivity(screen)
+        tuningCheck.markDone(today)
+        val tuner = Intent().setClassName(this, DailyTuningCheck.TUNER_ACTIVITY).putExtra(DailyTuningCheck.EXTRA_IS_DAILY_CHECK, true)
+        // The screen is only created once the tuner on top of it closes, so the two never share the microphone
+        startActivities(arrayOf(screen, tuner))
     }
 
     /**

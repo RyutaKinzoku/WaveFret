@@ -44,6 +44,9 @@ class StringTuningWatchTest {
 
         assertEquals("pressing hard bends a string too", StringTuning.CHECK_OPEN_STRING, watch.hear(cOnA, 36, -60))
         assertEquals(StringTuning.TOO_LOW, watch.hear(cOnA, 33, -60))
+        assertEquals("still ringing, so not an answer", StringTuning.TOO_LOW, watch.hear(cOnA, 33, -60))
+        watch.onPitch(cOnA, null)
+        assertEquals("after that it is a wrong note like any other", StringTuning.FINE, watch.hear(cOnA, 33))
     }
 
     @Test

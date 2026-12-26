@@ -868,4 +868,15 @@
     <string name="follow_all_found">¡Las encontraste todas! Ahora con la guitarra, a %1$d BPM. Primero se cuenta un compás.</string>
     <string name="follow_skip">Ir directo a la guitarra</string>
     <string name="follow_next_place">Sigue: %1$s (%2$s)</string>
+    <string name="tuner_check_title">Primero afina</string>
+    <string name="tuner_check_mode">Antes de la primera práctica de hoy, toca cada cuerda al aire, de la más gruesa a la más fina. El timbre avisa que está afinada.</string>
+    <string name="tuner_check_nothing_heard">WaveFret no oye tu bajo. Acerca el teléfono o sáltate esto por hoy.</string>
+    <string name="tuner_check_skip">Saltar por hoy</string>
+    <string name="settings_tuning_heading">Afinación</string>
+    <string name="settings_tuning_switch">Revisar las cuerdas antes de la primera práctica del día</string>
+    <string name="reading_string_low">Es la cuerda correcta, pero %1$s está muy baja. Ténsala un poco: no cuenta como error.</string>
+    <string name="reading_string_high">Es la cuerda correcta, pero %1$s está muy alta. Aflójala un poco: no cuenta como error.</string>
+    <string name="reading_check_open_string">Suena un poco desafinada. Puede ser la cuerda: toca %1$s al aire, sin pisar ningún traste.</string>
+    <string name="reading_open_string_fine">La cuerda %1$s está afinada, así que fue el traste. Prueba la nota otra vez.</string>
+    <string name="reading_open_tuner">Abrir el afinador</string>
 </resources>

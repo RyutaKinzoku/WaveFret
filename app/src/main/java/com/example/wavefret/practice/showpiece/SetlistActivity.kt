@@ -89,7 +89,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
      * @param title The riff. Type: String
      * @return Unit
      */
-    private fun openPractice(title: String) = startActivity(PracticeActivity.intentToShow(this, title))
+    private fun openPractice(title: String) = startPlaying(PracticeActivity.intentToShow(this, title))
 
     /**
      * @param piece The riff. Type: Showpiece
