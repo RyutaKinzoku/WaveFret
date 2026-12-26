@@ -10,7 +10,7 @@ import com.example.wavefret.practice.Exercise
  * @property rating Encouraging verdict for the score. Type: PerformanceRating
  * @property isNewBest True if no earlier run of this exercise scored as high. Type: Boolean
  * @property isJustMastered True if this run mastered the exercise for the first time. Type: Boolean
- * @property nextExercise Easiest other exercise not yet mastered, or null. Type: Exercise?
+ * @property nextExercise What to play after this exercise, or null. Type: Exercise?
  */
 data class PracticeSummary(
     val result: PracticeResult,

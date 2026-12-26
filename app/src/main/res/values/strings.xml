@@ -49,6 +49,8 @@
     <string name="home_continue_label_all_mastered">Everything finished</string>
     <string name="home_continue_all_mastered_body">Import a song or replay a favourite.</string>
     <string name="home_practice_button">Practise %1$s</string>
+    <string name="home_continue_label_enough">Enough lessons for today</string>
+    <string name="home_continue_enough_body">Play with the band, or replay a favourite.</string>
     <string name="home_open_practice_button">Open practice</string>
 
     <!-- Recorder -->
@@ -109,7 +111,7 @@
     <string name="exercise_picker_title">Choose an exercise</string>
     <string name="exercise_picker_recommended">Recommended</string>
     <string name="exercise_picker_mastered_description">Mastered</string>
-    <string name="exercise_picker_finished_description">Finished</string>
+    <string name="exercise_picker_passed_description">Passed</string>
     <string name="exercise_picker_delete_description">Delete %1$s</string>
     <string name="delete_song_title">Delete this song?</string>
     <string name="delete_song_message">%1$s will be removed from your songs. Your scores are kept.</string>
@@ -135,6 +137,15 @@
     <string name="practice_timing_late">%1$d ms late</string>
     <string name="summary_new_best">New best</string>
     <string name="summary_mastered">Mastered</string>
+    <string name="lesson_headline_all_right">All right: %1$d of %2$d</string>
+    <string name="lesson_headline_passed">Lesson passed!</string>
+    <string name="lesson_dots">All right %1$d of %2$d</string>
+    <string name="lesson_played">Played</string>
+    <string name="lesson_message_rule">To pass it, play it all right 3 times with the metronome, at any speed.</string>
+    <string name="lesson_message_enough">That\'s enough of this one for today. It comes back another day.</string>
+    <string name="lesson_message_uneven_slower">A slower speed gives you more time to place each note.</string>
+    <string name="lesson_message_missed">Missed: %1$s</string>
+    <string name="lesson_with_metronome">Now with the metronome</string>
     <string name="summary_try_again">Try again</string>
     <string name="summary_try_speed">Try it at %1$d BPM</string>
     <string name="summary_next">Next: %1$s</string>

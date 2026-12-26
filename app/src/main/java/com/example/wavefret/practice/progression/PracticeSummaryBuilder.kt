@@ -1,5 +1,6 @@
 package com.example.wavefret.practice.progression
 
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.Exercise
 
 /**
@@ -27,7 +28,9 @@ class PracticeSummaryBuilder(private val exerciseProgression: ExerciseProgressio
             isNewBest = previousBest == null || finishedResult.scorePercent > previousBest,
             isJustMastered = !exerciseProgression.isMastered(title, earlierResults) &&
                 exerciseProgression.isMastered(title, resultsIncludingThisRun),
-            nextExercise = exerciseProgression.recommendNext(otherExercises, resultsIncludingThisRun)
+            nextExercise = exerciseProgression.recommendNext(
+                otherExercises, resultsIncludingThisRun, LocalDay.of(finishedResult.completedAtMillis)
+            )
         )
     }
 }

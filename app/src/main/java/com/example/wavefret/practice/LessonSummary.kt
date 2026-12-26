@@ -1,0 +1,141 @@
+package com.example.wavefret.practice
+
+import android.content.res.Resources
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.view.isVisible
+import com.example.wavefret.R
+import com.example.wavefret.practice.progression.LessonPass
+import com.google.android.material.button.MaterialButton
+
+/** Rewords the practice summary for a lesson: what the run was worth, why, and the one thing to do next. */
+object LessonSummary {
+
+    private const val DONE_MARK = "●"
+    private const val TO_DO_MARK = "○"
+    private const val MOST_NOTES_NAMED = 4
+
+    /** What the card's buttons do. */
+    interface Actions {
+        /** @return Unit */
+        fun playAgain()
+
+        /**
+         * @param speed Speed to try next. Type: PracticeSpeed
+         * @return Unit
+         */
+        fun changeSpeed(speed: PracticeSpeed)
+
+        /** @return Unit */
+        fun useMetronome()
+
+        /** @return Unit */
+        fun openNext()
+    }
+
+    /**
+     * @param sheetView The practice summary's contents. Type: View
+     * @param verdict What the run was worth. Type: LessonVerdict
+     * @param lesson The lesson at its own tempo. Type: Exercise
+     * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
+     * @param nextLesson The next lesson's title as shown, or null if there is none today. Type: String?
+     * @param actions What the buttons do. Type: Actions
+     * @return Unit
+     */
+    fun bind(
+        sheetView: View, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, nextLesson: String?, actions: Actions
+    ) {
+        val resources = sheetView.resources
+        if (verdict.outcome != LessonOutcome.NOTES_FOUND) {
+            sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = headlineFor(resources, verdict)
+            sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
+                if (verdict.outcome == LessonOutcome.PASSED || verdict.outcome == LessonOutcome.ALL_RIGHT) R.drawable.ic_check_circle else R.drawable.ic_replay
+            )
+        }
+        val reasons = listOfNotNull(
+            reasonFor(resources, verdict, lesson, missedNoteIndices),
+            resources.getString(R.string.lesson_message_enough).takeIf { verdict.progress.isDoneForToday && !verdict.progress.isPassed }
+        )
+        val dots = DONE_MARK.repeat(verdict.progress.dots) + TO_DO_MARK.repeat(LessonPass.RUNS_NEEDED - verdict.progress.dots)
+        sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
+            isVisible = true
+            text = (listOf(dots) + reasons).joinToString("\n")
+            val dotsInWords = resources.getString(R.string.lesson_dots, verdict.progress.dots, LessonPass.RUNS_NEEDED)
+            contentDescription = (listOf(dotsInWords) + reasons).joinToString("\n")
+        }
+        bindButtons(sheetView, verdict, lesson, nextLesson, actions)
+    }
+
+    /**
+     * @param sheetView The practice summary's contents. Type: View
+     * @param verdict What the run was worth. Type: LessonVerdict
+     * @param lesson The lesson at its own tempo. Type: Exercise
+     * @param nextLesson The next lesson's title as shown, or null. Type: String?
+     * @param actions What the buttons do. Type: Actions
+     * @return Unit
+     */
+    private fun bindButtons(sheetView: View, verdict: LessonVerdict, lesson: Exercise, nextLesson: String?, actions: Actions) {
+        val resources = sheetView.resources
+        val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
+        val againButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryTryAgainButton)
+        againButton.setOnClickListener { actions.playAgain() }
+        val (label, action) = when {
+            verdict.movesOn || verdict.outcome == LessonOutcome.PASSED ->
+                (nextLesson?.let { resources.getString(R.string.summary_next, it) } ?: resources.getString(R.string.summary_done)) to actions::openNext
+            verdict.outcome == LessonOutcome.NOTES_FOUND -> resources.getString(R.string.lesson_with_metronome) to actions::useMetronome
+            verdict.nextSpeed != null -> {
+                val speed = verdict.nextSpeed
+                resources.getString(R.string.summary_try_speed, speed.tempoFor(lesson.tempoBpm)) to { actions.changeSpeed(speed) }
+            }
+            else -> {
+                againButton.isVisible = false
+                resources.getString(if (verdict.outcome == LessonOutcome.ALL_RIGHT) R.string.show_play_again else R.string.summary_try_again) to actions::playAgain
+            }
+        }
+        nextButton.text = label
+        nextButton.setOnClickListener { action() }
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param verdict What a run with the metronome was worth. Type: LessonVerdict
+     * @return A headline for it. Type: String
+     */
+    private fun headlineFor(resources: Resources, verdict: LessonVerdict): String = when (verdict.outcome) {
+        LessonOutcome.PASSED -> resources.getString(R.string.lesson_headline_passed)
+        LessonOutcome.ALL_RIGHT -> resources.getString(R.string.lesson_headline_all_right, verdict.progress.dots, LessonPass.RUNS_NEEDED)
+        LessonOutcome.UNEVEN -> resources.getString(R.string.show_headline_uneven)
+        LessonOutcome.MISSED, LessonOutcome.NOTES_FOUND -> resources.getString(R.string.show_headline_not_yet)
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param verdict What the run was worth. Type: LessonVerdict
+     * @param lesson The lesson played. Type: Exercise
+     * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
+     * @return Why, or null if the headline says it all. Type: String?
+     */
+    private fun reasonFor(resources: Resources, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>): String? = when (verdict.outcome) {
+        LessonOutcome.NOTES_FOUND -> resources.getString(R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
+        LessonOutcome.UNEVEN -> resources.getString(
+            if (verdict.nextSpeed == null) R.string.show_message_uneven else R.string.lesson_message_uneven_slower
+        ).takeUnless { verdict.movesOn }
+        LessonOutcome.MISSED -> missedNotes(resources, lesson, missedNoteIndices)
+        LessonOutcome.PASSED, LessonOutcome.ALL_RIGHT -> null
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param lesson The lesson played. Type: Exercise
+     * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
+     * @return The first few places on the neck to look at, or null if unknown. Type: String?
+     */
+    private fun missedNotes(resources: Resources, lesson: Exercise, missedNoteIndices: Set<Int>): String? {
+        val places = missedNoteIndices.sorted().mapNotNull(lesson.notes::getOrNull).distinctBy { it.stringIndex to it.fret }
+            .map { resources.getString(R.string.practice_current_note, it.stringName(lesson.tuning), it.fret) }
+        if (places.isEmpty()) return null
+        val ellipsis = if (places.size > MOST_NOTES_NAMED) "…" else ""
+        return resources.getString(R.string.lesson_message_missed, places.take(MOST_NOTES_NAMED).joinToString() + ellipsis)
+    }
+}
