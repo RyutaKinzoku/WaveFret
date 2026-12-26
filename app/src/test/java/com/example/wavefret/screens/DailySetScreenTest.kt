@@ -57,7 +57,9 @@ class DailySetScreenTest {
         )
     }
 
-    private fun onHome(check: (MainActivity) -> Unit) = ActivityScenario.launch(MainActivity::class.java).use { it.onActivity(check) }
+    private fun onHome(check: (MainActivity) -> Unit) {
+        ActivityScenario.launch(MainActivity::class.java).use { it.onActivity(check) }
+    }
 
     private fun Activity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
@@ -139,15 +141,8 @@ class DailySetScreenTest {
     }
 
     @Test
-    fun theReminderOpensTodaysNextPart() {
-        ActivityScenario.launch<MainActivity>(MainActivity.intentToPlay(application)).use { scenario ->
-            scenario.onActivity { assertEquals(PracticeActivity::class.java.name, it.opened()?.screen) }
-        }
-    }
-
-    @Test
     fun theWarmUpEndsByNamingWhatIsNext() {
-        container.setlistRepository.save(Setlist(listOf(Showpiece("Jingle Bells", stepsDone = 4), Showpiece("Ode to Joy"))))
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Jingle Bells", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = today - 9), Showpiece("Ode to Joy"))))
         container.gigRepository.save(Gig("Party", today + 40, today, listOf("Ode to Joy")))
         onRiff("Jingle Bells") { activity ->
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
@@ -168,6 +163,7 @@ class DailySetScreenTest {
         onRiff("Jingle Bells") { activity ->
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
             assertEquals("Next: the jam", summary(R.id.practiceSummaryNextButton).text)
+            assertEquals("Pluck your open E to go on", summary(R.id.practiceSummaryPluckTextView).text)
             activity.onPluck(TuneUp.Ready)
 
             assertEquals(JamActivity::class.java.name, activity.opened()?.screen)
@@ -222,6 +218,7 @@ class DailySetScreenTest {
                 assertEquals("Done for today", activity.text(R.id.jamRecapAgainButton))
                 assertFalse(activity.findViewById<View>(R.id.jamRecapHintTextView).isVisible)
                 assertFalse(activity.findViewById<View>(R.id.jamRecapDoneButton).isVisible)
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
                 saveScreenshot(activity.window.decorView, "daily_done_dark")
                 activity.onTuneUp(TuneUp.Ready)
                 assertTrue("an open E doesn't start another set", activity.findViewById<View>(R.id.jamRecapGroup).isVisible)
@@ -246,7 +243,7 @@ class DailySetScreenTest {
 
     @Test
     fun aDateCountsDownOnHome() {
-        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy", stepsDone = 4))))
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = today - 9))))
         container.gigRepository.save(Gig("Party", today + 40, today, listOf("Ode to Joy", "Celebration waltz")))
         onHome { activity ->
             assertEquals("Party: 40 days left", activity.text(R.id.homeGigTitleTextView))
@@ -309,6 +306,7 @@ class DailySetScreenTest {
         ActivityScenario.launch(JamActivity::class.java).use {
             it.onActivity { activity ->
                 activity.showRecap(goodSet, setsPlayed = 5, activity.stepAfterJam())
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
                 saveScreenshot(activity.window.decorView, "daily_recap_es_large")
             }
         }

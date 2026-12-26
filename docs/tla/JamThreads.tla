@@ -109,7 +109,8 @@ Leave ==
 ComeBack(m) ==
   /\ mainPc = "idle" /\ ~resumed /\ mic[m].pc = "off"
   /\ resumed' = TRUE /\ sharedCheck' = "open" /\ quietSince' = TRUE
-  /\ mic' = [mic EXCEPT ![m] = [Off EXCEPT !.pc = "top"]]
+  /\ \E first \in {"open", "needsQuiet"} : \* opened normally, or after another part of the day
+       mic' = [mic EXCEPT ![m] = [Off EXCEPT !.pc = "top", !.check = first]]
   /\ UNCHANGED <<mainPc, screen, band, stream, session, ringing, unheard, badRestart, unheardSaved>>
 
 -----------------------------------------------------------------------------

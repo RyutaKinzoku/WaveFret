@@ -16,7 +16,6 @@ import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
-import com.example.wavefret.practice.jam.JamActivity
 import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamTexts
 import com.example.wavefret.practice.jam.Mineral
@@ -36,10 +35,17 @@ import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
 import java.util.TimeZone
+import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.practice.daily.GigActivity
+import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.Showpiece
+import com.google.android.material.button.MaterialButton
 
 /**
- * Home: one tap from music. The jam is the primary action in the thumb
- * zone; above it are progress at a glance (streak, runs this week,
+ * Home: one tap from music. Today's practice is the primary action in the
+ * thumb zone; above it are progress at a glance (streak, runs this week,
  * riffs ready to play), the next lesson, the player's songs and the tools.
  *
  * Android framework glue — the numbers come from the tested
@@ -72,7 +78,7 @@ class MainActivity : WaveFretActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         findViewById<android.view.View>(R.id.homeScrollView).applySystemBarPadding(applyTop = true, applyBottom = false)
-        findViewById<android.view.View>(R.id.homeJamContainer).applySystemBarPadding(applyTop = false, applyBottom = true)
+        findViewById<android.view.View>(R.id.homeDailyContainer).applySystemBarPadding(applyTop = false, applyBottom = true)
 
         greetingTextView = findViewById(R.id.homeGreetingTextView)
         streakValueTextView = findViewById(R.id.homeStreakValueTextView)
@@ -110,8 +116,8 @@ class MainActivity : WaveFretActivity() {
         findViewById<View>(R.id.homeMineralRow).setOnClickListener {
             startActivity(Intent(this, MineralsActivity::class.java))
         }
-        findViewById<Button>(R.id.homeJamButton).setOnClickListener {
-            startActivity(Intent(this, JamActivity::class.java))
+        findViewById<View>(R.id.homeGigCard).setOnClickListener {
+            startActivity(Intent(this, GigActivity::class.java))
         }
         practiceButton.setOnClickListener {
             startActivity(PracticeActivity.intentFor(this, recommendedExerciseTitle))
@@ -132,7 +138,10 @@ class MainActivity : WaveFretActivity() {
             results, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
         )
         renderProgress(practiceStats)
-        renderSetlist(appContainer.setlistRepository.load(), exercises)
+        val day = appContainer.dailySet()
+        renderDay(day)
+        renderGig(LocalDay.of(nowMillis))
+        renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
@@ -178,6 +187,58 @@ class MainActivity : WaveFretActivity() {
     }
 
     /**
+     * Shows how far today's practice is and what comes next. Every part can
+     * also be opened on its own, in any order.
+     *
+     * @param day Today's practice. Type: DailySet
+     * @return Unit
+     */
+    private fun renderDay(day: DailySet) {
+        STEP_BUTTONS.forEach { (part, step) ->
+            val (buttonId, nameId) = step
+            val isDone = part in day.done
+            val name = getString(if (part == DailyPart.NEW && day.isRehearsal) R.string.daily_step_rehearsal else nameId)
+            findViewById<MaterialButton>(buttonId).apply {
+                text = name
+                setIconResource(if (isDone) R.drawable.ic_check_circle else R.drawable.ic_circle)
+                contentDescription = getString(if (isDone) R.string.daily_step_done else R.string.daily_step_to_do, name)
+                setOnClickListener { startActivity(DailyTexts.intentFor(this@MainActivity, day, part)) }
+                isEnabled = part == DailyPart.JAM || day.pieceFor(part) != null
+            }
+        }
+        val next = day.next
+        findViewById<TextView>(R.id.homeDailyDetailTextView).text = when {
+            next == null -> getString(R.string.daily_done)
+            day.done.isEmpty() -> getString(R.string.daily_about, DailyTexts.nameOf(resources, day, next))
+            else -> getString(R.string.daily_next_sentence, DailyTexts.nameOf(resources, day, next))
+        }
+        findViewById<Button>(R.id.homeDailyButton).apply {
+            setText(if (next == null) R.string.home_jam_button else if (day.done.isEmpty()) R.string.daily_start else R.string.daily_keep_going)
+            setOnClickListener { startActivity(DailyTexts.intentFor(this@MainActivity, day, next ?: DailyPart.JAM)) }
+        }
+    }
+
+    /**
+     * @param today Local day number of now. Type: Long
+     * @return Unit
+     */
+    private fun renderGig(today: Long) {
+        val gig = appContainer.gigRepository.load()?.takeUnless { it.isOver(today) }
+        val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
+        val setlist = appContainer.setlistRepository.load()
+        findViewById<TextView>(R.id.homeGigTitleTextView).text = when {
+            gig == null -> getString(R.string.gig_title)
+            daysLeft == 0 -> getString(R.string.gig_today, gig.name)
+            else -> resources.getQuantityString(R.plurals.gig_days_left, daysLeft, daysLeft, gig.name)
+        }
+        findViewById<TextView>(R.id.homeGigDetailTextView).text = when {
+            gig == null -> getString(R.string.gig_home_body)
+            gig.isRehearsal(today) -> getString(R.string.gig_rehearsal_body)
+            else -> resources.getQuantityString(R.plurals.gig_songs_ready, gig.titles.size, gig.titles.count { setlist.pieceNamed(it)?.isReady == true }, gig.titles.size)
+        }
+    }
+
+    /**
      * Opens a riff's next step without going through the list.
      *
      * @param title The riff. Type: String
@@ -193,18 +254,22 @@ class MainActivity : WaveFretActivity() {
      *
      * @param setlist The player's riffs. Type: Setlist
      * @param lessons Every lesson. Type: List<Exercise>
+     * @param day Today's practice. Type: DailySet
      * @return Unit
      */
-    private fun renderSetlist(setlist: Setlist, lessons: List<Exercise>) {
+    private fun renderSetlist(setlist: Setlist, lessons: List<Exercise>, day: DailySet) {
         val today = LocalDay.of(appContainer.clock.currentTimeMillis())
-        val openable = setlist.riffToOpen(lessons.associateBy { it.title }, today)
-        val isDueToday = openable != null && setlist.dueOn(today)?.title == openable
+        val usual = setlist.riffToOpen(lessons.associateBy { it.title }, today)
+        val isDueToday = usual != null && setlist.dueOn(today)?.title == usual
+        // The card and the big button below must not send the player to different riffs.
+        val newToday = day.pieceFor(DailyPart.NEW)?.takeIf { it.isRiff }?.title
+        val openable = if (isDueToday) usual else newToday ?: usual
         riffToOpen = openable
         findViewById<Button>(R.id.homeRiffButton).apply {
             isVisible = openable != null
             if (openable != null) text = getString(
                 when {
-                    setlist.pieces.isEmpty() -> R.string.home_riff_learn
+                    setlist.pieces.isEmpty() && newToday == PartyRiffs.all.first().title -> R.string.home_riff_learn
                     isDueToday -> R.string.home_riff_again
                     else -> R.string.home_riff_continue
                 },
@@ -212,7 +277,7 @@ class MainActivity : WaveFretActivity() {
             )
         }
         val readyCount = setlist.ready.size
-        val next = setlist.next
+        val next = openable?.takeUnless { isDueToday }?.let { setlist.pieceNamed(it) ?: Showpiece(it) } ?: setlist.next
         findViewById<TextView>(R.id.homeRiffsValueTextView).text = NumberFormat.getIntegerInstance().format(readyCount)
         findViewById<TextView>(R.id.homeSetlistTitleTextView).text =
             if (readyCount == 0) getString(R.string.home_setlist_none_yet)
@@ -231,7 +296,11 @@ class MainActivity : WaveFretActivity() {
     private fun renderProgress(practiceStats: PracticeStats) {
         greetingTextView.text = when {
             practiceStats.isNewPlayer -> getString(R.string.home_greeting_new)
+            practiceStats.currentStreakDays > 1 && practiceStats.wasRestDayCovered ->
+                getString(R.string.home_greeting_rest_day, practiceStats.currentStreakDays)
             practiceStats.currentStreakDays > 1 -> getString(R.string.home_greeting_streak, practiceStats.currentStreakDays)
+            practiceStats.currentStreakDays == 0 ->
+                resources.getQuantityString(R.plurals.home_greeting_days_played, practiceStats.daysPlayed, practiceStats.daysPlayed)
             else -> getString(R.string.home_greeting_returning)
         }
         // A row of zeros is no welcome: progress appears once there is some.
@@ -244,5 +313,10 @@ class MainActivity : WaveFretActivity() {
 
     private companion object {
         const val DETAIL_SEPARATOR = " · "
+        val STEP_BUTTONS = mapOf(
+            DailyPart.WARM_UP to (R.id.homeWarmUpStepButton to R.string.daily_step_warm_up),
+            DailyPart.NEW to (R.id.homeNewStepButton to R.string.daily_step_new),
+            DailyPart.JAM to (R.id.homeJamStepButton to R.string.daily_step_jam)
+        )
     }
 }

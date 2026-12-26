@@ -13,7 +13,8 @@ import androidx.core.app.TaskStackBuilder
 import androidx.core.content.ContextCompat
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.practice.jam.JamActivity
+import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
@@ -84,13 +85,14 @@ class DailyReminder : BroadcastReceiver() {
                 NotificationChannel(CHANNEL_ID, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_DEFAULT)
             )
         }
-        val openJam = TaskStackBuilder.create(context).addNextIntentWithParentStack(Intent(context, JamActivity::class.java))
+        val day = AppContainer(context).dailySet()
+        val openToday = TaskStackBuilder.create(context).addNextIntentWithParentStack(DailyTexts.intentFor(context, day, day.next ?: DailyPart.JAM))
             .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_note)
             .setContentTitle(context.getString(R.string.reminder_title))
             .setContentText(text)
-            .setContentIntent(openJam)
+            .setContentIntent(openToday)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()

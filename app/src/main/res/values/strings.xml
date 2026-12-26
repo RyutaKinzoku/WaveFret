@@ -735,4 +735,53 @@
     <string name="mineral_emerald">Emerald</string>
     <string name="mineral_ruby">Ruby</string>
     <string name="mineral_diamond">Diamond</string>
+    <string name="daily_start">Play today</string>
+    <string name="daily_keep_going">Keep going</string>
+    <string name="daily_about">About 10 minutes. First: %1$s.</string>
+    <string name="daily_next_sentence">Next: %1$s.</string>
+    <string name="daily_next">Next: %1$s</string>
+    <string name="daily_pluck">Pluck your open E to go on</string>
+    <string name="daily_the_jam">the jam</string>
+    <string name="daily_step_warm_up">Warm-up</string>
+    <string name="daily_step_new">New</string>
+    <string name="daily_step_rehearsal">Rehearsal</string>
+    <string name="daily_step_jam">Jam</string>
+    <string name="daily_step_done">%1$s, done</string>
+    <string name="daily_step_to_do">%1$s, to do</string>
+    <string name="daily_counts">Today counts. You can stop here or go on.</string>
+    <string name="daily_new_done">That\'s enough new for one day. Sleep does the rest.</string>
+    <string name="daily_rehearse">Every song, start to finish. If you miss, don\'t stop: keep going.</string>
+    <string name="daily_rehearsed">Every song played. That\'s how the day itself will go.</string>
+    <string name="daily_done">That\'s today done. See you tomorrow.</string>
+    <plurals name="daily_done_with_date">
+        <item quantity="one">That\'s today done. %1$d day until %2$s.</item>
+        <item quantity="other">That\'s today done. %1$d days until %2$s.</item>
+    </plurals>
+    <string name="daily_done_button">Done for today</string>
+    <string name="home_greeting_rest_day">Rest day covered. Your %1$d-day streak is still going.</string>
+    <plurals name="home_greeting_days_played">
+        <item quantity="one">Welcome back. You\'ve played %1$d day so far.</item>
+        <item quantity="other">Welcome back. You\'ve played %1$d days so far.</item>
+    </plurals>
+    <string name="gig_title">Play for someone</string>
+    <string name="gig_home_body">Pick a date and songs. Your daily practice gets you ready.</string>
+    <string name="gig_body">A birthday, a visit, a night with a guitarist. Your daily practice teaches the songs one by one, and keeps the last days for playing them all.</string>
+    <string name="gig_name_hint">What is it?</string>
+    <string name="gig_default_name">The big day</string>
+    <string name="gig_choose_day">Choose the day</string>
+    <string name="gig_songs">Songs, in the order you\'ll learn them</string>
+    <string name="gig_choose_songs">Choose songs</string>
+    <string name="gig_songs_chosen">Choose</string>
+    <string name="gig_save">Save</string>
+    <string name="gig_remove">Forget this date</string>
+    <string name="gig_today">Today: %1$s</string>
+    <plurals name="gig_days_left">
+        <item quantity="one">%2$s: %1$d day left</item>
+        <item quantity="other">%2$s: %1$d days left</item>
+    </plurals>
+    <plurals name="gig_songs_ready">
+        <item quantity="one">%1$d of %2$d song ready from memory</item>
+        <item quantity="other">%1$d of %2$d songs ready from memory</item>
+    </plurals>
+    <string name="gig_rehearsal_body">Rehearsal time: every song once a day, without stopping.</string>
 </resources>

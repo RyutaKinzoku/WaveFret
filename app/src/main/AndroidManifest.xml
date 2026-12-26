@@ -76,6 +76,10 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".practice.daily.GigActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".practice.reminder.HabitActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

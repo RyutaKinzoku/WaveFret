@@ -17,6 +17,15 @@ class TuneUpWatchTest {
     fun anOpenEStartsTheFirstSetAtOnce() = assertTrue(TuneUp.Ready in hear(openE, 5))
 
     @Test
+    fun aStringLeftRingingFromAnotherScreenDoesNotStartTheFirstSet() {
+        val watch = TuneUpWatch(needsQuietFirst = true) { 0 }
+
+        assertEquals(setOf<TuneUp>(TuneUp.Waiting), List(200) { watch.onPitch(openE) }.toSet())
+        repeat(60) { watch.onPitch(null) }
+        assertTrue(TuneUp.Ready in List(5) { watch.onPitch(openE) })
+    }
+
+    @Test
     fun aStringLeftRingingWhenASetEndsNeverStartsTheNextOne() {
         hear(openE, 5)
 

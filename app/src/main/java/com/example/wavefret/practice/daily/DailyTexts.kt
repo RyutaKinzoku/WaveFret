@@ -1,0 +1,53 @@
+package com.example.wavefret.practice.daily
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.Resources
+import com.example.wavefret.R
+import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.ShownNames
+import com.example.wavefret.practice.jam.JamActivity
+
+/** Says what the parts of the day are, and opens them. */
+object DailyTexts {
+
+    /**
+     * @param resources Resources of a localized context. Type: Resources
+     * @param day Today's practice. Type: DailySet
+     * @param part One of its parts. Type: DailyPart
+     * @return What is played in it, as in "Next: Habanera". Type: String
+     */
+    fun nameOf(resources: Resources, day: DailySet, part: DailyPart): String =
+        day.pieceFor(part)?.let { ShownNames.of(resources, it.title) } ?: resources.getString(R.string.daily_the_jam)
+
+    /**
+     * @param context Context to open it from. Type: Context
+     * @param day Today's practice. Type: DailySet
+     * @param part One of its parts. Type: DailyPart
+     * @return What opens it. Type: Intent
+     */
+    fun intentFor(context: Context, day: DailySet, part: DailyPart): Intent {
+        val piece = day.pieceFor(part) ?: return JamActivity.intentAfterPlaying(context)
+        return if (piece.isRiff) PracticeActivity.intentToShow(context, piece.title) else PracticeActivity.intentFor(context, piece.title)
+    }
+
+    /**
+     * @param resources Resources of a localized context. Type: Resources
+     * @param step What the run changed. Type: DailyStep
+     * @param gig The date being prepared for, if any. Type: Gig?
+     * @param today Local day number of now. Type: Long
+     * @return A line for the end card, or null if the run changed nothing. Type: String?
+     */
+    fun lineFor(resources: Resources, step: DailyStep, gig: Gig?, today: Long): String? {
+        val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
+        return when {
+            step.isDayDone && gig != null && daysLeft > 0 -> resources.getQuantityString(R.plurals.daily_done_with_date, daysLeft, daysLeft, gig.name)
+            step.isDayDone -> resources.getString(R.string.daily_done)
+            step.after.isRehearsal && step.after.next == DailyPart.NEW -> resources.getString(R.string.daily_rehearse)
+            DailyPart.NEW in step.finished && step.after.isRehearsal -> resources.getString(R.string.daily_rehearsed)
+            DailyPart.NEW in step.finished -> resources.getString(R.string.daily_new_done)
+            step.finished.isNotEmpty() -> resources.getString(R.string.daily_counts)
+            else -> null
+        }
+    }
+}
