@@ -23,7 +23,7 @@ class PracticeControllerTest {
         tempoBpm = 60,
         notes = listOf(TabNote(1, 0), TabNote(1, 0))
     )
-    private val audibleBuffer = SyntheticSignals.sine(openAHz, SAMPLE_RATE, SAMPLE_COUNT)
+    private val audibleBuffer = SyntheticSignals.bassLikeTone(openAHz, SAMPLE_RATE, SAMPLE_COUNT)
     private val silentBuffer = SyntheticSignals.silence(SAMPLE_COUNT)
 
     private fun controllerFor(buffers: List<FloatArray>, scriptedFrequenciesHz: List<Double?>) = PracticeController(
@@ -130,7 +130,7 @@ class PracticeControllerTest {
 
     @Test
     fun aRepeatedNoteFadingAndComingBackWithoutAPluckDoesNotCount() = runTest {
-        val loudA = SyntheticSignals.sine(openAHz, SAMPLE_RATE, SAMPLE_COUNT).map { it * 0.5f }.toFloatArray()
+        val loudA = SyntheticSignals.bassLikeTone(openAHz, SAMPLE_RATE, SAMPLE_COUNT).map { it * 0.5f }.toFloatArray()
         val fadingA = loudA.map { it * 0.3f }.toFloatArray()
         val practiceController = controllerFor(listOf(loudA, fadingA, fadingA), listOf(openAHz, openAHz, openAHz))
 
@@ -141,7 +141,7 @@ class PracticeControllerTest {
 
     @Test
     fun aRepeatedNoteCountsWhenItIsPluckedAgain() = runTest {
-        val loudA = SyntheticSignals.sine(openAHz, SAMPLE_RATE, SAMPLE_COUNT).map { it * 0.5f }.toFloatArray()
+        val loudA = SyntheticSignals.bassLikeTone(openAHz, SAMPLE_RATE, SAMPLE_COUNT).map { it * 0.5f }.toFloatArray()
         val fadingA = loudA.map { it * 0.1f }.toFloatArray()
         val practiceController = controllerFor(listOf(loudA, fadingA, loudA), listOf(openAHz, openAHz, openAHz))
 

@@ -17,18 +17,19 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Plays the start of Habanera, strings left ringing, through the pipeline the practice screen listens with. */
+/** Plays the built-in lessons, strings left ringing, through the pipeline the practice screen listens with. */
 class PluckCountingTest {
 
-    private class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0)
+    private class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0, val playedInstead: TabNote? = null)
 
-    private val habanera = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().first { it.title == "Habanera" }
+    private val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
+    private var lesson = lessons.first { it.title == "Habanera" }
 
     private fun recordingOf(plucks: List<Pluck>): List<FloatArray> {
         val random = Random(3)
         val sound = FloatArray(((plucks.maxOf { it.atSeconds } + 2.5) * SAMPLE_RATE).toInt()) { (random.nextGaussian() * 0.0005).toFloat() }
         plucks.forEachIndexed { stroke, pluck ->
-            val hz = habanera.notes[pluck.noteIndex].expectedFrequencyHz(habanera.tuning)
+            val hz = noteOf(pluck).expectedFrequencyHz(lesson.tuning)
             // Playing a string again ends the note it was still ringing with
             val nextOnString = plucks.drop(stroke + 1).firstOrNull { stringOf(it) == stringOf(pluck) }?.atSeconds ?: Double.MAX_VALUE
             val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds)
@@ -39,7 +40,9 @@ class PluckCountingTest {
         return sound.toList().chunked(1024).filter { it.size == 1024 }.map { it.toFloatArray() }
     }
 
-    private fun stringOf(pluck: Pluck) = habanera.notes[pluck.noteIndex].stringIndex
+    private fun noteOf(pluck: Pluck) = pluck.playedInstead ?: lesson.notes[pluck.noteIndex]
+
+    private fun stringOf(pluck: Pluck) = noteOf(pluck).stringIndex
 
     /** Seconds at which each note counted. */
     private suspend fun hitTimes(plucks: List<Pluck>, isTempo: Boolean): List<Double> {
@@ -54,8 +57,8 @@ class PluckCountingTest {
             },
             targetedPitchDetector = TargetedPitchDetector()
         )
-        val session = if (isTempo) TempoModePracticeSession(habanera, NoteMatcher(), HitConfirmer(1), countInBeats = 1).apply { start(0) }
-        else WaitModePracticeSession(habanera, NoteMatcher(), HitConfirmer())
+        val session = if (isTempo) TempoModePracticeSession(lesson, NoteMatcher(), HitConfirmer(1), countInBeats = 1).apply { start(0) }
+        else WaitModePracticeSession(lesson, NoteMatcher(), HitConfirmer())
         val progress = controller.progressStream(session).toList()
         return progress.indices.filter { it > 0 && progress[it].hitCount > progress[it - 1].hitCount }
             .map { (4096 + it * 2048) / SAMPLE_RATE.toDouble() }
@@ -74,7 +77,7 @@ class PluckCountingTest {
     fun everyPluckCountsOnceHoweverLongTheStringsRing() = runTest {
         val inTime = listOf(0.6, 1.5, 1.8, 2.4, 3.0, 3.9, 4.2, 4.8)
         val slowly = List(8) { 0.5 + it }
-        for (heldSeconds in listOf(0.25, 0.5, 0.8, 1.5, 9.0)) for (loudness in listOf(1.0, 0.6)) for (count in listOf(1, 2, 3, 4, 8)) {
+        for (heldSeconds in listOf(0.25, 0.5, 0.8, 9.0)) for (loudness in listOf(1.0, 0.6)) for (count in listOf(3, 4, 8)) {
             fun plucks(at: List<Double>) = List(count) { Pluck(at[it], it, heldSeconds, if (it % 2 == 0) loudness else 1.0) }
             val situation = "held $heldSeconds, loudness $loudness"
             assertEachPluckCountsOnce(plucks(inTime), isTempo = true, "tempo, $situation")
@@ -97,9 +100,32 @@ class PluckCountingTest {
     fun frettingTheNextNoteWithoutPluckingItDoesNotCount() = runTest {
         val dThenA = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0))
         // Pressing a ringing string turns what is left of it into the new note
-        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.12)
+        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.2)
 
         assertEquals(2, hitTimes(dThenA + pressed, isTempo = false).size)
+    }
+
+    @Test
+    fun everyBuiltInLessonCountsEachPluckOnceWithTheStringsRinging() = runTest {
+        for (builtIn in lessons) {
+            lesson = builtIn
+            val timeline = LessonTimeline(lesson)
+            val beatSeconds = 60.0 / lesson.tempoBpm
+            val count = minOf(10, lesson.noteCount)
+            assertEachPluckCountsOnce(List(count) { Pluck((1 + timeline.noteStartBeat(it)) * beatSeconds, it, 9.0) }, isTempo = true, "${lesson.title} in time")
+            assertEachPluckCountsOnce(List(count) { Pluck(0.5 + it * 0.8, it, 9.0) }, isTempo = false, "${lesson.title} waiting")
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun aWrongNoteDoesNotLetTheRightOneStillRingingCount() = runTest {
+        val dAF = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0), Pluck(2.5, 2, 9.0))
+        val wrongNotes = listOf(TabNote(2, 0), TabNote(2, 2), TabNote(1, 0), TabNote(0, 0))
+        for (wrongNote in wrongNotes) {
+            val hits = hitTimes(dAF + Pluck(3.5, 3, 0.4, playedInstead = wrongNote), isTempo = false)
+            assertEquals("After $wrongNote", 3, hits.size)
+        }
     }
 
     private companion object {

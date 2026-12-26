@@ -9,7 +9,9 @@ package com.example.wavefret.practice
  *
  * When the next note is on the same string (or is the same note), a fresh
  * pluck can be required: then only an [onAttack] re-arms it, so neither a
- * fading tail nor fretting the still-ringing string counts as playing.
+ * fading tail nor fretting the still-ringing string counts as playing. The
+ * pluck must soon be heard as the expected note: a wrong note's pluck must
+ * not let an old one, still ringing, count once the wrong one stops.
  *
  * @property requiredConsecutiveMatches Matching readings in a row needed for a hit. Type: Int
  */
@@ -22,6 +24,7 @@ class HitConfirmer(private val requiredConsecutiveMatches: Int = DEFAULT_REQUIRE
     private var consecutiveMatchCount = 0
     private var isArmed = true
     private var isFreshAttackRequired = false
+    private var readingsSinceAttack = 0
 
     /**
      * @param pitchReading How the latest buffer compares to the expected note. Type: PitchReading
@@ -70,6 +73,7 @@ class HitConfirmer(private val requiredConsecutiveMatches: Int = DEFAULT_REQUIRE
      * @return Unit
      */
     fun onAttack() {
+        readingsSinceAttack = 0
         consecutiveMatchCount = 0
         isArmed = true
     }
@@ -80,8 +84,10 @@ class HitConfirmer(private val requiredConsecutiveMatches: Int = DEFAULT_REQUIRE
      */
     private fun confirmAfterFreshAttack(pitchReading: PitchReading): Boolean {
         if (!isArmed) return false
+        readingsSinceAttack++
         if (pitchReading != PitchReading.MATCHING) {
             consecutiveMatchCount = 0
+            isArmed = readingsSinceAttack < READINGS_TO_RECOGNISE_A_PLUCK
             return false
         }
         if (++consecutiveMatchCount < requiredConsecutiveMatches) return false
@@ -92,5 +98,8 @@ class HitConfirmer(private val requiredConsecutiveMatches: Int = DEFAULT_REQUIRE
 
     private companion object {
         const val DEFAULT_REQUIRED_CONSECUTIVE_MATCHES = 2
+
+        /** About a quarter of a second. */
+        const val READINGS_TO_RECOGNISE_A_PLUCK = 5
     }
 }

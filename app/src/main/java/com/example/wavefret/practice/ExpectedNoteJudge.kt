@@ -33,9 +33,9 @@ class ExpectedNoteJudge(
     fun confirmsHit(pitchReading: PitchReading): Boolean = hitConfirmer.onReading(pitchReading)
 
     /**
-     * Prepares for the next note after leaving one (hit or missed). When the
-     * next note is on the same string or is the same note, it must be
-     * plucked again: the ringing string or its fading tail doesn't count.
+     * Prepares for the next note after leaving one (hit or missed). When an
+     * earlier note had the same pitch or string, however long ago, it must be
+     * plucked again: that string may still be ringing, and that doesn't count.
      *
      * @param leftNoteIndex Index of the note just left behind. Type: Int
      * @return Unit
@@ -43,10 +43,17 @@ class ExpectedNoteJudge(
     fun onAdvancedPast(leftNoteIndex: Int) {
         val nextNoteIndex = leftNoteIndex + 1
         if (nextNoteIndex >= exercise.noteCount) return
-        val isSamePitch = noteMatcher.matches(expectedFrequencyHzOf(leftNoteIndex), expectedFrequencyHzOf(nextNoteIndex))
-        val isSameString = exercise.notes[leftNoteIndex].stringIndex == exercise.notes[nextNoteIndex].stringIndex
         hitConfirmer.reset()
-        if (isSamePitch || isSameString) hitConfirmer.requireFreshAttack()
+        if (mayStillBeRinging(nextNoteIndex)) hitConfirmer.requireFreshAttack()
+    }
+
+    /**
+     * @param noteIndex Index of a note in the exercise. Type: Int
+     * @return True if its pitch or its string was already played earlier in the exercise. Type: Boolean
+     */
+    private fun mayStillBeRinging(noteIndex: Int): Boolean = (0 until noteIndex).any { earlierIndex ->
+        exercise.notes[earlierIndex].stringIndex == exercise.notes[noteIndex].stringIndex ||
+            noteMatcher.matches(expectedFrequencyHzOf(earlierIndex), expectedFrequencyHzOf(noteIndex))
     }
 
     /**
