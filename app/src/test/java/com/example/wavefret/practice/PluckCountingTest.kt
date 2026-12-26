@@ -118,8 +118,8 @@ class PluckCountingTest {
     @Test
     fun frettingTheNextNoteWithoutPluckingItDoesNotCount() = runTest {
         val dThenA = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0))
-        // Pressing a ringing string turns what is left of it into the new note
-        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.2)
+        // Pressing a ringing string turns what is left of it, about an eighth after two seconds, into the new note
+        val pressed = Pluck(2.5, 2, 9.0, loudness = 0.12)
 
         assertEquals(2, hitTimes(dThenA + pressed, isTempo = false).size)
     }

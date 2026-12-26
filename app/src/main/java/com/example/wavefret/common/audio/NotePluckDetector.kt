@@ -62,15 +62,16 @@ class NotePluckDetector {
         if (loudness < MINIMUM_RMS) return false
         // Nothing to compare with: a first sound is a pluck, but what follows a counted note is still that note.
         if (earlierWindows.isEmpty()) return windowsSinceNoteCounted > WINDOWS_COMPARED
-        val wholeRise = if (isStringRinging) RISE_OVER_A_PRESSED_STRING else WHOLE_RISE
-        if (loudness < earlierWindows.minOf(::rootMeanSquare) * wholeRise) return false
+        val wholeRise = loudness / earlierWindows.minOf(::rootMeanSquare)
+        if (isStringRinging && wholeRise < RISE_OVER_A_PRESSED_STRING) return false
+        val overtonesNeeded = if (wholeRise < WHOLE_RISE) OVERTONES_IF_NO_LOUDER else OVERTONES_THAT_RISE
         val rise = if (windowsSinceNoteCounted <= WINDOWS_STILL_FILLING) RISE_WHILE_FILLING else RISE
         val turns = List(OVERTONES) { 2 * PI * noteHz * (it + 1) / sampleRate }
         val levels = turns.map { levelAt(samples, it) }
         val leastGain = maxOf(FAINTEST_OVERTONE, levels.max() * SHARE_OF_STRONGEST)
         return turns.indices.count { overtone ->
             levels[overtone] > earlierWindows.minOf { levelAt(it, turns[overtone]) } * rise + leastGain
-        } >= OVERTONES_THAT_RISE
+        } >= overtonesNeeded
     }
 
     /**
@@ -124,7 +125,8 @@ class NotePluckDetector {
         const val WINDOWS_COMPARED = 3
         const val RISE = 1.5
 
-        /** However loud the other strings, a pluck adds something to the whole. */
+        /** A soft pluck may not make the whole sound louder; then more overtones must show it was one. */
+        const val OVERTONES_IF_NO_LOUDER = 4
         const val WHOLE_RISE = 1.05
 
         /** Pressing a ringing string barely makes the sound louder. */
