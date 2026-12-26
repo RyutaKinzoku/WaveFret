@@ -300,6 +300,7 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
         headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
         headerView.findViewById<Chip>(R.id.writeChordChip).setOnCheckedChangeListener { _, isChecked ->
+            stopHearing()
             lessonWriter = lessonWriter.copy(addsToChord = isChecked)
         }
     }

@@ -1086,8 +1086,8 @@
 
 ### Changed
 - Sound counts only once it starts like a pluck: loud at once, then fading.
-  Vehicles, which swell slowly, no longer pass for notes, chords or the open E
-  that starts a run. This holds in lessons, the tuner, reading, ear training,
+  Vehicles, which swell slowly, pass far less often for notes, chords or the
+  open E that starts a run. This holds in lessons, the tuner, reading, ear training,
   chords and following a guitarist.
 - Writing a song: the tab or staff stays on screen, shows the notes before the
   selected one and can be dragged. Title and tempo follow the notes.
@@ -1103,7 +1103,8 @@
 - While writing, the tempo on screen is the one heard.
 
 ### Known limits
-- Traffic was only simulated. A vehicle as loud as the bass still hides notes.
+- Traffic was only simulated. A vehicle as loud as the bass still hides notes,
+  and one humming near a chord's missing note can now and then pass for it.
 - A string already ringing when the microphone opens isn't heard until it is
   plucked again.
 - What is counted during a jam's riffs is judged as before.

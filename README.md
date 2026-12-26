@@ -9,7 +9,7 @@ tab/tablature — see [Roadmap](#roadmap).
 The current build lets you:
 
 - play beside a street (0.40): only something that starts like a pluck counts,
-  so vehicles passing by are not taken for notes;
+  so vehicles passing by are rarely taken for notes;
 - write a song with the notes before in sight, and hear it all with one tap
   (0.40);
 - start each day in tune (0.39): the first practice checks the four open
@@ -221,8 +221,8 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   guitarist through chords you haven't seen.
 - **In your hands (0.39)**: tune first, find each chord's note before the
   guitar plays, and write songs with rests and any common time signature.
-- **Street-proof (0.40)**: passing vehicles aren't taken for notes, a right
-  chord ends its check, and a song being written stays in sight and is heard
+- **Street-proof (0.40)**: passing vehicles are rarely taken for notes, a
+  right chord ends its check, and a song being written stays in sight and is heard
   whole.
 
 ### Ideas, not decided
