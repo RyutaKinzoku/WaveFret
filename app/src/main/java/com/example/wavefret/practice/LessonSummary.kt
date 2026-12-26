@@ -39,18 +39,24 @@ object LessonSummary {
      * @param verdict What the run was worth. Type: LessonVerdict
      * @param lesson The lesson at its own tempo. Type: Exercise
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
+     * @param isJustMastered Whether the run earned the trophy, which then stays on the card. Type: Boolean
      * @param nextLesson The next lesson's title as shown, or null if there is none today. Type: String?
      * @param actions What the buttons do. Type: Actions
      * @return Unit
      */
     fun bind(
-        sheetView: View, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, nextLesson: String?, actions: Actions
+        sheetView: View, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, isJustMastered: Boolean,
+        nextLesson: String?, actions: Actions
     ) {
         val resources = sheetView.resources
         if (verdict.outcome != LessonOutcome.NOTES_FOUND) {
             sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = headlineFor(resources, verdict)
             sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
-                if (verdict.outcome == LessonOutcome.PASSED || verdict.outcome == LessonOutcome.ALL_RIGHT) R.drawable.ic_check_circle else R.drawable.ic_replay
+                when {
+                    isJustMastered -> R.drawable.ic_trophy
+                    verdict.outcome == LessonOutcome.PASSED || verdict.outcome == LessonOutcome.ALL_RIGHT -> R.drawable.ic_check_circle
+                    else -> R.drawable.ic_replay
+                }
             )
         }
         val reasons = listOfNotNull(

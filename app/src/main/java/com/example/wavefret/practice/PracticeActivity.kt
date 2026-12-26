@@ -972,7 +972,7 @@ class PracticeActivity : WaveFretActivity() {
             isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true
         )
         appContainer.practiceResultsRepository.record(finishedResult)
-        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises().filterNot { it.title == exercise.title })
+        val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises(), exercise.title)
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
@@ -987,7 +987,7 @@ class PracticeActivity : WaveFretActivity() {
             val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
             showSummary(
                 practiceSummary, timingSummary, lessonVerdict = verdict,
-                missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast }
+                missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast || verdict.movesOn }
             )
             return
         }
@@ -1035,7 +1035,7 @@ class PracticeActivity : WaveFretActivity() {
         if (lessonVerdict != null && lesson != null) {
             val nextExercise = practiceSummary.nextExercise
             LessonSummary.bind(
-                sheetView, lessonVerdict, lesson, missedNoteIndices,
+                sheetView, lessonVerdict, lesson, missedNoteIndices, practiceSummary.isJustMastered,
                 nextLesson = nextExercise?.let { ShownNames.of(resources, it.title) },
                 actions = object : LessonSummary.Actions {
                     override fun playAgain() {

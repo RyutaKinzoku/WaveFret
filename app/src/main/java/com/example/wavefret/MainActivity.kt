@@ -23,7 +23,6 @@ import com.example.wavefret.practice.jam.Mineral
 import com.example.wavefret.practice.jam.MineralGem
 import com.example.wavefret.practice.jam.MineralsActivity
 import com.example.wavefret.practice.labelResourceFor
-import com.example.wavefret.practice.progression.LessonPass
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
@@ -139,7 +138,7 @@ class MainActivity : WaveFretActivity() {
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
         recommendedExerciseTitle = recommendedExercise?.title
         if (recommendedExercise == null) {
-            val isEverythingPassed = exercises.all { LessonPass.progressOf(it.title, results, LocalDay.of(nowMillis)).isPassed }
+            val isEverythingPassed = appContainer.exerciseProgression.isEverythingPassed(exercises, results, LocalDay.of(nowMillis))
             continueLabelTextView.setText(if (isEverythingPassed) R.string.home_continue_label_all_mastered else R.string.home_continue_label_enough)
             continueTitleTextView.setText(if (isEverythingPassed) R.string.home_continue_all_mastered_body else R.string.home_continue_enough_body)
             continueDetailTextView.isVisible = false

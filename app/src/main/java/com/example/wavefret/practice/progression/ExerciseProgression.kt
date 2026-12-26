@@ -48,17 +48,20 @@ class ExerciseProgression(
      * @param exercises Exercises available. Type: List<Exercise>
      * @param results Practice history. Type: List<PracticeResult>
      * @param today Local day number. Type: Long
+     * @param justPlayed Title of the lesson to move on from, or null. Type: String?
      * @return What to play next, or null if everything is passed or was played enough today. Type: Exercise?
      */
-    fun recommendNext(exercises: List<Exercise>, results: List<PracticeResult>, today: Long): Exercise? {
-        val lessons = orderedByDifficulty(exercises).map { it.exercise }.filter { it.noteCount <= LONGEST_LESSON_NOTES }
+    fun recommendNext(exercises: List<Exercise>, results: List<PracticeResult>, today: Long, justPlayed: String? = null): Exercise? {
+        val lessons = orderedByDifficulty(suggestable(exercises)).map { it.exercise }
             .map { it to LessonPass.progressOf(it.title, results, today) }
         val (playedToday, notToday) = lessons.partition { (_, progress) -> progress.wasPlayedToday }
-        val unpassed = notToday.filterNot { (_, progress) -> progress.isPassed }
+        val unpassed = notToday.filterNot { (lesson, progress) -> progress.isPassed || lesson.title == justPlayed }
         val (new, started) = unpassed.partition { (_, progress) -> progress.lastRunAtMillis == null }
         val longestLeft = started.sortedBy { (_, progress) -> progress.lastRunAtMillis }
 
-        val openToday = playedToday.filterNot { (_, progress) -> progress.isPassed || progress.isDoneForToday }
+        val openToday = playedToday.filterNot { (lesson, progress) ->
+            progress.isPassed || progress.isDoneForToday || lesson.title == justPlayed
+        }
             .maxByOrNull { (_, progress) -> progress.lastRunAtMillis ?: 0 }
         val hasOneComeBackToday = playedToday.any { (_, progress) -> (progress.firstDay ?: today) < today && !progress.wasPassedBeforeToday }
         val waiting = longestLeft.firstOrNull { (_, progress) ->
@@ -66,6 +69,21 @@ class ExerciseProgression(
         }.takeUnless { hasOneComeBackToday }
         return (openToday ?: waiting ?: new.firstOrNull() ?: longestLeft.firstOrNull())?.first
     }
+
+    /**
+     * @param exercises Exercises available. Type: List<Exercise>
+     * @param results Practice history. Type: List<PracticeResult>
+     * @param today Local day number. Type: Long
+     * @return Whether every lesson that would be suggested is passed. Type: Boolean
+     */
+    fun isEverythingPassed(exercises: List<Exercise>, results: List<PracticeResult>, today: Long): Boolean =
+        suggestable(exercises).all { LessonPass.progressOf(it.title, results, today).isPassed }
+
+    /**
+     * @param exercises Exercises available. Type: List<Exercise>
+     * @return Those short enough to suggest. Type: List<Exercise>
+     */
+    private fun suggestable(exercises: List<Exercise>): List<Exercise> = exercises.filter { it.noteCount <= LONGEST_LESSON_NOTES }
 
     /**
      * @param exerciseTitle Exercise to check. Type: String

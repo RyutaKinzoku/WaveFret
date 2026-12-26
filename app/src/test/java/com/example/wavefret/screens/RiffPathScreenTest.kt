@@ -417,7 +417,7 @@ class RiffPathScreenTest {
 
     private fun showLibraryRows(screenshotName: String) {
         val results = AppContainer(application).practiceResultsRepository
-        results.record(PracticeResult("Open string warm-up", PracticeMode.WAIT, 100, 16, 0, System.currentTimeMillis()))
+        results.record(PracticeResult("Open strings", PracticeMode.WAIT, 100, 16, 0, System.currentTimeMillis()))
         results.record(PracticeResult("E minor pentatonic", PracticeMode.TEMPO, 100, 16, 0, System.currentTimeMillis()))
         ActivityScenario.launch(com.example.wavefret.practice.SongLibraryActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
@@ -429,6 +429,7 @@ class RiffPathScreenTest {
                     list.getChildAt(it).findViewById<TextView>(R.id.exercisePickerDetailTextView)?.text?.toString()
                 }
                 assertTrue("$details", details.any { it.endsWith(activity.getString(R.string.lesson_dots, 1, 3)) })
+                assertTrue("$details", details.any { it.endsWith(activity.getString(R.string.lesson_played)) })
             }
         }
     }

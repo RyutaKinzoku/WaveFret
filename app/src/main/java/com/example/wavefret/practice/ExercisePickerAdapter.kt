@@ -138,7 +138,7 @@ class ExercisePickerAdapter(
  * @return How far a lesson already played is from passed, or null if there is nothing to add. Type: String?
  */
 internal fun ExercisePickerItem.progressText(resources: Resources): String? = when {
-    isPassed || isMastered -> null
+    isPassed -> null
     dots > 0 -> resources.getString(R.string.lesson_dots, dots, LessonPass.RUNS_NEEDED)
     wasPlayed -> resources.getString(R.string.lesson_played)
     else -> null
