@@ -1034,3 +1034,15 @@
 - Without headphones, following plays only a count: the microphone would take
   the chords for the bass.
 - Chords were tested with synthesized strings, not yet with a real bass.
+
+## [0.38.1] - 2026-12-26 - Hear that it's right
+
+### Added
+- The tuner's chime also sounds for a whole chord, a note read right, a right
+  answer in ear training and a good run of any lesson. A longer one sounds for
+  new notes unlocked, a lesson or riff learned, and chords followed well enough
+  to play with someone.
+
+### Fixed
+- A right chord no longer turns into "I can't hear…" as it fades.
+- The build uses the IDE's own Java instead of any Java 25 already running.

@@ -10,26 +10,30 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
 import com.example.wavefret.common.audio.OutputRoute
-import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.ElapsedRealtimeClock
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.DailySummary
+import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.jam.OpenEPluck
 import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.playalong.LessonAudioStore
@@ -38,8 +42,8 @@ import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.playalong.YouTubeLinkParser
 import com.example.wavefret.practice.progression.ExercisePickerItem
 import com.example.wavefret.practice.progression.ExercisePickerItemsBuilder
-import com.example.wavefret.practice.progression.PerformanceRating
 import com.example.wavefret.practice.progression.LessonPass
+import com.example.wavefret.practice.progression.PerformanceRating
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.progression.PracticeSummary
@@ -67,6 +71,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -76,11 +82,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
-import kotlin.math.ceil
-import com.example.wavefret.practice.daily.DailyStep
-import com.example.wavefret.practice.daily.DailySummary
-import com.example.wavefret.practice.daily.DailyTexts
 
 /**
  * Practice screen. The chosen exercise sits in a card that opens a picker
@@ -910,6 +911,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun showTrickyEnding(drill: TrickyDrill) {
         val endingSheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
+        chime(Chime.RIGHT)
         TrickySummary.bindEnding(sheetView, drill, isShowpiece()) {
             endingSheet.dismiss()
             startPractice()
@@ -1093,9 +1095,9 @@ class PracticeActivity : WaveFretActivity() {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).setText(ratingTextFor(practiceSummary.rating))
-        sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
-            showpieceResult?.let { SummaryIcon.forRiff(it.outcome) } ?: SummaryIcon.forLesson(practiceSummary)
-        )
+        val icon = showpieceResult?.let { SummaryIcon.forRiff(it.outcome) } ?: SummaryIcon.forLesson(practiceSummary)
+        sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(icon)
+        SummaryIcon.chimeFor(icon)?.let(::chime)
         sheetView.findViewById<TextView>(R.id.practiceSummaryScoreTextView).text =
             getString(R.string.summary_score, practiceSummary.result.scorePercent)
         sheetView.findViewById<TextView>(R.id.practiceSummaryHitsTextView).text =

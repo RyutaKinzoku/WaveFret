@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.MusicStream
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.PlayedNoteListener
@@ -210,6 +211,7 @@ class FollowActivity : WaveFretActivity() {
     @VisibleForTesting
     internal fun showResult() {
         val share = run.caughtCount.toDouble() / run.changeCount
+        if (share >= READY_SHARE) chime(Chime.ALL_DONE)
         statusTextView.text = listOf(
             getString(R.string.follow_caught, run.caughtCount, run.changeCount),
             getString(

@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.AdaptiveSilenceGate
 import com.example.wavefret.common.audio.AudioRecordPcmSource
+import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
@@ -212,7 +213,7 @@ class EarTrainingActivity : WaveFretActivity() {
     }
 
     /**
-     * Ends the question: says where the note is, plays it, and offers the next one.
+     * Ends the question: chimes if it was right, says where the note is, plays it, and offers the next one.
      *
      * @param answer How the question was answered. Type: EarTrainingAnswer
      * @param feedbackResource Message naming the note and its fret. Type: Int
@@ -227,7 +228,11 @@ class EarTrainingActivity : WaveFretActivity() {
         showMeButton.isVisible = false
         if (mode == Mode.PLAY_IT_BACK) listeningTextView.isVisible = false
         renderProgress()
-        play(listOf(SynthNote(NoteMapper.frequencyOf(answer.targetMidi), 0, NOTE_MILLIS)), isQuestion = false)
+        val isAnswered = answer.isCorrect && feedbackResource == R.string.ear_training_right
+        val chime = (if (answer.leveledUp) Chime.ALL_DONE else Chime.RIGHT).takeIf { isAnswered }
+        chime?.let(::chime)
+        // The note waits for the chime to end
+        play(listOf(SynthNote(NoteMapper.frequencyOf(answer.targetMidi), chime?.durationMillis ?: 0, NOTE_MILLIS)), isQuestion = false)
     }
 
     /**
