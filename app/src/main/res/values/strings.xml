@@ -137,6 +137,20 @@
     <string name="summary_try_speed">Try it at %1$d BPM</string>
     <string name="summary_next">Next: %1$s</string>
     <string name="summary_done">Done</string>
+    <string name="tricky_name">Tricky bit</string>
+    <string name="tricky_practice">Practise the tricky bit</string>
+    <string name="tricky_promise">Just these notes. %1$d clean passes and you\'re done.</string>
+    <string name="tricky_pluck">or pluck your open E to practise it</string>
+    <string name="tricky_passes_description">%1$d of %2$d clean passes</string>
+    <string name="tricky_in_time">Now in time</string>
+    <string name="tricky_faster">Clean! Now a bit faster</string>
+    <string name="tricky_again">Once more</string>
+    <string name="tricky_got_it">You got it</string>
+    <string name="tricky_now_whole">Now the whole thing.</string>
+    <string name="tricky_enough">That\'s enough of this part for now.</string>
+    <string name="tricky_fastest">Fastest clean pass: %1$d BPM.</string>
+    <string name="tricky_whole_riff">Play the whole riff</string>
+    <string name="tricky_whole_song">Play it all</string>
 
     <!-- Import -->
     <string name="import_song_title_hint">Title</string>

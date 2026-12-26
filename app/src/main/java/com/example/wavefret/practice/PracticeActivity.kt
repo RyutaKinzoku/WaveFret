@@ -55,6 +55,7 @@ import com.example.wavefret.practice.songimport.LessonProblemException
 import com.example.wavefret.practice.songimport.LessonSynchronizer
 import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -65,6 +66,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -116,6 +118,13 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The step of a riff being learned to play for people, or null in ordinary practice. */
     private var showpieceAttempt: ShowpieceAttempt? = null
+
+    /** The tricky bit being practised, pauses between passes included, or null. */
+    private var trickyDrill: TrickyDrill? = null
+    private var nextPassJob: Job? = null
+
+    /** The tricky bit the open summary offers, which the open E would start, or null. */
+    private var offeredDrill: TrickyDrill? = null
 
     /** Waits for the open E that starts a riff's run, or null while something else goes on. */
     private var pluckJob: Job? = null
@@ -229,6 +238,7 @@ class PracticeActivity : WaveFretActivity() {
         isInFront = false
         stopListeningForPluck()
         stopHearing()
+        leaveTrickyBit()
         stopPractice()
         selectedExercise?.let(::showPreview)
         metronomeClickPlayer?.release()
@@ -260,6 +270,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun selectExercise(pickerItem: ExercisePickerItem) {
         stopHearing()
         stopPractice()
+        trickyDrill = null
         val isNewChoice = selectedExercise?.title != pickerItem.exercise.title
         selectedExercise = pickerItem.exercise
         showSpeeds(pickerItem.exercise)
@@ -269,6 +280,7 @@ class PracticeActivity : WaveFretActivity() {
         val shownTitle = ShownNames.of(resources, pickerItem.exercise.title)
         exerciseTitleTextView.text = shownTitle
         exerciseDetailTextView.text = describeExercise(pickerItem)
+        exerciseDetailTextView.contentDescription = null
         exerciseCard.contentDescription = getString(R.string.practice_choose_exercise_description, shownTitle)
         tabStaffView.contentDescription = getString(R.string.practice_tab_description, shownTitle)
         findViewById<View>(R.id.practicePlayAlongButton).isVisible =
@@ -534,6 +546,10 @@ class PracticeActivity : WaveFretActivity() {
     private fun onStartStopClicked() {
         stopHearing()
         when {
+            trickyDrill != null -> {
+                leaveTrickyBit()
+                listenForPluck()
+            }
             practiceProgressJob != null -> selectedExercise?.let { exercise ->
                 stopPractice()
                 showPreview(exercise)
@@ -546,24 +562,37 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
-     * Builds a fresh session for the selected exercise and mode and starts
-     * listening; in tempo mode it also starts the count-in metronome.
+     * Starts a run at the selected exercise, in the selected mode and speed.
      *
      * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
      * @return Unit
      */
     private fun startPractice(isByPluck: Boolean = false) {
-        val exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return
+        startRun(
+            exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return,
+            practiceMode = if (isTempoModeSelected()) PracticeMode.TEMPO else PracticeMode.WAIT,
+            countInBeats = if (isShowpiece()) RIFF_COUNT_IN_BEATS else TempoModePracticeSession.DEFAULT_COUNT_IN_BEATS,
+            isByPluck = isByPluck
+        )
+    }
+
+    /**
+     * Builds a fresh session and starts listening; in tempo mode it also
+     * starts the count-in metronome.
+     *
+     * @param exercise What to play, at its speed. Type: Exercise
+     * @param practiceMode Whether it waits for each note. Type: PracticeMode
+     * @param countInBeats Beats counted before it in tempo mode. Type: Int
+     * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
+     * @return Unit
+     */
+    private fun startRun(exercise: Exercise, practiceMode: PracticeMode, countInBeats: Int, isByPluck: Boolean) {
         stopPractice()
         stopListeningForPluck()
-        val practiceMode = if (isTempoModeSelected()) PracticeMode.TEMPO else PracticeMode.WAIT
         val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
-        val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer) else buildWaitSession(exercise, hitConfirmer)
+        val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        findViewById<View>(R.id.practiceSetupGroup).isVisible = false
-        startStopButton.setText(R.string.practice_stop)
-        startStopButton.setIconResource(R.drawable.ic_stop)
+        showRunning()
 
         val microphoneBefore = microphoneJob
         practiceProgressJob = practiceController.progressStream(practiceSession)
@@ -574,7 +603,9 @@ class PracticeActivity : WaveFretActivity() {
             }
             .onEach { progress ->
                 renderProgress(exercise, progress)
-                if (progress.isComplete) onPracticeCompleted(exercise, practiceMode, progress)
+                if (progress.isComplete) {
+                    if (trickyDrill != null) onPassCompleted(progress) else onPracticeCompleted(exercise, practiceMode, progress)
+                }
             }
             .launchIn(lifecycleScope)
         microphoneJob = practiceProgressJob
@@ -596,14 +627,15 @@ class PracticeActivity : WaveFretActivity() {
      *
      * @param exercise Exercise to practice. Type: Exercise
      * @param hitConfirmer Decides when a note has been played. Type: HitConfirmer
+     * @param countInBeats Beats counted before the first note. Type: Int
      * @return A started tempo-mode session for it. Type: PracticeSession
      */
-    private fun startTempoSession(exercise: Exercise, hitConfirmer: HitConfirmer): PracticeSession {
+    private fun startTempoSession(exercise: Exercise, hitConfirmer: HitConfirmer, countInBeats: Int): PracticeSession {
         val tempoSession = TempoModePracticeSession(
             exercise = exercise,
             noteMatcher = NoteMatcher(),
             hitConfirmer = hitConfirmer,
-            countInBeats = if (isShowpiece()) RIFF_COUNT_IN_BEATS else TempoModePracticeSession.DEFAULT_COUNT_IN_BEATS
+            countInBeats = countInBeats
         )
         val beatClock = tempoSession.start(monotonicClock.currentTimeMillis())
         val clickPlayer = metronomeClickPlayer ?: ToneGeneratorClickPlayer().also { metronomeClickPlayer = it }
@@ -666,7 +698,7 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun listenForPluck() {
-        val isBusy = pluckJob != null || practiceProgressJob != null || hearingJob != null
+        val isBusy = pluckJob != null || practiceProgressJob != null || hearingJob != null || trickyDrill != null
         if (!isInFront || isBusy || !canStartByPluck || !canHearPlucks()) return
         val microphoneBefore = microphoneJob
         pluckJob = lifecycleScope.launch {
@@ -688,11 +720,12 @@ class PracticeActivity : WaveFretActivity() {
      */
     @VisibleForTesting
     internal fun onPluck(pluck: TuneUp) {
-        if (!canStartByPluck || practiceProgressJob != null) return
+        if (!canStartByPluck || practiceProgressJob != null || trickyDrill != null) return
         when (pluck) {
             TuneUp.Ready -> {
+                val offered = offeredDrill
                 openSummary?.dismiss()
-                startPractice(isByPluck = true)
+                if (offered != null) startTrickyBit(offered, isByPluck = true) else startPractice(isByPluck = true)
             }
             is TuneUp.OutOfTune -> {
                 val shownTextView = openSummary?.findViewById<TextView>(R.id.practiceSummaryPluckTextView) ?: feedbackTextView
@@ -711,9 +744,122 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
+     * Practises the hard part of a run by itself; the tab is there to help
+     * even when the riff is played from memory.
+     *
+     * @param drill The practice, not started yet. Type: TrickyDrill
+     * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
+     * @return Unit
+     */
+    private fun startTrickyBit(drill: TrickyDrill, isByPluck: Boolean = false) {
+        offeredDrill = null
+        trickyDrill = drill
+        findViewById<View>(R.id.practiceTabCard).isVisible = true
+        startPass(drill, isByPluck)
+    }
+
+    /**
+     * @param drill The practice so far. Type: TrickyDrill
+     * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
+     * @return Unit
+     */
+    private fun startPass(drill: TrickyDrill, isByPluck: Boolean = false) {
+        showDrill(drill)
+        startRun(drill.lesson, drill.practiceMode, TempoModePracticeSession.DEFAULT_COUNT_IN_BEATS, isByPluck)
+    }
+
+    /**
+     * Counts a pass, then goes on by itself after a breath, or ends. Passes
+     * are not recorded: only the whole piece counts as playing it.
+     *
+     * @param progress How the pass went. Type: PracticeProgress
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onPassCompleted(progress: PracticeProgress) {
+        val before = trickyDrill ?: return
+        val drill = before.afterPass(progress.missCount)
+        if (drill.ending != null) {
+            leaveTrickyBit()
+            showTrickyEnding(drill)
+            return
+        }
+        stopPractice()
+        trickyDrill = drill
+        showRunning()
+        showDrill(drill)
+        renderProgress(drill.lesson, buildWaitSession(drill.lesson).currentProgress())
+        feedbackTextView.setText(
+            when {
+                !before.hasFoundNotes -> R.string.tricky_in_time
+                drill.cleanPasses > before.cleanPasses -> R.string.tricky_faster
+                else -> R.string.tricky_again
+            }
+        )
+        nextPassJob = lifecycleScope.launch {
+            delay(PAUSE_BETWEEN_PASSES_MILLIS)
+            nextPassJob = null
+            startPass(drill)
+        }
+    }
+
+    /**
+     * Puts the whole piece back on the screen, if a part of it was being practised.
+     *
+     * @return Unit
+     */
+    private fun leaveTrickyBit() {
+        if (trickyDrill == null) return
+        stopPractice()
+        trickyDrill = null
+        refreshExercises(preferredTitle = selectedExercise?.title)
+    }
+
+    /**
+     * @param drill The practice so far. Type: TrickyDrill
+     * @return Unit
+     */
+    private fun showDrill(drill: TrickyDrill) {
+        val needed = TrickyDrill.CLEAN_PASSES_NEEDED
+        val passes = DONE_MARK.repeat(drill.cleanPasses) + TO_DO_MARK.repeat(needed - drill.cleanPasses)
+        val speed = if (drill.hasFoundNotes) getString(R.string.practice_exercise_tempo, drill.lesson.tempoBpm) else getString(R.string.show_step_notes)
+        exerciseDetailTextView.text = listOf(getString(R.string.tricky_name), passes, speed).joinToString(DETAIL_SEPARATOR)
+        exerciseDetailTextView.contentDescription =
+            listOf(getString(R.string.tricky_name), getString(R.string.tricky_passes_description, drill.cleanPasses, needed), speed).joinToString()
+    }
+
+    /**
+     * @param drill The practice that has ended. Type: TrickyDrill
+     * @return Unit
+     */
+    private fun showTrickyEnding(drill: TrickyDrill) {
+        val endingSheet = BottomSheetDialog(this)
+        val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
+        TrickySummary.bindEnding(sheetView, drill, isShowpiece()) {
+            endingSheet.dismiss()
+            startPractice()
+        }
+        showSummarySheet(endingSheet, sheetView)
+    }
+
+    /**
+     * Shows that something is being played: the way to stop it, and none of the choices made before.
+     *
+     * @return Unit
+     */
+    private fun showRunning() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        findViewById<View>(R.id.practiceSetupGroup).isVisible = false
+        startStopButton.setText(R.string.practice_stop)
+        startStopButton.setIconResource(R.drawable.ic_stop)
+    }
+
+    /**
      * @return Unit
      */
     private fun stopPractice() {
+        nextPassJob?.cancel()
+        nextPassJob = null
         practiceProgressJob?.cancel()
         practiceProgressJob = null
         metronomeJob?.cancel()
@@ -737,7 +883,7 @@ class PracticeActivity : WaveFretActivity() {
         progressIndicator.max = displayState.noteCount
         progressIndicator.setProgressCompat(progress.hitCount + progress.missCount, true)
 
-        val isFromMemory = showpieceAttempt?.step?.hidesTab == true && !progress.isComplete
+        val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
         val currentStringName = displayState.currentStringName.takeUnless { isFromMemory }
         val currentFret = displayState.currentFret
         if (currentStringName != null && currentFret != null) {
@@ -818,15 +964,18 @@ class PracticeActivity : WaveFretActivity() {
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
+        val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (attempt == null) {
             val suggestedSpeed = if (practiceMode == PracticeMode.TEMPO) speed.suggestedAfter(finishedResult.scorePercent) else null
-            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed)
+            val isTooFast = suggestedSpeed != null && suggestedSpeed < speed
+            showSummary(practiceSummary, timingSummary, suggestedSpeed = suggestedSpeed, trickyPassage = trickyPassage.takeUnless { isTooFast })
             return
         }
         val showpieceResult = attempt.finish(finishedResult.scorePercent)
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
-        showSummary(practiceSummary, timingSummary, showpieceResult)
+        val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
+        showSummary(practiceSummary, timingSummary, showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
     }
 
     /**
@@ -834,13 +983,15 @@ class PracticeActivity : WaveFretActivity() {
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
      * @param suggestedSpeed Speed to try this lesson at before moving on, or null. Type: PracticeSpeed?
+     * @param trickyPassage Part to offer practising by itself, or null. Type: TrickyPassage?
      * @return Unit
      */
     private fun showSummary(
         practiceSummary: PracticeSummary,
         timingSummary: TimingSummary?,
         showpieceResult: ShowpieceResult? = null,
-        suggestedSpeed: PracticeSpeed? = null
+        suggestedSpeed: PracticeSpeed? = null,
+        trickyPassage: TrickyPassage? = null
     ) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
@@ -905,11 +1056,34 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
+        val offered = trickyPassage?.let { TrickyDrill(it.lesson) }
+        if (trickyPassage != null && offered != null) {
+            TrickySummary.bindOffer(sheetView, trickyPassage, isShowpiece()) {
+                summarySheet.dismiss()
+                startTrickyBit(offered)
+            }
+        }
         canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY
+        showSummarySheet(summarySheet, sheetView, offered)
+    }
+
+    /**
+     * Shows an end-of-run card and listens for the open E, which does what the card offers first.
+     *
+     * @param summarySheet Sheet to show it in. Type: BottomSheetDialog
+     * @param sheetView The card. Type: View
+     * @param offered Tricky bit the card offers, or null. Type: TrickyDrill?
+     * @return Unit
+     */
+    private fun showSummarySheet(summarySheet: BottomSheetDialog, sheetView: View, offered: TrickyDrill? = null) {
         sheetView.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible = canStartByPluck && canHearPlucks()
         summarySheet.setContentView(sheetView)
+        summarySheet.behavior.skipCollapsed = true
+        summarySheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        offeredDrill = offered
         summarySheet.setOnDismissListener {
             openSummary = null
+            offeredDrill = null
             canStartByPluck = true
             listenForPluck()
         }
@@ -986,6 +1160,9 @@ class PracticeActivity : WaveFretActivity() {
         /** Two bars: time to get the hand in place after starting. */
         private const val RIFF_COUNT_IN_BEATS = 8
         private const val BEATS_SCROLLED_BEFORE_START = 2.0
+        private const val PAUSE_BETWEEN_PASSES_MILLIS = 2_000L
+        private const val DONE_MARK = "●"
+        private const val TO_DO_MARK = "○"
         private const val AUDIO_FILE_SUFFIX = ".audio"
 
         /**
