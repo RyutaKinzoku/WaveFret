@@ -24,21 +24,36 @@ class PracticeStatsCalculator {
         return PracticeStats(
             totalRuns = results.size,
             runsInLastSevenDays = results.count { today - localDayOf(it.completedAtMillis, utcOffsetMillis) in 0 until DAYS_PER_WEEK },
-            currentStreakDays = streakEndingAt(today, practiceDays)
+            currentStreakDays = streakEndingAt(today, practiceDays),
+            daysPlayed = practiceDays.size,
+            wasRestDayCovered = today - 1 !in practiceDays && streakEndingAt(today, practiceDays) > (if (today in practiceDays) 1 else 0)
         )
     }
 
     /**
-     * @param today Local day number of now. Type: Long
+     * Counts the days played since the streak began. One missed day a week
+     * is forgiven, without counting; the next one ends the streak. It is
+     * followed from the first day on, because which day was forgiven
+     * depends on the ones before it.
+     *
+     * @param today Local day number of now; it is not missed until it ends. Type: Long
      * @param practiceDays Local day numbers with at least one run. Type: Set<Long>
-     * @return Consecutive practice days ending today, or yesterday if today has none yet. Type: Int
+     * @return Days played in the streak still going, 0 if none is. Type: Int
      */
     private fun streakEndingAt(today: Long, practiceDays: Set<Long>): Int {
-        var streakDay = if (today in practiceDays) today else today - 1
         var streakDays = 0
-        while (streakDay in practiceDays) {
-            streakDays++
-            streakDay--
+        var forgivenDay: Long? = null
+        for (day in (practiceDays.minOrNull() ?: return 0)..today) {
+            val isForgivable = forgivenDay == null || day - forgivenDay >= DAYS_PER_WEEK
+            when {
+                day in practiceDays -> streakDays++
+                day == today || streakDays == 0 -> Unit
+                isForgivable -> forgivenDay = day
+                else -> {
+                    streakDays = 0
+                    forgivenDay = null
+                }
+            }
         }
         return streakDays
     }

@@ -5,13 +5,11 @@
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
     <string name="open_settings">Ajustes</string>
-    <string name="home_jam_label">Jam · unos minutos</string>
     <string name="home_jam_body">Toca una cuerda y entra una banda. Ella toca un riff y tú respondes.</string>
     <string name="home_jam_button">Que entre la banda</string>
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>
     <string name="home_greeting_streak">Qué bueno verte. Llevas %1$d días seguidos, sigue así.</string>
     <string name="home_greeting_returning">Qué bueno verte. ¿Listo para tocar hoy?</string>
-    <string name="home_progress_heading">Tu progreso</string>
     <string name="home_stat_streak">Días seguidos</string>
     <string name="home_stat_week">Esta semana</string>
     <string name="home_stat_riffs">Riffs tuyos</string>
@@ -127,10 +125,12 @@
     <string name="summary_new_best">Nuevo récord</string>
     <string name="summary_mastered">Dominado</string>
     <string name="lesson_headline_all_right">Todo bien: %1$d de %2$d</string>
+    <string name="lesson_headline_faster">Ya puedes ir más rápido</string>
+    <string name="lesson_message_faster">Lento sirve para aprenderla. Medio y Normal son las que cuentan.</string>
     <string name="lesson_headline_passed">¡Lección superada!</string>
     <string name="lesson_dots">Todo bien %1$d de %2$d</string>
     <string name="lesson_played">Tocada</string>
-    <string name="lesson_message_rule">Para superarla, tócala bien 3 veces con el metrónomo, a cualquier velocidad.</string>
+    <string name="lesson_message_rule">Para superarla, tócala bien 3 veces con el metrónomo, a velocidad Medio o Normal.</string>
     <string name="lesson_message_enough">Ya basta de esta por hoy. Vuelve otro día.</string>
     <string name="lesson_message_uneven_slower">Más lento tendrás más tiempo para colocar cada nota.</string>
     <string name="lesson_message_missed">Fallaste: %1$s</string>
@@ -485,6 +485,8 @@
     <string name="jam_label_rematch">Revancha: %1$s</string>
     <string name="jam_label_again">Una vez más: %1$s</string>
     <string name="jam_label_simpler">Solo lo esencial</string>
+    <string name="jam_label_note_call">Encuentra las notas: %1$s</string>
+    <string name="jam_hint_note_call">Cualquier cuerda, cualquier octava. Tu oído también la encuentra.</string>
     <string name="jam_label_encore">¡Otra! %1$s</string>
     <plurals name="jam_run">
         <item quantity="one">%1$d nota seguida</item>
@@ -609,6 +611,9 @@
     <string name="title_jingle_bells">Jingle Bells</string>
     <string name="title_ode_to_joy">Himno a la alegría</string>
     <string name="title_happy_birthday">Cumpleaños feliz</string>
+    <string name="title_mananitas_second_half">Las Mañanitas, segunda mitad</string>
+    <string name="title_happy_birthday_bass">Cumpleaños feliz (el bajo)</string>
+    <string name="title_mananitas_bass">Las Mañanitas (el bajo)</string>
     <string name="title_habanera">Habanera de Carmen</string>
     <string name="title_mountain_king">En la gruta del rey de la montaña</string>
     <string name="title_korobeiniki">Korobéiniki</string>
@@ -680,4 +685,57 @@
     <string name="mineral_emerald">Esmeralda</string>
     <string name="mineral_ruby">Rubí</string>
     <string name="mineral_diamond">Diamante</string>
+    <string name="daily_start">A tocar</string>
+    <string name="daily_keep_going">Seguir</string>
+    <string name="daily_about">Unos 10 minutos. Primero: %1$s.</string>
+    <string name="daily_next_sentence">Sigue: %1$s.</string>
+    <string name="daily_next">Sigue: %1$s</string>
+    <string name="daily_pluck">Toca tu E al aire para seguir</string>
+    <string name="daily_the_jam">el jam</string>
+    <string name="daily_step_warm_up">Calentar</string>
+    <string name="daily_step_new">Nuevo</string>
+    <string name="daily_step_rehearsal">Ensayo</string>
+    <string name="daily_step_jam">Jam</string>
+    <string name="daily_step_done">%1$s, listo</string>
+    <string name="daily_step_to_do">%1$s, pendiente</string>
+    <string name="daily_counts">El día ya cuenta. Puedes parar aquí o seguir.</string>
+    <string name="daily_new_done">Ya es suficiente de lo nuevo por hoy. El sueño hace el resto.</string>
+    <string name="daily_rehearse">Cada canción, de principio a fin. Si fallas, no pares: sigue.</string>
+    <string name="daily_rehearsed">Tocaste todas las canciones. Así será el gran día.</string>
+    <string name="daily_done">Listo por hoy. Nos vemos mañana.</string>
+    <plurals name="daily_done_with_date">
+        <item quantity="one">Listo por hoy. Falta %1$d día para: %2$s.</item>
+        <item quantity="many">Listo por hoy. Faltan %1$d días para: %2$s.</item>
+        <item quantity="other">Listo por hoy. Faltan %1$d días para: %2$s.</item>
+    </plurals>
+    <string name="daily_done_button">Listo por hoy</string>
+    <string name="home_greeting_rest_day">Descanso cubierto. Tu racha de %1$d días sigue.</string>
+    <plurals name="home_greeting_days_played">
+        <item quantity="one">Qué bueno verte. Llevas %1$d día tocado en total.</item>
+        <item quantity="many">Qué bueno verte. Llevas %1$d días tocados en total.</item>
+        <item quantity="other">Qué bueno verte. Llevas %1$d días tocados en total.</item>
+    </plurals>
+    <string name="gig_title">Toca para alguien</string>
+    <string name="gig_home_body">Elige una fecha y canciones. Tu práctica diaria te prepara.</string>
+    <string name="gig_body">Un cumpleaños, una visita, una noche con un guitarrista. Tu práctica diaria te enseña las canciones una por una y deja los últimos días para tocarlas todas.</string>
+    <string name="gig_name_hint">¿Qué es?</string>
+    <string name="gig_default_name">El gran día</string>
+    <string name="gig_choose_day">Elige el día</string>
+    <string name="gig_songs">Canciones, en el orden en que las aprenderás</string>
+    <string name="gig_choose_songs">Elegir canciones</string>
+    <string name="gig_songs_chosen">Elegir</string>
+    <string name="gig_save">Guardar</string>
+    <string name="gig_remove">Olvidar esta fecha</string>
+    <string name="gig_today">Hoy: %1$s</string>
+    <plurals name="gig_days_left">
+        <item quantity="one">%2$s: falta %1$d día</item>
+        <item quantity="many">%2$s: faltan %1$d días</item>
+        <item quantity="other">%2$s: faltan %1$d días</item>
+    </plurals>
+    <plurals name="gig_songs_ready">
+        <item quantity="one">%1$d de %2$d canción lista de memoria</item>
+        <item quantity="many">%1$d de %2$d canciones listas de memoria</item>
+        <item quantity="other">%1$d de %2$d canciones listas de memoria</item>
+    </plurals>
+    <string name="gig_rehearsal_body">Hora de ensayar: cada canción una vez al día, sin parar.</string>
 </resources>

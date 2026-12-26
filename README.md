@@ -4,10 +4,19 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.36.0 — lessons passed by three runs all right
+## Status: 0.37.0 — one button for today's practice
 
 The current build lets you:
 
+- press one button a day (0.37): a warm-up on something you know, one new
+  thing and the jam, about ten minutes. Any finished run keeps the streak, one
+  missed day a week is forgiven, and each part names the next, or says when
+  it is enough;
+- prepare to play for or with someone (0.37): give it a name, a day and songs,
+  and the daily practice teaches them one by one and rehearses them all in the
+  last days;
+- find notes by name in the jam (0.37): the band calls two notes the way a
+  guitarist calls chords, and any octave of them counts;
 - jam (0.20): pluck your open E and a synthesized band starts; it plays a
   short riff, counts you in for a bar, and you play it once (0.26). Riffs are
   composed on the spot at a level that follows you, one new skill per set
@@ -180,18 +189,19 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Learned, not just played (0.33 to 0.36)**: birthday songs and 28 grooves,
   timing that is fair to your phone, speeds that rise only when you play
   evenly, and lessons passed by three runs all right on two days or more.
+- **Every day, and for someone (0.37)**: one button for today's practice, a
+  forgiving streak, a date to prepare for, notes called by name in the jam,
+  rhythm in the difficulty score and a shape for each kind of mineral.
 
 ### Ideas, not decided
 
-- **Fretboard drill**: the app names a note, you play it anywhere. Only as a
-  call from the band inside the jam, so it stays music and not a quiz.
-- **Rhythm in the difficulty score**: lessons now carry it, the score
-  doesn't use it yet. Worth doing once a song is found to be rated wrong.
-- **A shape for each group of minerals**, not only a colour.
+- None waiting: every idea listed here was built in 0.37.
 
 ### Not planned
 
 - A "you heard me wrong" button: both hands are on the bass, and it teaches
   doubt in the score. Misheard notes are better fixed in the listening.
+- Following a player whose tempo changes: the app keeps strict time, so that
+  is learned by playing with people.
 - Slap, slides and hammer-ons in the jam: the app can't tell them apart by
   ear, so it doesn't teach them.

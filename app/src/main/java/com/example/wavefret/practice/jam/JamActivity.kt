@@ -3,6 +3,7 @@ package com.example.wavefret.practice.jam
 import android.Manifest
 import android.animation.ArgbEvaluator
 import android.animation.ObjectAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioAttributes
@@ -35,6 +36,7 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.chip.Chip
@@ -45,6 +47,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.common.time.LocalDay
+import com.google.android.material.button.MaterialButton
 
 /**
  * The jam. Plucking the open E starts a band; from then on the bass, not
@@ -119,7 +125,6 @@ class JamActivity : WaveFretActivity() {
         findViewById<View>(R.id.jamCloseButton).setOnClickListener { finish() }
         findViewById<View>(R.id.jamRecapDoneButton).setOnClickListener { finish() }
         findViewById<View>(R.id.jamRecapHabitButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
-        findViewById<View>(R.id.jamRecapAgainButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamStartAnywayButton).setOnClickListener { startBand() }
         findViewById<View>(R.id.jamTunerButton).setOnClickListener {
             startActivity(Intent().setClassName(this, TUNER_ACTIVITY))
@@ -182,7 +187,7 @@ class JamActivity : WaveFretActivity() {
         microphoneJob = lifecycleScope.launch(Dispatchers.Default) {
             val captureClock = CaptureClock(SAMPLE_RATE_HZ)
             val tuneUpListener = BassListener(SAMPLE_RATE_HZ)
-            val tuneUpWatch = TuneUpWatch { setsEnded }
+            val tuneUpWatch = TuneUpWatch(needsQuietFirst = intent.getBooleanExtra(EXTRA_FOLLOWS_PLAYING, false)) { setsEnded }
             AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING, phoneMicrophone()).audioBufferStream().collect { samples ->
                 val recordedAtNanos = captureClock.onSamples(samples.size, System.nanoTime())
                 val playing = session
@@ -210,7 +215,9 @@ class JamActivity : WaveFretActivity() {
      * @param tuneUp What the pluck showed. Type: TuneUp
      * @return Unit
      */
-    private fun onTuneUp(tuneUp: TuneUp) {
+    @VisibleForTesting
+    internal fun onTuneUp(tuneUp: TuneUp) {
+        if (recapGroup.isVisible && !canReplay) return
         if (tuneUp == TuneUp.Ready) startBand() else if (startGroup.isVisible) showTuneUp(tuneUp)
     }
 
@@ -263,10 +270,11 @@ class JamActivity : WaveFretActivity() {
         val recap = finished.recap()
         val profile = finished.profile()
         appContainer.jamProfileRepository.save(profile)
+        val dayBefore = appContainer.dailySet()
         if (!recap.isAbandoned) {
             appContainer.practiceResultsRepository.record(
                 PracticeResult(
-                    exerciseTitle = getString(R.string.jam_history_title),
+                    exerciseTitle = DailySet.JAM_TITLE,
                     practiceMode = PracticeMode.TEMPO,
                     scorePercent = recap.hitPercent,
                     hitCount = recap.hits,
@@ -276,7 +284,7 @@ class JamActivity : WaveFretActivity() {
             )
         }
         stopBand()
-        showRecap(recap, profile.setsPlayed)
+        showRecap(recap, profile.setsPlayed, DailyStep(dayBefore, appContainer.dailySet()))
     }
 
     /**
@@ -361,10 +369,11 @@ class JamActivity : WaveFretActivity() {
     /**
      * @param recap How the set went. Type: JamRecap
      * @param setsPlayed Sets finished so far, this one included. Type: Int
+     * @param dailyStep What the set changed about the day, if anything. Type: DailyStep?
      * @return Unit
      */
     @VisibleForTesting
-    internal fun showRecap(recap: JamRecap, setsPlayed: Int = 0) {
+    internal fun showRecap(recap: JamRecap, setsPlayed: Int = 0, dailyStep: DailyStep? = null) {
         stageColor = null
         show(recapGroup)
         findViewById<TextView>(R.id.jamRecapHeadlineTextView).setText(JamTexts.headlineFor(recap.mood))
@@ -377,7 +386,45 @@ class JamActivity : WaveFretActivity() {
         findViewById<View>(R.id.jamRecapHabitButton).isVisible = setsPlayed == 1 && !recap.isAbandoned
         showLevel(recap)
         showNailedRiffs(recap.nailed)
+        showDay(dailyStep)
     }
+
+    /**
+     * After the set that finishes the day the band stops offering more, so
+     * tomorrow starts fresh; a set played first leads on to the rest.
+     *
+     * @param step What the set changed about the day, if anything. Type: DailyStep?
+     * @return Unit
+     */
+    private fun showDay(step: DailyStep?) {
+        val nextPart = step?.partToOffer(playedTitle = null)
+        val isDayDone = step?.isDayDone == true
+        canReplay = nextPart == null && !isDayDone
+        val line = step?.let { DailyTexts.lineFor(resources, it, appContainer.gigRepository.load(), LocalDay.of(appContainer.clock.currentTimeMillis())) }
+        findViewById<TextView>(R.id.jamRecapDailyTextView).apply {
+            isVisible = line != null
+            text = line
+        }
+        findViewById<View>(R.id.jamRecapHintTextView).isVisible = canReplay
+        findViewById<View>(R.id.jamRecapDoneButton).isVisible = !isDayDone
+        findViewById<MaterialButton>(R.id.jamRecapAgainButton).apply {
+            text = when {
+                isDayDone -> getString(R.string.daily_done_button)
+                step != null && nextPart != null -> getString(R.string.daily_next, DailyTexts.nameOf(resources, step.after, nextPart))
+                else -> getString(R.string.jam_recap_again)
+            }
+            setIconResource(if (isDayDone) R.drawable.ic_check_circle else R.drawable.ic_play)
+            setOnClickListener {
+                if (canReplay) startBand() else {
+                    if (step != null && nextPart != null) startActivity(DailyTexts.intentFor(this@JamActivity, step.after, nextPart))
+                    finish()
+                }
+            }
+        }
+    }
+
+    /** Whether the end card offers another set, by button or by plucking the open E. */
+    private var canReplay = true
 
     /**
      * @param statId Which number. Type: Int
@@ -425,7 +472,7 @@ class JamActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showNailedRiffs(nailed: List<Turn>) {
-        val worthKeeping = nailed.filter { it.card > 1 }.distinctBy { it.riff.name }
+        val worthKeeping = nailed.filter { it.card > 1 && !it.riff.isNoteCall }.distinctBy { it.riff.name }
         findViewById<View>(R.id.jamRecapKeepTextView).isVisible = worthKeeping.isNotEmpty()
         val riffsGroup = findViewById<ChipGroup>(R.id.jamRecapRiffsGroup)
         riffsGroup.removeAllViews()
@@ -480,14 +527,22 @@ class JamActivity : WaveFretActivity() {
      */
     private fun colorOf(attribute: Int): Int = MaterialColors.getColor(rootView, attribute)
 
-    private companion object {
-        const val SAMPLE_RATE_HZ = 44_100
-        const val BUFFER_SECONDS = 0.6
-        const val NANOS_PER_SECOND = 1e9
-        const val STAGE_CHANGE_MILLIS = 180L
-        const val PERCENT = 100
+    companion object {
+
+        /**
+         * @param context Context to open it from. Type: Context
+         * @return Opens the jam after another part of the day, when a string may still be ringing. Type: Intent
+         */
+        fun intentAfterPlaying(context: Context): Intent = Intent(context, JamActivity::class.java).putExtra(EXTRA_FOLLOWS_PLAYING, true)
+
+        private const val EXTRA_FOLLOWS_PLAYING = "com.example.wavefret.practice.jam.FOLLOWS_PLAYING"
+        private const val SAMPLE_RATE_HZ = 44_100
+        private const val BUFFER_SECONDS = 0.6
+        private const val NANOS_PER_SECOND = 1e9
+        private const val STAGE_CHANGE_MILLIS = 180L
+        private const val PERCENT = 100
 
         /** Another feature's screen, so it is opened by name rather than imported. */
-        const val TUNER_ACTIVITY = "com.example.wavefret.tuner.TunerActivity"
+        private const val TUNER_ACTIVITY = "com.example.wavefret.tuner.TunerActivity"
     }
 }

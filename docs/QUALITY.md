@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.36.0**.
+open. It is updated with every release; the current state is **0.37.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -44,6 +44,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Learnability (0.32.0) | One bad place no longer costs a whole piece: it is found from the misses, practised in at most 7 short passes, and leads back to the piece. | UT (`TrickyPassageTest`, `TrickyDrillTest`), RT (`TrickyBitScreenTest`); whether it helps a player not yet checked |
 | Functional correctness (0.32.1) | Whatever finishes late (a stopped sound, a closing microphone, a saved take, a page, an approval) never undoes what came after it: checked in every order on five models, each of which breaks when the old behaviour is put back. | TLA+ (`docs/tla`), UT (`MicrophoneTurnsTest`, `NewestTakeTest`), RT (`HandoverScreenTest`); video takes with a real camera DEV pending |
 | Functional correctness (0.32.2) | Each pluck counts once and a string left ringing never counts, in every built-in lesson, however long the strings ring. | UT (`PluckCountingTest`, through the real listening pipeline with synthesized strings); with a real bass DEV pending |
+| Functional correctness (0.37) | Today's parts are derived only from today's finished runs, so playing more never empties one (checked with random days); a date's songs are taught in order and rehearsed at the end; called notes count in any octave, checked against every note from the open E to the 7th fret of the G string, with a guard for the one confusion found; a ringing string never starts the jam opened from another part. | UT (`DailySetPlanner`, `Gig`, `NoteCall`, `TuneUpWatch`), RT (`DailySetScreenTest`), TLC (`JamThreads`), DEV pending |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

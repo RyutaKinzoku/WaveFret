@@ -1,0 +1,161 @@
+package com.example.wavefret.practice.daily
+
+import android.os.Bundle
+import android.view.View
+import android.widget.EditText
+import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.annotation.VisibleForTesting
+import androidx.core.view.isVisible
+import com.example.wavefret.AppContainer
+import com.example.wavefret.R
+import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.common.ui.WaveFretActivity
+import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.practice.ShownNames
+import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.DateFormat
+import java.util.Date
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
+
+/**
+ * Plans a day to play for or with someone: what it is, when, and which
+ * songs. The daily set does the rest.
+ *
+ * Android framework glue; verified in rendered screens and on-device.
+ */
+class GigActivity : WaveFretActivity() {
+
+    private val appContainer = AppContainer(this)
+    private val today by lazy { LocalDay.of(appContainer.clock.currentTimeMillis()) }
+    private val planned by lazy { appContainer.gigRepository.load()?.takeUnless { it.isOver(today) } }
+    private lateinit var nameEditText: EditText
+    private var day: Long? = null
+    private var titles: List<String> = emptyList()
+
+    /**
+     * @param savedInstanceState Previously saved state, or null on first creation. Type: Bundle?
+     * @return Unit
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_gig)
+        findViewById<View>(R.id.gigRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
+        findViewById<MaterialToolbar>(R.id.topAppBar).apply {
+            setTitle(R.string.gig_title)
+            setNavigationOnClickListener { finish() }
+        }
+        nameEditText = findViewById(R.id.gigNameEditText)
+        if (savedInstanceState == null) {
+            nameEditText.setText(planned?.name)
+            day = planned?.day
+            titles = planned?.titles.orEmpty()
+        } else {
+            day = savedInstanceState.getLong(STATE_DAY, NO_DAY).takeIf { it != NO_DAY }
+            titles = savedInstanceState.getStringArrayList(STATE_TITLES).orEmpty()
+        }
+        findViewById<View>(R.id.gigDayButton).setOnClickListener { askForDay() }
+        findViewById<View>(R.id.gigSongsButton).setOnClickListener { askForSongs() }
+        findViewById<View>(R.id.gigSaveButton).setOnClickListener { save() }
+        findViewById<View>(R.id.gigRemoveButton).apply {
+            isVisible = planned != null
+            setOnClickListener {
+                appContainer.gigRepository.save(null)
+                finish()
+            }
+        }
+        render()
+    }
+
+    /**
+     * @param outState Where to keep the choices not saved yet. Type: Bundle
+     * @return Unit
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_DAY, day ?: NO_DAY)
+        outState.putStringArrayList(STATE_TITLES, ArrayList(titles))
+    }
+
+    /** @return Unit */
+    private fun askForDay() {
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText(R.string.gig_choose_day)
+            .setSelection(TimeUnit.DAYS.toMillis(day ?: today))
+            .setCalendarConstraints(CalendarConstraints.Builder().setValidator(DateValidatorPointForward.from(TimeUnit.DAYS.toMillis(today))).build())
+            .build()
+        // The picker answers with midnight UTC of the day chosen, which is how local days are numbered too.
+        picker.addOnPositiveButtonClickListener { chooseDay(TimeUnit.MILLISECONDS.toDays(it)) }
+        picker.show(supportFragmentManager, DAY_PICKER_TAG)
+    }
+
+    /** @return Unit */
+    private fun askForSongs() {
+        val lessonTitles = appContainer.allExercises().map { it.title }.distinct()
+        val tunes = PartyRiffs.all.map { it.title }.filter(lessonTitles::contains)
+        val choices = tunes + (lessonTitles - tunes.toSet())
+        val isChosen = BooleanArray(choices.size) { choices[it] in titles }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.gig_choose_songs)
+            .setMultiChoiceItems(choices.map { ShownNames.of(resources, it) }.toTypedArray(), isChosen) { _, index, isChecked -> isChosen[index] = isChecked }
+            .setPositiveButton(R.string.gig_songs_chosen) { _, _ -> chooseSongs(choices.filterIndexed { index, _ -> isChosen[index] }) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * @param chosenDay Local day number. Type: Long
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun chooseDay(chosenDay: Long) {
+        day = chosenDay
+        render()
+    }
+
+    /**
+     * @param chosenTitles Titles of the songs, in the order to learn them. Type: List<String>
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun chooseSongs(chosenTitles: List<String>) {
+        titles = chosenTitles
+        render()
+    }
+
+    /** @return Unit */
+    private fun render() {
+        val chosenDay = day
+        findViewById<MaterialButton>(R.id.gigDayButton).text = if (chosenDay == null) getString(R.string.gig_choose_day) else {
+            DateFormat.getDateInstance(DateFormat.FULL).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(TimeUnit.DAYS.toMillis(chosenDay)))
+        }
+        findViewById<TextView>(R.id.gigSongsTextView).apply {
+            isVisible = titles.isNotEmpty()
+            text = titles.joinToString("\n") { ShownNames.of(resources, it) }
+        }
+        findViewById<View>(R.id.gigSaveButton).isEnabled = chosenDay != null && titles.isNotEmpty()
+    }
+
+    /** @return Unit */
+    private fun save() {
+        val chosenDay = day ?: return
+        val name = nameEditText.text.toString().trim().ifEmpty { getString(R.string.gig_default_name) }
+        appContainer.gigRepository.save(Gig(name, chosenDay, planned?.startDay ?: today, titles))
+        finish()
+    }
+
+    private companion object {
+        const val STATE_DAY = "day"
+        const val STATE_TITLES = "titles"
+        const val NO_DAY = -1L
+        const val DAY_PICKER_TAG = "day"
+    }
+}

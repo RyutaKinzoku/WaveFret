@@ -51,7 +51,7 @@ class LanguageScreenTest {
         AppContainer(ApplicationProvider.getApplicationContext()).setlistRepository
             .save(Setlist().add("Jingle Bells").update(Showpiece("Ode to Joy", stepsDone = 4)))
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { assertEquals("Que entre la banda", it.findViewById<TextView>(R.id.homeJamButton).text) }
+            scenario.onActivity { assertEquals("A tocar", it.findViewById<TextView>(R.id.homeDailyButton).text) }
         }
         val screens: List<Class<out Activity>> = listOf(
             MainActivity::class.java, SetlistActivity::class.java, PracticeActivity::class.java, SongLibraryActivity::class.java,
@@ -69,7 +69,7 @@ class LanguageScreenTest {
     @Config(qualifiers = "fr-rFR-w411dp-h891dp-night-xxhdpi")
     fun aPhoneInALanguageWeDoNotSpeakGetsEnglish() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { assertEquals("Start the band", it.findViewById<TextView>(R.id.homeJamButton).text) }
+            scenario.onActivity { assertEquals("Play today", it.findViewById<TextView>(R.id.homeDailyButton).text) }
         }
     }
 

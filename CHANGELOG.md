@@ -968,3 +968,37 @@
 ### Added
 - The end card of a lesson shows its three dots, which notes were missed and
   when it is enough for today.
+
+## [0.37.0] - 2026-12-25 - Every day, and for someone
+
+### Added
+- Today's practice on the home screen: warm-up, one new thing, the jam, behind
+  one button. Any part can be played first. What counts as done comes from
+  today's finished runs, wherever they were started.
+- End cards name the next part, and the open E goes on to it. New material ends
+  after three good runs, a lesson's daily limit, or eight tries. The set that
+  finishes the day offers nothing more.
+- A date to play for or with someone: a name, a day and songs. They become the
+  new part one by one; the last ten days (or the last third, if there are fewer
+  than thirty) rehearse every song.
+- Note calls: once per jam set the band names two notes and the player finds
+  them in any octave. A first go shows only the names, later ones the places.
+  Missing them never lowers the level.
+- "Las Mañanitas" in two halves, and simple bass parts for it and for "Happy
+  Birthday" to play under a guitar or a voice.
+- The mineral being worked on moved into "Your progress".
+- A shape for each kind of mineral: rock, metal, crystal and cut gem.
+
+### Changed
+- Slow runs no longer count towards passing a lesson. Lessons passed that way
+  are open again. Slow runs still keep the streak.
+- Playing something already known is a warm-up, however often; it never uses up
+  the day's new part.
+- One missed day in seven no longer ends the streak.
+- The difficulty score counts rhythm: notes off the beat and shorter than a
+  beat. Rhythm that was only guessed is left out.
+- The daily reminder opens today's next part instead of always the jam.
+
+### Known limits
+- "About 10 minutes" is an estimate, not measured.
+- The chords of the "Las Mañanitas" bass part are our own.

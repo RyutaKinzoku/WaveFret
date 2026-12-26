@@ -83,7 +83,7 @@ class JamScreenTest {
 
     @Test
     fun homeIsOneTapFromMusic() = onHome { activity ->
-        assertTrue(activity.findViewById<View>(R.id.homeJamButton).isShown)
+        assertTrue(activity.findViewById<View>(R.id.homeDailyButton).isShown)
         assertEquals("Salt · level 1 of 15", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
         screenshot(activity, "home_jam_dark")
     }
@@ -225,6 +225,16 @@ class JamScreenTest {
             assertEquals(MineralsActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
             screenshot(activity, "home_mineral_dark")
         }
+    }
+
+    @Test
+    fun aNoteCallShowsNamesAndNoPlaces() = onJam { activity ->
+        val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)
+        activity.showFrame(JamFrame(turn(TurnLabel.NOTE_CALL, TurnPhase.PLAY).copy(riff = call), step = 4.3, notes = listOf(true, null, null, null), run = 1))
+
+        assertEquals("Find the notes: ${call.name}", activity.text(R.id.jamLabelTextView))
+        assertEquals(activity.getString(R.string.jam_hint_note_call), activity.text(R.id.jamTipTextView))
+        screenshot(activity, "jam_note_call_dark")
     }
 
     @Test

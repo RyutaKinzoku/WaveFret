@@ -1,0 +1,12 @@
+<!-- A bar of metal: its outline and edges, drawn over the fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M3,31l5,-12l6,-7h18l5,11l-6,8zM8,19h18l5,12M26,19l6,-7"
+        android:strokeWidth="1.5"
+        android:strokeColor="@android:color/white"
+        android:strokeLineJoin="round" />
+</vector>

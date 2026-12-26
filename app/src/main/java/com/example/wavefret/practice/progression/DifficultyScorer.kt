@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.progression
 
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonTimeline
 import com.example.wavefret.practice.TabNote
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -11,8 +12,8 @@ import kotlin.math.roundToInt
  * how far up the neck it goes, and how far it jumps between frets. Each
  * factor is normalized to 0..1 and weighted into a 0..100 score.
  *
- * Exercises carry one note per beat, so tempo doubles as note density;
- * rhythm is not encoded in the tab model, so it does not contribute yet.
+ * A written rhythm adds to that when it is quicker or less even than one
+ * note per beat, which is what the other factors take for granted.
  */
 class DifficultyScorer {
 
@@ -38,7 +39,8 @@ class DifficultyScorer {
                 POSITION_SHIFT_WEIGHT * normalized(positionShiftCount.toDouble(), transitionCount.toDouble()) +
                 STRING_CROSSING_WEIGHT * normalized(stringCrossingDistance.toDouble(), transitionCount * stringGapCount / 2.0) +
                 NECK_HEIGHT_WEIGHT * normalized(highestFret.toDouble(), FRETS_PER_OCTAVE) +
-                FRET_JUMP_WEIGHT * normalized(averageFretJump, LARGE_FRET_JUMP)
+                FRET_JUMP_WEIGHT * normalized(averageFretJump, LARGE_FRET_JUMP) +
+                RHYTHM_WEIGHT * rhythmDifficulty(exercise)
 
         return DifficultyScore(
             overallScore = weightedDifficulty.roundToInt().coerceIn(0, MAXIMUM_SCORE),
@@ -72,6 +74,19 @@ class DifficultyScorer {
     }
 
     /**
+     * @param exercise Exercise to rate. Type: Exercise
+     * @return How much its rhythm asks beyond one note per beat, 0..1: coming in between
+     *   the beats counts most, then notes shorter than a beat. A guessed rhythm asks nothing. Type: Double
+     */
+    private fun rhythmDifficulty(exercise: Exercise): Double {
+        val rhythm = exercise.rhythm?.takeUnless { it.isGuess } ?: return 0.0
+        val timeline = LessonTimeline(exercise)
+        val offBeatCount = exercise.notes.indices.count { abs(timeline.noteStartBeat(it).let { beat -> beat - beat.roundToInt() }) > ON_BEAT_TOLERANCE }
+        val quickCount = rhythm.noteBeats.count { it < 1.0 }
+        return (OFF_BEAT_SHARE * offBeatCount + (1 - OFF_BEAT_SHARE) * quickCount) / exercise.noteCount
+    }
+
+    /**
      * @param value Raw factor value. Type: Double
      * @param valueAtMaximum Value considered maximally hard. Type: Double
      * @return The value scaled into 0..1. Type: Double
@@ -92,5 +107,8 @@ class DifficultyScorer {
         const val STRING_CROSSING_WEIGHT = 20.0
         const val NECK_HEIGHT_WEIGHT = 10.0
         const val FRET_JUMP_WEIGHT = 10.0
+        const val RHYTHM_WEIGHT = 15.0
+        const val OFF_BEAT_SHARE = 0.6
+        const val ON_BEAT_TOLERANCE = 0.01
     }
 }

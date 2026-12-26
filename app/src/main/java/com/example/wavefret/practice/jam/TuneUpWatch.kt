@@ -9,12 +9,13 @@ package com.example.wavefret.practice.jam
  * job can still be finishing its last reading. The hand-over between the
  * threads is modelled in docs/tla/JamThreads.tla.
  *
+ * @param needsQuietFirst True if a string may still ring from the screen before, so the first set also waits for quiet. Type: Boolean
  * @property setsEnded How many sets have ended so far; must go up before the set stops being visible to the microphone. Type: () -> Int
  */
-class TuneUpWatch(private val setsEnded: () -> Int) {
+class TuneUpWatch(needsQuietFirst: Boolean = false, private val setsEnded: () -> Int) {
 
     private var endsSeen = setsEnded()
-    private var check = TuneUpCheck()
+    private var check = TuneUpCheck(needsQuietFirst = needsQuietFirst)
 
     /**
      * @param pitchHz Pitch heard now, or null for none. Type: Double?

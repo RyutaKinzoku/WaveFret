@@ -102,6 +102,75 @@ class BuiltInExercises(private val tabTextParser: TabTextParser) {
             rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
             """,
             """
+            title: Las Mañanitas
+            tempo: 84
+            # Traditional, in three: two quick notes lead in
+            D0 D0
+            G0 G0 D4 G0
+            G2 D4 G0 G2
+            G4 G0 G2 G4
+            G5 G5 G5
+            G4 G2 G0 D4
+            G2 G0 D4 G0 G2
+            G4 G5 G2
+            G0
+            beats: 0.5 0.5 1.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 2 0.5 0.5 1.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 1 1 1 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Las Mañanitas, second half
+            tempo: 84
+            G4
+            G2 D4 D4 G0 G2
+            G4 G0 G4
+            G2 D4 D4 G0 G2
+            G4 G0 G0
+            G5 G5 G5 G5
+            G4 G0 D4 G0 G2
+            G4 G5 G2
+            G0
+            beats: 1 1 0.5 0.5 0.5 0.5 1 1 1 1 0.5 0.5 0.5 0.5 2 0.5 0.5 1.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 1 1 1 2
+            rests: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Happy Birthday (bass part)
+            tempo: 90
+            # To play under a guitar or the singing: C G G C, C F C-G C. Wait out the first beat
+            A3 E3
+            E3 D0
+            E3 A2
+            A3 E3
+            A3 E0
+            E1 A0
+            A3 E3
+            A3
+            beats: 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+            rests: 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
+            title: Las Mañanitas (bass part)
+            tempo: 84
+            # Both halves, to play under a guitar or the singing: G D G C, G D G-C-D G, D G D G, C G G-C-D G
+            E3 A2
+            D0 A0
+            E3 A2
+            A3 E3
+            E3 A2
+            D0 A0
+            E3 A3 D0
+            E3
+            D0 A0
+            E3 A2
+            D0 A0
+            E3 A2
+            A3 E3
+            E3 D0
+            E3 A3 D0
+            E3
+            beats: 2 1 2 1 2 1 2 1 2 1 2 1 1 1 1 3 2 1 2 1 2 1 2 1 2 1 2 1 1 1 1 2
+            rests: 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            """,
+            """
             title: Ode to Joy
             tempo: 110
             A2 A2 A3 D0 D0 A3 A2 A0 E3 E3 A0 A2 A2 A0 A0

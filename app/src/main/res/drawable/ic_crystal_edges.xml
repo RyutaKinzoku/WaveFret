@@ -1,0 +1,12 @@
+<!-- A crystal as it grows: its outline and edges, drawn over the fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M20,3l9,9v18l-9,7l-9,-7v-18zM11,12l5,3h8l5,-3M20,3l-4,12v17l4,5M20,3l4,12v17l-4,5"
+        android:strokeWidth="1.5"
+        android:strokeColor="@android:color/white"
+        android:strokeLineJoin="round" />
+</vector>

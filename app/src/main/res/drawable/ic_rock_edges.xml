@@ -1,0 +1,12 @@
+<!-- A lump of rock: its outline and edges, drawn over the fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M13,8h13l10,9l-3,13l-10,4h-12l-7,-11zM13,8l5,10l-14,5M18,18l18,-1M18,18l5,16"
+        android:strokeWidth="1.5"
+        android:strokeColor="@android:color/white"
+        android:strokeLineJoin="round" />
+</vector>

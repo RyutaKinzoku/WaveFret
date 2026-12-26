@@ -23,6 +23,10 @@ import com.example.wavefret.practice.progression.PracticeResultsRepository
 import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 import java.util.Locale
+import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailySetPlanner
+import com.example.wavefret.practice.daily.GigRepository
 
 /**
  * Composition root: builds the app's shared dependencies exactly once per
@@ -75,6 +79,17 @@ class AppContainer(private val context: Context) {
 
     /** Riffs the player is learning to play for people. Type: SetlistRepository */
     val setlistRepository: SetlistRepository by lazy { SetlistRepository(appStorageDirectoryProvider) }
+
+    /** The date the player prepares for. Type: GigRepository */
+    val gigRepository: GigRepository by lazy { GigRepository(appStorageDirectoryProvider) }
+
+    /** Decides what to play today. Type: DailySetPlanner */
+    val dailySetPlanner: DailySetPlanner by lazy { DailySetPlanner(exerciseProgression) }
+
+    /** @return Today's practice as it stands. Type: DailySet */
+    fun dailySet(): DailySet = dailySetPlanner.plan(
+        practiceResultsRepository.listResults(), LocalDay.of(clock.currentTimeMillis()), setlistRepository.load(), allExercises(), gigRepository.load()
+    )
 
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }

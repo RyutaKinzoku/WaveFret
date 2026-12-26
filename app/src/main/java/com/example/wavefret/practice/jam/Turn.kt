@@ -32,6 +32,9 @@ enum class TurnLabel {
     /** Only the riff's main notes. */
     SIMPLER,
 
+    /** Notes called by name, to be found anywhere on the neck. */
+    NOTE_CALL,
+
     /** The set's best riff once more, with the whole band. */
     ENCORE
 }
@@ -54,6 +57,9 @@ data class Turn(val label: TurnLabel, val riff: Riff, val groove: Groove, val pu
 
     /** True when the player should play. Type: Boolean */
     val isPlayersTurn: Boolean get() = phase == TurnPhase.PLAY
+
+    /** True when only the notes' names are shown; another go shows where they are. Type: Boolean */
+    val hidesPlaces: Boolean get() = label == TurnLabel.NOTE_CALL
 
     /** Length in half beats: the count is one bar, the riff two. Type: Int */
     val steps: Int get() = if (phase == TurnPhase.GET_READY) Riff.STEPS_PER_ROW else Riff.STEPS

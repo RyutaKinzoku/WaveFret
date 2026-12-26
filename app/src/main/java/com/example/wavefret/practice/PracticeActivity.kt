@@ -78,6 +78,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.ceil
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.DailySummary
+import com.example.wavefret.practice.daily.DailyTexts
 
 /**
  * Practice screen. The chosen exercise sits in a card that opens a picker
@@ -132,6 +135,9 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The tricky bit the open summary offers, which the open E would start, or null. */
     private var offeredDrill: TrickyDrill? = null
+
+    /** Opens the next part of the day, while a card offers it. */
+    private var offeredPart: Intent? = null
 
     /** Waits for the open E that starts a riff's run, or null while something else goes on. */
     private var pluckJob: Job? = null
@@ -706,7 +712,7 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun listenForPluck() {
         val isBusy = pluckJob != null || practiceProgressJob != null || hearingJob != null || trickyDrill != null
-        if (!isInFront || isBusy || !canStartByPluck || !canHearPlucks()) return
+        if (!isInFront || isFinishing || isBusy || !canStartByPluck || !canHearPlucks()) return
         pluckJob = lifecycleScope.launch {
             OpenEPluck.stream().collect(::onPluck)
         }
@@ -728,8 +734,13 @@ class PracticeActivity : WaveFretActivity() {
         when (pluck) {
             TuneUp.Ready -> {
                 val offered = offeredDrill
+                val nextPart = offeredPart
                 openSummary?.dismiss()
-                if (offered != null) startTrickyBit(offered, isByPluck = true) else startPractice(isByPluck = true)
+                when {
+                    nextPart != null -> goOnWith(nextPart)
+                    offered != null -> startTrickyBit(offered, isByPluck = true)
+                    else -> startPractice(isByPluck = true)
+                }
             }
             is TuneUp.OutOfTune -> {
                 val shownTextView = openSummary?.findViewById<TextView>(R.id.practiceSummaryPluckTextView) ?: feedbackTextView
@@ -954,13 +965,14 @@ class PracticeActivity : WaveFretActivity() {
     @VisibleForTesting
     internal fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
         stopPractice()
+        val dayBefore = appContainer.dailySet()
         val earlierResults = appContainer.practiceResultsRepository.listResults()
         val attempt = showpieceAttempt
         val speed = currentSpeed()
         val wholeLesson = exercisePickerItems.lastOrNull { it.exercise.title == exercise.title }?.exercise
         val isWholeLessonAtTempo = wholeLesson?.noteCount == exercise.noteCount && wholeLesson.tempoBpm == exercise.tempoBpm
         // A part or a slow run counts as practice, but not towards mastering the lesson.
-        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PARTIAL_RUN_SUFFIX
+        val resultTitle = if (attempt == null || isWholeLessonAtTempo) speed.resultTitle(exercise.title) else exercise.title + PracticeResult.PART_SUFFIX
         val timingSummary = if (practiceMode == PracticeMode.TEMPO) TimingSummary.of(progress.hitOffsetsMillis.values) else null
         val finishedResult = PracticeResult(
             exerciseTitle = resultTitle,
@@ -986,7 +998,7 @@ class PracticeActivity : WaveFretActivity() {
             )
             val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
             showSummary(
-                practiceSummary, timingSummary, lessonVerdict = verdict,
+                practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), lessonVerdict = verdict,
                 missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast || verdict.movesOn }
             )
             return
@@ -995,12 +1007,13 @@ class PracticeActivity : WaveFretActivity() {
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
-        showSummary(practiceSummary, timingSummary, showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
+        showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
     }
 
     /**
      * @param practiceSummary What to celebrate and suggest. Type: PracticeSummary
      * @param timingSummary How well a tempo-mode run kept time, or null. Type: TimingSummary?
+     * @param dailyStep What the run changed about the day. Type: DailyStep
      * @param showpieceResult What the run changed for a riff learned step by step, or null. Type: ShowpieceResult?
      * @param lessonVerdict What the run was worth for a lesson, or null. Type: LessonVerdict?
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
@@ -1010,6 +1023,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun showSummary(
         practiceSummary: PracticeSummary,
         timingSummary: TimingSummary?,
+        dailyStep: DailyStep,
         showpieceResult: ShowpieceResult? = null,
         lessonVerdict: LessonVerdict? = null,
         missedNoteIndices: Set<Int> = emptySet(),
@@ -1077,15 +1091,49 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
-        val offered = trickyPassage?.let { TrickyDrill(it.lesson) }
+        val nextPart = dailyStep.partToOffer(selectedExercise?.title)
+        DailySummary.bind(
+            sheetView,
+            line = DailyTexts.lineFor(resources, dailyStep, appContainer.gigRepository.load(), LocalDay.of(practiceSummary.result.completedAtMillis)),
+            nextName = nextPart?.let { DailyTexts.nameOf(resources, dailyStep.after, it) },
+            isDayDone = dailyStep.isDayDone,
+            onNext = {
+                summarySheet.dismiss()
+                nextPart?.let { goOnWith(DailyTexts.intentFor(this, dailyStep.after, it)) }
+            },
+            onRunAgain = {
+                summarySheet.dismiss()
+                startPractice()
+            },
+            onDone = {
+                summarySheet.dismiss()
+                finish()
+            }
+        )
+        // What was enough for today is not followed by more of the same.
+        val offered = trickyPassage?.takeIf { nextPart == null && !dailyStep.isDayDone }?.let { TrickyDrill(it.lesson) }
         if (trickyPassage != null && offered != null) {
             TrickySummary.bindOffer(sheetView, trickyPassage, isShowpiece()) {
                 summarySheet.dismiss()
                 startTrickyBit(offered)
             }
         }
-        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY
-        showSummarySheet(summarySheet, sheetView, offered)
+        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone
+        showSummarySheet(summarySheet, sheetView, offered, nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) })
+    }
+
+    /**
+     * Leaves for the next part of the day. The microphone is let go of
+     * first, and the next screen waits for quiet before it takes a pluck,
+     * so the string that brought the player there doesn't start it too.
+     *
+     * @param nextPart What opens it. Type: Intent
+     * @return Unit
+     */
+    private fun goOnWith(nextPart: Intent) {
+        stopListeningForPluck()
+        startActivity(nextPart)
+        finish()
     }
 
     /**
@@ -1094,17 +1142,23 @@ class PracticeActivity : WaveFretActivity() {
      * @param summarySheet Sheet to show it in. Type: BottomSheetDialog
      * @param sheetView The card. Type: View
      * @param offered Tricky bit the card offers, or null. Type: TrickyDrill?
+     * @param nextPart Opens the next part of the day, if offered. Type: Intent?
      * @return Unit
      */
-    private fun showSummarySheet(summarySheet: BottomSheetDialog, sheetView: View, offered: TrickyDrill? = null) {
-        sheetView.findViewById<View>(R.id.practiceSummaryPluckTextView).isVisible = canStartByPluck && canHearPlucks()
+    private fun showSummarySheet(summarySheet: BottomSheetDialog, sheetView: View, offered: TrickyDrill? = null, nextPart: Intent? = null) {
+        sheetView.findViewById<TextView>(R.id.practiceSummaryPluckTextView).apply {
+            isVisible = canStartByPluck && canHearPlucks()
+            if (nextPart != null) setText(R.string.daily_pluck)
+        }
         summarySheet.setContentView(sheetView)
         summarySheet.behavior.skipCollapsed = true
         summarySheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         offeredDrill = offered
+        offeredPart = nextPart
         summarySheet.setOnDismissListener {
             openSummary = null
             offeredDrill = null
+            offeredPart = null
             canStartByPluck = true
             listenForPluck()
         }
@@ -1169,7 +1223,6 @@ class PracticeActivity : WaveFretActivity() {
     companion object {
         private const val EXTRA_EXERCISE_TITLE = "com.example.wavefret.practice.EXERCISE_TITLE"
         private const val EXTRA_IS_SHOWPIECE = "com.example.wavefret.practice.IS_SHOWPIECE"
-        private const val PARTIAL_RUN_SUFFIX = " (part)"
         private val SPEED_BUTTONS = mapOf(
             PracticeSpeed.SLOW to R.id.practiceSlowSpeedButton,
             PracticeSpeed.MEDIUM to R.id.practiceMediumSpeedButton,

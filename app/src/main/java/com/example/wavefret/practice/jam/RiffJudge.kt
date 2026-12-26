@@ -67,7 +67,7 @@ class RiffJudge(
         val now = hearing.nowSeconds
         if (now < due - reach + SHORTEST_LISTEN_SECONDS) return null
         if (now > due + reach + LONGEST_WAIT_SECONDS) return NoteResult(index, offsetSeconds = null)
-        if (!hearing.isSounding(riff.notes[index].midiNumber)) return null
+        if (!isPlayed(riff.notes[index].midiNumber, hearing)) return null
 
         val pluck = hearing.pluckBetween(due - reach, minOf(now - PLUCK_BUILD_SECONDS, due + reach)) ?: return null
         val isClear = pluck.rise >= CLEAR_RISE
@@ -76,6 +76,16 @@ class RiffJudge(
         val counts = isClear || (isLastChance && (!isRepeat || pluck.rise >= FAINT_RISE))
         return if (counts) NoteResult(index, pluck.seconds - due) else null
     }
+
+    /**
+     * @param midiNumber The note asked for. Type: Int
+     * @param hearing What can be heard now. Type: Hearing
+     * @return Whether it sounds; for a called note, in any octave on the neck. Type: Boolean
+     */
+    private fun isPlayed(midiNumber: Int, hearing: Hearing): Boolean =
+        if (!riff.isNoteCall) hearing.isSounding(midiNumber)
+        // A high note sounds a little like the one an octave and a fifth below it
+        else NECK.any { (it - midiNumber) % SEMITONES_IN_OCTAVE == 0 && hearing.isSounding(it) && !hearing.isSounding(it + OCTAVE_AND_FIFTH) }
 
     /**
      * @param index A note. Type: Int
@@ -93,6 +103,11 @@ class RiffJudge(
 
         /** Reach while the phone's delay is still being learned. Type: Double */
         const val WARM_UP_REACH_SECONDS = 0.35
+
+        /** From the open E to the 12th fret of the G string, as MIDI note numbers. */
+        private val NECK = 28..55
+        private const val SEMITONES_IN_OCTAVE = 12
+        private const val OCTAVE_AND_FIFTH = 19
 
         private const val SHORTEST_LISTEN_SECONDS = 0.06
         private const val PLUCK_BUILD_SECONDS = 0.03

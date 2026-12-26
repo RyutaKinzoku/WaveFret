@@ -15,6 +15,7 @@ object LessonSummary {
     private const val DONE_MARK = "●"
     private const val TO_DO_MARK = "○"
     private const val MOST_NOTES_NAMED = 4
+    private val GOOD_OUTCOMES = setOf(LessonOutcome.PASSED, LessonOutcome.ALL_RIGHT, LessonOutcome.READY_FOR_SPEED)
 
     /** What the card's buttons do. */
     interface Actions {
@@ -54,7 +55,7 @@ object LessonSummary {
             sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
                 when {
                     isJustMastered -> R.drawable.ic_trophy
-                    verdict.outcome == LessonOutcome.PASSED || verdict.outcome == LessonOutcome.ALL_RIGHT -> R.drawable.ic_check_circle
+                    verdict.outcome in GOOD_OUTCOMES -> R.drawable.ic_check_circle
                     else -> R.drawable.ic_replay
                 }
             )
@@ -113,6 +114,7 @@ object LessonSummary {
     private fun headlineFor(resources: Resources, verdict: LessonVerdict): String = when (verdict.outcome) {
         LessonOutcome.PASSED -> resources.getString(R.string.lesson_headline_passed)
         LessonOutcome.ALL_RIGHT -> resources.getString(R.string.lesson_headline_all_right, verdict.progress.dots, LessonPass.RUNS_NEEDED)
+        LessonOutcome.READY_FOR_SPEED -> resources.getString(R.string.lesson_headline_faster)
         LessonOutcome.UNEVEN -> resources.getString(R.string.show_headline_uneven)
         LessonOutcome.MISSED, LessonOutcome.NOTES_FOUND -> resources.getString(R.string.show_headline_not_yet)
     }
@@ -126,6 +128,7 @@ object LessonSummary {
      */
     private fun reasonFor(resources: Resources, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>): String? = when (verdict.outcome) {
         LessonOutcome.NOTES_FOUND -> resources.getString(R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
+        LessonOutcome.READY_FOR_SPEED -> resources.getString(R.string.lesson_message_faster).takeUnless { verdict.progress.isPassed || verdict.movesOn }
         LessonOutcome.UNEVEN -> resources.getString(
             if (verdict.nextSpeed == null) R.string.show_message_uneven else R.string.lesson_message_uneven_slower
         ).takeUnless { verdict.movesOn }

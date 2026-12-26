@@ -290,6 +290,17 @@
                     app:chipSpacingHorizontal="@dimen/space_s" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/jamRecapDailyTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_s"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone"
+                tools:text="That's today done. See you tomorrow." />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/jamRecapAgainButton"
                 style="@style/Widget.WaveFret.PrimaryAction"

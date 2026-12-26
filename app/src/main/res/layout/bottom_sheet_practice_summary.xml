@@ -137,6 +137,18 @@
                     android:text="@string/tricky_practice" />
             </LinearLayout>
 
+            <!-- What the run did for today's practice. -->
+            <TextView
+                android:id="@+id/practiceSummaryDailyTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone"
+                tools:text="Today counts. You can stop here or go on." />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/practiceSummaryNextButton"
                 style="@style/Widget.WaveFret.PrimaryAction"

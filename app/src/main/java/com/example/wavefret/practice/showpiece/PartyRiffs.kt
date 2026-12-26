@@ -38,6 +38,8 @@ object PartyRiffs {
         PartyRiff("Beethoven's Fifth", "Ludwig van Beethoven", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Jingle Bells", "James Lord Pierpont", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Happy Birthday", "Patty and Mildred Hill", RiffEffort.EASY, isBuiltIn = true),
+        PartyRiff("Las Mañanitas", "Traditional", RiffEffort.EASY, isBuiltIn = true),
+        PartyRiff("Las Mañanitas, second half", "Traditional", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Habanera", "Georges Bizet", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("Ode to Joy", "Ludwig van Beethoven", RiffEffort.EASY, isBuiltIn = true),
         PartyRiff("In the Hall of the Mountain King", "Edvard Grieg", RiffEffort.MEDIUM, isBuiltIn = true),

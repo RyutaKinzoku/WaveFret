@@ -69,7 +69,8 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
                 shown.turn.riff.notes.forEachIndexed { index, note ->
                     if (note.step / Riff.STEPS_PER_ROW == row) {
                         val x = gutter + (note.step % Riff.STEPS_PER_ROW + 0.5f) * stepWidth
-                        val y = top + (STRINGS - 1 - note.tabNote.stringIndex) * stringGap
+                        // A called note sits between the strings, so it doesn't give its place away
+                        val y = top + (if (shown.turn.hidesPlaces) (STRINGS - 1) / 2f else (STRINGS - 1 - note.tabNote.stringIndex).toFloat()) * stringGap
                         drawNote(canvas, shown, index, x, y, radius, stepWidth)
                     }
                 }
@@ -147,7 +148,7 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         canvas.drawCircle(x, y, radius, fill)
         text.textSize = radius * 1.35f
         text.color = colorOf(foreground)
-        canvas.drawText(note.tabNote.fret.toString(), x, y - (text.ascent() + text.descent()) / 2, text)
+        canvas.drawText(if (shown.turn.hidesPlaces) note.letter else note.tabNote.fret.toString(), x, y - (text.ascent() + text.descent()) / 2, text)
     }
 
     /**

@@ -56,31 +56,23 @@
                 android:layout_marginTop="@dimen/space_s"
                 tools:text="@string/home_greeting_new" />
 
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/homeProgressGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/space_m">
 
-                <TextView
-                    style="@style/Widget.WaveFret.SectionHeader"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xl"
-                    android:text="@string/home_progress_heading" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/homeProgressCard"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_m">
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:baselineAligned="false"
-                        android:orientation="horizontal"
-                        android:padding="@dimen/space_l">
+                        android:orientation="horizontal">
 
                         <LinearLayout
                             android:id="@+id/homeStreakStat"
@@ -88,7 +80,9 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:focusable="true"
-                            android:orientation="vertical">
+                            android:orientation="vertical"
+                            android:paddingEnd="@dimen/space_s"
+                            android:paddingStart="0dp">
 
                             <TextView
                                 android:id="@+id/homeStreakValueTextView"
@@ -117,7 +111,9 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:focusable="true"
-                            android:orientation="vertical">
+                            android:orientation="vertical"
+                            android:paddingEnd="@dimen/space_s"
+                            android:paddingStart="0dp">
 
                             <TextView
                                 android:id="@+id/homeWeekValueTextView"
@@ -161,8 +157,88 @@
                                 android:textColor="?attr/colorOnSurfaceVariant" />
                         </LinearLayout>
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/homeMineralRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/touch_target"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/homeMineralImageView"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:importantForAccessibility="no"
+                            tools:src="@drawable/ic_mineral_edges" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_m"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/homeJamTitleTextView"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="@dimen/space_s"
+                                android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                                android:textColor="?attr/colorOnSurface"
+                                app:drawableEndCompat="@drawable/ic_chevron_right"
+                                app:drawableTint="?attr/colorOnSurfaceVariant"
+                                tools:text="Copper · level 4 of 15" />
+
+                            <TextView
+                                android:id="@+id/homeJamDetailTextView"
+                                style="@style/Widget.WaveFret.SecondaryText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                tools:text="40% done · The 2nd fret" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/homeGigCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
+
+                    <TextView
+                        android:id="@+id/homeGigTitleTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="@dimen/space_s"
+                        android:textAppearance="@style/TextAppearance.WaveFret.Title"
+                        android:textColor="?attr/colorOnSurface"
+                        app:drawableEndCompat="@drawable/ic_chevron_right"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
+                        tools:text="Party: 40 days left" />
+
+                    <TextView
+                        android:id="@+id/homeGigDetailTextView"
+                        style="@style/Widget.WaveFret.SecondaryText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        tools:text="1 of 3 songs ready from memory" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/homeSetlistCard"
@@ -541,7 +617,7 @@
 
     <!-- Thumb zone: the one thing to do next. -->
     <LinearLayout
-        android:id="@+id/homeJamContainer"
+        android:id="@+id/homeDailyContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurfaceContainerLow"
@@ -550,70 +626,73 @@
         android:paddingTop="@dimen/space_m"
         android:paddingBottom="@dimen/space_m">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/home_jam_label"
-            android:textAllCaps="true"
-            android:textAppearance="@style/TextAppearance.WaveFret.Label"
-            android:textColor="?attr/colorPrimary" />
-
         <LinearLayout
-            android:id="@+id/homeMineralRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/homeWarmUpStepButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:textColor="?attr/colorOnSurface"
+                app:iconGravity="top"
+                app:iconPadding="@dimen/space_xs"
+                app:iconTint="?attr/colorPrimary"
+                tools:icon="@drawable/ic_circle"
+                tools:text="@string/daily_step_warm_up" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/homeNewStepButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:textColor="?attr/colorOnSurface"
+                app:iconGravity="top"
+                app:iconPadding="@dimen/space_xs"
+                app:iconTint="?attr/colorPrimary"
+                tools:icon="@drawable/ic_circle"
+                tools:text="@string/daily_step_new" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/homeJamStepButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:textColor="?attr/colorOnSurface"
+                app:iconGravity="top"
+                app:iconPadding="@dimen/space_xs"
+                app:iconTint="?attr/colorPrimary"
+                tools:icon="@drawable/ic_circle"
+                tools:text="@string/daily_step_jam" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/homeDailyDetailTextView"
+            style="@style/Widget.WaveFret.SecondaryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/touch_target"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:id="@+id/homeMineralImageView"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:importantForAccessibility="no"
-                tools:src="@drawable/ic_mineral_edges" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_m"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/homeJamTitleTextView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.WaveFret.Title"
-                    android:textColor="?attr/colorOnSurface"
-                    tools:text="Copper · level 4 of 15" />
-
-                <TextView
-                    android:id="@+id/homeJamDetailTextView"
-                    style="@style/Widget.WaveFret.SecondaryText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    tools:text="40% done · The 2nd fret" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
+            android:gravity="center"
+            tools:text="About 10 minutes. First: Habanera." />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/homeJamButton"
+            android:id="@+id/homeDailyButton"
             style="@style/Widget.WaveFret.PrimaryAction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_m"
-            android:text="@string/home_jam_button"
+            tools:text="@string/daily_start"
             app:icon="@drawable/ic_play"
             app:iconGravity="textStart" />
     </LinearLayout>
