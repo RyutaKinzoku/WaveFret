@@ -23,7 +23,7 @@ class SetlistRepositoryTest {
 
     @Test
     fun orderAndProgressAreKept() {
-        val setlist = Setlist(listOf(Showpiece("Ñandú\t1", 2, 45, 70, 1, part = 4..19, goodRuns = 2, daysFromMemory = 1, lastDayFromMemory = 20_000), Showpiece("B")))
+        val setlist = Setlist(listOf(Showpiece("Ñandú\t1", 2, 45, 70, 1, part = 4..19, goodRuns = 2, daysFromMemory = 1, lastDayFromMemory = 20_000, lastDayPlayedAgain = 20_001), Showpiece("B")))
 
         repository.save(setlist)
 

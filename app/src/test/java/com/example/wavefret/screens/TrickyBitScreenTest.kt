@@ -122,10 +122,9 @@ class TrickyBitScreenTest {
         assertTrue(activity.text(R.id.practiceExerciseDetailTextView), activity.text(R.id.practiceExerciseDetailTextView).endsWith("60 BPM"))
         activity.finishPass()
         activity.finishPass(missCount = 2)
-        assertTrue(activity.text(R.id.practiceExerciseDetailTextView), activity.text(R.id.practiceExerciseDetailTextView).endsWith("●○○ · 80 BPM"))
+        assertTrue(activity.text(R.id.practiceExerciseDetailTextView), activity.text(R.id.practiceExerciseDetailTextView).endsWith("●○○○○ · 80 BPM"))
         saveScreenshot(activity.window.decorView, "tricky_second_speed_dark")
-        activity.finishPass()
-        activity.finishPass()
+        repeat(4) { activity.finishPass() }
 
         assertEquals(activity.getString(R.string.tricky_got_it), summary.text(R.id.practiceSummaryRatingTextView))
         saveScreenshot(summary.window!!.decorView, "tricky_got_it_dark")
@@ -145,12 +144,12 @@ class TrickyBitScreenTest {
         activity.finishRun(RIFF, MISSES)
         summary.view(R.id.practiceSummaryNextButton).performClick()
         settle()
-        val feedback = listOf(0, 3, 0).map { misses ->
+        val feedback = listOf(0, 3, 0, 0, 0).map { misses ->
             activity.onPassCompleted(progressOf(PASSAGE_NOTES, (0 until misses).toSet()))
             activity.text(R.id.practiceFeedbackTextView).also { shadowOf(Looper.getMainLooper()).idleFor(2_100, TimeUnit.MILLISECONDS) }
         }
 
-        assertEquals(listOf(R.string.tricky_in_time, R.string.tricky_again, R.string.tricky_faster).map(activity::getString), feedback)
+        assertEquals(listOf(R.string.tricky_in_time, R.string.tricky_again, R.string.tricky_faster, R.string.tricky_faster, R.string.tricky_same_speed).map(activity::getString), feedback)
     }
 
     @Test
@@ -160,7 +159,7 @@ class TrickyBitScreenTest {
         settle()
         activity.finishPass()
         activity.finishPass()
-        repeat(5) { activity.finishPass(missCount = 4) }
+        repeat(8) { activity.finishPass(missCount = 4) }
 
         assertEquals(activity.getString(R.string.summary_good), summary.text(R.id.practiceSummaryRatingTextView))
         assertTrue(summary.text(R.id.practiceSummaryMessageTextView).contains("60 BPM"))
@@ -233,7 +232,7 @@ class TrickyBitScreenTest {
 
         assertTrue(activity.isRunning)
         assertEquals("Note 1 of $PASSAGE_NOTES", activity.text(R.id.practiceNoteProgressTextView))
-        repeat(4) { activity.finishPass() }
+        repeat(6) { activity.finishPass() }
         assertEquals(activity.getString(R.string.tricky_whole_song), summary.text(R.id.practiceSummaryNextButton))
         summary.view(R.id.practiceSummaryNextButton).performClick()
         settle()

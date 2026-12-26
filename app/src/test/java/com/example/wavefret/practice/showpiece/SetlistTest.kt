@@ -136,12 +136,26 @@ class SetlistTest {
         assertEquals(1, learned.play(100, MONDAY).daysFromMemory)
 
         val nextDay = learned.play(30, MONDAY + 1)
-        assertTrue("a bad run is no proof, and takes nothing away", nextDay.isReady && nextDay.isDue(MONDAY + 1))
+        assertTrue("a bad run is no proof, and takes nothing away", nextDay.isReady && nextDay.isDue(MONDAY + 2))
         val stuck = learned.play(90, MONDAY + 1).play(90, MONDAY + 4)
 
         assertEquals(3, stuck.daysFromMemory)
         assertFalse(stuck.isDue(MONDAY + 30))
         assertFalse(Showpiece("Riff", stepsDone = 2).isDue(MONDAY))
+    }
+
+    /** Otherwise the riff being learned would be hard to reach until the old one went well. */
+    @Test
+    fun onlyOneRiffADayIsAskedForAgainHoweverItWent() {
+        val known = listOf("A", "B", "C").map { Showpiece(it, stepsDone = 4) }
+        val setlist = known.fold(Setlist().add("Jingle Bells")) { list, piece -> list.update(piece) }
+        val lessons = lessonsNamed("A", "B", "C", "Jingle Bells")
+        val afterABadRun = setlist.update(known.first().play(30, MONDAY))
+
+        assertEquals("A", setlist.riffToOpen(lessons, MONDAY))
+        assertEquals("Jingle Bells", afterABadRun.riffToOpen(lessons, MONDAY))
+        assertEquals("A", afterABadRun.riffToOpen(lessons, MONDAY + 1))
+        assertEquals("a good run the same day still counts", 1, afterABadRun.pieceNamed("A")!!.play(90, MONDAY).daysFromMemory)
     }
 
     @Test

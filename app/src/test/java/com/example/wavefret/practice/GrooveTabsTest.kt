@@ -62,6 +62,19 @@ class GrooveTabsTest {
         assertTrue("$title stays low on the neck", lesson.notes.all { it.fret <= 7 })
     }
 
+    /** The other notes make the chord: the major third in the V of a minor key, and three different notes where there is room. */
+    @Test
+    fun theChordNotesAreRight() {
+        fun notesOf(title: String, bar: Int): Set<Int> {
+            val lesson = lessons.getValue(title)
+            val timeline = LessonTimeline(lesson)
+            return lesson.notes.indices.filter { (timeline.noteStartBeat(it) / 4).toInt() == bar }.map { (listOf(28, 33, 38, 43)[lesson.notes[it].stringIndex] + lesson.notes[it].fret) % 12 }.toSet()
+        }
+
+        assertEquals("E and G sharp", setOf(4, 8), notesOf("Slow minor groove", bar = 3))
+        assertEquals("C, E flat and G", setOf(0, 3, 7), notesOf("Spy minor", bar = 2))
+    }
+
     @Test
     fun noGrooveNamesASongOrItsArtist() {
         val names = SongsToLearn.all.flatMap { listOf(it.title, it.artist) } + PartyRiffs.all.filterNot { it.isBuiltIn }.flatMap { listOf(it.title, it.artist) }
