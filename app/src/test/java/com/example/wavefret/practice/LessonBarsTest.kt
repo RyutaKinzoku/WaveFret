@@ -68,4 +68,22 @@ class LessonBarsTest {
 
     @Test
     fun aShortLessonIsOnePart() = assertEquals(listOf(0..39), SongParts.of(lesson(40, 4)))
+
+    @Test
+    fun barsCanCountEighths() {
+        val rhythm = LessonRhythm.oneBeatPerNote(1).copy(beatsPerBar = 7, beatUnit = 8)
+
+        assertEquals(3.5, rhythm.barBeats!!, 0.0)
+        assertEquals("a bar later is on a bar line", 0.0, rhythm.pickupFrom(3.5), 1e-9)
+        assertThrows(IllegalArgumentException::class.java) { rhythm.copy(pickupBeats = 3.5) }
+        assertThrows(IllegalArgumentException::class.java) { rhythm.copy(beatUnit = 5) }
+    }
+
+    @Test
+    fun clicksLandOnEveryBarLine() {
+        assertEquals("waltz, after its pickup", BarClicks(everyBeats = 1.0, barBeats = 3.0, firstBarBeat = 1.0), BarClicks.of(lesson(6, 3, 1.0)))
+        val inSeven = lesson(6, 7).let { it.copy(rhythm = it.rhythm!!.copy(beatUnit = 8)) }
+        assertEquals(BarClicks(everyBeats = 0.5, barBeats = 3.5, firstBarBeat = 0.0), BarClicks.of(inSeven))
+        assertEquals("unknown bars count in four", BarClicks(1.0, 4.0, 0.0), BarClicks.of(lesson(6, null)))
+    }
 }

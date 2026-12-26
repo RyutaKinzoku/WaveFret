@@ -46,4 +46,36 @@ class SetlistRepositoryTest {
 
         assertEquals(listOf("A", "B"), repository.load().learning.map { it.title })
     }
+
+    @Test
+    fun aSongThatUsedToBeInTwoHalvesIsOneWithWhatWasLearnedOfIt() {
+        folder.newFile("setlist.tsv").writeText(
+            line("Las Mañanitas", stepsDone = 4) + line("Las Mañanitas, second half", stepsDone = 1) + line("Habanera", stepsDone = 2)
+        )
+
+        val pieces = repository.load().pieces
+
+        assertEquals(listOf("Las Mañanitas", "Habanera"), pieces.map { it.title })
+        assertEquals("only the first half was learned", 0..29, pieces[0].part)
+        assertEquals(4, pieces[0].stepsDone)
+    }
+
+    @Test
+    fun aSecondHalfOnItsOwnBecomesTheWholeSongToLearn() {
+        folder.newFile("setlist.tsv").writeText(line("Las Mañanitas, second half", stepsDone = 3))
+
+        assertEquals(Setlist(listOf(Showpiece("Las Mañanitas"))), repository.load())
+    }
+
+    @Test
+    fun theWholeSongSavedNowStaysWhole() {
+        val setlist = Setlist(listOf(Showpiece("Las Mañanitas", stepsDone = 2)))
+        repository.save(setlist)
+
+        assertEquals(setlist, repository.load())
+    }
+
+    /** A riff as version 0.38 saved it. */
+    private fun line(title: String, stepsDone: Int): String =
+        java.net.URLEncoder.encode(title, "UTF-8") + "\t$stepsDone\t45\t70\t0\t-\t-\t0\t0\t-\t-\n"
 }

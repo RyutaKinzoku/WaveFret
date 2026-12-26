@@ -30,8 +30,10 @@ class PartyRiffsTest {
         assertEquals("B B B B B B B D G A B", namesOf("Jingle Bells"))
         assertEquals("G G A G C B G G A G D C G G G E C B A F F E C D C", namesOf("Happy Birthday"))
         // As printed in the traditional score, G major
-        assertEquals("D D G G F# G A F# G A B G A B C C C B A G F# A G F# G A B C A G", namesOf("Las Mañanitas"))
-        assertEquals("B A F# F# G A B G B A F# F# G A B G G C C C C B G F# G A B C A G", namesOf("Las Mañanitas, second half"))
+        assertEquals(
+            "D D G G F# G A F# G A B G A B C C C B A G F# A G F# G A B C A G B A F# F# G A B G B A F# F# G A B G G C C C C B G F# G A B C A G",
+            namesOf("Las Mañanitas")
+        )
         assertEquals("B B C D D C B A G G A B B A A B B C D D C B A G G A B A G G", namesOf("Ode to Joy"))
         assertEquals("D A F A D A F A D A F A D A F A", namesOf("Habanera"))
         assertEquals("E F# G A B G B A# F# A# A F A E F# G A B G B E D B G B D", namesOf("In the Hall of the Mountain King"))
@@ -52,7 +54,7 @@ class PartyRiffsTest {
         fun beats(title: String) = LessonTimeline(lessonOf(title)).totalBeats
 
         assertEquals(beats("Happy Birthday"), beats("Happy Birthday (bass part)"), 1e-9)
-        assertEquals(beats("Las Mañanitas") + beats("Las Mañanitas, second half"), beats("Las Mañanitas (bass part)"), 1e-9)
+        assertEquals(beats("Las Mañanitas"), beats("Las Mañanitas (bass part)"), 1e-9)
     }
 
     @Test
@@ -82,5 +84,13 @@ class PartyRiffsTest {
 
         assertEquals(famous.sortedBy { it.effort }, famous)
         assertEquals(PartyRiffs.all.size, PartyRiffs.all.map { it.title }.distinct().size)
+    }
+
+    @Test
+    fun aSongIsListedOnceWithItsBassPartRightAfterIt() {
+        val titles = lessons.keys.toList()
+
+        assertEquals(listOf("Las Mañanitas", "Las Mañanitas (bass part)"), titles.filter { "Mañanitas" in it })
+        for (song in listOf("Happy Birthday", "Las Mañanitas")) assertEquals("$song (bass part)", titles[titles.indexOf(song) + 1])
     }
 }

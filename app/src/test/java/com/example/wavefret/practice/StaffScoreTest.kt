@@ -105,4 +105,13 @@ class StaffScoreTest {
         assertTrue(high.highestStep >= high.heads.single().single().step)
         assertTrue("the staff itself always shows", StaffScore(lesson(TabNote(2, 0))).lowestStep <= 0)
     }
+
+    @Test
+    fun aBarOfSixEighthsEndsAfterThreeQuarters() {
+        val rhythm = LessonRhythm(List(6) { 1.0 }, List(6) { 0.0 }, 0.0, beatsPerBar = 6, beatUnit = 8)
+        val score = StaffScore(lesson(*Array(6) { TabNote(0, 0) }, rhythm = rhythm))
+
+        assertEquals(listOf(false, false, false, true, false, false), score.startsBar)
+        assertEquals(6 to 8, score.beatsPerBar to score.beatUnit)
+    }
 }
