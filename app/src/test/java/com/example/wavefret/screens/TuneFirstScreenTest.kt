@@ -13,6 +13,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.chords.ChordsActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.skills.SkillsActivity
@@ -39,6 +40,7 @@ class TuneFirstScreenTest {
 
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val chimes = mutableListOf<Chime>()
+    private val today = LocalDay.of(System.currentTimeMillis())
 
     @Before
     fun hearChimes() { ChimePlayer.onPlay = { chimes += it } }
@@ -59,8 +61,22 @@ class TuneFirstScreenTest {
         activity.findViewById<View>(R.id.skillChords).performClick()
         assertEquals(setOf(ChordsActivity::class.java.name, TunerActivity::class.java.name), activity.opened().toSet())
 
+        DailyTuningCheck(application).markDone(today)
         activity.findViewById<View>(R.id.skillChords).performClick()
         assertEquals(listOf(ChordsActivity::class.java.name), activity.opened())
+    }
+
+    @Test
+    fun closingTheCheckLeavesItForTheNextPractice() {
+        on<SkillsActivity> { activity ->
+            activity.findViewById<View>(R.id.skillChords).performClick()
+            assertTrue(TunerActivity::class.java.name in activity.opened())
+        }
+        on<TunerActivity>(firstCheck) { it.finish() }
+        assertTrue("closed, it is not done", DailyTuningCheck(application).isDue(today))
+
+        on<TunerActivity>(firstCheck) { it.findViewById<View>(R.id.tunerSkipButton).performClick() }
+        assertFalse("skipped, it is done for today", DailyTuningCheck(application).isDue(today))
     }
 
     @Test

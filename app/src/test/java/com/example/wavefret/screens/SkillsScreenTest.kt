@@ -120,7 +120,10 @@ class SkillsScreenTest {
         saveScreenshot(activity.window.decorView, "chords_dark")
         play(31, 38)
         assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
-        assertEquals("only the whole chord chimes", listOf(Chime.RIGHT), chimes)
+        play(31, 38)
+        play(31)
+        assertEquals("only the whole chord chimes, and only once", listOf(Chime.RIGHT), chimes)
+        assertEquals("what was right stays on screen", "That's the whole chord!", activity.text(R.id.chordsResultTextView))
 
         activity.chip(R.id.chordsShapeChipGroup, "Major").performClick()
         activity.click(R.id.chordsNotationButton)
@@ -128,6 +131,20 @@ class SkillsScreenTest {
         assertEquals("G, D, B · E3 + A5 + G4", activity.text(R.id.chordsNotesTextView))
         settle()
         saveScreenshot(activity.window.decorView, "chords_staff_dark")
+    }
+
+    @Test
+    fun theChordCheckStopsListeningOnceTheChordIsRight() {
+        shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        on<ChordsActivity> { activity ->
+            activity.click(R.id.chordsCheckButton)
+            assertEquals("Stop", activity.text(R.id.chordsCheckButton))
+            val chord = PluckedStringSynthesizer().pluckTogether(listOf(31, 38).map(NoteMapper::frequencyOf), 8192, 44100)
+            repeat(2) { activity.onSound(chord.copyOfRange(4096, 8192).map { it * 0.3f }.toFloatArray(), 44100) }
+
+            assertEquals("Check mine", activity.text(R.id.chordsCheckButton))
+            assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
+        }
     }
 
     @Test
