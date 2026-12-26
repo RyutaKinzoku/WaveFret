@@ -83,7 +83,7 @@ class JamScreenTest {
 
     @Test
     fun homeIsOneTapFromMusic() = onHome { activity ->
-        assertTrue(activity.findViewById<View>(R.id.homeJamButton).isShown)
+        assertTrue(activity.findViewById<View>(R.id.homeDailyButton).isShown)
         assertEquals("Salt · level 1 of 15", activity.findViewById<TextView>(R.id.homeJamTitleTextView).text.toString())
         screenshot(activity, "home_jam_dark")
     }
