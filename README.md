@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.31.0 — nothing stuck
+## Status: 0.32.0 — the tricky bit
 
 The current build lets you:
 
@@ -23,6 +23,8 @@ The current build lets you:
   want them, each learned in four steps until you play it from memory; the
   next one is a tap from the home screen, and plucking your open E starts
   each run (0.29);
+- practise the tricky bit (0.32): when a run goes wrong in one place, play
+  just those notes, faster after each clean pass, then the whole piece again;
 - give any tab its rhythm (0.22): WaveFret reads note-length letters or a
   count written next to the tab, otherwise guesses from the spacing inside
   each bar and says so; or tap the rhythm yourself, holding for each note
@@ -171,16 +173,20 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   plucking the open E; the whole tab visible while playing; no screen left
   waiting forever or out of reach.
 
+- **One hard place at a time (0.32)**: practise just the notes that went
+  wrong, then the whole piece again.
+
 ### Ideas, not decided
 
-- **Loop trainer**: repeat a hard passage, faster each time it is clean.
-- **Fretboard drill**: the app names a note, you play it anywhere.
+- **Fretboard drill**: the app names a note, you play it anywhere. Only as a
+  call from the band inside the jam, so it stays music and not a quiz.
 - **Rhythm in the difficulty score**: lessons now carry it, the score
-  doesn't use it yet.
-- **"You heard me wrong" button** for notes the app misjudged.
+  doesn't use it yet. Worth doing once a song is found to be rated wrong.
 - **A shape for each group of minerals**, not only a colour.
 
 ### Not planned
 
+- A "you heard me wrong" button: both hands are on the bass, and it teaches
+  doubt in the score. Misheard notes are better fixed in the listening.
 - Slap, slides and hammer-ons in the jam: the app can't tell them apart by
   ear, so it doesn't teach them.

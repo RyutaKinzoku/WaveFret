@@ -54,6 +54,17 @@ class TabStaffView @JvmOverloads constructor(
     }
     private val restPath = Path()
 
+    /** Draws every note at once, without a playhead, instead of scrolling; for a few notes to read. Type: Boolean */
+    var showsWholeLesson = false
+        set(value) {
+            field = value
+            tabStaffLayout = null
+            invalidate()
+        }
+
+    /** Shrinks notes that would otherwise touch. */
+    private var noteScale = 1f
+
     private var exercise: Exercise? = null
     private var lessonTimeline: LessonTimeline? = null
     private var displayState: PracticeDisplayState? = null
@@ -72,7 +83,7 @@ class TabStaffView @JvmOverloads constructor(
      * @return Unit
      */
     fun render(exerciseToShow: Exercise, latestDisplayState: PracticeDisplayState) {
-        if (exercise?.tuning != exerciseToShow.tuning) tabStaffLayout = null
+        if (exercise?.tuning != exerciseToShow.tuning || (showsWholeLesson && exercise != exerciseToShow)) tabStaffLayout = null
         if (exercise != exerciseToShow) lessonTimeline = LessonTimeline(exerciseToShow)
         exercise = exerciseToShow
         displayState = latestDisplayState
@@ -98,13 +109,17 @@ class TabStaffView @JvmOverloads constructor(
      * out of onDraw so drawing a frame allocates nothing.
      *
      * @param stringCount Strings in the tuning being shown. Type: Int
+     * @param slotCount Notes and rests in the lesson. Type: Int
      * @return Geometry for the current view size. Type: TabStaffLayout
      */
-    private fun buildTabStaffLayout(stringCount: Int): TabStaffLayout {
+    private fun buildTabStaffLayout(stringCount: Int, slotCount: Int): TabStaffLayout {
+        val widestSpacingPx = NOTE_SPACING_DP * density
+        val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
+        noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
         return TabStaffLayout(
-            noteSpacingPx = NOTE_SPACING_DP * density,
-            playheadXPx = width * PLAYHEAD_FRACTION_OF_WIDTH,
+            noteSpacingPx = noteSpacingPx,
+            playheadXPx = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else width * PLAYHEAD_FRACTION_OF_WIDTH,
             topPaddingPx = VERTICAL_PADDING_DP * density,
             stringSpacingPx = stringSpacingPx
         )
@@ -120,9 +135,9 @@ class TabStaffView @JvmOverloads constructor(
         val shownState = displayState ?: return
         val timeline = lessonTimeline ?: return
         val stringCount = shownExercise.tuning.strings.size
-        val tabStaffLayout = tabStaffLayout ?: buildTabStaffLayout(stringCount).also {
-            tabStaffLayout = it
+        val tabStaffLayout = tabStaffLayout ?: run {
             namesWidth = shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
+            buildTabStaffLayout(stringCount, timeline.events.size).also { tabStaffLayout = it }
         }
         val playheadPosition = playheadPositionProvider?.invoke() ?: shownState.playheadPosition
 
@@ -137,9 +152,9 @@ class TabStaffView @JvmOverloads constructor(
         val staffHeight = height.toFloat()
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
             val playheadX = staffWidth * PLAYHEAD_FRACTION_OF_WIDTH
-            canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
+            if (!showsWholeLesson) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
 
-            val playheadSlot = timeline.slotAtNotePosition(playheadPosition)
+            val playheadSlot = if (showsWholeLesson) 0.0 else timeline.slotAtNotePosition(playheadPosition)
             val staffMiddleY = (tabStaffLayout.stringLineYPx(0, stringCount) + tabStaffLayout.stringLineYPx(stringCount - 1, stringCount)) / 2
             val stringSpacing = abs(tabStaffLayout.stringLineYPx(0, stringCount) - tabStaffLayout.stringLineYPx(1, stringCount))
             for (rest in timeline.rests) {
@@ -172,7 +187,7 @@ class TabStaffView @JvmOverloads constructor(
      */
     private fun drawNote(canvas: Canvas, centerX: Float, centerY: Float, fret: Int, tabNoteStatus: TabNoteStatus) {
         noteBackgroundPaint.color = MaterialColors.getColor(this, backgroundColorAttributeFor(tabNoteStatus))
-        val radius = (if (tabNoteStatus == TabNoteStatus.CURRENT) CURRENT_NOTE_RADIUS_DP else NOTE_RADIUS_DP) * density
+        val radius = (if (tabNoteStatus == TabNoteStatus.CURRENT) CURRENT_NOTE_RADIUS_DP else NOTE_RADIUS_DP) * density * noteScale
         canvas.drawCircle(centerX, centerY, radius, noteBackgroundPaint)
         fretNumberPaint.color = MaterialColors.getColor(this, textColorAttributeFor(tabNoteStatus))
         val baselineY = centerY - (fretNumberPaint.descent() + fretNumberPaint.ascent()) / 2

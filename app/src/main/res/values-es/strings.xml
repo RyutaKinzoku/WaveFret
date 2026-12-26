@@ -126,6 +126,24 @@
     <string name="summary_try_speed">Pruébalo a %1$d BPM</string>
     <string name="summary_next">Siguiente: %1$s</string>
     <string name="summary_done">Listo</string>
+    <string name="tricky_name">Parte difícil</string>
+    <string name="tricky_practice">Practicar la parte difícil</string>
+    <plurals name="tricky_promise">
+        <item quantity="one">Solo estas notas. Tócalas bien %1$d vez y listo.</item>
+        <item quantity="many">Solo estas notas. Tócalas bien %1$d de veces y listo.</item>
+        <item quantity="other">Solo estas notas. Tócalas bien %1$d veces y listo.</item>
+    </plurals>
+    <string name="tricky_pluck">o toca tu E al aire para practicarla</string>
+    <string name="tricky_passes_description">Veces bien: %1$d de %2$d</string>
+    <string name="tricky_in_time">Ahora a tiempo</string>
+    <string name="tricky_faster">¡Bien! Ahora un poco más rápido</string>
+    <string name="tricky_again">Una vez más</string>
+    <string name="tricky_got_it">Ya te sale</string>
+    <string name="tricky_now_whole">Ahora completo.</string>
+    <string name="tricky_enough">Ya es suficiente de esta parte por ahora.</string>
+    <string name="tricky_fastest">Lo más rápido que te salió bien: %1$d BPM.</string>
+    <string name="tricky_whole_riff">Tocar el riff completo</string>
+    <string name="tricky_whole_song">Tocar todo</string>
     <string name="import_song_title_hint">Título</string>
     <string name="import_song_tempo_hint">Tempo en BPM (opcional)</string>
     <string name="import_song_tab_hint">Pega una tablatura de bajo en texto o texto de WaveFret</string>

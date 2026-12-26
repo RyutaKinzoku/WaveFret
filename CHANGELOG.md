@@ -354,6 +354,23 @@
 - New dependency: `com.google.mlkit:text-recognition` 16.0.1 (bundled
   model, no Play services download).
 
+## [0.32.0] - 2026-12-25 - The tricky bit
+
+### Added
+- **Practise the tricky bit**: when a timed run at a riff or lesson of 12
+  notes or more goes wrong in one place, the end card shows just those notes
+  and offers to practise them. For a riff, the open E starts it.
+- The first pass waits for each note. Then come passes at 60%, 80% and 100% of
+  the speed just played, each starting by itself after a one-bar count. Three
+  clean passes finish it, and it stops after six timed passes at most.
+- The tab is shown while practising the part of a riff played from memory, and
+  hidden again for the whole riff. Passes are not recorded and never complete
+  or lose a step.
+
+### Changed
+- The end card scrolls and opens fully, so its buttons can be reached at any
+  text size.
+
 ## [0.31.0] - 2026-12-25 - Nothing stuck
 
 ### Fixed
