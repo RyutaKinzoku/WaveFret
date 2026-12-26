@@ -128,9 +128,13 @@
     <string name="summary_done">Listo</string>
     <string name="tricky_name">Parte difícil</string>
     <string name="tricky_practice">Practicar la parte difícil</string>
-    <string name="tricky_promise">Solo estas notas. Tócalas bien %1$d veces y listo.</string>
+    <plurals name="tricky_promise">
+        <item quantity="one">Solo estas notas. Tócalas bien %1$d vez y listo.</item>
+        <item quantity="many">Solo estas notas. Tócalas bien %1$d de veces y listo.</item>
+        <item quantity="other">Solo estas notas. Tócalas bien %1$d veces y listo.</item>
+    </plurals>
     <string name="tricky_pluck">o toca tu E al aire para practicarla</string>
-    <string name="tricky_passes_description">%1$d de %2$d veces bien</string>
+    <string name="tricky_passes_description">Veces bien: %1$d de %2$d</string>
     <string name="tricky_in_time">Ahora a tiempo</string>
     <string name="tricky_faster">¡Bien! Ahora un poco más rápido</string>
     <string name="tricky_again">Una vez más</string>

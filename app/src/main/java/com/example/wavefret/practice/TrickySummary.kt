@@ -34,7 +34,7 @@ object TrickySummary {
             render(lesson, PracticeDisplayFormatter().format(lesson, result))
         }
         sheetView.findViewById<TextView>(R.id.practiceSummaryTrickyTextView).text =
-            resources.getString(R.string.tricky_promise, TrickyDrill.CLEAN_PASSES_NEEDED)
+            resources.getQuantityString(R.plurals.tricky_promise, TrickyDrill.CLEAN_PASSES_NEEDED, TrickyDrill.CLEAN_PASSES_NEEDED)
         // The notes say more than the picture and the encouragement, which would talk about repeating it all.
         sheetView.findViewById<View>(R.id.practiceSummaryIconImageView).isVisible = false
         sheetView.findViewById<View>(R.id.practiceSummaryMessageTextView).isVisible = false

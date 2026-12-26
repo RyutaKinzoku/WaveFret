@@ -139,9 +139,12 @@
     <string name="summary_done">Done</string>
     <string name="tricky_name">Tricky bit</string>
     <string name="tricky_practice">Practise the tricky bit</string>
-    <string name="tricky_promise">Just these notes. %1$d clean passes and you\'re done.</string>
+    <plurals name="tricky_promise">
+        <item quantity="one">Just these notes. %1$d clean pass and you\'re done.</item>
+        <item quantity="other">Just these notes. %1$d clean passes and you\'re done.</item>
+    </plurals>
     <string name="tricky_pluck">or pluck your open E to practise it</string>
-    <string name="tricky_passes_description">%1$d of %2$d clean passes</string>
+    <string name="tricky_passes_description">Clean passes: %1$d of %2$d</string>
     <string name="tricky_in_time">Now in time</string>
     <string name="tricky_faster">Clean! Now a bit faster</string>
     <string name="tricky_again">Once more</string>
