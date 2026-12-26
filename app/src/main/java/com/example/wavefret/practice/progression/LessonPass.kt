@@ -37,8 +37,10 @@ data class LessonProgress(
 
 /**
  * The one rule for passing a lesson: three runs all right with the
- * metronome, at any speed, and not all on one day, because playing it again
- * after a night is what shows it was learned.
+ * metronome, at medium speed or faster, and not all on one day, because
+ * playing it again after a night is what shows it was learned. Slow runs are
+ * how to get there: at half speed a song is hard to recognise, and a band
+ * does not wait.
  */
 object LessonPass {
 
@@ -71,7 +73,7 @@ object LessonPass {
 
     /**
      * @param run A finished run. Type: PracticeResult
-     * @return Whether it counts towards passing: with the metronome, the right notes, evenly. Type: Boolean
+     * @return Whether it had the right notes, evenly, with the metronome. Type: Boolean
      */
     fun isAllRight(run: PracticeResult): Boolean = run.practiceMode == PracticeMode.TEMPO && run.isSteady && hasRightNotes(run)
 
@@ -85,7 +87,10 @@ object LessonPass {
         val titles = PracticeSpeed.entries.map { it.resultTitle(lessonTitle) }
         val runs = results.filter { it.practiceMode == PracticeMode.TEMPO && it.exerciseTitle in titles }
         val runsByDay = runs.groupBy { LocalDay.of(it.completedAtMillis) }
-        val dotsByDay = runsByDay.mapValues { (_, dayRuns) -> minOf(dayRuns.count(::isAllRight), RUNS_COUNTED_PER_DAY) }
+        val slowTitle = PracticeSpeed.SLOW.resultTitle(lessonTitle)
+        val dotsByDay = runsByDay.mapValues { (_, dayRuns) ->
+            minOf(dayRuns.count { it.exerciseTitle != slowTitle && isAllRight(it) }, RUNS_COUNTED_PER_DAY)
+        }
         return LessonProgress(
             dotsBeforeToday = dotsByDay.filterKeys { it != today }.values.sum(),
             dotsToday = dotsByDay[today] ?: 0,

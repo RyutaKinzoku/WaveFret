@@ -16,6 +16,9 @@ enum class LessonOutcome {
     /** The right notes, evenly. */
     ALL_RIGHT,
 
+    /** All right at the slow speed, which leads to the next one but does not count. */
+    READY_FOR_SPEED,
+
     /** The right notes, unevenly. */
     UNEVEN,
 
@@ -51,18 +54,15 @@ data class LessonVerdict(
             val outcome = when {
                 run.practiceMode != PracticeMode.TEMPO -> LessonOutcome.NOTES_FOUND
                 after.isPassed && !before.isPassed -> LessonOutcome.PASSED
-                LessonPass.isAllRight(run) -> LessonOutcome.ALL_RIGHT
+                LessonPass.isAllRight(run) -> if (speed == PracticeSpeed.SLOW) LessonOutcome.READY_FOR_SPEED else LessonOutcome.ALL_RIGHT
                 LessonPass.hasRightNotes(run) -> LessonOutcome.UNEVEN
                 else -> LessonOutcome.MISSED
             }
             val slower = PracticeSpeed.entries.getOrNull(speed.ordinal - 1)
             val nextSpeed = when (outcome) {
                 LessonOutcome.NOTES_FOUND, LessonOutcome.PASSED -> null
-                LessonOutcome.ALL_RIGHT -> when {
-                    speed == PracticeSpeed.SLOW -> PracticeSpeed.MEDIUM
-                    speed == PracticeSpeed.MEDIUM && after.isPassed -> PracticeSpeed.FULL
-                    else -> null
-                }
+                LessonOutcome.READY_FOR_SPEED -> PracticeSpeed.MEDIUM
+                LessonOutcome.ALL_RIGHT -> PracticeSpeed.FULL.takeIf { speed == PracticeSpeed.MEDIUM && after.isPassed }
                 LessonOutcome.UNEVEN -> slower
                 LessonOutcome.MISSED -> slower.takeIf { run.scorePercent < TOO_FAST_PERCENT }
             }

@@ -127,10 +127,12 @@
     <string name="summary_new_best">Nuevo récord</string>
     <string name="summary_mastered">Dominado</string>
     <string name="lesson_headline_all_right">Todo bien: %1$d de %2$d</string>
+    <string name="lesson_headline_faster">Ya puedes ir más rápido</string>
+    <string name="lesson_message_faster">Lento sirve para aprenderla. Medio y Normal son las que cuentan.</string>
     <string name="lesson_headline_passed">¡Lección superada!</string>
     <string name="lesson_dots">Todo bien %1$d de %2$d</string>
     <string name="lesson_played">Tocada</string>
-    <string name="lesson_message_rule">Para superarla, tócala bien 3 veces con el metrónomo, a cualquier velocidad.</string>
+    <string name="lesson_message_rule">Para superarla, tócala bien 3 veces con el metrónomo, a velocidad Medio o Normal.</string>
     <string name="lesson_message_enough">Ya basta de esta por hoy. Vuelve otro día.</string>
     <string name="lesson_message_uneven_slower">Más lento tendrás más tiempo para colocar cada nota.</string>
     <string name="lesson_message_missed">Fallaste: %1$s</string>

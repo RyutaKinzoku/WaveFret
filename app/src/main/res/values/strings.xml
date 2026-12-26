@@ -138,10 +138,12 @@
     <string name="summary_new_best">New best</string>
     <string name="summary_mastered">Mastered</string>
     <string name="lesson_headline_all_right">All right: %1$d of %2$d</string>
+    <string name="lesson_headline_faster">Ready to go faster</string>
+    <string name="lesson_message_faster">Slow is how you learn it. Medium and Full are what count.</string>
     <string name="lesson_headline_passed">Lesson passed!</string>
     <string name="lesson_dots">All right %1$d of %2$d</string>
     <string name="lesson_played">Played</string>
-    <string name="lesson_message_rule">To pass it, play it all right 3 times with the metronome, at any speed.</string>
+    <string name="lesson_message_rule">To pass it, play it all right 3 times with the metronome, at Medium or Full speed.</string>
     <string name="lesson_message_enough">That\'s enough of this one for today. It comes back another day.</string>
     <string name="lesson_message_uneven_slower">A slower speed gives you more time to place each note.</string>
     <string name="lesson_message_missed">Missed: %1$s</string>
