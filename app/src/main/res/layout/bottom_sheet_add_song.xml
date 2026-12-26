@@ -31,6 +31,10 @@
                 layout="@layout/item_add_song_option" />
 
             <include
+                android:id="@+id/addSongWriteOption"
+                layout="@layout/item_add_song_option" />
+
+            <include
                 android:id="@+id/addSongToLearnOption"
                 layout="@layout/item_add_song_option" />
 

@@ -311,6 +311,10 @@ class SongLibraryActivity : WaveFretActivity() {
             addSongSheet.dismiss()
             showFindSongDialog()
         }
+        bindAddSongOption(sheetView.findViewById(R.id.addSongWriteOption), R.drawable.ic_edit, R.string.write_song_title, R.string.write_song_body) {
+            addSongSheet.dismiss()
+            startActivity(LessonEditorActivity.intentForNewSong(this))
+        }
         bindAddSongOption(sheetView.findViewById(R.id.addSongToLearnOption), R.drawable.ic_trophy,
             R.string.add_song_to_learn_title, R.string.add_song_to_learn_body) {
             addSongSheet.dismiss()

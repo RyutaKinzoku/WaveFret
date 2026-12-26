@@ -142,7 +142,7 @@ class TabStaffView @JvmOverloads constructor(
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
         // The clef is wider than the string names, and must not cover the note to play
-        playheadX = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx / 2)
+        playheadX = if (showsWholeLesson) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
         return TabStaffLayout(
             noteSpacingPx = noteSpacingPx,
             playheadXPx = playheadX,
@@ -268,6 +268,8 @@ class TabStaffView @JvmOverloads constructor(
         val playheadSlot = timeline.slotAtNotePosition(displayState?.playheadPosition ?: 0.0)
         val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
         val slot = Math.round(playheadSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth).toInt()
+        // A rest is changed from the note before it
+        if (slot < 0 || timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return null
         val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
         return if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
         else StaffPlace(noteIndex, stringIndex = (0 until stringCount).minBy { abs(layout.stringLineYPx(it, stringCount) - y) })
@@ -398,6 +400,9 @@ class TabStaffView @JvmOverloads constructor(
         const val STRING_NAME_TEXT_SIZE_SP = 14f
         const val STRING_NAME_PADDING_DP = 8f
         const val PLAYHEAD_FRACTION_OF_WIDTH = 0.25f
+
+        /** Slots between the clef and the playhead, so that a note's sign shows too. */
+        const val ROOM_BEFORE_PLAYHEAD = 0.8f
         const val REST_STROKE_WIDTH_DP = 2.5f
         const val REST_SYMBOL_WIDTH_UNITS = 0.9f
         const val HALF = 0.5f

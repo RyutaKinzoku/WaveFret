@@ -3,6 +3,7 @@ package com.example.wavefret.practice
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +11,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -53,9 +57,10 @@ class LessonEditorActivity : WaveFretActivity() {
     private val appContainer = AppContainer(this)
     private val lessonNoteFormatter = LessonNoteFormatter()
     private val practiceDisplayFormatter = PracticeDisplayFormatter()
-    private lateinit var lessonEditor: LessonEditor
+    private lateinit var lessonWriter: LessonWriter
+    private val lessonEditor get() = LessonEditor(lessonWriter.lesson)
     private var originalTitle: String? = null
-    private var selectedNoteIndex = 0
+    private val selectedNoteIndex get() = lessonWriter.selectedIndex
     private var hasUnsavedChanges = false
     private var hearingJob: Job? = null
     private val lessonSynthPlayer = LessonSynthPlayer()
@@ -72,12 +77,13 @@ class LessonEditorActivity : WaveFretActivity() {
         notesRecyclerView = findViewById(R.id.lessonEditorNotesRecyclerView)
 
         val draftTabText = savedInstanceState?.getString(STATE_DRAFT_TAB_TEXT) ?: intent.getStringExtra(EXTRA_DRAFT_TAB_TEXT)
-        lessonEditor = LessonEditor(appContainer.tabTextParser.parse(requireNotNull(draftTabText)))
+        lessonWriter = LessonWriter(appContainer.tabTextParser.parse(requireNotNull(draftTabText)))
         originalTitle = intent.getStringExtra(EXTRA_ORIGINAL_TITLE)
         hasUnsavedChanges = savedInstanceState?.getBoolean(STATE_HAS_UNSAVED_CHANGES) ?: (originalTitle == null)
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
-        topAppBar.setTitle(R.string.lesson_editor_title)
+        val isNewSong = intent.getBooleanExtra(EXTRA_IS_NEW_SONG, false)
+        topAppBar.setTitle(if (isNewSong) R.string.write_song_title else R.string.lesson_editor_title)
         topAppBar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         topAppBar.applySystemBarPadding(applyTop = true, applyBottom = false)
         findViewById<View>(R.id.lessonEditorBottomBar).applySystemBarPadding(applyTop = false, applyBottom = true)
@@ -86,8 +92,11 @@ class LessonEditorActivity : WaveFretActivity() {
         // The layout manager must exist before inflating a child against the list.
         notesRecyclerView.layoutManager = LinearLayoutManager(this)
         headerView = LayoutInflater.from(this).inflate(R.layout.header_lesson_editor, notesRecyclerView, false)
+        headerView.findViewById<View>(R.id.lessonEditorHelpTextView).isVisible = !isNewSong
         tabStaffView = headerView.findViewById(R.id.lessonEditorTabStaffView)
-        NotationPreference.bindSwitch(headerView.findViewById(R.id.lessonEditorNotationButton), tabStaffView)
+        NotationPreference.bindSwitch(headerView.findViewById(R.id.lessonEditorNotationButton), tabStaffView, ::renderWritingPanel)
+        tabStaffView.onPlaceTapped = { place -> write { it.tap(place) } }
+        bindWritingPanel()
         titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
         tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         headerView.findViewById<View>(R.id.lessonEditorHearButton).setOnClickListener { onHearClicked() }
@@ -169,6 +178,7 @@ class LessonEditorActivity : WaveFretActivity() {
         val hearButton = headerView.findViewById<MaterialButton>(R.id.lessonEditorHearButton)
         hearButton.setText(R.string.hear_lesson_from_note)
         hearButton.setIconResource(R.drawable.ic_hear)
+        renderWritingPanel()
     }
 
     /**
@@ -177,7 +187,7 @@ class LessonEditorActivity : WaveFretActivity() {
      */
     private fun selectNote(noteIndex: Int) {
         val previousSelectedIndex = selectedNoteIndex
-        selectedNoteIndex = noteIndex
+        lessonWriter = lessonWriter.select(noteIndex)
         renderLesson()
         notesRecyclerView.adapter?.notifyItemChanged(previousSelectedIndex + 1)
         notesRecyclerView.adapter?.notifyItemChanged(noteIndex + 1)
@@ -200,7 +210,6 @@ class LessonEditorActivity : WaveFretActivity() {
      */
     private fun renderLesson() {
         val lesson = lessonEditor.lesson
-        selectedNoteIndex = selectedNoteIndex.coerceIn(0, lesson.noteCount - 1)
         val previewProgress = PracticeProgress(
             currentNoteIndex = selectedNoteIndex,
             noteCount = lesson.noteCount,
@@ -225,7 +234,117 @@ class LessonEditorActivity : WaveFretActivity() {
         )
         headerView.findViewById<TextView>(R.id.lessonEditorNotesHeading).text =
             getString(R.string.lesson_editor_notes_heading, lesson.noteCount)
+        // Nothing is chosen while listening, and the notes go by quickly
+        if (hearingJob == null) renderWritingPanel()
     }
+
+    /**
+     * Fills the choices that never change: lengths, beats in a bar, and
+     * what the buttons do.
+     *
+     * @return Unit
+     */
+    private fun bindWritingPanel() {
+        addWritingChips(R.id.writeLengthChipGroup, NoteSymbol.choices.map { symbol -> nameOf(symbol) to symbol }) { writer, symbol ->
+            writer.chooseLength(symbol.beats)
+        }
+        addWritingChips(R.id.writeBarChipGroup, BAR_CHOICES.map { getString(R.string.write_beats_per_bar, it) to it }, LessonWriter::chooseBeatsPerBar)
+        addWritingChips(R.id.writeFretChipGroup, WRITABLE_FRETS.map { String.format(Locale.getDefault(), "%d", it) to it }, LessonWriter::chooseFret)
+        addWritingChips(
+            R.id.writeSignChipGroup,
+            listOf(StaffPitch.Accidental.FLAT, StaffPitch.Accidental.NATURAL, StaffPitch.Accidental.SHARP).map { it.symbol to it },
+            LessonWriter::chooseAccidental
+        )
+        val signNames = listOf(R.string.write_flat, R.string.write_natural, R.string.write_sharp)
+        headerView.findViewById<ChipGroup>(R.id.writeSignChipGroup).children.zip(signNames.asSequence()).forEach { (chip, name) ->
+            chip.contentDescription = getString(name)
+            (chip as Chip).setTextSize(TypedValue.COMPLEX_UNIT_SP, SIGN_TEXT_SIZE_SP)
+        }
+        headerView.findViewById<View>(R.id.writeRestButton).setOnClickListener { write(LessonWriter::addRest) }
+        headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
+        headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
+        headerView.findViewById<Chip>(R.id.writeChordChip).setOnCheckedChangeListener { _, isChecked ->
+            lessonWriter = lessonWriter.copy(addsToChord = isChecked)
+        }
+    }
+
+    /**
+     * @param groupId Group to fill. Type: Int
+     * @param choices Label and value of each chip. Type: List<Pair<String, V>>
+     * @param edit What choosing one does. Type: (LessonWriter, V) -> LessonWriter
+     * @return Unit
+     */
+    private fun <V : Any> addWritingChips(@IdRes groupId: Int, choices: List<Pair<String, V>>, edit: (LessonWriter, V) -> LessonWriter) {
+        val chipGroup = headerView.findViewById<ChipGroup>(groupId)
+        for ((label, value) in choices) {
+            val chip = layoutInflater.inflate(R.layout.item_string_chip, chipGroup, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = label
+            chip.tag = value
+            // A tick would make the chip wider and move the ones beside it
+            chip.isCheckedIconVisible = false
+            chip.setOnClickListener { write { edit(it, value) } }
+            chipGroup.addView(chip)
+        }
+    }
+
+    /**
+     * Does one edit of the writing panel and shows it.
+     *
+     * @param edit The edit. Type: (LessonWriter) -> LessonWriter
+     * @return Unit
+     */
+    private fun write(edit: (LessonWriter) -> LessonWriter) {
+        stopHearing()
+        val before = lessonWriter
+        lessonWriter = edit(before).copy(addsToChord = before.addsToChord)
+        if (lessonWriter.lesson != before.lesson) hasUnsavedChanges = true
+        renderLesson()
+        val countBefore = before.lesson.noteCount
+        val added = lessonWriter.lesson.noteCount - countBefore
+        val adapter = notesRecyclerView.adapter ?: return
+        if (added > 0) adapter.notifyItemRangeInserted(countBefore + 1, added)
+        if (added < 0) adapter.notifyItemRangeRemoved(countBefore + 1 + added, -added)
+        adapter.notifyItemRangeChanged(1, minOf(countBefore, lessonWriter.lesson.noteCount))
+    }
+
+    /** Checks the chips that describe the selected note; frets go with a tab and signs with a staff. */
+    private fun renderWritingPanel() {
+        val showsStaff = tabStaffView.showsStaff
+        headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(if (showsStaff) R.string.write_help_staff else R.string.write_help_tab)
+        headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff
+        headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff
+        val written = lessonWriter.writtenPitch().accidental ?: StaffPitch.Accidental.NATURAL
+        val shownNow = mapOf(
+            R.id.writeLengthChipGroup to NoteSymbol.choices.find { it.beats == lessonWriter.noteBeats },
+            R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.beatsPerBar,
+            R.id.writeFretChipGroup to lessonWriter.selectedTone.fret,
+            R.id.writeSignChipGroup to written
+        )
+        for ((groupId, value) in shownNow) {
+            headerView.findViewById<ChipGroup>(groupId).children.forEach { (it as Chip).isChecked = it.tag == value }
+        }
+        headerView.findViewById<View>(R.id.writeUndoButton).isEnabled = lessonWriter.canUndo
+        headerView.findViewById<View>(R.id.writeDeleteButton).isEnabled = lessonWriter.lesson.noteCount > 1
+    }
+
+    /**
+     * @param symbol A note length. Type: NoteSymbol
+     * @return Its name. Type: String
+     */
+    private fun nameOf(symbol: NoteSymbol): String {
+        val name = getString(noteValueName(symbol.value))
+        return if (symbol.isDotted) getString(R.string.note_value_dotted, name) else name
+    }
+
+    /**
+     * @param note Note or chord to move. Type: TabNote
+     * @param stringIndex String its lowest note goes to. Type: Int
+     * @param fret Fret it goes to. Type: Int
+     * @return It there, with the chord's notes that are still above it. Type: TabNote
+     */
+    private fun movedNote(note: TabNote, stringIndex: Int, fret: Int): TabNote =
+        TabNote(stringIndex, fret, note.chordTones.filter { it.stringIndex > stringIndex })
 
     /**
      * @param noteIndex Note the player tapped. Type: Int
@@ -260,7 +379,7 @@ class LessonEditorActivity : WaveFretActivity() {
             val checkedChip = stringChipGroup.findViewById<Chip>(stringChipGroup.checkedChipId) ?: return
             val fret = fretSlider.value.toInt()
             fretLabel.text = getString(R.string.edit_note_fret_label, fret)
-            applyEdit(lessonEditor.changeNote(noteIndex, TabNote(checkedChip.tag as Int, fret)))
+            applyEdit(lessonEditor.changeNote(noteIndex, movedNote(lessonEditor.lesson.notes[noteIndex], checkedChip.tag as Int, fret)))
             notesRecyclerView.adapter?.notifyItemChanged(noteIndex + 1)
         }
         stringChipGroup.setOnCheckedStateChangeListener { _, _ -> applyPosition() }
@@ -350,7 +469,7 @@ class LessonEditorActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun applyEdit(editedLesson: LessonEditor) {
-        lessonEditor = editedLesson
+        lessonWriter = lessonWriter.edited(editedLesson)
         hasUnsavedChanges = true
         renderLesson()
     }
@@ -375,8 +494,10 @@ class LessonEditorActivity : WaveFretActivity() {
             notesRecyclerView.scrollToPosition(0)
             return
         }
-        val savedLesson = lessonEditor.rename(title).changeTempo(tempoBpm).lesson
-        appContainer.importedExercisesRepository.save(savedLesson)
+        val editedLesson = lessonEditor.rename(title).changeTempo(tempoBpm).lesson
+        val repository = appContainer.importedExercisesRepository
+        // Only the song being edited is replaced, never another one with the same name
+        val savedLesson = if (editedLesson.title == originalTitle) editedLesson.also(repository::save) else repository.saveBeside(editedLesson)
         originalTitle?.takeIf { it != savedLesson.title }?.let(appContainer.importedExercisesRepository::delete)
         hasUnsavedChanges = false
         Toast.makeText(this, getString(R.string.lesson_editor_saved, ShownNames.of(resources, savedLesson.title)), Toast.LENGTH_SHORT).show()
@@ -465,11 +586,15 @@ class LessonEditorActivity : WaveFretActivity() {
     companion object {
         private const val EXTRA_DRAFT_TAB_TEXT = "com.example.wavefret.practice.DRAFT_TAB_TEXT"
         private const val EXTRA_ORIGINAL_TITLE = "com.example.wavefret.practice.ORIGINAL_TITLE"
+        private const val EXTRA_IS_NEW_SONG = "com.example.wavefret.practice.IS_NEW_SONG"
+        private const val SIGN_TEXT_SIZE_SP = 22f
         private const val STATE_DRAFT_TAB_TEXT = "draftTabText"
         private const val STATE_HAS_UNSAVED_CHANGES = "hasUnsavedChanges"
         private const val HEADER_VIEW_TYPE = 0
         private const val NOTE_VIEW_TYPE = 1
         private val TEMPO_RANGE_BPM = 20..300
+        private val BAR_CHOICES = listOf(2, 3, 4)
+        private val WRITABLE_FRETS = 0..20
 
         /**
          * @param context Context starting the editor. Type: Context
@@ -482,5 +607,13 @@ class LessonEditorActivity : WaveFretActivity() {
                 .putExtra(EXTRA_DRAFT_TAB_TEXT, TabTextWriter().write(lesson))
                 .putExtra(EXTRA_ORIGINAL_TITLE, originalTitle)
         }
+
+        /**
+         * @param context Context starting the editor. Type: Context
+         * @return An intent that opens it with a new song to write. Type: Intent
+         */
+        fun intentForNewSong(context: Context): Intent =
+            intentFor(context, LessonWriter.newSong(context.getString(R.string.write_song_name)), originalTitle = null)
+                .putExtra(EXTRA_IS_NEW_SONG, true)
     }
 }

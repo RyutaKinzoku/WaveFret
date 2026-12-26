@@ -251,7 +251,7 @@
 
     <!-- Lesson editor -->
     <string name="lesson_editor_title">Check your lesson</string>
-    <string name="lesson_editor_help">Notes were detected automatically. Tap any note to fix its string or fret, delete it or add one after it.</string>
+    <string name="lesson_editor_help">Tap any note below to change it, delete it or add one after it.</string>
     <string name="lesson_editor_tempo_hint">Tempo in BPM</string>
     <string name="lesson_editor_notes_heading">Notes (%1$d)</string>
     <string name="setlist_title">Play something</string>
@@ -793,4 +793,18 @@
     <string name="notation_show_staff">Show the staff</string>
     <string name="notation_show_tab">Show the tab</string>
     <string name="notation_where">Where is it?</string>
+    <!-- Writing a song by hand -->
+    <string name="write_song_title">Write a song</string>
+    <string name="write_song_body">Tap the notes in yourself, on a tab or on a staff</string>
+    <string name="write_song_name">My song</string>
+    <string name="write_help_tab">Tap a string after the last note to add one, then choose its fret and length. Tap a note to select it; tap another string in its column to move it.</string>
+    <string name="write_help_staff">Tap a line or space after the last note to add one, then choose its length. Tap a note to select it; tap higher or lower in its column to move it.</string>
+    <string name="write_beats_per_bar">%1$d/4</string>
+    <string name="write_rest">Rest</string>
+    <string name="write_undo">Undo</string>
+    <string name="write_chord">Build a chord</string>
+    <string name="write_flat">Flat</string>
+    <string name="write_natural">Natural</string>
+    <string name="write_sharp">Sharp</string>
+    <string name="note_value_dotted">%1$s, dotted</string>
 </resources>

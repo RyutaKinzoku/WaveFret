@@ -232,7 +232,7 @@
     <string name="add_song_audio_body">MP3, M4A, WAV… WaveFret detecta las notas del bajo</string>
     <string name="recording_make_lesson_description">Crear una lección con la toma del %1$s</string>
     <string name="lesson_editor_title">Revisa tu lección</string>
-    <string name="lesson_editor_help">Las notas se detectaron automáticamente. Elige una nota para corregir su cuerda o su traste, eliminarla o agregar otra después.</string>
+    <string name="lesson_editor_help">Elige una nota de la lista para cambiarla, eliminarla o agregar otra después.</string>
     <string name="lesson_editor_tempo_hint">Tempo en BPM</string>
     <string name="lesson_editor_notes_heading">Notas (%1$d)</string>
     <string name="setlist_title">Toca algo</string>
@@ -747,4 +747,18 @@
     <string name="notation_show_staff">Ver el pentagrama</string>
     <string name="notation_show_tab">Ver la tablatura</string>
     <string name="notation_where">¿Dónde está?</string>
+    <!-- Writing a song by hand -->
+    <string name="write_song_title">Escribir una canción</string>
+    <string name="write_song_body">Pon tú las notas, en tablatura o en pentagrama</string>
+    <string name="write_song_name">Mi canción</string>
+    <string name="write_help_tab">Toca una cuerda después de la última nota para agregar otra y luego elige su traste y su duración. Toca una nota para elegirla; toca otra cuerda en su columna para moverla.</string>
+    <string name="write_help_staff">Toca una línea o un espacio después de la última nota para agregar otra y luego elige su duración. Toca una nota para elegirla; toca más arriba o más abajo en su columna para moverla.</string>
+    <string name="write_beats_per_bar">%1$d/4</string>
+    <string name="write_rest">Silencio</string>
+    <string name="write_undo">Deshacer</string>
+    <string name="write_chord">Armar un acorde</string>
+    <string name="write_flat">Bemol</string>
+    <string name="write_natural">Natural</string>
+    <string name="write_sharp">Sostenido</string>
+    <string name="note_value_dotted">%1$s con puntillo</string>
 </resources>

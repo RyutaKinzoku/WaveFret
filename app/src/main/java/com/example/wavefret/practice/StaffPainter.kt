@@ -231,7 +231,8 @@ internal class StaffPainter(context: Context) {
         val isUp = heads.first().step + heads.last().step < TOP_LINE_STEP
         val stemX = if (isUp) x + halfSpace * HEAD_HALF_WIDTH * STEM_INSET else x - halfSpace * HEAD_HALF_WIDTH * STEM_INSET
         val from = (if (isUp) heads.first() else heads.last()).step.toFloat()
-        val to = if (isUp) heads.last().step + STEM_STEPS else heads.first().step - STEM_STEPS
+        val reach = if (heads.size > 1) CHORD_STEM_STEPS else STEM_STEPS
+        val to = if (isUp) heads.last().step + reach else heads.first().step - reach
         stroke.color = color
         stroke.strokeWidth = halfSpace * STEM_WIDTH
         canvas.drawLine(stemX, yOf(from), stemX, yOf(to), stroke)
@@ -310,6 +311,7 @@ internal class StaffPainter(context: Context) {
         const val LEDGER_HALF_WIDTH = 2.1f
         const val STEM_WIDTH = 0.2f
         const val STEM_STEPS = 6f
+        const val CHORD_STEM_STEPS = 3f
         const val STEM_INSET = 0.93f
         const val FLAG_STROKE = 0.4f
         const val FLAG_SPACING = 1.7f
