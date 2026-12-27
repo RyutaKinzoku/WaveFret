@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -105,6 +106,7 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var modeHelpTextView: TextView
     private lateinit var speedToggleGroup: MaterialButtonToggleGroup
     private lateinit var currentNoteTextView: TextView
+    private lateinit var pluckTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
     private lateinit var tabStaffView: TabStaffView
@@ -187,6 +189,7 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView = findViewById(R.id.practiceModeHelpTextView)
         speedToggleGroup = findViewById(R.id.practiceSpeedToggleGroup)
         currentNoteTextView = findViewById(R.id.practiceCurrentNoteTextView)
+        pluckTextView = findViewById(R.id.practicePluckTextView)
         feedbackTextView = findViewById(R.id.practiceFeedbackTextView)
         timingTextView = findViewById(R.id.practiceTimingTextView)
         tabStaffView = findViewById(R.id.practiceTabStaffView)
@@ -990,6 +993,10 @@ class PracticeActivity : WaveFretActivity() {
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
         currentNoteTextView.isClickable = isHidden
+        // A chord takes two lines; the tab below must not jump between a note and a chord
+        pluckTextView.minLines = if (exercise.notes.any { it.isChord }) 2 else 1
+        pluckTextView.isInvisible = note == null || isHidden
+        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.pluckedStringsOf(resources, note, exercise.tuning)
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
     }
 

@@ -155,6 +155,7 @@ class ChordsActivity : WaveFretActivity() {
         val names = StaffScore(lesson).heads.single().joinToString(NAME_SEPARATOR) { it.name }
         findViewById<TextView>(R.id.chordsNotesTextView).text =
             getString(R.string.chords_notes, names, NotePlaceTexts.shortNameOf(resources, lesson.notes.single(), lesson.tuning))
+        findViewById<TextView>(R.id.chordsPluckTextView).text = NotePlaceTexts.pluckedStringsOf(resources, lesson.notes.single(), lesson.tuning)
         tabStaffView.contentDescription = NotePlaceTexts.descriptionOf(resources, lesson.notes.single(), lesson.tuning)
         findViewById<TextView>(R.id.chordsUseTextView).setText(useOf(shape))
         resultTextView.setText(if (listeningJob == null) R.string.chords_check_hint else R.string.chords_listening)
@@ -219,11 +220,15 @@ class ChordsActivity : WaveFretActivity() {
             stopListening()
             chime(Chime.RIGHT)
         }
-        val names = StaffScore(chordLesson()).heads.single().map { it.name }
+        val lesson = chordLesson()
+        val plucked = NotePlaceTexts.pluckedNamesOf(resources, lesson.notes.single(), lesson.tuning)
+        val quiet = NotePlaceTexts.quietNamesOf(resources, lesson.notes.single(), lesson.tuning)
+        val names = StaffScore(lesson).heads.single().map { it.name }
         val missing = names.filterIndexed { index, _ -> result.heard[index] == false }
         val cantTell = names.filterIndexed { index, _ -> result.heard[index] == null }
         resultTextView.text = when {
-            missing.isNotEmpty() -> getString(R.string.chords_missing, missing.joinToString(NAME_SEPARATOR))
+            result.heard.none { it == true } -> getString(R.string.chords_something_else, plucked, quiet)
+            missing.isNotEmpty() -> getString(R.string.chords_missing, missing.joinToString(NAME_SEPARATOR), quiet)
             cantTell.isNotEmpty() -> getString(R.string.chords_heard_but, cantTell.joinToString(NAME_SEPARATOR))
             else -> getString(R.string.chords_heard)
         }

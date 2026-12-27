@@ -81,6 +81,13 @@
                 android:textAppearance="@style/TextAppearance.WaveFret.Body"
                 android:textColor="?attr/colorOnSurface"
                 tools:text="G, D · E3 + A5" />
+            <TextView
+                android:id="@+id/chordsPluckTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Pluck only the A string" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/chordsHearButton"
                 style="@style/Widget.Material3.Button.TonalButton"

@@ -47,10 +47,11 @@ class TabStaffView @JvmOverloads constructor(
     }
 
     private val stringNamePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
         textAlign = Paint.Align.CENTER
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, STRING_NAME_TEXT_SIZE_SP, resources.displayMetrics)
     }
+
+    private val stringNamePainter = StringNamePainter(context)
 
     /** Room on the left for the strings' names, which notes pass behind. */
     private var namesWidth = 0f
@@ -160,7 +161,9 @@ class TabStaffView @JvmOverloads constructor(
      * @return Geometry for the current view size. Type: TabStaffLayout
      */
     private fun buildTabStaffLayout(stringCount: Int, slotCount: Int): TabStaffLayout {
-        val widestSpacingPx = (if (isWriting) WRITING_SPACING_DP else NOTE_SPACING_DP) * density
+        val usualSpacingPx = (if (isWriting) WRITING_SPACING_DP else NOTE_SPACING_DP) * density
+        val staffSpacingPx = if (showsStaff) staffScore?.let(staffPainter::slotWidth) ?: 0f else 0f
+        val widestSpacingPx = maxOf(usualSpacingPx, staffSpacingPx)
         val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
@@ -203,11 +206,13 @@ class TabStaffView @JvmOverloads constructor(
             return
         }
 
+        val noteNow = if (isWriting) null else shownExercise.notes.getOrNull(shownState.noteStatuses.indexOf(TabNoteStatus.CURRENT))
         for (stringIndex in 0 until stringCount) {
             val stringLineY = tabStaffLayout.stringLineYPx(stringIndex, stringCount)
             canvas.drawLine(namesWidth, stringLineY, width.toFloat(), stringLineY, stringLinePaint)
-            val baselineY = stringLineY - (stringNamePaint.descent() + stringNamePaint.ascent()) / 2
-            canvas.drawText(shownExercise.tuning.strings[stringIndex].name, namesWidth / 2, baselineY, stringNamePaint)
+            stringNamePainter.draw(
+                canvas, shownExercise.tuning.strings[stringIndex].name, namesWidth / 2, stringLineY, stringNamePaint, noteNow?.usesString(stringIndex)
+            )
         }
         // Read here because inside withClip, width and height would be the canvas's own.
         val staffWidth = width.toFloat()

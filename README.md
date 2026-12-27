@@ -4,10 +4,13 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.40.0 — street-proof
+## Status: 0.41.0 — one pluck, the right strings
 
 The current build lets you:
 
+- write notes that go on sounding (0.41): tie two into one pluck, start with a
+  rest, and choose the string while writing on the staff;
+- see which strings to pluck and which to keep quiet, on every tab (0.41);
 - play beside a street (0.40): only something that starts like a pluck counts,
   so vehicles passing by are rarely taken for notes;
 - write a song with the notes before in sight, and hear it all with one tap
@@ -224,6 +227,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Street-proof (0.40)**: passing vehicles are rarely taken for notes, a
   right chord ends its check, and a song being written stays in sight and is heard
   whole.
+- **One pluck, the right strings (0.41)**: tied notes and a first rest in Write
+  a song, the string chosen on the staff, and every tab says which strings to
+  pluck and which to keep quiet.
 
 ### Ideas, not decided
 

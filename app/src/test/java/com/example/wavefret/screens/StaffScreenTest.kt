@@ -94,8 +94,10 @@ class StaffScreenTest {
     }
 
     @Test
-    fun theTabSaysWhichStringsToPluck() = onLesson("Two-note chords") { activity ->
-        assertEquals("Pluck E and A together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
-        saveScreenshot(activity.window.decorView, "practice_pluck")
+    fun theTabSaysWhichStringsToPluck() {
+        onLesson("Two-note chords") { activity ->
+            assertEquals("Pluck E and A together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
+            saveScreenshot(activity.window.decorView, "practice_pluck")
+        }
     }
 }

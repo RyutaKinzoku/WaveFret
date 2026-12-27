@@ -290,6 +290,8 @@ class LessonEditorActivity : WaveFretActivity() {
             listOf(StaffPitch.Accidental.FLAT, StaffPitch.Accidental.NATURAL, StaffPitch.Accidental.SHARP).map { it.symbol to it },
             LessonWriter::chooseAccidental
         )
+        // Their labels follow the selected note
+        addWritingChips(R.id.writeStringChipGroup, lessonWriter.lesson.tuning.strings.mapIndexed { index, string -> string.name to index }, LessonWriter::chooseString)
         val signNames = listOf(R.string.write_flat, R.string.write_natural, R.string.write_sharp)
         headerView.findViewById<ChipGroup>(R.id.writeSignChipGroup).children.zip(signNames.asSequence()).forEach { (chip, name) ->
             chip.contentDescription = getString(name)
@@ -297,6 +299,12 @@ class LessonEditorActivity : WaveFretActivity() {
         }
         headerView.findViewById<View>(R.id.writeAddNoteButton).setOnClickListener { write(LessonWriter::addNote) }
         headerView.findViewById<View>(R.id.writeRestButton).setOnClickListener { write(LessonWriter::addRest) }
+        headerView.findViewById<View>(R.id.writeFirstRestButton).setOnClickListener { write(LessonWriter::addFirstRest) }
+        headerView.findViewById<View>(R.id.writeTieButton).setOnClickListener {
+            // First, so that the note tied is the one being written and not the one that sounds
+            stopHearing()
+            if (lessonWriter.canTie) write(LessonWriter::tie) else Toast.makeText(this, R.string.write_tie_impossible, Toast.LENGTH_LONG).show()
+        }
         headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
         headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
         headerView.findViewById<Chip>(R.id.writeChordChip).setOnCheckedChangeListener { _, isChecked ->
@@ -350,25 +358,59 @@ class LessonEditorActivity : WaveFretActivity() {
         val showsStaff = tabStaffView.showsStaff
         val isRest = lessonWriter.selectedRest != null
         headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(
-            if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
+            if (lessonWriter.selectedRest == 0) R.string.write_help_first_rest else if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
         )
         headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeChordChip).isVisible = !isRest
-        headerView.findViewById<TextView>(R.id.writeLengthHeading).setText(if (isRest) R.string.write_rest_length else R.string.write_note_length)
+        headerView.findViewById<View>(R.id.writeTieButton).isVisible = !isRest && lessonWriter.selectedIndex > 0 && lessonWriter.lesson.rhythm != null
+        val startsWithRest = lessonWriter.lesson.rhythm?.let { it.restBeatsBefore.first() > 0.0 } ?: false
+        headerView.findViewById<View>(R.id.writeFirstRestButton).isVisible = !isRest && lessonWriter.selectedIndex == 0 && !startsWithRest
+        headerView.findViewById<TextView>(R.id.writeLengthHeading).text = lengthHeading(isRest)
+        showStrings(isShown = showsStaff && !isRest)
         headerView.findViewById<ChipGroup>(R.id.writeLengthChipGroup).children.forEach { showLength(it as Chip, showsStaff, isRest) }
         val written = lessonWriter.writtenPitch().accidental ?: StaffPitch.Accidental.NATURAL
         val shownNow = mapOf(
             R.id.writeLengthChipGroup to NoteSymbol.choices.find { it.beats == lessonWriter.noteBeats },
             R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.let { it.beatsPerBar to it.beatUnit },
             R.id.writeFretChipGroup to lessonWriter.selectedTone.fret,
-            R.id.writeSignChipGroup to written
+            R.id.writeSignChipGroup to written,
+            R.id.writeStringChipGroup to lessonWriter.selectedTone.stringIndex
         )
         for ((groupId, value) in shownNow) {
             headerView.findViewById<ChipGroup>(groupId).children.forEach { (it as Chip).isChecked = it.tag == value }
         }
         headerView.findViewById<View>(R.id.writeUndoButton).isEnabled = lessonWriter.canUndo
         headerView.findViewById<View>(R.id.writeDeleteButton).isEnabled = isRest || lessonWriter.lesson.noteCount > 1
+    }
+
+    /**
+     * @param isRest Whether a rest is selected. Type: Boolean
+     * @return What the lengths below are for, with the length itself when it takes several tied symbols. Type: String
+     */
+    private fun lengthHeading(isRest: Boolean): String {
+        val heading = getString(if (isRest) R.string.write_rest_length else R.string.write_note_length)
+        val symbols = if (lessonWriter.lesson.rhythm == null) emptyList() else lessonWriter.writtenLength()
+        return if (symbols.size < 2) heading else getString(R.string.write_length_is, heading, symbols.joinToString(TIE_SEPARATOR, transform = ::nameOf))
+    }
+
+    /**
+     * A staff doesn't say which string plays a note, so it is chosen here.
+     *
+     * @param isShown Whether the choice is needed. Type: Boolean
+     * @return Unit
+     */
+    private fun showStrings(isShown: Boolean) {
+        headerView.findViewById<View>(R.id.writeStringHeading).isVisible = isShown
+        val chipGroup = headerView.findViewById<ChipGroup>(R.id.writeStringChipGroup)
+        chipGroup.isVisible = isShown
+        if (!isShown) return
+        val places = lessonWriter.places().associateBy { it.stringIndex }
+        for (chip in chipGroup.children) {
+            val place = places[chip.tag]
+            chip.isVisible = place != null
+            if (place != null) (chip as Chip).text = NotePlaceTexts.shortNameOf(resources, place, lessonWriter.lesson.tuning)
+        }
     }
 
     /**
@@ -654,6 +696,7 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val EXTRA_DRAFT_TAB_TEXT = "com.example.wavefret.practice.DRAFT_TAB_TEXT"
         private const val EXTRA_ORIGINAL_TITLE = "com.example.wavefret.practice.ORIGINAL_TITLE"
         private const val EXTRA_IS_NEW_SONG = "com.example.wavefret.practice.IS_NEW_SONG"
+        private const val TIE_SEPARATOR = " + "
         private const val SIGN_TEXT_SIZE_SP = 22f
         private const val STATE_DRAFT_TAB_TEXT = "draftTabText"
         private const val STATE_HAS_UNSAVED_CHANGES = "hasUnsavedChanges"

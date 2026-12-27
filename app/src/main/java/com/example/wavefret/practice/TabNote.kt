@@ -34,6 +34,12 @@ data class TabNote(
     val allTones: List<TabNote> get() = listOf(TabNote(stringIndex, fret)) + chordTones
 
     /**
+     * @param index Zero-based string index. Type: Int
+     * @return Whether that string is plucked. Type: Boolean
+     */
+    fun usesString(index: Int): Boolean = allTones.any { it.stringIndex == index }
+
+    /**
      * @param tuning Tuning the tab is played in. Type: BassTuning
      * @return The pitch this note should sound at, in Hz. Type: Double
      */

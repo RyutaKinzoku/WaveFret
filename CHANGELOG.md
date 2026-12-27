@@ -1108,3 +1108,30 @@
 - A string already ringing when the microphone opens isn't heard until it is
   plucked again.
 - What is counted during a jam's riffs is judged as before.
+
+## [0.41.0] - 2026-12-27
+
+### Added
+- **Ties** in Write a song: the same note twice in a row becomes one pluck as
+  long as both. The staff draws the curve, and the real length is written above
+  the choices. A song can also start with a rest.
+- **Which string plays it**, chosen while writing on the staff.
+- **Which strings to pluck**: on every tab, and in the jam, the strings of the
+  note to play now have their names in a disc and the others a cross. Practice,
+  Chords and Read music say it in words too. Nothing shows while the place of a
+  note is for the player to find.
+- The chord check says so when it hears strings but not the chord, instead of
+  listening without an answer.
+
+### Changed
+- Chords are shown as near the open strings as their shape allows: an A fifth
+  is A open and D fret 2, no longer frets 5 and 7. The pitches are the same.
+- The chord screen no longer says to pluck "all the strings".
+- A long note that starts between two beats is written up to the next beat
+  first, as readers expect.
+- Tied symbols have room on the staff instead of touching.
+
+### Fixed
+- Adding a note after a rest that opens a timed song no longer fails.
+- `docs/tla/check.sh` finds the checker and Java, says so if one is missing, and
+  covers `JamThreads`. All the models were run again.
