@@ -274,4 +274,22 @@ class SkillsScreenTest {
             on<FollowActivity>(shadowOf(activity).nextStartedActivity) { settle(); saveScreenshot(it.window.decorView, "follow_es_large") }
         }
     }
+
+    /** Four strings at once were never recognised, and nothing said why. */
+    @Test
+    fun theChordScreenSaysWhichStringsToPluck() = on<ChordsActivity> { activity ->
+        activity.chip(R.id.chordsRootChipGroup, "A").performClick()
+        assertEquals("A, E · A0 + D2", activity.text(R.id.chordsNotesTextView))
+        val pluck = activity.text(R.id.chordsPluckTextView)
+        assertEquals("Pluck A and D together, thumb on the lowest. Keep E and G quiet with a spare finger.", pluck)
+        settle()
+        saveScreenshot(activity.window.decorView, "chords_pluck")
+
+        val all = PluckedStringSynthesizer().pluckTogether(listOf(28, 33, 38, 43).map(NoteMapper::frequencyOf), 44100, 44100)
+        for (at in 4096..24000 step 2048) activity.onSound(all.copyOfRange(at, at + 4096).map { it * 0.3f }.toFloatArray(), 44100)
+        val result = activity.text(R.id.chordsResultTextView)
+        assertTrue(result, "only A and D" in result)
+        assertEquals("the strings stay on screen", pluck, activity.text(R.id.chordsPluckTextView))
+        assertEquals(emptyList<Chime>(), chimes)
+    }
 }

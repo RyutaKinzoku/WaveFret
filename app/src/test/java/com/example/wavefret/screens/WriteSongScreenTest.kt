@@ -1,5 +1,6 @@
 package com.example.wavefret.screens
 
+import org.robolectric.shadows.ShadowToast
 import android.app.Application
 import android.os.Looper
 import android.os.SystemClock
@@ -231,5 +232,69 @@ class WriteSongScreenTest {
             val list = activity.findViewById<View>(R.id.lessonEditorNotesRecyclerView)
             assertTrue("room to scroll: ${list.height}", list.height >= 240 * application.resources.displayMetrics.density)
         }
+    }
+
+    /** The bar of a pentagram a player copied: an eighth rest, then B flat as an eighth tied to a dotted half. */
+    @Test
+    fun aTiedNoteIsWrittenOnTheStaffAndPluckedOnce() = onNewSong { activity ->
+        fun click(id: Int) = activity.findViewById<View>(id).performClick()
+        fun shown(id: Int) = activity.findViewById<View>(id).isVisible
+        val lengths = activity.findViewById<ChipGroup>(R.id.writeLengthChipGroup)
+        fun length(name: String) = (0 until lengths.childCount).map { lengths.getChildAt(it) as Chip }.first { it.contentDescription == name }
+        val view = activity.findViewById<TabStaffView>(R.id.lessonEditorTabStaffView)
+        val heading = activity.findViewById<TextView>(R.id.writeLengthHeading)
+        click(R.id.lessonEditorNotationButton)
+        assertFalse("nothing before it to tie to", shown(R.id.writeTieButton))
+
+        click(R.id.writeFirstRestButton)
+        length("Eighth").performClick()
+        settle()
+        saveScreenshot(activity.window.decorView, "write_first_rest")
+        for (tap in 1..2) for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val now = SystemClock.uptimeMillis()
+            view.dispatchTouchEvent(MotionEvent.obtain(now, now, action, view.xOfSlot(1), view.height * 0.62f, 0))
+        }
+        activity.chip(R.id.writeSignChipGroup, "♭").performClick()
+        length("Eighth").performClick()
+        assertFalse("the song has its first rest", shown(R.id.writeFirstRestButton))
+        click(R.id.writeAddNoteButton)
+        length("Half, dotted").performClick()
+        settle()
+        saveScreenshot(activity.window.decorView, "write_before_tie")
+        click(R.id.writeTieButton)
+        settle()
+        saveScreenshot(activity.window.decorView, "write_tied")
+
+        val lesson = activity.lessonToHear()
+        assertEquals("plucked once", 1, lesson.noteCount)
+        assertEquals(listOf(3.5) to listOf(0.5), lesson.rhythm?.let { it.noteBeats to it.restBeatsBefore })
+        assertEquals("How long the note lasts: Eighth + Half, dotted", heading.text.toString())
+        assertEquals("no single length is it", emptyList<Int>(), lengths.checkedChipIds)
+    }
+
+    @Test
+    fun notesThatCannotBeTiedSayWhy() = onNewSong { activity ->
+        activity.writeNotes(2)
+        activity.findViewById<View>(R.id.writeTieButton).performClick()
+
+        assertEquals(2, activity.lessonToHear().noteCount)
+        assertTrue("same note" in ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun theStringIsChosenOnTheStaff() = onNewSong { activity ->
+        val strings = activity.findViewById<ChipGroup>(R.id.writeStringChipGroup)
+        fun offered() = (0 until strings.childCount).map { strings.getChildAt(it) as Chip }.filter { it.isVisible }
+        activity.chip(R.id.writeFretChipGroup, "10").performClick()
+        assertFalse("on a tab the string is tapped", strings.isVisible)
+        activity.findViewById<View>(R.id.lessonEditorNotationButton).performClick()
+
+        assertEquals(listOf("E · fret 10", "A · fret 5", "D · open"), offered().map { it.text.toString() })
+        assertEquals("E · fret 10", offered().single { it.isChecked }.text.toString())
+        offered()[1].performClick()
+        settle()
+        saveScreenshot(activity.window.decorView, "write_string_on_staff")
+        assertEquals(listOf(1, 5), activity.lessonToHear().notes.single().let { listOf(it.stringIndex, it.fret) })
+        assertEquals("A · fret 5", offered().single { it.isChecked }.text.toString())
     }
 }

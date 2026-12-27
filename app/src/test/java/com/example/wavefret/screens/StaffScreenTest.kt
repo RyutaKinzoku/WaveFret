@@ -1,5 +1,8 @@
 package com.example.wavefret.screens
 
+import org.junit.Assert.assertFalse
+import androidx.core.view.isVisible
+import android.view.View
 import android.app.Application
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
@@ -58,9 +61,12 @@ class StaffScreenTest {
         onLesson("Happy Birthday") { activity ->
             assertEquals("Where is it?", activity.text(R.id.practiceCurrentNoteTextView))
             assertEquals(null, activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
+            assertFalse("nor which string to pluck", activity.findViewById<View>(R.id.practicePluckTextView).isVisible)
 
             activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
             assertEquals("E · fret 3", activity.text(R.id.practiceCurrentNoteTextView))
+            assertEquals("Pluck only the E string", activity.text(R.id.practicePluckTextView))
+            assertTrue(activity.findViewById<View>(R.id.practicePluckTextView).isVisible)
         }
     }
 
@@ -85,5 +91,11 @@ class StaffScreenTest {
             }
             view.playheadPositionProvider = null
         }
+    }
+
+    @Test
+    fun theTabSaysWhichStringsToPluck() = onLesson("Two-note chords") { activity ->
+        assertEquals("Pluck E and A together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
+        saveScreenshot(activity.window.decorView, "practice_pluck")
     }
 }
