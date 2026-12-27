@@ -114,4 +114,15 @@ class StaffScoreTest {
         assertEquals(listOf(false, false, false, true, false, false), score.startsBar)
         assertEquals(6 to 8, score.beatsPerBar to score.beatUnit)
     }
+
+    /** Readers count beats, so a note that starts between two is written up to the next one first. */
+    @Test
+    fun aTiedNoteOffTheBeatIsWrittenUpToTheBeatFirst() {
+        fun written(rest: Double, beats: Double, beatsPerBar: Int = 4) = score(listOf(beats), beatsPerBar, rests = listOf(rest)).pieces.last().map { it.symbol.beats }
+
+        assertEquals(listOf(0.5, 3.0), written(rest = 0.5, beats = 3.5))
+        assertEquals("on the beat, longest first", listOf(2.0, 0.5), written(rest = 1.0, beats = 2.5))
+        assertEquals("one symbol is enough", listOf(1.0), written(rest = 0.5, beats = 1.0))
+        assertEquals("the rest of the bar, then the next one", listOf(0.5, 3.0, 0.5), written(rest = 0.5, beats = 4.0))
+    }
 }

@@ -3,7 +3,9 @@ package com.example.wavefret.practice
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.StaffPitch.Accidental
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Writing a song by tapping where its notes go. */
@@ -158,5 +160,75 @@ class LessonWriterTest {
         val rhythm = start.chooseMeter(7, 8).lesson.rhythm!!
         assertEquals(7 to 8, rhythm.beatsPerBar to rhythm.beatUnit)
         assertEquals("tapping the rhythm keeps the bars", 8, LessonEditor(start.chooseMeter(7, 8).lesson).applyTappedRhythm(0, LessonRhythm.oneBeatPerNote(1)).lesson.rhythm?.beatUnit)
+    }
+
+    /** An eighth rest, then B flat as an eighth tied to a dotted half: one bar of four, plucked once. */
+    @Test
+    fun twoNotesTiedAreOnePluck() {
+        val firstNote = start.addFirstRest().chooseLength(0.5).select(0).tap(StaffPlace(0, step = 2)).chooseAccidental(Accidental.FLAT).chooseLength(0.5)
+        val tied = firstNote.addNote().chooseLength(3.0).tie()
+
+        assertEquals("B flat", 34, midiOf(tied.lesson.notes.single()))
+        assertEquals(listOf(3.5), tied.lesson.rhythm?.noteBeats)
+        assertEquals(listOf(0.5), tied.lesson.rhythm?.restBeatsBefore)
+        assertEquals(listOf(0.5, 3.0), tied.writtenLength().map { it.beats })
+        assertEquals("one step to undo", 2, tied.undo().lesson.noteCount)
+    }
+
+    @Test
+    fun onlyTheSameNoteWithoutARestBetweenIsTied() {
+        assertFalse("the first note has none before it", start.canTie)
+        assertTrue(start.addNote().canTie)
+        assertFalse("another pitch", start.addNote().chooseFret(2).canTie)
+        assertFalse("silence between them", start.addRest().addNote().canTie)
+        assertFalse("a rest", start.addNote().addRest().canTie)
+        assertEquals(2, start.addNote().chooseFret(2).tie().lesson.noteCount)
+        val samePitchElsewhere = start.chooseFret(5).addNote().chooseString(1)
+        assertEquals("tied to the first, so played where it is", listOf(TabNote(0, 5)), samePitchElsewhere.tie().lesson.notes)
+    }
+
+    @Test
+    fun theNoteAfterATiedOneHasALengthThatCanBeChosen() {
+        val tied = start.chooseLength(0.5).addNote().chooseLength(3.0).tie()
+
+        for (next in listOf(tied.addNote(), tied.tap(StaffPlace(null, stringIndex = 1)))) assertEquals(listOf(3.5, 3.0), next.lesson.rhythm?.noteBeats)
+        assertEquals(3.0, tied.addRest().lesson.rhythm!!.restBeatsAtEnd, 0.0)
+    }
+
+    @Test
+    fun aSongCanStartWithARest() {
+        val rest = start.chooseLength(0.5).addFirstRest()
+
+        assertEquals(0, rest.selectedRest)
+        assertEquals(listOf(0.5), rest.lesson.rhythm?.restBeatsBefore)
+        assertEquals(listOf(2.0), rest.chooseLength(2.0).lesson.rhythm?.restBeatsBefore)
+        assertEquals(listOf(0.0), rest.delete().lesson.rhythm?.restBeatsBefore)
+    }
+
+    @Test
+    fun aNoteIsAddedAfterTheFirstRestOfATimedSong() {
+        val timed = start.lesson.copy(noteOnsetsMillis = listOf(1000L))
+
+        assertEquals(listOf(500L, 1000L), LessonWriter(timed).addFirstRest().addNote().lesson.noteOnsetsMillis)
+    }
+
+    @Test
+    fun aNoteOnTheStaffCanMoveToAnotherString() {
+        val d = start.tap(StaffPlace(null, step = 4))
+        assertEquals(listOf(TabNote(0, 10), TabNote(1, 5), TabNote(2, 0)), d.places())
+
+        val onA = d.chooseString(1)
+        assertEquals(TabNote(1, 5), onA.lesson.notes.last())
+        assertEquals("signs keep it there", TabNote(1, 4), onA.chooseAccidental(Accidental.FLAT).lesson.notes.last())
+        assertEquals(TabNote(1, 5), onA.chooseAccidental(Accidental.FLAT).chooseAccidental(Accidental.NATURAL).lesson.notes.last())
+        assertEquals("the G string has no D that low", onA.lesson, onA.chooseString(3).lesson)
+        assertEquals("an open string has nothing lower", TabNote(1, 4), d.chooseAccidental(Accidental.FLAT).lesson.notes.last())
+    }
+
+    @Test
+    fun aStringTheChordAlreadyUsesIsNotOffered() {
+        val chord = start.chooseFret(3).copy(addsToChord = true).tap(StaffPlace(0, stringIndex = 1)).chooseFret(5)
+
+        assertEquals(listOf(TabNote(1, 5), TabNote(2, 0)), chord.places())
     }
 }

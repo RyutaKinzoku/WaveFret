@@ -36,4 +36,14 @@ class ChordShapeTest {
 
         assertEquals(ChordTabs.titles, lessons.map { it.title })
     }
+
+    /** The same notes as high up the E string, where a beginner's hand can reach them. */
+    @Test
+    fun chordsAreAsNearTheOpenStringsAsTheyCan() {
+        assertEquals("A", TabNote(1, 0, listOf(TabNote(2, 2))), ChordShape.FIFTH.on(9))
+        assertEquals("C", TabNote(1, 3, listOf(TabNote(2, 5))), ChordShape.FIFTH.on(0))
+        assertEquals("D", TabNote(2, 0, listOf(TabNote(3, 2))), ChordShape.FIFTH.on(2))
+        assertEquals("G", TabNote(0, 3, listOf(TabNote(1, 5))), ChordShape.FIFTH.on(7))
+        assertEquals("a chord of the E and G strings stays there", 0, ChordShape.MINOR_TENTH.on(0).stringIndex)
+    }
 }
