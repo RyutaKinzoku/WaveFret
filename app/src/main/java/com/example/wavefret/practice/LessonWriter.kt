@@ -35,6 +35,17 @@ data class LessonWriter(
     /** The selected note's part that a fret or a sign changes. Type: TabNote */
     val selectedTone: TabNote get() = lesson.notes[selectedIndex].allTones.let { it[toneIndex.coerceIn(it.indices)] }
 
+    /** Whether the selected note goes on sounding from the one before it: the same pitches with no rest between. Type: Boolean */
+    val canTie: Boolean
+        get() {
+            val rhythm = lesson.rhythm ?: return false
+            if (selectedRest != null || selectedIndex == 0 || rhythm.restBeatsBefore[selectedIndex] > 0.0) return false
+            return pitchesOf(selectedIndex) == pitchesOf(selectedIndex - 1)
+        }
+
+    /** Length of the next note or rest: a tied length isn't repeated, only its longest symbol. Type: Double */
+    private val nextBeats: Double get() = NoteSymbol.spelling(noteBeats).let { if (it.size > 1) it.maxOf(NoteSymbol::beats) else noteBeats }
+
     /** Whether there is an edit to undo. Type: Boolean */
     val canUndo: Boolean get() = previous != null
 
@@ -75,8 +86,49 @@ data class LessonWriter(
      */
     fun chooseAccidental(accidental: StaffPitch.Accidental): LessonWriter {
         val step = writtenPitch().step
-        return positionOf(StaffPitch.midiAt(step, accidental))?.let { replaceTone(it).copy(writtenStep = step) } ?: this
+        val midi = StaffPitch.midiAt(step, accidental)
+        val place = placesOf(midi).find { it.stringIndex == selectedTone.stringIndex } ?: positionOf(midi)
+        return place?.let { replaceTone(it).copy(writtenStep = step) } ?: this
     }
+
+    /** @return Every place on the neck for the selected note's pitch, lowest string first; none on a string the chord already uses. Type: List<TabNote> */
+    fun places(): List<TabNote> {
+        val taken = (lesson.notes[selectedIndex].allTones - selectedTone).map { it.stringIndex }
+        return placesOf(pitchOf(selectedTone)).filter { it.stringIndex !in taken }
+    }
+
+    /**
+     * @param stringIndex String to play the selected note on. Type: Int
+     * @return A writer with the same pitch there; unchanged if that string doesn't have it. Type: LessonWriter
+     */
+    fun chooseString(stringIndex: Int): LessonWriter = places().find { it.stringIndex == stringIndex }?.let(::replaceTone) ?: this
+
+    /** @return Symbols that write the selected note's or rest's length, in order; several are tied. Type: List<NoteSymbol> */
+    fun writtenLength(): List<NoteSymbol> {
+        val events = LessonTimeline(lesson).events
+        val slot = selectedRest?.let { rest -> events.indices.find { events[it] is LessonTimeline.RestEvent && notesBefore(events, it) == rest } }
+            ?: events.indexOfFirst { it is LessonTimeline.NoteEvent && it.noteIndex == selectedIndex }
+        return StaffScore(lesson).pieces[slot].map { it.symbol }
+    }
+
+    /**
+     * @param events Notes and rests in order. Type: List<LessonTimeline.Event>
+     * @param slot A place among them. Type: Int
+     * @return How many notes come before it. Type: Int
+     */
+    private fun notesBefore(events: List<LessonTimeline.Event>, slot: Int): Int = events.take(slot).count { it is LessonTimeline.NoteEvent }
+
+    /**
+     * @param tone A single note. Type: TabNote
+     * @return Its pitch, as a MIDI note number. Type: Int
+     */
+    private fun pitchOf(tone: TabNote): Int = positionFinder.openStringMidiNumbers()[tone.stringIndex] + tone.fret
+
+    /**
+     * @param noteIndex A note or chord. Type: Int
+     * @return Its pitches, lowest first. Type: List<Int>
+     */
+    private fun pitchesOf(noteIndex: Int): List<Int> = lesson.notes[noteIndex].allTones.map(::pitchOf).sorted()
 
     /**
      * Keeps to the line or space the player chose: a flat D is the same key
@@ -85,7 +137,7 @@ data class LessonWriter(
      * @return How the selected note is written. Type: StaffPitch
      */
     fun writtenPitch(): StaffPitch {
-        val midi = positionFinder.openStringMidiNumbers()[selectedTone.stringIndex] + selectedTone.fret
+        val midi = pitchOf(selectedTone)
         val asChosen = writtenStep?.let { step ->
             (listOf(null) + StaffPitch.Accidental.entries).firstOrNull { StaffPitch.midiAt(step, it) == midi }.let { StaffPitch(step, it) }
         }?.takeIf { StaffPitch.midiAt(it.step, it.accidental) == midi }
@@ -104,7 +156,7 @@ data class LessonWriter(
         val newIndex = selectedRest ?: (selectedIndex + 1)
         val restBefore = selectedRest?.let(::restBeats) ?: 0.0
         val note = TabNote(selectedTone.stringIndex, selectedTone.fret)
-        val beats = if (selectedRest == null) noteBeats else lesson.rhythm?.noteBeats?.get(selectedIndex) ?: noteBeats
+        val beats = if (selectedRest == null) nextBeats else lesson.rhythm?.noteBeats?.get(selectedIndex) ?: nextBeats
         val longer = editor.insertNoteAfter(newIndex - 1, note).lesson
         val rhythm = longer.rhythm?.let { rhythm ->
             rhythm.copy(
@@ -123,8 +175,15 @@ data class LessonWriter(
     /** @return A writer with a rest of the chosen length after the selected note, selected; the selected rest gets longer. Type: LessonWriter */
     fun addRest(): LessonWriter {
         val restIndex = selectedRest ?: (selectedIndex + 1)
-        return edited(editor.setRestAfter(restIndex - 1, restBeats(restIndex) + noteBeats)).copy(selectedRest = restIndex)
+        return edited(editor.setRestAfter(restIndex - 1, restBeats(restIndex) + nextBeats)).copy(selectedRest = restIndex)
     }
+
+    /** @return A writer with a rest of the chosen length before the first note, selected. Type: LessonWriter */
+    fun addFirstRest(): LessonWriter =
+        edited(editor.setRestAfter(-1, nextBeats)).copy(selectedRest = 0, selectedIndex = 0, toneIndex = 0, writtenStep = null, noteBeats = nextBeats)
+
+    /** @return A writer with the selected note tied to the one before: one pluck as long as both; unchanged if it can't be. Type: LessonWriter */
+    fun tie(): LessonWriter = if (canTie) edited(editor.tieToPrevious(selectedIndex)).select(selectedIndex - 1) else this
 
     /**
      * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
@@ -184,12 +243,12 @@ data class LessonWriter(
         val longer = editor.insertNoteAfter(last, note).lesson
         val rhythm = longer.rhythm?.let { rhythm ->
             rhythm.copy(
-                noteBeats = rhythm.noteBeats.dropLast(1) + noteBeats,
+                noteBeats = rhythm.noteBeats.dropLast(1) + nextBeats,
                 restBeatsBefore = rhythm.restBeatsBefore.dropLast(1) + rhythm.restBeatsAtEnd,
                 restBeatsAtEnd = 0.0
             )
         }
-        return edited(LessonEditor(longer.copy(rhythm = rhythm))).copy(selectedIndex = last + 1, selectedRest = null, toneIndex = 0)
+        return edited(LessonEditor(longer.copy(rhythm = rhythm))).copy(selectedIndex = last + 1, selectedRest = null, toneIndex = 0, noteBeats = nextBeats)
     }
 
     /**
@@ -237,10 +296,16 @@ data class LessonWriter(
      * @return Where to play it near the selected note, or null if the bass can't. Type: TabNote?
      */
     private fun positionOf(midiNumber: Int): TabNote? {
-        val openStrings = positionFinder.openStringMidiNumbers()
-        val canBePlayed = midiNumber in openStrings.first()..openStrings.last() + positionFinder.highestFret
         // Low frets first: that is where a beginner reads
-        return if (canBePlayed) positionFinder.positionFor(midiNumber, previousNote = null) else null
+        return placesOf(midiNumber).minByOrNull { it.fret }
+    }
+
+    /**
+     * @param midiNumber Pitch as it sounds. Type: Int
+     * @return Every place on the neck that has it, lowest string first. Type: List<TabNote>
+     */
+    private fun placesOf(midiNumber: Int): List<TabNote> = positionFinder.openStringMidiNumbers().mapIndexedNotNull { stringIndex, open ->
+        (midiNumber - open).takeIf { it in 0..positionFinder.highestFret }?.let { TabNote(stringIndex, it) }
     }
 
     companion object {

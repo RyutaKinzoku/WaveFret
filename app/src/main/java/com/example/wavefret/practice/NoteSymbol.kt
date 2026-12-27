@@ -30,6 +30,20 @@ data class NoteSymbol(val value: NoteValue, val isDotted: Boolean = false, val i
         val choices: List<NoteSymbol> = LONGEST_FIRST.filter { it.beats <= NoteValue.WHOLE.beats }
 
         /**
+         * Writes a length that starts between two beats up to the next one first,
+         * as readers expect, unless one symbol is enough.
+         *
+         * @param beats Length to write, in beats. Type: Double
+         * @param beatsToNextBeat Time from its start to the next beat; 0 on one. Type: Double
+         * @return Symbols that, tied together, last that long; never empty. Type: List<NoteSymbol>
+         */
+        fun spelling(beats: Double, beatsToNextBeat: Double): List<NoteSymbol> {
+            val longestFirst = spelling(beats)
+            val fillsNoBeat = beatsToNextBeat < ROUNDING_BEATS || beatsToNextBeat > beats - ROUNDING_BEATS
+            return if (longestFirst.size == 1 || fillsNoBeat) longestFirst else spelling(beatsToNextBeat) + spelling(beats - beatsToNextBeat)
+        }
+
+        /**
          * @param beats Length to write, in beats. Type: Double
          * @return The fewest symbols that, tied together, last that long; never empty. Type: List<NoteSymbol>
          */

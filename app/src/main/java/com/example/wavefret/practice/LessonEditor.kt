@@ -31,8 +31,8 @@ class LessonEditor(val lesson: Exercise) {
         check(lesson.noteCount > 1) { "A lesson needs at least one note" }
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.filterIndexed { index, _ -> index != noteIndex },
-                noteOnsetsMillis = lesson.noteOnsetsMillis?.filterIndexed { index, _ -> index != noteIndex },
+                notes = lesson.notes.without(noteIndex),
+                noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
                 rhythm = lesson.rhythm?.let { rhythmWithout(it, noteIndex) }
             )
         )
@@ -46,7 +46,8 @@ class LessonEditor(val lesson: Exercise) {
     fun insertNoteAfter(noteIndex: Int, newNote: TabNote): LessonEditor {
         val noteOnsetsMillis = lesson.noteOnsetsMillis
         val newOnsetsMillis = noteOnsetsMillis?.let { onsets ->
-            val previousOnset = onsets[noteIndex]
+            // One before the first note, after a rest that opens the lesson
+            val previousOnset = onsets.getOrNull(noteIndex) ?: 0L
             val newOnset = onsets.getOrNull(noteIndex + 1)?.let { nextOnset -> (previousOnset + nextOnset) / 2 }
                 ?: (previousOnset + (MILLIS_PER_MINUTE / lesson.tempoBpm).roundToLong())
             onsets.toMutableList().also { it.add(noteIndex + 1, newOnset) }
@@ -92,6 +93,34 @@ class LessonEditor(val lesson: Exercise) {
     }
 
     /**
+     * Ties a note to the one before it: both become one pluck that lasts as
+     * long as the two.
+     *
+     * @param noteIndex The second note. Type: Int
+     * @return An editor with one note in their place, played where the first one is. Type: LessonEditor
+     */
+    fun tieToPrevious(noteIndex: Int): LessonEditor {
+        val rhythm = requireNotNull(lesson.rhythm) { "Only written lengths can be tied" }
+        val tiedBeats = rhythm.noteBeats[noteIndex - 1] + rhythm.noteBeats[noteIndex]
+        return LessonEditor(
+            lesson.copy(
+                notes = lesson.notes.without(noteIndex),
+                noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
+                rhythm = rhythm.copy(
+                    noteBeats = rhythm.noteBeats.without(noteIndex).toMutableList().also { it[noteIndex - 1] = tiedBeats },
+                    restBeatsBefore = rhythm.restBeatsBefore.without(noteIndex)
+                )
+            )
+        )
+    }
+
+    /**
+     * @param index Which one to leave out. Type: Int
+     * @return A list without it. Type: List<T>
+     */
+    private fun <T> List<T>.without(index: Int): List<T> = filterIndexed { at, _ -> at != index }
+
+    /**
      * Gives a phrase the rhythm the player tapped; the notes around it and
      * the rest leading into it stay as they were.
      *
@@ -127,7 +156,7 @@ class LessonEditor(val lesson: Exercise) {
         if (noteIndex + 1 < restBeatsBefore.size) restBeatsBefore[noteIndex + 1] += freedBeats else restBeatsAtEnd += freedBeats
         restBeatsBefore.removeAt(noteIndex)
         return rhythm.copy(
-            noteBeats = rhythm.noteBeats.filterIndexed { index, _ -> index != noteIndex },
+            noteBeats = rhythm.noteBeats.without(noteIndex),
             restBeatsBefore = restBeatsBefore,
             restBeatsAtEnd = restBeatsAtEnd
         )
