@@ -168,7 +168,9 @@ class ReadingActivity : WaveFretActivity() {
     private fun showPlace() {
         course.giveUp()
         showStreak()
-        feedbackTextView.text = getString(R.string.reading_it_is, nameAndPlace())
+        feedbackTextView.text = getString(
+            R.string.reading_it_is, nameAndPlace(), NotePlaceTexts.pluckedStringsOf(resources, shownNote.notes.single(), shownNote.tuning)
+        )
     }
 
     /** @return The shown note's name and place, such as "G, E · fret 3". Type: String */

@@ -28,6 +28,46 @@ object NotePlaceTexts {
      * @param resources The app's resources. Type: Resources
      * @param note Note or chord. Type: TabNote
      * @param tuning Tuning it is played in. Type: BassTuning
+     * @return Which strings to pluck and, for a chord, which to keep quiet. Type: String
+     */
+    fun pluckedStringsOf(resources: Resources, note: TabNote, tuning: BassTuning): String {
+        if (!note.isChord) return resources.getString(R.string.pluck_one, note.stringName(tuning))
+        val plucked = pluckedNamesOf(resources, note, tuning)
+        val quiet = quietNamesOf(resources, note, tuning)
+        return if (quiet.isEmpty()) resources.getString(R.string.pluck_all, plucked) else resources.getString(R.string.pluck_together, plucked, quiet)
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param note Note or chord. Type: TabNote
+     * @param tuning Tuning it is played in. Type: BassTuning
+     * @return Strings it uses, such as "E and A". Type: String
+     */
+    fun pluckedNamesOf(resources: Resources, note: TabNote, tuning: BassTuning): String = listed(resources, note.allTones.map { it.stringName(tuning) })
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param note Note or chord. Type: TabNote
+     * @param tuning Tuning it is played in. Type: BassTuning
+     * @return Strings it leaves out, such as "D and G"; empty for none. Type: String
+     */
+    fun quietNamesOf(resources: Resources, note: TabNote, tuning: BassTuning): String {
+        val used = note.allTones.map { it.stringIndex }
+        return listed(resources, tuning.strings.filterIndexed { index, _ -> index !in used }.map { it.name })
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param names Names to put in one phrase. Type: List<String>
+     * @return Them as "E", "E and A" or "E, A and D". Type: String
+     */
+    private fun listed(resources: Resources, names: List<String>): String =
+        if (names.size < 2) names.joinToString() else resources.getString(R.string.list_and, names.dropLast(1).joinToString(), names.last())
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param note Note or chord. Type: TabNote
+     * @param tuning Tuning it is played in. Type: BassTuning
      * @return It in words, for a screen reader. Type: String
      */
     fun descriptionOf(resources: Resources, note: TabNote, tuning: BassTuning): String = note.allTones.joinToString {

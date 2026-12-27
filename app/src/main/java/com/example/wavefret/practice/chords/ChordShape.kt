@@ -22,16 +22,20 @@ enum class ChordShape(val semitones: List<Int>, private val strings: List<Int>, 
 
     /**
      * @param rootPitchClass Root of the chord, 0 being C. Type: Int
-     * @return Where to play it, with the root on the lowest string. Type: TabNote
+     * @return Where to play it, as near the open strings as its shape allows. Type: TabNote
      */
     fun on(rootPitchClass: Int): TabNote {
         val rootFret = (rootPitchClass - LOWEST_STRING_PITCH_CLASS).mod(SEMITONES_PER_OCTAVE)
-        val tones = strings.zip(fretsFromRoot) { string, fret -> TabNote(string, rootFret + fret) }
+        // Each string up, the same pitch is five frets lower
+        val stringsUp = minOf(rootFret / FRETS_BETWEEN_STRINGS, HIGHEST_STRING - strings.last())
+        val tones = strings.zip(fretsFromRoot) { string, fret -> TabNote(string + stringsUp, rootFret - stringsUp * FRETS_BETWEEN_STRINGS + fret) }
         return tones.first().copy(chordTones = tones.drop(1))
     }
 
     private companion object {
         const val LOWEST_STRING_PITCH_CLASS = 4
         const val SEMITONES_PER_OCTAVE = 12
+        const val FRETS_BETWEEN_STRINGS = 5
+        const val HIGHEST_STRING = 3
     }
 }

@@ -37,6 +37,11 @@ class StaffScore(lesson: Exercise) {
 
     private val barBeats: Double? = beatsPerBar?.let { lesson.rhythm?.barBeats ?: it.toDouble() }
 
+    /** Time between two beats as they are felt: three eighths in 6/8. Type: Double */
+    private val beatLength: Double =
+        if (beatUnit == EIGHTH_UNIT && (beatsPerBar ?: 0) % EIGHTHS_IN_A_LONG_BEAT == 0) EIGHTHS_IN_A_LONG_BEAT / 2.0
+        else minOf(1.0, USUAL_BEAT_UNIT.toDouble() / beatUnit)
+
     /** What each note looks like: one head, or a stack for a chord, lowest first. Type: List<List<StaffPitch>> */
     val heads: List<List<StaffPitch>>
 
@@ -90,7 +95,7 @@ class StaffScore(lesson: Exercise) {
             val intoBar = (at - pickupBeats + ROUNDING_BEATS).mod(barBeats) - ROUNDING_BEATS
             val next = minOf(end, at + barBeats - intoBar)
             val isOnBarLine = intoBar < ROUNDING_BEATS && at > ROUNDING_BEATS
-            NoteSymbol.spelling(next - at).forEachIndexed { index, symbol -> found += Piece(symbol, isOnBarLine && index == 0) }
+            NoteSymbol.spelling(next - at, (beatLength - intoBar).mod(beatLength)).forEachIndexed { index, symbol -> found += Piece(symbol, isOnBarLine && index == 0) }
             at = next
         }
         return found.ifEmpty { listOf(Piece(NoteSymbol(NoteValue.SIXTEENTH), startsBar = false)) }
@@ -115,6 +120,8 @@ class StaffScore(lesson: Exercise) {
         const val SEMITONES_PER_OCTAVE = 12
         const val USUAL_BEATS_PER_BAR = 4
         const val USUAL_BEAT_UNIT = 4
+        const val EIGHTH_UNIT = 8
+        const val EIGHTHS_IN_A_LONG_BEAT = 3
         const val ROUNDING_BEATS = 1e-3
 
         /** Room for a stem that points away from the staff's middle. */

@@ -9,6 +9,8 @@ import androidx.annotation.AttrRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
 import com.example.wavefret.R
+import com.example.wavefret.practice.TabNote
+import com.example.wavefret.practice.StringNamePainter
 import com.google.android.material.color.MaterialColors
 import kotlin.math.floor
 
@@ -29,6 +31,7 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; isFakeBoldText = true }
 
+    private val stringNamePainter = StringNamePainter(context)
     private var frame: JamFrame? = null
     private var burstStarts = LongArray(0)
 
@@ -61,10 +64,11 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         val gutter = GUTTER_DP * density
         val stepWidth = (rowWidth - gutter) / Riff.STEPS_PER_ROW
         val radius = minOf(stepWidth * 0.5f, stringGap * 0.5f)
+        val noteNow = shown.turn.riff.notes.indices.find { isNow(shown, it) }?.takeUnless { shown.turn.hidesPlaces }?.let { shown.turn.riff.notes[it].tabNote }
         for (row in 0 until ROWS) {
             canvas.withTranslation(if (isSideBySide) rowWidth * row else 0f, if (isSideBySide) 0f else rowHeight * row) {
                 val top = (rowHeight - stringGap * (STRINGS - 1)) / 2
-                drawStrings(canvas, top, stringGap, gutter, rowWidth)
+                drawStrings(canvas, top, stringGap, gutter, rowWidth, noteNow)
                 drawPlayhead(canvas, shown, row, top - stringGap / 2, stringGap * STRINGS, gutter, stepWidth)
                 shown.turn.riff.notes.forEachIndexed { index, note ->
                     if (note.step / Riff.STEPS_PER_ROW == row) {
@@ -84,17 +88,17 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
      * @param stringGap Distance between strings. Type: Float
      * @param gutter Room for the strings' names. Type: Float
      * @param right Where the strings end. Type: Float
+     * @param noteNow The note to play now, or null when there is none or its place is a secret. Type: TabNote?
      * @return Unit
      */
-    private fun drawStrings(canvas: Canvas, top: Float, stringGap: Float, gutter: Float, right: Float) {
+    private fun drawStrings(canvas: Canvas, top: Float, stringGap: Float, gutter: Float, right: Float, noteNow: TabNote?) {
         text.textSize = STRING_NAME_DP * density
-        text.color = colorOf(com.google.android.material.R.attr.colorOnSurfaceVariant)
         line.color = ColorUtils.setAlphaComponent(colorOf(com.google.android.material.R.attr.colorOutline), STRING_ALPHA)
         STRING_NAMES.forEachIndexed { index, name ->
             val y = top + index * stringGap
             line.strokeWidth = (1f + index * 0.7f) * density
             canvas.drawLine(gutter, y, right, y, line)
-            canvas.drawText(name, gutter / 2, y - (text.ascent() + text.descent()) / 2, text)
+            stringNamePainter.draw(canvas, name, gutter / 2, y, text, noteNow?.usesString(STRINGS - 1 - index))
         }
     }
 
@@ -118,6 +122,16 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
     }
 
     /**
+     * @param shown What is happening. Type: JamFrame
+     * @param index Which note. Type: Int
+     * @return Whether it sounds now, or is the first one while the player is counted in. Type: Boolean
+     */
+    private fun isNow(shown: JamFrame, index: Int): Boolean {
+        val note = shown.turn.riff.notes[index]
+        return (shown.turn.phase == TurnPhase.GET_READY && index == 0) || (shown.step >= note.step - 0.1 && shown.step < note.step + note.lengthSteps)
+    }
+
+    /**
      * @param canvas Canvas. Type: Canvas
      * @param shown What is happening. Type: JamFrame
      * @param index Which note. Type: Int
@@ -129,12 +143,10 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
      */
     private fun drawNote(canvas: Canvas, shown: JamFrame, index: Int, x: Float, y: Float, radius: Float, stepWidth: Float) {
         val note = shown.turn.riff.notes[index]
-        val isFirstToPlay = shown.turn.phase == TurnPhase.GET_READY && index == 0
-        val isSounding = shown.step >= note.step - 0.1 && shown.step < note.step + note.lengthSteps
         val (background, foreground) = when {
             shown.notes[index] == true -> com.google.android.material.R.attr.colorSecondary to com.google.android.material.R.attr.colorOnSecondary
             shown.notes[index] == false -> com.google.android.material.R.attr.colorOutlineVariant to com.google.android.material.R.attr.colorOnSurfaceVariant
-            isSounding || isFirstToPlay -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
+            isNow(shown, index) -> androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
             else -> com.google.android.material.R.attr.colorSurfaceContainerHighest to com.google.android.material.R.attr.colorOnSurface
         }
         drawBurst(canvas, index, x, y, radius)

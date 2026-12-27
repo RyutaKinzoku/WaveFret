@@ -105,6 +105,12 @@ internal class StaffPainter(context: Context) {
     fun headerWidth(score: StaffScore): Float = halfSpace * (if (score.beatsPerBar == null) CLEF_WIDTH else CLEF_WIDTH + METER_WIDTH)
 
     /**
+     * @param score What will be written. Type: StaffScore
+     * @return Room each slot needs so that tied symbols don't touch, in px. Type: Float
+     */
+    fun slotWidth(score: StaffScore): Float = halfSpace * PIECE_SPACING / PIECES_SHARE * score.pieces.maxOf { it.size }.coerceAtMost(MOST_PIECES_WITH_ROOM)
+
+    /**
      * Draws the five lines, the clef and the time signature.
      *
      * @param canvas Canvas to draw on. Type: Canvas
@@ -349,5 +355,8 @@ internal class StaffPainter(context: Context) {
         const val TRIPLET_TEXT_SIZE = 2.4f
         const val PIECE_SPACING = 4.6f
         const val PIECES_SHARE = 0.9f
+
+        /** One very long note doesn't spread the rest of the lesson out. */
+        const val MOST_PIECES_WITH_ROOM = 3
     }
 }

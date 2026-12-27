@@ -36,6 +36,25 @@
             android:minHeight="@dimen/touch_target"
             android:text="@string/write_rest"
             app:icon="@drawable/ic_add" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeTieButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:contentDescription="@string/write_tie_description"
+            android:text="@string/write_tie"
+            app:icon="@drawable/ic_tie" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeFirstRestButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_first_rest"
+            app:icon="@drawable/ic_add" />
     </com.google.android.material.chip.ChipGroup>
 
     <TextView
@@ -69,6 +88,21 @@
         app:singleSelection="true" />
 
     <TextView
+        android:id="@+id/writeStringHeading"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/write_string" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/writeStringChipGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true" />
+
+    <TextView
         android:id="@+id/writeLengthHeading"
         style="@style/Widget.WaveFret.SecondaryText"
         android:layout_width="match_parent"
@@ -86,8 +120,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:singleLine="true"
-            app:singleSelection="true"
-            app:selectionRequired="true" />
+            app:singleSelection="true" />
     </HorizontalScrollView>
 
     <com.google.android.material.chip.ChipGroup

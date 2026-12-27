@@ -12,7 +12,8 @@ The app does not need TLA+ to build. Get `tla2tools.jar` (1.8.0) from the
 [TLA+ releases](https://github.com/tlaplus/tlaplus/releases), then:
 
 ```
-docs/tla/check.sh /path/to/tla2tools.jar
+mkdir -p ~/.local/share/tlaplus    # put tla2tools.jar here
+docs/tla/check.sh                  # or give the jar's path
 ```
 
 It checks each model as the app is now, then puts each known mistake back and
@@ -46,8 +47,7 @@ and `NewestTakeTest`. CameraX itself cannot run in those tests, so
 `EveryTakeCanBeStopped` is tested on `NewestTake`, and a take cut short by a
 camera still changing (`staysReadyWhileChanging`) only in the model.
 
-`JamThreads` is older and is run by itself with
-`java -cp /path/to/tla2tools.jar tlc2.TLC JamThreads`. `Fixed = FALSE` is the
+`JamThreads` is older and calls its mistakes `Fixed = FALSE`: that is the
 app up to 0.28.0 and breaks `TheRecapIsNotSkipped`, `OnlyHeardTurnsCount` and
 `NoSharedCheck`; `Fixed = TRUE` is 0.28.1 and later, and everything holds. What
 one set can contain is checked on the real code instead, by

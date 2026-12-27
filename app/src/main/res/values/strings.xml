@@ -839,7 +839,7 @@
     <string name="reading_streak">Read in a row: %1$d/%2$d, then new notes</string>
     <string name="reading_streak_last_level">Read in a row: %1$d</string>
     <string name="reading_name_and_place">%1$s (%2$s)</string>
-    <string name="reading_it_is">It\'s %1$s</string>
+    <string name="reading_it_is">It\'s %1$s\n%2$s</string>
     <string name="reading_right">Yes! %1$s · %2$.1f s</string>
     <string name="reading_unlocked">%1$s\nNew notes unlocked!</string>
     <string name="reading_wrong_octave">Right letter, but in another octave</string>
@@ -850,11 +850,11 @@
     <string name="chords_notes">%1$s · %2$s</string>
     <string name="chords_hear">Hear the chord</string>
     <string name="chords_check">Check mine</string>
-    <string name="chords_check_hint">Tap Check mine, then pluck all the strings at once.</string>
+    <string name="chords_check_hint">Tap Check mine, then pluck those strings at once.</string>
     <string name="chords_listening">Listening… play the chord and let it ring.</string>
     <string name="chords_heard">That\'s the whole chord!</string>
     <string name="chords_heard_but">Sounds right. I can\'t tell whether %1$s is there: it blends into the root, so listen for it yourself.</string>
-    <string name="chords_missing">I can\'t hear %1$s yet. Press that string a bit harder, or pluck it louder.</string>
+    <string name="chords_missing">I can\'t hear %1$s yet. Press that string a bit harder or pluck it louder, and keep %2$s quiet.</string>
     <string name="chords_lessons">Lessons with chords</string>
     <string name="chord_fifth">Fifth</string>
     <string name="chord_octave">Octave</string>
@@ -926,4 +926,16 @@
     <string name="reading_check_open_string">That\'s a bit off. It may be the string: play the %1$s string open, without pressing any fret.</string>
     <string name="reading_open_string_fine">The %1$s string is in tune, so it was the fret. Try the note again.</string>
     <string name="reading_open_tuner">Open the tuner</string>
+    <string name="pluck_one">Pluck only the %1$s string</string>
+    <string name="pluck_together">Pluck %1$s together, thumb on the lowest. Keep %2$s quiet with a spare finger.</string>
+    <string name="pluck_all">Pluck %1$s together.</string>
+    <string name="list_and">%1$s and %2$s</string>
+    <string name="chords_something_else">I don\'t hear this chord yet. Pluck only %1$s, and keep %2$s quiet.</string>
+    <string name="write_tie">Tie</string>
+    <string name="write_tie_description">Tie to the note before</string>
+    <string name="write_tie_impossible">Only the same note twice in a row can be tied, with no rest between them.</string>
+    <string name="write_first_rest">Start with a rest</string>
+    <string name="write_help_first_rest">The song starts with this rest. Choose how long it lasts, then tap the first note to go on.</string>
+    <string name="write_length_is">%1$s: %2$s</string>
+    <string name="write_string">Which string plays it</string>
 </resources>

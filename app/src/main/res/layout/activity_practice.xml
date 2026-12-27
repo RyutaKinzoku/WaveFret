@@ -202,6 +202,15 @@
                 tools:text="A · fret 5" />
 
             <TextView
+                android:id="@+id/practicePluckTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorOnSurface"
+                android:gravity="center"
+                tools:text="Pluck only the A string" />
+
+            <TextView
                 android:id="@+id/practiceFeedbackTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
