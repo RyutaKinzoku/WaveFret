@@ -57,10 +57,14 @@ class HandoverScreenTest {
 
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
-    /** Lets a stopped sound end. One that plays goes no further meanwhile: it waits here before each note. */
+    /**
+     * Lets a stopped sound end. Notes take no time here, so a whole lesson could
+     * go by on a busy computer: only the first steps run, fewer than any lesson here takes.
+     */
     private fun letStoppedSoundsEnd() {
         Thread.sleep(300)
-        settle()
+        val mainLooper = shadowOf(Looper.getMainLooper())
+        repeat(30) { if (!mainLooper.isIdle) mainLooper.runOneTask() }
     }
 
     private fun <T : Activity> on(intent: Intent, check: (T) -> Unit) {
