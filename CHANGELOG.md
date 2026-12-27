@@ -1120,8 +1120,8 @@
   note to play now have their names in a disc and the others a cross. Practice,
   Chords and Read music say it in words too. Nothing shows while the place of a
   note is for the player to find.
-- The chord check says so when it hears strings but not the chord, instead of
-  listening without an answer.
+- The chord check says which strings to pluck when what it hears isn't the
+  chord, instead of listening without an answer.
 
 ### Changed
 - Chords are shown as near the open strings as their shape allows: an A fifth

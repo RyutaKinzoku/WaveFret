@@ -930,7 +930,7 @@
     <string name="pluck_together">Pluck %1$s together, thumb on the lowest. Keep %2$s quiet with a spare finger.</string>
     <string name="pluck_all">Pluck %1$s together.</string>
     <string name="list_and">%1$s and %2$s</string>
-    <string name="chords_something_else">I hear strings, but not this chord. Pluck only %1$s, and keep %2$s quiet.</string>
+    <string name="chords_something_else">I don\'t hear this chord yet. Pluck only %1$s, and keep %2$s quiet.</string>
     <string name="write_tie">Tie</string>
     <string name="write_tie_description">Tie to the note before</string>
     <string name="write_tie_impossible">Only the same note twice in a row can be tied, with no rest between them.</string>

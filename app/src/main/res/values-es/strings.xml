@@ -884,7 +884,7 @@
     <string name="pluck_together">Toca %1$s a la vez, con el pulgar en la más grave. Silencia %2$s con un dedo libre.</string>
     <string name="pluck_all">Toca %1$s a la vez.</string>
     <string name="list_and">%1$s y %2$s</string>
-    <string name="chords_something_else">Oigo cuerdas, pero no este acorde. Toca solo %1$s y silencia %2$s.</string>
+    <string name="chords_something_else">Todavía no oigo este acorde. Toca solo %1$s y silencia %2$s.</string>
     <string name="write_tie">Ligar</string>
     <string name="write_tie_description">Ligar con la nota anterior</string>
     <string name="write_tie_impossible">Solo se liga la misma nota dos veces seguidas, sin silencio entre ellas.</string>
