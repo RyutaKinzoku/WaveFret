@@ -12,6 +12,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
@@ -217,6 +218,7 @@ class EarTrainingActivity : WaveFretActivity() {
         if (mode == Mode.PLAY_IT_BACK) listeningTextView.isVisible = false
         renderProgress()
         val isAnswered = answer.isCorrect && feedbackResource == R.string.ear_training_right
+        if (isAnswered) countPlayed(PlayedNotes.PER_ANSWER)
         val chime = (if (answer.leveledUp) Chime.ALL_DONE else Chime.RIGHT).takeIf { isAnswered }
         chime?.let(::chime)
         // The note waits for the chime to end

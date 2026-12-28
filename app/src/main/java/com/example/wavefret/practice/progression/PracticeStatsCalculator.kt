@@ -12,21 +12,26 @@ class PracticeStatsCalculator {
      * @param results Practice history. Type: List<PracticeResult>
      * @param nowMillis Current wall-clock time. Type: Long
      * @param utcOffsetMillis Local time zone's offset from UTC at nowMillis. Type: Int
+     * @param countedDays Local day numbers with enough played outside finished runs. Type: Set<Long>
      * @return The headline numbers. Type: PracticeStats
      */
     fun calculate(
         results: List<PracticeResult>,
         nowMillis: Long,
-        utcOffsetMillis: Int
+        utcOffsetMillis: Int,
+        countedDays: Set<Long> = emptySet()
     ): PracticeStats {
         val today = localDayOf(nowMillis, utcOffsetMillis)
-        val practiceDays = results.map { localDayOf(it.completedAtMillis, utcOffsetMillis) }.toSet()
+        val practiceDays = results.map { localDayOf(it.completedAtMillis, utcOffsetMillis) }.toSet() + countedDays
+        val streakDays = streakEndingAt(today, practiceDays)
         return PracticeStats(
             totalRuns = results.size,
             runsInLastSevenDays = results.count { today - localDayOf(it.completedAtMillis, utcOffsetMillis) in 0 until DAYS_PER_WEEK },
-            currentStreakDays = streakEndingAt(today, practiceDays),
+            currentStreakDays = streakDays,
             daysPlayed = practiceDays.size,
-            wasRestDayCovered = today - 1 !in practiceDays && streakEndingAt(today, practiceDays) > (if (today in practiceDays) 1 else 0)
+            wasRestDayCovered = today - 1 !in practiceDays && streakDays > (if (today in practiceDays) 1 else 0),
+            isTodayCounted = today in practiceDays,
+            isLastChance = streakDays > 0 && today !in practiceDays && streakEndingAt(today + 1, practiceDays) == 0
         )
     }
 

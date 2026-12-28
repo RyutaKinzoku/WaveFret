@@ -18,6 +18,8 @@ import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.daily.DailyPart
 import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.practice.daily.DayState
+import com.example.wavefret.practice.daily.Today
 import com.example.wavefret.practice.daily.GigActivity
 import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamTexts
@@ -27,7 +29,6 @@ import com.example.wavefret.practice.jam.MineralsActivity
 import com.example.wavefret.practice.labelResourceFor
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
-import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.Setlist
@@ -41,7 +42,6 @@ import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
-import java.util.TimeZone
 
 /**
  * Home: one tap from music. Today's practice is the primary action in the
@@ -55,7 +55,6 @@ import java.util.TimeZone
 class MainActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
-    private val practiceStatsCalculator = PracticeStatsCalculator()
     private val difficultyScorer = DifficultyScorer()
 
     private lateinit var greetingTextView: TextView
@@ -134,12 +133,11 @@ class MainActivity : WaveFretActivity() {
         val exercises = appContainer.allExercises()
         val results = appContainer.practiceResultsRepository.listResults()
         val nowMillis = appContainer.clock.currentTimeMillis()
-        val practiceStats = practiceStatsCalculator.calculate(
-            results, nowMillis, TimeZone.getDefault().getOffset(nowMillis)
-        )
+        val today = appContainer.today()
+        val practiceStats = today.stats
         renderProgress(practiceStats)
-        val day = appContainer.dailySet()
-        renderDay(day)
+        val day = today.set
+        renderDay(today)
         renderGig(LocalDay.of(nowMillis))
         renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
@@ -190,10 +188,11 @@ class MainActivity : WaveFretActivity() {
      * Shows how far today's practice is and what comes next. Every part can
      * also be opened on its own, in any order.
      *
-     * @param day Today's practice. Type: DailySet
+     * @param today Today at a glance. Type: Today
      * @return Unit
      */
-    private fun renderDay(day: DailySet) {
+    private fun renderDay(today: Today) {
+        val day = today.set
         STEP_BUTTONS.forEach { (part, step) ->
             val (buttonId, nameId) = step
             val isDone = part in day.done
@@ -208,8 +207,8 @@ class MainActivity : WaveFretActivity() {
         }
         val next = day.next
         findViewById<TextView>(R.id.homeDailyDetailTextView).text = when {
-            next == null -> getString(R.string.daily_done)
-            day.done.isEmpty() -> getString(R.string.daily_about, DailyTexts.nameOf(resources, day, next))
+            next == null -> resources.getQuantityString(R.plurals.daily_full, today.fullDays, today.fullDays)
+            today.state == DayState.NOTHING_YET -> getString(R.string.daily_about, DailyTexts.nameOf(resources, day, next))
             else -> getString(R.string.daily_next_sentence, DailyTexts.nameOf(resources, day, next))
         }
         findViewById<Button>(R.id.homeDailyButton).apply {
@@ -296,6 +295,10 @@ class MainActivity : WaveFretActivity() {
     private fun renderProgress(practiceStats: PracticeStats) {
         greetingTextView.text = when {
             practiceStats.isNewPlayer -> getString(R.string.home_greeting_new)
+            practiceStats.currentStreakDays > 1 && practiceStats.isLastChance && practiceStats.wasRestDayCovered ->
+                getString(R.string.home_greeting_rest_day_last_chance, practiceStats.currentStreakDays)
+            practiceStats.currentStreakDays > 1 && practiceStats.isLastChance ->
+                getString(R.string.home_greeting_last_chance, practiceStats.currentStreakDays)
             practiceStats.currentStreakDays > 1 && practiceStats.wasRestDayCovered ->
                 getString(R.string.home_greeting_rest_day, practiceStats.currentStreakDays)
             practiceStats.currentStreakDays > 1 -> getString(R.string.home_greeting_streak, practiceStats.currentStreakDays)
@@ -307,7 +310,10 @@ class MainActivity : WaveFretActivity() {
         val hasProgress = !practiceStats.isNewPlayer || appContainer.setlistRepository.load().ready.isNotEmpty()
         findViewById<View>(R.id.homeProgressGroup).isVisible = hasProgress
         val integerFormat = NumberFormat.getIntegerInstance()
-        streakValueTextView.text = integerFormat.format(practiceStats.currentStreakDays)
+        // A streak that ended is not shown as a zero: the days played are never lost
+        val hasStreak = practiceStats.currentStreakDays > 0
+        streakValueTextView.text = integerFormat.format(if (hasStreak) practiceStats.currentStreakDays else practiceStats.daysPlayed)
+        findViewById<TextView>(R.id.homeStreakLabelTextView).setText(if (hasStreak) R.string.home_stat_streak else R.string.home_stat_days_played)
         weekValueTextView.text = integerFormat.format(practiceStats.runsInLastSevenDays)
     }
 

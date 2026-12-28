@@ -11,10 +11,13 @@ enum class ReminderMessage {
     FINGERS_REMEMBER,
 
     /** Names the streak, so only once there is one. */
-    STREAK
+    STREAK,
+
+    /** The streak ends tonight; never said on any other day. */
+    LAST_CHANCE
 }
 
-/** Decides when the daily reminder comes, whether it is needed, and what it says. */
+/** Decides when the daily reminder comes and what it says. */
 object ReminderPlanner {
 
     private const val MINUTES_PER_HOUR = 60
@@ -39,26 +42,15 @@ object ReminderPlanner {
     }
 
     /**
-     * @param playedAtMillis When the player has played. Type: List<Long>
-     * @param nowMillis The time now. Type: Long
-     * @param timeZone The player's time zone. Type: TimeZone
-     * @return True if they have not played yet today. Type: Boolean
-     */
-    fun isNeeded(playedAtMillis: List<Long>, nowMillis: Long, timeZone: TimeZone): Boolean {
-        val midnight = Calendar.getInstance(timeZone).apply {
-            timeInMillis = nowMillis
-            listOf(Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND).forEach { set(it, 0) }
-        }.timeInMillis
-        return playedAtMillis.none { it >= midnight }
-    }
-
-    /**
      * @param day Any number that grows by one each day. Type: Long
      * @param streakDays Days in a row the player has played. Type: Int
-     * @return What to say that day, never the same as the day before. Type: ReminderMessage
+     * @param isLastChance Whether the streak ends tonight unless today is played. Type: Boolean
+     * @return What to say that day, different from the day before unless the streak is about to end. Type: ReminderMessage
      */
-    fun messageFor(day: Long, streakDays: Int): ReminderMessage {
-        val messages = ReminderMessage.entries.filter { it != ReminderMessage.STREAK || streakDays >= SHORTEST_STREAK_WORTH_NAMING }
+    fun messageFor(day: Long, streakDays: Int, isLastChance: Boolean = false): ReminderMessage {
+        val hasStreak = streakDays >= SHORTEST_STREAK_WORTH_NAMING
+        if (hasStreak && isLastChance) return ReminderMessage.LAST_CHANCE
+        val messages = ReminderMessage.entries.filter { it != ReminderMessage.LAST_CHANCE && (it != ReminderMessage.STREAK || hasStreak) }
         return messages[Math.floorMod(day, messages.size.toLong()).toInt()]
     }
 }

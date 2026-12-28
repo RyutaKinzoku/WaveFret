@@ -126,8 +126,7 @@ class DailySetScreenTest {
         record(DailySet.JAM_TITLE)
         onHome { activity ->
             assertEquals("Start the band", activity.text(R.id.homeDailyButton))
-            assertEquals("Full day: all three parts done. See you tomorrow.", activity.text(R.id.homeDailyDetailTextView))
-            assertEquals("1", activity.text(R.id.homeFullDaysValueTextView))
+            assertEquals("Full day done. See you tomorrow.", activity.text(R.id.homeDailyDetailTextView))
             saveScreenshot(activity.window.decorView, "home_daily_done_dark")
         }
     }
@@ -136,7 +135,7 @@ class DailySetScreenTest {
     fun aMissedDayIsForgivenOutLoud() {
         listOf(2, 3, 4).forEach { record("Open strings", daysAgo = it) }
 
-        onHome { assertEquals("Rest day covered. Your 3-day streak is still going.", it.text(R.id.homeGreetingTextView)) }
+        onHome { assertEquals("Rest day covered. Play today to keep your 3-day streak.", it.text(R.id.homeGreetingTextView)) }
     }
 
     @Test

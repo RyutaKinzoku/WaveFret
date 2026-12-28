@@ -15,7 +15,8 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.practice.daily.DailyPart
 import com.example.wavefret.practice.daily.DailyTexts
-import com.example.wavefret.practice.progression.PracticeStatsCalculator
+import com.example.wavefret.practice.daily.DayState
+import com.example.wavefret.common.time.LocalDay
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
@@ -45,15 +46,10 @@ class DailyReminder : BroadcastReceiver() {
      * @return Unit
      */
     private fun remindIfNeeded(context: Context) {
-        val appContainer = AppContainer(context)
-        val results = appContainer.practiceResultsRepository.listResults()
-        val nowMillis = appContainer.clock.currentTimeMillis()
-        val timeZone = TimeZone.getDefault()
-        if (!ReminderPlanner.isNeeded(results.map { it.completedAtMillis }, nowMillis, timeZone)) return
-        val utcOffsetMillis = timeZone.getOffset(nowMillis)
-        val streakDays = PracticeStatsCalculator()
-            .calculate(results, nowMillis, utcOffsetMillis).currentStreakDays
-        val message = ReminderPlanner.messageFor(TimeUnit.MILLISECONDS.toDays(nowMillis + utcOffsetMillis), streakDays)
+        val today = AppContainer(context).today()
+        if (today.state != DayState.NOTHING_YET) return
+        val streakDays = today.stats.currentStreakDays
+        val message = ReminderPlanner.messageFor(LocalDay.of(System.currentTimeMillis()), streakDays, today.stats.isLastChance)
         // Before Android 13 only screens know the language chosen in the app.
         val localized = ContextCompat.getContextForLanguage(context)
         show(localized, textOf(localized, message, streakDays))
@@ -70,6 +66,7 @@ class DailyReminder : BroadcastReceiver() {
         ReminderMessage.NEVER_PLAYED_RIFF -> context.getString(R.string.reminder_never_played)
         ReminderMessage.THREE_MINUTES -> context.getString(R.string.reminder_three_minutes)
         ReminderMessage.FINGERS_REMEMBER -> context.getString(R.string.reminder_fingers_remember)
+        ReminderMessage.LAST_CHANCE -> context.resources.getQuantityString(R.plurals.reminder_last_chance, streakDays, streakDays)
         ReminderMessage.STREAK -> context.resources.getQuantityString(R.plurals.reminder_streak, streakDays, streakDays)
     }
 

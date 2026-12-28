@@ -12,6 +12,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
@@ -223,6 +224,7 @@ class FollowActivity : WaveFretActivity() {
     @VisibleForTesting
     internal fun onNoteWhileFinding(midiNumber: Int) {
         if (!finding.onNote(midiNumber)) return
+        countPlayed(PlayedNotes.PER_ANSWER)
         chime(if (finding.current == null) Chime.ALL_DONE else Chime.RIGHT)
         showFinding()
     }
@@ -274,7 +276,7 @@ class FollowActivity : WaveFretActivity() {
         }
         val listening = notesHeard(isOnSpeaker).onEach { midiNumber ->
             val seconds = music.secondsAt(System.nanoTime()) ?: return@onEach
-            run.onNote(midiNumber, seconds - FollowHearing.DELAY_SECONDS)
+            if (run.onNote(midiNumber, seconds - FollowHearing.DELAY_SECONDS)) countPlayed(PlayedNotes.PER_ANSWER)
         }.launchIn(this)
         while (true) {
             val seconds = music.secondsAt(System.nanoTime()) ?: 0.0

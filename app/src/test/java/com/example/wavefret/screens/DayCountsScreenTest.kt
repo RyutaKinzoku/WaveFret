@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Intent
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -22,7 +23,6 @@ import com.example.wavefret.practice.PracticeProgress
 import com.example.wavefret.practice.chords.ChordsActivity
 import com.example.wavefret.practice.daily.DayState
 import com.example.wavefret.practice.reading.ReadingActivity
-import com.google.android.material.chip.ChipGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -67,9 +67,7 @@ class DayCountsScreenTest {
     fun aNoteRecognizedByEarCountsAndAWrongOneDoesNot() = on<EarTrainingActivity> { activity ->
         repeat(6) {
             val before = notesToday()
-            activity.findViewById<ChipGroup>(R.id.earTrainingChoiceChipGroup).let { group -> (0 until group.childCount).map(group::getChildAt) }
-                .forEach { it.isEnabled = true }
-            activity.findViewById<ChipGroup>(R.id.earTrainingChoiceChipGroup).getChildAt(0).performClick()
+            activity.findViewById<ViewGroup>(R.id.earTrainingChoiceGroup).getChildAt(0).performClick()
             val isRight = activity.findViewById<TextView>(R.id.earTrainingFeedbackTextView).text.startsWith("Right")
             assertEquals(before + if (isRight) 2 else 0, notesToday())
             activity.findViewById<View>(R.id.earTrainingNextButton).performClick()
@@ -86,15 +84,15 @@ class DayCountsScreenTest {
     @Test
     fun aRunStoppedEarlyCountsItsRightNotesAndSaysWhenTheDayCounts() = on<PracticeActivity>(PracticeActivity.intentFor(application, "Habanera")) { activity ->
         val lesson = container.allExercises().first { it.title == "Habanera" }
-        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        activity.findViewById<View>(R.id.practiceStartButton).performClick()
         for (hits in 1..12) activity.onProgress(lesson, PracticeProgress(hits, lesson.noteCount, hits, 0, PitchReading.SILENT))
-        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        activity.findViewById<View>(R.id.practiceStartButton).performClick()
         assertEquals(12, notesToday())
         assertNull(ShadowToast.getTextOfLatestToast())
 
-        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        activity.findViewById<View>(R.id.practiceStartButton).performClick()
         for (hits in 1..9) activity.onProgress(lesson, PracticeProgress(hits, lesson.noteCount, hits, 0, PitchReading.SILENT))
-        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        activity.findViewById<View>(R.id.practiceStartButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("Today counts.", ShadowToast.getTextOfLatestToast())
         assertEquals(DayState.COUNTED, container.today().state)

@@ -10,6 +10,9 @@
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>
     <string name="home_greeting_streak">Qué bueno verte. Llevas %1$d días seguidos, sigue así.</string>
     <string name="home_greeting_returning">Qué bueno verte. ¿Listo para tocar hoy?</string>
+    <string name="home_greeting_last_chance">Qué bueno verte. Toca hoy para no perder tu racha de %1$d días.</string>
+    <string name="home_stat_days_played">Días tocados</string>
+    <string name="today_counts">El día ya cuenta.</string>
     <string name="home_stat_streak">Días seguidos</string>
     <string name="home_stat_week">Esta semana</string>
     <string name="home_stat_riffs">Riffs tuyos</string>
@@ -560,6 +563,11 @@
     <string name="reminder_never_played">Hay un riff esperando que nadie ha tocado nunca.</string>
     <string name="reminder_three_minutes">Unos minutos. Después el feed, si todavía se te antoja.</string>
     <string name="reminder_fingers_remember">Tus dedos recuerdan más de lo que crees. Una ronda.</string>
+    <plurals name="reminder_last_chance">
+        <item quantity="one">Toca hoy para no perder tu racha de %1$d día.</item>
+        <item quantity="many">Toca hoy para no perder tus %1$d de días.</item>
+        <item quantity="other">Toca hoy para no perder tus %1$d días.</item>
+    </plurals>
     <plurals name="reminder_streak">
         <item quantity="one">%1$d día seguido. La banda ya se dio cuenta.</item>
         <item quantity="many">%1$d de días seguidos. La banda ya se dio cuenta.</item>
@@ -689,7 +697,7 @@
     <string name="daily_start">A tocar</string>
     <string name="daily_keep_going">Seguir</string>
     <string name="daily_about">Unos 10 minutos. Primero: %1$s.</string>
-    <string name="daily_next_sentence">Sigue: %1$s.</string>
+    <string name="daily_next_sentence">El día ya cuenta. Sigue: %1$s.</string>
     <string name="daily_next">Sigue: %1$s</string>
     <string name="daily_pluck">Toca tu E al aire para seguir</string>
     <string name="daily_the_jam">el jam</string>
@@ -699,17 +707,23 @@
     <string name="daily_step_jam">Jam</string>
     <string name="daily_step_done">%1$s, listo</string>
     <string name="daily_step_to_do">%1$s, pendiente</string>
-    <string name="daily_counts">El día ya cuenta. Puedes parar aquí o seguir.</string>
+    <string name="daily_counts">El día ya cuenta. Puedes parar aquí o seguir: con la parte nueva es como mejoras.</string>
     <string name="daily_new_done">Ya es suficiente de lo nuevo por hoy. El sueño hace el resto.</string>
     <string name="daily_rehearse">Cada canción, de principio a fin. Si fallas, no pares: sigue.</string>
     <string name="daily_rehearsed">Tocaste todas las canciones. Así será el gran día.</string>
     <string name="daily_done">Listo por hoy. Nos vemos mañana.</string>
+    <plurals name="daily_full">
+        <item quantity="one">Día completo. Nos vemos mañana.</item>
+        <item quantity="many">Día completo, ya van %1$d. Nos vemos mañana.</item>
+        <item quantity="other">Día completo, ya van %1$d. Nos vemos mañana.</item>
+    </plurals>
     <plurals name="daily_done_with_date">
         <item quantity="one">Listo por hoy. Falta %1$d día para: %2$s.</item>
         <item quantity="many">Listo por hoy. Faltan %1$d días para: %2$s.</item>
         <item quantity="other">Listo por hoy. Faltan %1$d días para: %2$s.</item>
     </plurals>
     <string name="daily_done_button">Listo por hoy</string>
+    <string name="home_greeting_rest_day_last_chance">Descanso cubierto. Toca hoy para no perder tu racha de %1$d días.</string>
     <string name="home_greeting_rest_day">Descanso cubierto. Tu racha de %1$d días sigue.</string>
     <plurals name="home_greeting_days_played">
         <item quantity="one">Qué bueno verte. Llevas %1$d día tocado en total.</item>

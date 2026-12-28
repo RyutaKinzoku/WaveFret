@@ -13,6 +13,7 @@ import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.music.BassTunings
@@ -229,6 +230,7 @@ class ChordsActivity : WaveFretActivity() {
         if (result.isRight) {
             stopListening()
             chime(Chime.RIGHT)
+            countPlayed(PlayedNotes.PER_ANSWER)
         }
         val lesson = chordLesson()
         val plucked = NotePlaceTexts.pluckedNamesOf(resources, lesson.notes.single(), lesson.tuning)

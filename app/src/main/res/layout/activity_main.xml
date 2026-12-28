@@ -98,6 +98,7 @@
                                 tools:text="3" />
 
                             <TextView
+                                android:id="@+id/homeStreakLabelTextView"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/home_stat_streak"

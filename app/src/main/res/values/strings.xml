@@ -11,6 +11,9 @@
     <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
     <string name="home_greeting_streak">Welcome back. Keep your %1$d-day streak going.</string>
     <string name="home_greeting_returning">Welcome back. Ready for today\'s practice?</string>
+    <string name="home_greeting_last_chance">Welcome back. Play today to keep your %1$d-day streak.</string>
+    <string name="home_stat_days_played">Days played</string>
+    <string name="today_counts">Today counts.</string>
     <string name="home_stat_streak">Day streak</string>
     <string name="home_stat_week">Runs this week</string>
     <string name="home_stat_riffs">Riffs you own</string>
@@ -602,6 +605,10 @@
     <string name="reminder_never_played">There\'s a riff waiting that nobody has ever played.</string>
     <string name="reminder_three_minutes">A few minutes. Then the feed, if you still want it.</string>
     <string name="reminder_fingers_remember">Your fingers remember more than you think. One set.</string>
+    <plurals name="reminder_last_chance">
+        <item quantity="one">Play today to keep your streak of %1$d day.</item>
+        <item quantity="other">Play today to keep your %1$d days.</item>
+    </plurals>
     <plurals name="reminder_streak">
         <item quantity="one">%1$d day in a row. The band noticed.</item>
         <item quantity="other">%1$d days in a row. The band noticed.</item>
@@ -739,7 +746,7 @@
     <string name="daily_start">Play today</string>
     <string name="daily_keep_going">Keep going</string>
     <string name="daily_about">About 10 minutes. First: %1$s.</string>
-    <string name="daily_next_sentence">Next: %1$s.</string>
+    <string name="daily_next_sentence">Today counts. Next: %1$s.</string>
     <string name="daily_next">Next: %1$s</string>
     <string name="daily_pluck">Pluck your open E to go on</string>
     <string name="daily_the_jam">the jam</string>
@@ -749,16 +756,21 @@
     <string name="daily_step_jam">Jam</string>
     <string name="daily_step_done">%1$s, done</string>
     <string name="daily_step_to_do">%1$s, to do</string>
-    <string name="daily_counts">Today counts. You can stop here or go on.</string>
+    <string name="daily_counts">Today counts. You can stop here, or go on: the new part is where you improve.</string>
     <string name="daily_new_done">That\'s enough new for one day. Sleep does the rest.</string>
     <string name="daily_rehearse">Every song, start to finish. If you miss, don\'t stop: keep going.</string>
     <string name="daily_rehearsed">Every song played. That\'s how the day itself will go.</string>
     <string name="daily_done">That\'s today done. See you tomorrow.</string>
+    <plurals name="daily_full">
+        <item quantity="one">Full day done. See you tomorrow.</item>
+        <item quantity="other">Full day done, %1$d so far. See you tomorrow.</item>
+    </plurals>
     <plurals name="daily_done_with_date">
         <item quantity="one">That\'s today done. %1$d day until %2$s.</item>
         <item quantity="other">That\'s today done. %1$d days until %2$s.</item>
     </plurals>
     <string name="daily_done_button">Done for today</string>
+    <string name="home_greeting_rest_day_last_chance">Rest day covered. Play today to keep your %1$d-day streak.</string>
     <string name="home_greeting_rest_day">Rest day covered. Your %1$d-day streak is still going.</string>
     <plurals name="home_greeting_days_played">
         <item quantity="one">Welcome back. You\'ve played %1$d day so far.</item>

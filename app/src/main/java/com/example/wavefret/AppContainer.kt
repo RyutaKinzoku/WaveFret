@@ -25,6 +25,10 @@ import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 import java.util.Locale
 import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.common.player.PlayedNotes
+import com.example.wavefret.practice.daily.Today
+import com.example.wavefret.practice.progression.PracticeStatsCalculator
+import java.util.TimeZone
 import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.daily.DailySetPlanner
 import com.example.wavefret.practice.daily.GigRepository
@@ -75,6 +79,9 @@ class AppContainer(private val context: Context) {
         PracticeResultsRepository(appStorageDirectoryProvider)
     }
 
+    /** What was played on each day outside finished runs. Type: PlayedNotes */
+    val playedNotes: PlayedNotes by lazy { PlayedNotes(appStorageDirectoryProvider) }
+
     /** What the jam remembers about the player and phone. Type: JamProfileRepository */
     val jamProfileRepository: JamProfileRepository by lazy { JamProfileRepository(appStorageDirectoryProvider) }
 
@@ -91,6 +98,17 @@ class AppContainer(private val context: Context) {
     fun dailySet(): DailySet = dailySetPlanner.plan(
         practiceResultsRepository.listResults(), LocalDay.of(clock.currentTimeMillis()), setlistRepository.load(), allExercises(), gigRepository.load()
     )
+
+    /** @return Today at a glance. Type: Today */
+    fun today(): Today {
+        val nowMillis = clock.currentTimeMillis()
+        val set = dailySet()
+        val stats = PracticeStatsCalculator().calculate(
+            practiceResultsRepository.listResults(), nowMillis, TimeZone.getDefault().getOffset(nowMillis), playedNotes.countedDays
+        )
+        val fullDays = playedNotes.fullDays + if (set.isDone) setOf(LocalDay.of(nowMillis)) else emptySet()
+        return Today(set, stats, fullDays.size)
+    }
 
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }

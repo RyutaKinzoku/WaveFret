@@ -115,6 +115,10 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var currentNoteTextView: TextView
     private lateinit var chordNameTextView: TextView
 
+    /** Right notes of this run so far, and those of any run not yet added to the day. */
+    private var lastHitCount = 0
+    private var uncountedHits = 0
+
     /** Names of the chords in the lesson on screen, kept while it stays there. */
     private var chordNames: Pair<Exercise, ChordNames>? = null
     private lateinit var pluckTextView: TextView
@@ -724,6 +728,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun startRun(exercise: Exercise, practiceMode: PracticeMode, countInBeats: Int, isByPluck: Boolean) {
         stopPractice()
         stopListeningForPluck()
+        lastHitCount = 0
         val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
@@ -738,7 +743,7 @@ class PracticeActivity : WaveFretActivity() {
                 !progress.isComplete
             }
             .onEach { progress ->
-                renderProgress(exercise, progress)
+                onProgress(exercise, progress)
                 if (progress.isComplete) {
                     when {
                         trickyDrill != null -> onPassCompleted(progress)
@@ -1074,6 +1079,8 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun stopPractice() {
+        countPlayed(uncountedHits)
+        uncountedHits = 0
         nextPassJob?.cancel()
         nextPassJob = null
         practiceProgressJob?.cancel()
@@ -1085,6 +1092,18 @@ class PracticeActivity : WaveFretActivity() {
         findViewById<View>(R.id.practiceSetupGroup).isVisible = true
         startStopButton.setText(R.string.practice_start)
         startStopButton.setIconResource(R.drawable.ic_play)
+    }
+
+    /**
+     * @param exercise Exercise being practiced. Type: Exercise
+     * @param progress What the player has done so far in this run. Type: PracticeProgress
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onProgress(exercise: Exercise, progress: PracticeProgress) {
+        uncountedHits += maxOf(0, progress.hitCount - lastHitCount)
+        lastHitCount = progress.hitCount
+        renderProgress(exercise, progress)
     }
 
     /**
@@ -1170,6 +1189,8 @@ class PracticeActivity : WaveFretActivity() {
      */
     @VisibleForTesting
     internal fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
+        // The finished run itself makes the day count
+        uncountedHits = 0
         stopPractice()
         val dayBefore = appContainer.dailySet()
         val earlierResults = appContainer.practiceResultsRepository.listResults()
@@ -1191,7 +1212,8 @@ class PracticeActivity : WaveFretActivity() {
             isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true,
             passesAlone = isExperienced
         )
-        appContainer.practiceResultsRepository.record(finishedResult)
+        // Tempo mode reaches the end without the player too, which is not practice
+        if (progress.hitCount > 0) appContainer.practiceResultsRepository.record(finishedResult)
         val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises(), exercise.title)
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
