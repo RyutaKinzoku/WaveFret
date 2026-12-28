@@ -1,9 +1,14 @@
 package com.example.wavefret.practice.daily
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
+import androidx.core.app.TaskStackBuilder
+import com.example.wavefret.MainActivity
 import com.example.wavefret.R
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.jam.JamActivity
@@ -29,6 +34,24 @@ object DailyTexts {
     fun intentFor(context: Context, day: DailySet, part: DailyPart): Intent {
         val piece = day.pieceFor(part) ?: return JamActivity.intentAfterPlaying(context)
         return if (piece.isRiff) PracticeActivity.intentToShow(context, piece.title) else PracticeActivity.intentFor(context, piece.title)
+    }
+
+    /**
+     * For the reminder and the widget, which open the app from outside.
+     *
+     * @param context Any context. Type: Context
+     * @param day Today's practice. Type: DailySet
+     * @param requestCode Tells apart those who ask. Type: Int
+     * @return Opens the next part, or Home once all are done, with the day's look at the strings on top if it is due. Type: PendingIntent?
+     */
+    fun openNext(context: Context, day: DailySet, requestCode: Int): PendingIntent? {
+        val next = day.next
+        val screens = TaskStackBuilder.create(context)
+        if (next == null) screens.addNextIntent(Intent(context, MainActivity::class.java)) else {
+            screens.addNextIntentWithParentStack(intentFor(context, day, next))
+            if (DailyTuningCheck(context).isDue(LocalDay.of(System.currentTimeMillis()))) screens.addNextIntent(DailyTuningCheck.tunerIntent(context))
+        }
+        return screens.getPendingIntent(requestCode, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     /**

@@ -30,6 +30,7 @@ import com.example.wavefret.practice.daily.Today
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import java.util.TimeZone
 import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailySetPlanner
 import com.example.wavefret.practice.daily.GigRepository
 
@@ -98,6 +99,16 @@ class AppContainer(private val context: Context) {
     fun dailySet(): DailySet = dailySetPlanner.plan(
         practiceResultsRepository.listResults(), LocalDay.of(clock.currentTimeMillis()), setlistRepository.load(), allExercises(), gigRepository.load()
     )
+
+    /**
+     * Compares the day with how it was before a run, and remembers it as a full one if the run ended it.
+     *
+     * @param before Today's practice before the run. Type: DailySet
+     * @return What the run changed. Type: DailyStep
+     */
+    fun dailyStepSince(before: DailySet): DailyStep = DailyStep(before, dailySet()).also { step ->
+        if (step.isDayDone) playedNotes.markFull(LocalDay.of(clock.currentTimeMillis()))
+    }
 
     /** @return Today at a glance. Type: Today */
     fun today(): Today {

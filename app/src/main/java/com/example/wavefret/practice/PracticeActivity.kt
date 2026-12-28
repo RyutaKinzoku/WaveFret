@@ -1220,7 +1220,7 @@ class PracticeActivity : WaveFretActivity() {
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (partIndex != null) {
-            showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), trickyPassage = trickyPassage)
+            showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), trickyPassage = trickyPassage)
             return
         }
         if (attempt == null) {
@@ -1233,7 +1233,7 @@ class PracticeActivity : WaveFretActivity() {
             )
             val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
             showSummary(
-                practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), lessonVerdict = verdict,
+                practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), lessonVerdict = verdict,
                 missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast || verdict.movesOn }
             )
             return
@@ -1242,7 +1242,7 @@ class PracticeActivity : WaveFretActivity() {
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
-        showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
+        showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
     }
 
     /**

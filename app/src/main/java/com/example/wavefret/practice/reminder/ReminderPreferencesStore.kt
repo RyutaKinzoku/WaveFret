@@ -25,9 +25,15 @@ class ReminderPreferencesStore(context: Context) {
         get() = preferences.getInt(MINUTE_OF_DAY, DEFAULT_MINUTE_OF_DAY)
         set(value) = preferences.edit { putInt(MINUTE_OF_DAY, value) }
 
+    /** Whether the player was told that there is a reminder; once is enough. Type: Boolean */
+    var wasOffered: Boolean
+        get() = preferences.getBoolean(WAS_OFFERED, false)
+        set(value) = preferences.edit { putBoolean(WAS_OFFERED, value) }
+
     private companion object {
         const val FILE_NAME = "reminder"
         const val IS_ON = "is_on"
+        const val WAS_OFFERED = "was_offered"
         const val MINUTE_OF_DAY = "minute_of_day"
         const val DEFAULT_MINUTE_OF_DAY = 21 * 60
     }

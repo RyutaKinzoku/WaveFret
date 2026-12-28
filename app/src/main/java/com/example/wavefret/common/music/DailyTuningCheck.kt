@@ -1,6 +1,7 @@
 package com.example.wavefret.common.music
 
 import android.content.Context
+import android.content.Intent
 import androidx.core.content.edit
 
 /**
@@ -40,5 +41,11 @@ class DailyTuningCheck(context: Context) {
         private const val IS_ON_KEY = "is_on"
         private const val LAST_DAY_KEY = "last_day"
         private const val NEVER = -1L
+
+        /**
+         * @param context Any context. Type: Context
+         * @return Opens the tuner for the day's check, on top of the screen to play on. Type: Intent
+         */
+        fun tunerIntent(context: Context): Intent = Intent().setClassName(context, TUNER_ACTIVITY).putExtra(EXTRA_IS_DAILY_CHECK, true)
     }
 }

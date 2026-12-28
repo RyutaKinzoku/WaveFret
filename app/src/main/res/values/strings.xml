@@ -587,13 +587,27 @@
     <string name="jam_tip_full_speed">Everything you know, high up. Stay loose.</string>
 
     <!-- Swap the scroll -->
-    <string name="habit_title">Swap the scroll</string>
-    <string name="habit_home_body">Put the band where your feed is</string>
+    <string name="habit_title">Reminder and widget</string>
+    <string name="habit_home_body">One reminder a day, and your streak on your home screen</string>
     <string name="habit_from_recap">Make this easier than scrolling</string>
     <string name="habit_pin_title">Put the band where your feed is</string>
     <string name="habit_pin_body">Your thumb knows where the feed lives. Move that app off your home screen and leave this in its place: one tap, one pluck, music.</string>
     <string name="habit_pin_button">Add Jam to my home screen</string>
     <string name="habit_pin_unsupported">Your home screen app can\'t add it. Hold the WaveFret icon and drag Jam out instead.</string>
+    <string name="habit_widget_title">Your streak on your home screen</string>
+    <string name="habit_widget_body">See if today counts and what is next. One touch opens it.</string>
+    <string name="habit_widget_button">Add the widget</string>
+    <string name="habit_widget_unsupported">Hold an empty spot on your home screen, touch Widgets and look for WaveFret.</string>
+    <string name="widget_label">Today on your bass</string>
+    <string name="widget_description">Your streak and what to play next</string>
+    <string name="widget_play_today">Play a little today</string>
+    <string name="widget_last_chance">Play today to keep your streak</string>
+    <string name="widget_today_counts">Today counts</string>
+    <string name="widget_full_day">Full day</string>
+    <string name="widget_see_you">See you tomorrow</string>
+    <string name="settings_reminder_button">Set them up</string>
+    <string name="reminder_offer">Want a reminder tomorrow?</string>
+    <string name="reminder_offer_button">Set it up</string>
     <string name="habit_reminder_title">One reminder a day</string>
     <string name="habit_reminder_body">Remind me around the time I usually start scrolling. Not on days I\'ve already played.</string>
     <string name="habit_reminder_time">Around %1$s</string>

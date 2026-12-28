@@ -1,6 +1,8 @@
 package com.example.wavefret.practice.reminder
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -26,9 +28,9 @@ import com.google.android.material.timepicker.TimeFormat
 import java.util.Calendar
 
 /**
- * Makes the jam easier to reach than a feed: an icon for the spot where the
- * feed's icon is, and one reminder a day at the time the player usually
- * starts scrolling.
+ * Makes playing easier to start than a feed: one reminder a day at the time
+ * the player usually starts scrolling, a widget with the day's practice, and
+ * an icon for the spot where the feed's icon is.
  *
  * Android framework glue; verified in rendered screens and on-device.
  */
@@ -58,6 +60,7 @@ class HabitActivity : WaveFretActivity() {
             setTitle(R.string.habit_title)
             setNavigationOnClickListener { finish() }
         }
+        findViewById<View>(R.id.habitWidgetButton).setOnClickListener { addWidget() }
         findViewById<View>(R.id.habitPinButton).setOnClickListener { addToHomeScreen() }
         reminderSwitch = findViewById(R.id.habitReminderSwitch)
         timeButton = findViewById(R.id.habitTimeButton)
@@ -65,6 +68,15 @@ class HabitActivity : WaveFretActivity() {
         reminderSwitch.setOnCheckedChangeListener { _, isChecked -> if (isChecked) askThenTurnOn() else turnReminder(isOn = false) }
         timeButton.setOnClickListener { chooseTime() }
         showTime()
+    }
+
+    /**
+     * @return Unit
+     */
+    private fun addWidget() {
+        val hasAsked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            AppWidgetManager.getInstance(this)?.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null) == true
+        if (!hasAsked) Snackbar.make(timeButton, R.string.habit_widget_unsupported, Snackbar.LENGTH_LONG).show()
     }
 
     /**

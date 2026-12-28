@@ -230,6 +230,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xl"
                 android:accessibilityHeading="true"
+                android:text="@string/habit_title"
+                tools:targetApi="28" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingsReminderButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/settings_reminder_button" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_about_heading"
                 tools:targetApi="28" />
 

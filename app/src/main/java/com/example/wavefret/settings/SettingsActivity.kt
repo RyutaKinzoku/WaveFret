@@ -1,6 +1,8 @@
 package com.example.wavefret.settings
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +20,7 @@ import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -42,7 +45,7 @@ class SettingsActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_settings)
-        findViewById<android.view.View>(R.id.settingsRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
+        findViewById<View>(R.id.settingsRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
         topAppBar.setTitle(R.string.settings_title)
         topAppBar.setNavigationOnClickListener { finish() }
@@ -55,6 +58,7 @@ class SettingsActivity : WaveFretActivity() {
             isChecked = tuningCheck.isOn
             setOnCheckedChangeListener { _, isChecked -> tuningCheck.isOn = isChecked }
         }
+        findViewById<View>(R.id.settingsReminderButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
     }
 

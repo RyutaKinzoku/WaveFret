@@ -9,14 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.app.TaskStackBuilder
 import androidx.core.content.ContextCompat
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.daily.DayState
-import com.example.wavefret.common.time.LocalDay
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
@@ -82,14 +80,11 @@ class DailyReminder : BroadcastReceiver() {
                 NotificationChannel(CHANNEL_ID, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_DEFAULT)
             )
         }
-        val day = AppContainer(context).dailySet()
-        val openToday = TaskStackBuilder.create(context).addNextIntentWithParentStack(DailyTexts.intentFor(context, day, day.next ?: DailyPart.JAM))
-            .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_note)
             .setContentTitle(context.getString(R.string.reminder_title))
             .setContentText(text)
-            .setContentIntent(openToday)
+            .setContentIntent(DailyTexts.openNext(context, AppContainer(context).dailySet(), OPEN_REQUEST))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
@@ -100,6 +95,7 @@ class DailyReminder : BroadcastReceiver() {
         private const val ACTION_REMIND = "com.example.wavefret.action.REMIND"
         private const val CHANNEL_ID = "daily_reminder"
         private const val NOTIFICATION_ID = 21
+        private const val OPEN_REQUEST = 0
         private val WINDOW_MILLIS = TimeUnit.MINUTES.toMillis(10)
 
         /**

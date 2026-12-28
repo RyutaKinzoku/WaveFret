@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -30,6 +31,7 @@ import com.example.wavefret.practice.labelResourceFor
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.example.wavefret.practice.reminder.ReminderPreferencesStore
 import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
@@ -41,6 +43,7 @@ import com.example.wavefret.skills.SkillsActivity
 import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.snackbar.Snackbar
 import java.text.NumberFormat
 
 /**
@@ -141,6 +144,7 @@ class MainActivity : WaveFretActivity() {
         renderGig(LocalDay.of(nowMillis))
         renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
+        offerReminderOnce(today)
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
         recommendedExerciseTitle = recommendedExercise?.title
@@ -164,6 +168,25 @@ class MainActivity : WaveFretActivity() {
                 )
             ).joinToString(DETAIL_SEPARATOR)
             practiceButton.text = getString(R.string.home_practice_button, ShownNames.of(resources, recommendedExercise.title))
+        }
+    }
+
+    /**
+     * Once a day counts, tells the player that there is a reminder, one time only.
+     *
+     * @param today Today at a glance. Type: Today
+     * @return Unit
+     */
+    private fun offerReminderOnce(today: Today) {
+        val reminder = ReminderPreferencesStore(this)
+        if (reminder.isOn || reminder.wasOffered || today.state == DayState.NOTHING_YET) return
+        reminder.wasOffered = true
+        // Above the button that starts the day, whose place is only known once the screen is laid out
+        findViewById<View>(R.id.homeDailyContainer).doOnLayout { dayPanel ->
+            Snackbar.make(dayPanel, R.string.reminder_offer, OFFER_MILLIS)
+                .setAnchorView(dayPanel)
+                .setAction(R.string.reminder_offer_button) { startActivity(Intent(this, HabitActivity::class.java)) }
+                .show()
         }
     }
 
@@ -318,6 +341,7 @@ class MainActivity : WaveFretActivity() {
     }
 
     private companion object {
+        const val OFFER_MILLIS = 10_000
         const val DETAIL_SEPARATOR = " · "
         val STEP_BUTTONS = mapOf(
             DailyPart.WARM_UP to (R.id.homeWarmUpStepButton to R.string.daily_step_warm_up),

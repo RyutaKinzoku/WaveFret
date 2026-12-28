@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.view.View
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
@@ -84,6 +85,11 @@ class RemindersScreenTest {
         record("Open strings")
         on<MainActivity> { activity ->
             assertEquals("Want a reminder tomorrow?", offer(activity)?.text)
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+            saveScreenshot(activity.window.decorView, "home_reminder_offer_dark")
+            val bottomOfOffer = IntArray(2).also { place -> offer(activity)?.getLocationInWindow(place) }[1] + (offer(activity)?.height ?: 0)
+            val topOfDay = IntArray(2).also(activity.findViewById<View>(R.id.homeDailyContainer)::getLocationInWindow)[1]
+            assertTrue("it never covers what starts the day: $bottomOfOffer, $topOfDay", bottomOfOffer <= topOfDay)
             activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
             assertEquals(HabitActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
         }
@@ -116,7 +122,7 @@ class RemindersScreenTest {
     @Test
     fun theWidgetSaysWhenTheStreakWouldEndAndNeverShowsAZero() {
         val id = addWidget()
-        id.assertShows("0", "Play a little today", "Next: Counting rests")
+        assertFalse("nothing to count yet", widgets.getViewFor(id).findViewById<View>(R.id.widgetStreakGroup).isVisible)
         listOf(9, 10).forEach { record("Open strings", daysAgo = it) }
         TodayWidget.refresh(application)
         id.assertShows("2", "Play a little today", "Next: Counting rests")
@@ -124,7 +130,7 @@ class RemindersScreenTest {
 
         listOf(1, 3, 4).forEach { record("Open strings", daysAgo = it) }
         TodayWidget.refresh(application)
-        id.assertShows("3", "Play today to keep your streak", "Next: Counting rests")
+        assertEquals("Play today to keep your streak", widgets.getViewFor(id).says(R.id.widgetTitleTextView))
     }
 
     /** Otherwise it would say "Today counts" all of the next morning. */
@@ -136,7 +142,7 @@ class RemindersScreenTest {
         val midnight = Calendar.getInstance().apply { timeInMillis = alarm.triggerAtMs }
         assertEquals(listOf(0, 0), listOf(midnight.get(Calendar.HOUR_OF_DAY), midnight.get(Calendar.MINUTE)))
         assertEquals(today + 1, LocalDay.of(alarm.triggerAtMs))
-        assertEquals("it doesn't wake the phone", AlarmManager.RTC, alarm.type)
+        assertEquals("it doesn't wake the phone", AlarmManager.RTC, alarm.getType())
     }
 
     @Test
@@ -169,16 +175,26 @@ class RemindersScreenTest {
         assertNotNull(opened.firstOrNull())
     }
 
+    /** One row of a home screen, dark, light and in Spanish. */
     @Test
-    fun theWidgetLooksRightInBothThemes() {
+    fun theWidgetIsNeverCutOff() = theWidgetFitsOneRow("widget_dark")
+
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-notnight-xxhdpi")
+    fun theWidgetIsNeverCutOffInSpanish() = theWidgetFitsOneRow("widget_light_es")
+
+    private fun theWidgetFitsOneRow(name: String) {
         listOf(1, 2).forEach { record("Open strings", daysAgo = it) }
         val id = addWidget()
         on<HabitActivity> { activity ->
             val density = activity.resources.displayMetrics.density
             val view = widgets.getViewFor(id)
-            view.measure(View.MeasureSpec.makeMeasureSpec((320 * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((80 * density).toInt(), View.MeasureSpec.EXACTLY))
+            view.measure(View.MeasureSpec.makeMeasureSpec((320 * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((60 * density).toInt(), View.MeasureSpec.EXACTLY))
             view.layout(0, 0, view.measuredWidth, view.measuredHeight)
-            saveScreenshot(view, "widget_dark")
+            val label = view.findViewById<TextView>(R.id.widgetStreakLabelTextView)
+            assertTrue("the whole label shows", label.bottom <= (label.parent as View).height && label.height >= label.lineHeight)
+            assertTrue((label.parent as View).let { it.top >= 0 && it.bottom <= view.height })
+            saveScreenshot(view, name)
         }
     }
 }

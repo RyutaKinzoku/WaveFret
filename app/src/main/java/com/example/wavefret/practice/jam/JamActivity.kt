@@ -311,7 +311,7 @@ class JamActivity : WaveFretActivity() {
             )
         }
         stopBand(isRecorded = !recap.isAbandoned)
-        showRecap(recap, profile.setsPlayed, DailyStep(dayBefore, appContainer.dailySet()))
+        showRecap(recap, profile.setsPlayed, appContainer.dailyStepSince(dayBefore))
     }
 
     /**
