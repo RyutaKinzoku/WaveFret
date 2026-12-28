@@ -267,4 +267,42 @@ class JamConductorTest {
         const val SETS = 14
         const val LAST_SETS = 4
     }
+
+    private fun placing(level: Double, seed: Int = 3) = JamConductor(RiffComposer(Random(seed)), Random(seed), startingLevel = level, isPlacing = true)
+
+    @Test
+    fun whileFindingTheLevelTwoCleanRiffsGoUpTwoLevels() = repeat(30) { seed ->
+        val conductor = placing(10.0, seed)
+
+        val turns = wholeSet(conductor) { perfect }
+
+        assertEquals(14.0, conductor.level, 0.0)
+        assertTrue("called notes say nothing about the level", turns.none { it.label == TurnLabel.NOTE_CALL })
+    }
+
+    @Test
+    fun whileFindingTheLevelTwoMissedRiffsGoDownTwoLevels() = repeat(30) { seed ->
+        val conductor = placing(10.0, seed)
+
+        wholeSet(conductor) { poor }
+
+        assertEquals(6.0, conductor.level, 0.0)
+    }
+
+    @Test
+    fun aMixedStartStaysWhereItIsAndNeverLeavesTheLadder() {
+        assertEquals(10.0, placing(10.0).also { wholeSet(it) { turn -> if (turn.card % 2 == 0) perfect else poor } }.level, 0.0)
+        assertEquals(15.0, placing(14.0).also { wholeSet(it) { perfect } }.level, 0.0)
+        assertEquals(1.0, placing(2.0).also { wholeSet(it) { poor } }.level, 0.0)
+    }
+
+    /** A microphone that hears nothing is not a player who misses. */
+    @Test
+    fun nothingHeardNeverLowersTheLevel() = listOf(false, true).forEach { isPlacing ->
+        val conductor = JamConductor(RiffComposer(Random(3)), Random(3), startingLevel = 5.5, isPlacing = isPlacing)
+
+        wholeSet(conductor) { TurnScore(hits = 0, notes = 10, isHeard = false) }
+
+        assertEquals(5.5, conductor.level, 0.0)
+    }
 }

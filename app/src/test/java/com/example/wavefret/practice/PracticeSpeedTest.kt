@@ -60,4 +60,8 @@ class PracticeSpeedTest {
         assertEquals("Scale", PracticeSpeed.FULL.resultTitle("Scale"))
         assertEquals(3, PracticeSpeed.entries.map { it.resultTitle("Scale") }.distinct().size)
     }
+
+    @Test
+    fun anExperiencedPlayerStartsAtFullSpeed() =
+        assertEquals(PracticeSpeed.FULL, PracticeSpeed.startingFor("Scale", emptyList(), isExperienced = true))
 }

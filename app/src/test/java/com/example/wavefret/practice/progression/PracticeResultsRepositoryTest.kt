@@ -56,4 +56,13 @@ class PracticeResultsRepositoryTest {
 
         assertEquals(listOf(uneven.copy(scorePercent = 90, missCount = 1, completedAtMillis = 5, isSteady = true), uneven), repository().listResults())
     }
+
+    @Test
+    fun aRunThatPassedByItselfIsRememberedAndOlderOnesDidNot() {
+        temporaryFolder.root.resolve("practice_results.tsv").writeText("Riff\tTEMPO\t100\t9\t0\t5\ttrue\n")
+        val alone = PracticeResult("Riff", PracticeMode.TEMPO, 100, hitCount = 9, missCount = 0, completedAtMillis = 6, passesAlone = true)
+        repository().record(alone)
+
+        assertEquals(listOf(alone.copy(completedAtMillis = 5, passesAlone = false), alone), repository().listResults())
+    }
 }
