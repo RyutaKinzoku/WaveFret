@@ -3,6 +3,7 @@ package com.example.wavefret.common.audio
 import kotlin.math.pow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.withIndex
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SEMITONES_PER_OCTAVE = 12.0
@@ -47,6 +48,25 @@ fun soundsOf(notes: List<SynthNote>, synthesizer: PluckedStringSynthesizer, samp
         for (part in lengths.indices) emit(sound.copyOfRange(starts[part], starts[part + 1]))
         first = last + 1
     }
+}
+
+/**
+ * Makes the sound of a whole song, silences included, to be written to a file.
+ *
+ * @param notes Notes in order of their start times. Type: List<SynthNote>
+ * @param synthesizer Makes the sound. Type: PluckedStringSynthesizer
+ * @param sampleRate Samples per second. Type: Int
+ * @return The song, piece after piece. Type: Flow<FloatArray>
+ */
+fun songSoundOf(notes: List<SynthNote>, synthesizer: PluckedStringSynthesizer, sampleRate: Int): Flow<FloatArray> = flow {
+    var made = 0L
+    soundsOf(notes, synthesizer, sampleRate).withIndex().collect { (position, sound) ->
+        val rest = notes[position].startMillis * sampleRate / MILLIS_PER_SECOND - made
+        if (rest > 0) emit(FloatArray(rest.toInt()))
+        emit(sound)
+        made += maxOf(rest, 0) + sound.size
+    }
+    emit(FloatArray(sampleRate / 2))
 }
 
 /**
