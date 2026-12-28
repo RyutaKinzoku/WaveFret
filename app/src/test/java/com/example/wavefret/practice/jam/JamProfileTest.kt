@@ -90,21 +90,21 @@ class JamProfileTest {
 
     @Test
     fun tooEasyMovesUpAWholeLevelWithoutGivingItsMineral() {
-        val up = requireNotNull(JamProfile(level = 4.4).easier(isTooEasy = true))
+        val up = requireNotNull(JamProfile(level = 4.4).adjusted(isTooEasy = true))
 
         assertEquals(5.0, up.level, 0.0)
         assertFalse(Mineral.COPPER in up.minerals.collected)
         assertEquals(40, up.minerals.percentOf(Mineral.COPPER))
-        assertNull("nothing is harder than the last level", JamProfile(level = 15.0).easier(isTooEasy = true))
+        assertNull("nothing is harder than the last level", JamProfile(level = 15.0).adjusted(isTooEasy = true))
     }
 
     @Test
     fun tooHardMovesDownAWholeLevelAndKeepsTheBest() {
-        val down = requireNotNull(JamProfile(level = 4.4).easier(isTooEasy = false))
+        val down = requireNotNull(JamProfile(level = 4.4).adjusted(isTooEasy = false))
 
         assertEquals(3.4, down.level, 1e-9)
         assertEquals(4.4, down.bestLevel, 0.0)
-        assertNull("nothing is easier than the first level", JamProfile(level = 1.6).easier(isTooEasy = false))
+        assertNull("nothing is easier than the first level", JamProfile(level = 1.6).adjusted(isTooEasy = false))
     }
 
     /** An expert can finish the last level with most minerals still to play. */

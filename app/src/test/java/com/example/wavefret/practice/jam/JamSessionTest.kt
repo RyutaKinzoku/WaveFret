@@ -168,7 +168,7 @@ class JamSessionTest {
     fun wrongNotesAreHeardAndDoLowerIt() {
         val session = session(JamProfile(level = 4.4, setsPlayed = 3))
 
-        SimulatedPhone(session, sampleRate, delaySeconds = 0.05, bandLoudness = 0.2) { note, _ -> note.midiNumber + 1 }.playToTheEnd()
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.05, bandLoudness = 0.2) { note, _ -> note.midiNumber.takeIf { note.step < 4 } ?: (note.midiNumber + 1) }.playToTheEnd()
 
         assertTrue(session.recap().isHeard)
         assertTrue("${session.profile().level}", session.profile().level < 4.4)

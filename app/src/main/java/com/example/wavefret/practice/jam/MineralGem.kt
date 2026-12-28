@@ -23,11 +23,7 @@ object MineralGem {
      * @return The gem: full if collected, part full if in progress, empty if still ahead. Type: Drawable
      */
     fun of(context: Context, mineral: Mineral, progress: MineralProgress): Drawable {
-        val percent = when (mineral) {
-            in progress.collected -> FULL_PERCENT
-            progress.current -> progress.percent
-            else -> 0
-        }
+        val percent = progress.percentOf(mineral)
         val fill = tinted(context, mineral.shape.fillId, ContextCompat.getColor(context, colorOf(mineral)))
         val edgeColor = MaterialColors.getColor(context, if (percent > 0) com.google.android.material.R.attr.colorOnSurfaceVariant else com.google.android.material.R.attr.colorOutline, 0)
         val clip = ClipDrawable(fill, Gravity.BOTTOM, ClipDrawable.VERTICAL)

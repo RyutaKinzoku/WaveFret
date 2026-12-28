@@ -70,4 +70,14 @@ class LessonVerdictTest {
         assertEquals(PracticeSpeed.FULL, verdict(before = passed, after = passed).nextSpeed)
         assertTrue(verdict(PracticeSpeed.FULL, before = passed, after = passed).movesOn)
     }
+
+    /** One clean run at full speed is what passes a lesson for them, so that is where medium leads. */
+    @Test
+    fun anExperiencedPlayerGoesFromMediumStraightToFull() {
+        val clean = PracticeResult("Scale", PracticeMode.TEMPO, 100, 16, 0, 1)
+        val oneDot = LessonProgress(dotsToday = 1, runsToday = 1)
+
+        assertEquals(PracticeSpeed.FULL, LessonVerdict.of(clean, PracticeSpeed.MEDIUM, LessonProgress(), oneDot, isExperienced = true).nextSpeed)
+        assertNull(LessonVerdict.of(clean, PracticeSpeed.MEDIUM, LessonProgress(), oneDot).nextSpeed)
+    }
 }

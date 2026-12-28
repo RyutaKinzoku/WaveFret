@@ -89,7 +89,7 @@ object LessonPass {
         val runsByDay = runs.groupBy { LocalDay.of(it.completedAtMillis) }
         val slowTitle = PracticeSpeed.SLOW.resultTitle(lessonTitle)
         val dotsByDay = runsByDay.mapValues { (_, dayRuns) ->
-            minOf(dayRuns.count { it.exerciseTitle != slowTitle && isAllRight(it) }, RUNS_COUNTED_PER_DAY)
+            if (dayRuns.any { it.passesAlone && it.exerciseTitle == lessonTitle && isAllRight(it) }) RUNS_NEEDED else minOf(dayRuns.count { it.exerciseTitle != slowTitle && isAllRight(it) }, RUNS_COUNTED_PER_DAY)
         }
         return LessonProgress(
             dotsBeforeToday = dotsByDay.filterKeys { it != today }.values.sum(),

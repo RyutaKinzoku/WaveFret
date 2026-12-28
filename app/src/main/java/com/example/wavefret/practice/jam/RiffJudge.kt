@@ -16,8 +16,9 @@ data class NoteResult(val noteIndex: Int, val offsetSeconds: Double?) {
  *
  * @property hits Notes played so far. Type: Int
  * @property notes Notes judged so far. Type: Int
+ * @property isHeard False if no string was heard at all: the microphone's failure, or nobody playing. Type: Boolean
  */
-data class TurnScore(val hits: Int, val notes: Int) {
+data class TurnScore(val hits: Int, val notes: Int, val isHeard: Boolean = true) {
     /** Share of the judged notes that were played, 0..1. Type: Double */
     val share: Double get() = if (notes == 0) 0.0 else hits.toDouble() / notes
 }
