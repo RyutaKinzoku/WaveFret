@@ -13,6 +13,7 @@
     <include layout="@layout/include_top_app_bar" />
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/chordsScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -25,6 +26,13 @@
             android:paddingHorizontal="@dimen/screen_gutter"
             android:paddingBottom="@dimen/space_l">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chordsLessonsButton"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                app:icon="@drawable/ic_play" />
             <TextView
                 style="@style/Widget.WaveFret.SectionHeader"
                 android:layout_width="wrap_content"
@@ -116,13 +124,15 @@
                 android:accessibilityLiveRegion="polite"
                 tools:text="That's the whole chord!" />
             <TextView
+                android:id="@+id/chordsLessonsHeading"
                 style="@style/Widget.WaveFret.SectionHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_l"
                 android:text="@string/chords_lessons" />
-            <com.google.android.material.chip.ChipGroup
+            <LinearLayout
                 android:id="@+id/chordsLessonsGroup"
+                android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
         </LinearLayout>

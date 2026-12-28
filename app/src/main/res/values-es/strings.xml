@@ -914,4 +914,20 @@
     <string name="play_hammer">Golpea el traste %1$d con otro dedo, sin volver a tocar.</string>
     <string name="play_pull_off">Quita el dedo sin volver a tocar, para que suene el traste %1$d.</string>
     <string name="play_pull_off_open">Quita el dedo sin volver a tocar, para que suene la cuerda al aire.</string>
+    <string name="title_octaves_together">Octavas juntas</string>
+    <string name="title_chords_that_slide">Acordes que se deslizan</string>
+    <string name="title_seventh_chords">Acordes de séptima</string>
+    <string name="chords_lesson">%1$s\n%2$s</string>
+    <string name="chords_teaches_two">Toca dos cuerdas a la vez</string>
+    <string name="chords_teaches_bass_then_chord">Primero el pulgar y luego responden dos dedos</string>
+    <string name="chords_teaches_octaves">Una sola forma que se mueve por el mástil</string>
+    <string name="chords_teaches_slides">Toca una vez y desliza toda la forma</string>
+    <string name="chords_teaches_tenths">Acordes amplios de dos notas, mayores y menores</string>
+    <string name="chords_teaches_three">Un acorde completo tú solo</string>
+    <string name="chords_teaches_sevenths">El sonido del blues y el jazz</string>
+    <plurals name="chords_see_lessons">
+        <item quantity="one">Ver la lección de acordes</item>
+        <item quantity="many">Ver las %1$d lecciones de acordes</item>
+        <item quantity="other">Ver las %1$d lecciones de acordes</item>
+    </plurals>
 </resources>

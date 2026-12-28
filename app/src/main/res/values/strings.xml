@@ -960,4 +960,19 @@
     <string name="play_hammer">Hammer a finger down on fret %1$d without plucking.</string>
     <string name="play_pull_off">Pull the finger off without plucking, so that fret %1$d sounds.</string>
     <string name="play_pull_off_open">Pull the finger off without plucking, so that the open string sounds.</string>
+    <string name="title_octaves_together">Octaves together</string>
+    <string name="title_chords_that_slide">Chords that slide</string>
+    <string name="title_seventh_chords">Seventh chords</string>
+    <string name="chords_lesson">%1$s\n%2$s</string>
+    <string name="chords_teaches_two">Pluck two strings at once</string>
+    <string name="chords_teaches_bass_then_chord">Thumb first, then two fingers answer</string>
+    <string name="chords_teaches_octaves">One shape that moves along the neck</string>
+    <string name="chords_teaches_slides">Pluck once, then slide the whole shape</string>
+    <string name="chords_teaches_tenths">Wide two-note chords, major and minor</string>
+    <string name="chords_teaches_three">A whole chord on your own</string>
+    <string name="chords_teaches_sevenths">The sound of blues and jazz</string>
+    <plurals name="chords_see_lessons">
+        <item quantity="one">See the %1$d chord lesson</item>
+        <item quantity="other">See the %1$d chord lessons</item>
+    </plurals>
 </resources>
