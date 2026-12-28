@@ -1208,7 +1208,8 @@
 - **Loop a few bars** in the practice menu, at 30 to 300 BPM, until stopped.
 
 ### Changed
-- A mineral is earned only by playing its level. Everyone keeps the ones they
+- A mineral is earned only by playing its level to the end; easing off and
+  coming back earns nothing. Everyone keeps the ones they
   have, and nobody who has jammed before is asked the question.
 - A set in which no string is heard no longer lowers the level.
 

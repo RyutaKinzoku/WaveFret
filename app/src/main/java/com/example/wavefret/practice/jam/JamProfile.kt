@@ -36,8 +36,11 @@ data class JamProfile(
      */
     fun after(newLevel: Double, isFinished: Boolean): JamProfile {
         if (isPlacing) return copy(level = newLevel, bestLevel = newLevel, isPlacing = !isFinished)
-        val finishedNow = Mineral.entries.filter { it.level >= level.toInt() && it.level < newLevel.toInt() }
-        return copy(level = newLevel, bestLevel = maxOf(bestLevel, newLevel), earned = earned + finishedNow)
+        // From the best level: coming back after easing off is not playing a level to its end
+        val finishedNow = Mineral.entries.filter { it.level >= bestLevel.toInt() && it.level < newLevel.toInt() }
+        val left = Mineral.entries.getOrNull(newLevel.toInt() - 1)?.takeIf { finishedNow.isNotEmpty() }?.let { it.level + (leftAt[it] ?: 0.0) }
+        val reached = maxOf(newLevel, left ?: newLevel)
+        return copy(level = reached, bestLevel = maxOf(bestLevel, reached), earned = earned + finishedNow)
     }
 
     /**
@@ -57,7 +60,10 @@ data class JamProfile(
      * @return The profile there, or null at the end of the ladder. Type: JamProfile?
      */
     fun adjusted(isTooEasy: Boolean): JamProfile? {
-        if (!isTooEasy) return if (level < Mineral.entries.first().level + 1) null else copy(level = level - 1, isPlacing = false)
+        if (!isTooEasy) {
+            val easier = Mineral.entries.getOrNull(level.toInt() - 2) ?: return null
+            return if (easier in earned) copy(level = level - 1, isPlacing = false) else startingAt(easier)
+        }
         val next = Mineral.entries.getOrNull(level.toInt()) ?: return null
         return if (next.level <= bestLevel) copy(level = next.level.toDouble(), isPlacing = false) else startingAt(next)
     }
