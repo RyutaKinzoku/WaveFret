@@ -27,8 +27,7 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
      * @param lesson A lesson at its own tempo. Type: Exercise
      * @return The lesson at this speed. Type: Exercise
      */
-    fun applyTo(lesson: Exercise): Exercise = if (this == FULL) lesson else lesson.copy(
-        tempoBpm = tempoFor(lesson.tempoBpm),
+    fun applyTo(lesson: Exercise): Exercise = if (this == FULL) lesson else lesson.atTempo(tempoFor(lesson.tempoBpm)).copy(
         noteOnsetsMillis = lesson.noteOnsetsMillis?.map { (it / tempoShare).roundToLong() }
     )
 

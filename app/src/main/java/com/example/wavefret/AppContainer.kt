@@ -12,6 +12,7 @@ import com.example.wavefret.common.time.DateFormatter
 import com.example.wavefret.common.time.DurationFormatter
 import com.example.wavefret.common.time.SystemClock
 import com.example.wavefret.common.time.SystemDateFormatter
+import com.example.wavefret.practice.PlayedOrder
 import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
@@ -94,6 +95,12 @@ class AppContainer(private val context: Context) {
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }
 
-    /** @return Built-in exercises followed by imported songs. Type: List<Exercise> */
-    fun allExercises(): List<Exercise> = builtInExercises.all() + importedExercisesRepository.listExercises()
+    /** @return Built-in exercises followed by imported songs, their repeats written out as they are played. Type: List<Exercise> */
+    fun allExercises(): List<Exercise> = builtInExercises.all() + importedExercisesRepository.listExercises().map { PlayedOrder(it).lesson }
+
+    /**
+     * @param title One of the player's own songs. Type: String
+     * @return It with its repeat signs, to edit or share, or null if there is none. Type: Exercise?
+     */
+    fun writtenSong(title: String): Exercise? = importedExercisesRepository.listExercises().lastOrNull { it.title == title }
 }

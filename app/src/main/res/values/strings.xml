@@ -983,4 +983,5 @@
     <string name="share_song_failed">The file could not be written. Is the phone full?</string>
     <string name="sheet_explains_slide">sl. = slide to it without plucking again</string>
     <string name="sheet_explains_hammer">h = hammer on, p = pull off, both without plucking again</string>
+    <string name="practice_only_dead_notes">This song only has dead notes, which can’t be heard. Tap Hear how it sounds instead.</string>
 </resources>

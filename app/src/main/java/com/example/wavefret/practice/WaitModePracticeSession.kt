@@ -15,7 +15,8 @@ class WaitModePracticeSession(
 ) : PracticeSession {
 
     private val expectedNoteJudge = ExpectedNoteJudge(exercise, noteMatcher, hitConfirmer)
-    private var currentNoteIndex = 0
+    private var currentNoteIndex = expectedNoteJudge.nextJudged(0)
+    private var hitCount = 0
     private var lastReading = PitchReading.SILENT
 
     /**
@@ -27,8 +28,8 @@ class WaitModePracticeSession(
         if (currentNoteIndex >= exercise.noteCount) return currentProgress()
         lastReading = expectedNoteJudge.classify(currentNoteIndex, frequencyHz)
         if (expectedNoteJudge.confirmsHit(lastReading)) {
-            expectedNoteJudge.onAdvancedPast(currentNoteIndex)
-            currentNoteIndex++
+            hitCount++
+            currentNoteIndex = expectedNoteJudge.onAdvancedPast(currentNoteIndex)
         }
         return currentProgress()
     }
@@ -42,14 +43,15 @@ class WaitModePracticeSession(
     override fun currentProgress(): PracticeProgress = PracticeProgress(
         currentNoteIndex = currentNoteIndex,
         noteCount = exercise.noteCount,
-        hitCount = currentNoteIndex,
+        hitCount = hitCount,
         missCount = 0,
         lastReading = lastReading
     )
 
     /** @return Progress after going back to the first note. Type: PracticeProgress */
     override fun restart(): PracticeProgress {
-        currentNoteIndex = 0
+        currentNoteIndex = expectedNoteJudge.nextJudged(0)
+        hitCount = 0
         lastReading = PitchReading.SILENT
         expectedNoteJudge.reset()
         return currentProgress()

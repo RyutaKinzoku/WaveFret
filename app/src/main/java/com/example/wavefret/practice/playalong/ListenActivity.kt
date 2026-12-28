@@ -36,6 +36,7 @@ import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.PlayedOrder
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonMediaSource
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
@@ -442,7 +443,7 @@ class ListenActivity : WaveFretActivity() {
                         val heardNotes = transcriber.transcribeNotes(heardAudio, LISTEN_SAMPLE_RATE_HZ, isFullSong)
                             .map { it.copy(onsetMillis = it.onsetMillis + videoStartMillis) }
                         val lessonToSync = syncLessonTitle()?.let { title ->
-                            appContainer.importedExercisesRepository.listExercises().firstOrNull { it.title == title }
+                            appContainer.importedExercisesRepository.listExercises().firstOrNull { it.title == title }?.let { PlayedOrder(it).lesson }
                         }
                         val videoTabLesson = synchronized(videoTabCollector) {
                             VideoTabLessonBuilder(BassTunings.STANDARD, MINIMUM_VIDEO_TAB_NOTES)

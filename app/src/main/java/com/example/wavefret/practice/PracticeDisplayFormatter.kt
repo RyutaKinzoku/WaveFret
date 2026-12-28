@@ -38,10 +38,11 @@ class PracticeDisplayFormatter {
 
     /**
      * @param progress Completed progress. Type: PracticeProgress
-     * @return Notes hit as a rounded percentage of all notes. Type: Int
+     * @return Notes hit as a rounded percentage of those listened for; 0 if there were none. Type: Int
      */
     private fun scorePercentOf(progress: PracticeProgress): Int {
-        return (progress.hitCount * PERCENT / progress.noteCount.toDouble()).roundToInt()
+        val judged = progress.hitCount + progress.missCount
+        return if (judged == 0) 0 else (progress.hitCount * PERCENT / judged).roundToInt()
     }
 
     /**

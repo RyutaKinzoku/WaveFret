@@ -33,7 +33,7 @@ class PlayAlongSession(
     private val noteOnsetsMillis: List<Long> =
         requireNotNull(exercise.noteOnsetsMillis) { "Play-along needs a lesson with note timings" }
     private val expectedNoteJudge = ExpectedNoteJudge(exercise, noteMatcher, hitConfirmer)
-    private var currentNoteIndex = 0
+    private var currentNoteIndex = expectedNoteJudge.nextJudged(0)
     private var mediaPositionMillis = 0L
     private var lastReading = PitchReading.SILENT
 
@@ -64,7 +64,7 @@ class PlayAlongSession(
      */
     fun onSeekedTo(positionMillis: Long) {
         currentNoteIndex = noteOnsetsMillis.indexOfFirst { it >= positionMillis + pauseLeadMillis }
-            .let { if (it < 0) exercise.noteCount else it }
+            .let { if (it < 0) exercise.noteCount else expectedNoteJudge.nextJudged(it) }
         isWaitingForNote = false
         lastReading = PitchReading.SILENT
         expectedNoteJudge.reset()
@@ -80,8 +80,7 @@ class PlayAlongSession(
         if (!isWaitingForNote || currentNoteIndex >= exercise.noteCount) return currentProgress()
         lastReading = expectedNoteJudge.classify(currentNoteIndex, frequencyHz)
         if (expectedNoteJudge.confirmsHit(lastReading)) {
-            expectedNoteJudge.onAdvancedPast(currentNoteIndex)
-            currentNoteIndex++
+            currentNoteIndex = expectedNoteJudge.onAdvancedPast(currentNoteIndex)
             isWaitingForNote = false
             onMediaPosition(mediaPositionMillis)
         }

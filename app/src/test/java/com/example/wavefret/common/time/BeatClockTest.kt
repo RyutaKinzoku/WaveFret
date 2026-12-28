@@ -8,7 +8,7 @@ class BeatClockTest {
 
     @Test
     fun beatDurationAtSixtyBpmIsOneSecond() {
-        assertEquals(1000.0, BeatClock(tempoBpm = 60, startTimeMillis = 0).beatDurationMillis, 1e-9)
+        assertEquals(1000.0, BeatClock(tempoBpm = 60, startTimeMillis = 0).timeOfBeatMillis(1).toDouble(), 1e-9)
     }
 
     @Test

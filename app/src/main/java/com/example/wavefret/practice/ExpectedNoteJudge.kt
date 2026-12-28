@@ -39,14 +39,29 @@ class ExpectedNoteJudge(
      * A note to slide to or hammer on is just that ringing string, so it isn't.
      *
      * @param leftNoteIndex Index of the note just left behind. Type: Int
-     * @return Unit
+     * @return The next note to listen for, one past the last if there is none. Type: Int
      */
-    fun onAdvancedPast(leftNoteIndex: Int) {
-        val nextNoteIndex = leftNoteIndex + 1
-        if (nextNoteIndex >= exercise.noteCount) return
+    fun onAdvancedPast(leftNoteIndex: Int): Int {
+        val nextNoteIndex = nextJudged(leftNoteIndex + 1)
+        if (nextNoteIndex >= exercise.noteCount) return nextNoteIndex
         hitConfirmer.reset()
         if (exercise.arrivalAt(nextNoteIndex) == null && mayStillBeRinging(nextNoteIndex)) hitConfirmer.requireFreshAttack()
+        return nextNoteIndex
     }
+
+    /**
+     * A dead note has no pitch to hear, so nothing waits for it or misses it.
+     *
+     * @param fromIndex Where to look from. Type: Int
+     * @return The first note from there on that can be heard, one past the last if there is none. Type: Int
+     */
+    fun nextJudged(fromIndex: Int): Int = (fromIndex until exercise.noteCount).firstOrNull { !exercise.notes[it].isDead } ?: exercise.noteCount
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return The last one before it that can be heard, or null. Type: Int?
+     */
+    fun previousJudged(noteIndex: Int): Int? = (noteIndex - 1 downTo 0).firstOrNull { !exercise.notes[it].isDead }
 
     /**
      * @param noteIndex Index of a note in the exercise. Type: Int

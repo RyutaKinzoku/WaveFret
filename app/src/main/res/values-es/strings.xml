@@ -938,4 +938,5 @@
     <string name="share_song_failed">No se pudo escribir el archivo. ¿Está lleno el teléfono?</string>
     <string name="sheet_explains_slide">sl. = deslizar hasta ella sin volver a pulsar</string>
     <string name="sheet_explains_hammer">h = ligado ascendente, p = ligado descendente, ambos sin volver a pulsar</string>
+    <string name="practice_only_dead_notes">Esta canción solo tiene notas muertas, que no se pueden oír. Toca Escuchar cómo suena.</string>
 </resources>
