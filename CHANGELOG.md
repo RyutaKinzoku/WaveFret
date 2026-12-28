@@ -1217,3 +1217,28 @@
 - A bar loop counts in again after every eight rounds, and isn't recorded.
 - A song whose bars aren't known is looped by its notes, once each time.
 - The levels were tried with a simulated bassist, not an experienced one.
+
+## [0.45.0] - 2026-12-28
+
+### Added
+- **Every kind of playing counts for the day**: notes read, chords checked,
+  answers by ear, chords followed, and runs or jams stopped early. About 20
+  right notes make the day count, and the app says so.
+- **A home screen widget** with the streak, whether today counts and what is
+  next. One touch opens it, with the tuner first if the day's check is due.
+- **Chord names**: Practice and Write a song name each chord from its notes,
+  such as G/D, and the marks sheet offers to write the name down.
+- Home says when the streak would end today, and counts full days.
+- The reminder is offered once, after a day that counts, and "Reminder and
+  widget" is in Settings too.
+
+### Changed
+- A streak that ended is shown as days played instead of a zero.
+- A run that reaches its end without one right note is no longer recorded.
+- The reminder opens the tuner first when the day's check is due, and says
+  plainly when the streak would end that night.
+
+### Known limits
+- Chords are named from the written notes, not from the microphone.
+- Full days are counted from this version on.
+- The widget may take a few minutes after midnight to start the new day.

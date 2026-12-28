@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.44.0**.
+open. It is updated with every release; the current state is **0.45.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -50,6 +50,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.42) | A note reached by a slide, hammer-on or pull-off counts without a new pluck, and only then. A shared song arrives exactly as written, beside any other with its name, and its file can't name files of the phone, other pages, or a tempo or size no song has. The sheet has every symbol once, ends its lines at bars and stays inside its margins. | UT (`SlidPracticeTest`, `ArrivalTest`, `WriterToolsTest`, `SharedSongTest`, `SheetLayoutTest`), RT (`WriteToolsScreenTest`, `ShareSongScreenTest`); the PDF file itself is written by Android and DEV pending |
 | Functional correctness (0.43) | Every mark is written, saved, shared and read back unchanged, and a song from an older version opens as it was. Repeats are played, heard and scored in the order they are written. A dead note is played by the synth and never scored; bends and vibrato still count as their note. Slap, pop and let ring change the sound and the page but are not judged. | UT (`NotationTest`, `PlayedOrderTest`, `BarSignsTest`, `MarkedPracticeTest`, with simulated strings), RT (`MarksScreenTest`); with a real bass DEV pending |
 | Functional correctness (0.44) | The first jam asks once where to start and nothing listens until it is answered. The set that finds the level moves two levels after two riffs alike and earns no mineral; minerals come only from levels played, and none is lost by starting elsewhere. A set in which no string was heard never lowers the level. An older profile keeps every mineral. A bar loop is never recorded as a run. | UT (`JamProfileTest`, `JamConductorTest`, `JamSessionTest` with a simulated band and bassist, `BarLoopTest`, `LessonPassTest`), RT (`JamScreenTest`, `ExperiencedPlayerScreenTest`), TLA+ (`JamThreads`); DEV open: no experienced bassist has tried the levels |
+| Functional correctness (0.45) | A day counts with one finished run that has a right note, or with about 20 right notes from any screen, stored by local day; days that counted before still do. Home, the reminder and the widget read the same state. The widget is drawn again when a screen is left and after midnight, and never shows a streak of zero. A chord is named from its written notes, inversions included, or as the notes themselves when it has no common name. | UT |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency
@@ -150,5 +151,6 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - The jam has been played on one phone with one bass (0.25), and it heard the notes well. The counted rounds of 0.26 worked there too: 5 of 5 riffs nailed, then 3 of 5 when the level had jumped. The gentler climb of 0.27 gave 4 and then 5 of 5 riffs at level 4. Levels 11 to 15 have only been tried with simulated players, and cover notes and rhythm: the jam cannot hear techniques such as slap, slides or hammer-ons.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
 - Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
+- The widget (0.45) has been checked with rendered views and simulated alarms, not on a phone's home screen.
 - Text recognition, playback capture and the song finder have only been checked with unit tests and rendered screens, not on a phone.
 - Transcription accuracy on real songs is still unmeasured; the new rules were checked against synthetic audio and synthetic model output.
