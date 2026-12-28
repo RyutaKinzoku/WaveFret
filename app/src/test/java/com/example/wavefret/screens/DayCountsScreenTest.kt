@@ -120,4 +120,24 @@ class DayCountsScreenTest {
             saveScreenshot(activity.window.decorView, "home_counted_dark")
         }
     }
+
+    /** The full day is remembered, since the plan of a past day can't be made again. */
+    @Test
+    fun theRunThatEndsTheDayMakesItAFullOne() {
+        val before = container.dailySet()
+        for (title in listOf("Open strings", "Jingle Bells (part)", "Jingle Bells (part)", "Jingle Bells (part)")) record(title)
+        assertEquals(false, container.dailyStepSince(before).isDayDone)
+        assertEquals(emptySet<Long>(), container.playedNotes.fullDays)
+
+        record(com.example.wavefret.practice.daily.DailySet.JAM_TITLE)
+        assertEquals(true, container.dailyStepSince(before).isDayDone)
+        assertEquals(setOf(today), container.playedNotes.fullDays)
+        assertEquals(1, container.today().fullDays)
+    }
+
+    private fun record(title: String) = container.practiceResultsRepository.record(
+        com.example.wavefret.practice.progression.PracticeResult(
+            title, com.example.wavefret.practice.progression.PracticeMode.TEMPO, 100, 11, 0, System.currentTimeMillis()
+        )
+    )
 }
