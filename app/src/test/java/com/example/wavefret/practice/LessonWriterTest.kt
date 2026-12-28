@@ -134,7 +134,7 @@ class LessonWriterTest {
         val long = rest.chooseLength(4.0)
         assertEquals(4.0, long.lesson.rhythm!!.restBeatsAtEnd, 0.0)
         assertEquals("the note keeps its length", listOf(1.0), long.lesson.rhythm?.noteBeats)
-        assertEquals("another one makes it longer", 8.0, long.addRest().lesson.rhythm!!.restBeatsAtEnd, 0.0)
+        assertEquals("another one is a rest of its own", listOf(4.0, 4.0), long.addRest().lesson.rhythm!!.rests.last())
 
         val next = long.addNote()
         assertEquals(listOf(0.0, 4.0), next.lesson.rhythm?.restBeatsBefore)
@@ -230,5 +230,38 @@ class LessonWriterTest {
         val chord = start.chooseFret(3).copy(addsToChord = true).tap(StaffPlace(0, stringIndex = 1)).chooseFret(5)
 
         assertEquals(listOf(TabNote(1, 5), TabNote(2, 0)), chord.places())
+    }
+
+    /** The bar a player copied: an eighth rest, an eighth note, a quarter rest and a half rest. */
+    @Test
+    fun restsFollowEachOtherInTheOrderTheyAreWritten() {
+        val bar = start.chooseLength(0.5).addFirstRest().select(0).addRest().chooseLength(1.0).addRest().chooseLength(2.0)
+
+        assertEquals(listOf(listOf(0.5), listOf(1.0, 2.0)), bar.lesson.rhythm!!.rests)
+        assertEquals(4.0, LessonTimeline(bar.lesson).totalBeats, 0.0)
+        assertEquals("three rests to see and tap", listOf(0.5, 1.0, 2.0), LessonTimeline(bar.lesson).rests.map { it.beats })
+        assertEquals("they are saved", bar.lesson, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(bar.lesson)))
+    }
+
+    @Test
+    fun oneRestOfSeveralIsChangedOrDeletedAlone() {
+        val rests = start.addRest().chooseLength(1.0).addRest().chooseLength(2.0).addRest().chooseLength(0.5)
+        val middle = rests.tap(StaffPlace(null, restBefore = 1, restPart = 1))
+
+        assertEquals("its own length", 2.0, middle.noteBeats, 0.0)
+        assertEquals(listOf(2.0), middle.writtenLength().map { it.beats })
+        assertEquals(listOf(1.0, 4.0, 0.5), middle.chooseLength(4.0).lesson.rhythm!!.rests.last())
+        assertEquals(listOf(1.0, 0.5), middle.delete().lesson.rhythm!!.rests.last())
+        assertEquals("the rest before it is next", 1 to 0, middle.delete().run { selectedRest to selectedRestPart })
+        assertEquals(listOf(1.0, 2.0, 2.0, 0.5), middle.addRest().lesson.rhythm!!.rests.last())
+        assertEquals(listOf(listOf(), listOf(1.0, 2.0), listOf(0.5)), middle.addNote().lesson.rhythm!!.rests)
+    }
+
+    @Test
+    fun aRestIsAddedRightAfterTheSelectedNote() {
+        val later = start.addRest().chooseLength(4.0).select(0).addRest()
+
+        assertEquals(listOf(1.0, 4.0), later.lesson.rhythm!!.rests.last())
+        assertEquals(1 to 0, later.run { selectedRest to selectedRestPart })
     }
 }

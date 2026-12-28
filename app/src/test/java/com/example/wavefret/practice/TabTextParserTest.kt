@@ -152,4 +152,23 @@ class TabTextParserTest {
     fun noteLengthsWithoutRestsAreRejected() {
         assertThrows(TabParseException::class.java) { tabTextParser.parse("E0 A3\nbeats: 0.5 1") }
     }
+
+    @Test
+    fun restsInARowAreReadOneByOne() {
+        val lesson = TabTextParser(BassTunings.STANDARD).parse("E0 E1\nbeats: 1 1\nrests: 0.5 1+2 0")
+
+        assertEquals(listOf(listOf(0.5), listOf(1.0, 2.0), listOf()), lesson.rhythm!!.rests)
+        assertEquals(listOf(0.5, 3.0), lesson.rhythm!!.restBeatsBefore)
+    }
+
+    /** A length that never ends would hang the app each time it is opened. */
+    @Test
+    fun aFileFromSomeoneElseCannotHangTheApp() {
+        val parser = TabTextParser(BassTunings.STANDARD)
+        for (line in listOf("beats: Infinity\nrests: 0 0", "beats: 1e300\nrests: 0 0", "beats: 1\nrests: 0 NaN", "beats: 1e-9\nrests: 0 0")) {
+            assertThrows(line, TabParseException::class.java) { parser.parse("E0\n$line") }
+        }
+        assertThrows(TabParseException::class.java) { parser.parse("E500") }
+        assertThrows(TabParseException::class.java) { parser.parse("E99999999999999") }
+    }
 }
