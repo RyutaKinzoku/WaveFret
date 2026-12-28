@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.chords
 
 import com.example.wavefret.practice.BuiltInExercises
+import com.example.wavefret.practice.LessonTimeline
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.TabTextParser
 import com.example.wavefret.common.music.BassTunings
@@ -35,6 +36,19 @@ class ChordShapeTest {
         val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().filter { lesson -> lesson.notes.any { it.isChord } }
 
         assertEquals(ChordTabs.titles, lessons.map { it.title })
+    }
+
+    @Test
+    fun everyKindOfChordHasALesson() {
+        val lessons = ChordTabs.all.map(TabTextParser(BassTunings.STANDARD)::parse)
+        val taught = lessons.flatMap { it.notes }.filter { it.isChord }.map(::intervals).toSet()
+
+        assertEquals(emptyList<ChordShape>(), ChordShape.entries.filter { it.semitones !in taught })
+        assertTrue("and one slides", lessons.any { lesson -> lesson.notes.indices.any { lesson.notes[it].isChord && lesson.arrivalAt(it) != null } })
+        for (lesson in lessons) {
+            assertEquals("${lesson.title}: every mark can be played", lesson.notes.count { it.arrival != null }, lesson.notes.indices.count { lesson.arrivalAt(it) != null })
+            assertEquals("${lesson.title}: whole bars", 0.0, LessonTimeline(lesson).totalBeats % lesson.rhythm!!.barBeats!!, 0.0)
+        }
     }
 
     /** The same notes as high up the E string, where a beginner's hand can reach them. */

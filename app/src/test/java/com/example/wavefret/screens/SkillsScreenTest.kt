@@ -134,6 +134,21 @@ class SkillsScreenTest {
     }
 
     @Test
+    fun theChordLessonsAreOneTapFromTheTopAndSayWhatTheyTeach() = on<ChordsActivity> { activity ->
+        val scroll = activity.findViewById<View>(R.id.chordsScrollView)
+        settle()
+        saveScreenshot(activity.window.decorView, "chords_top")
+        assertEquals("See the 7 chord lessons", activity.text(R.id.chordsLessonsButton))
+        activity.click(R.id.chordsLessonsButton)
+        settle()
+        assertTrue("it goes to them", scroll.scrollY > 0)
+        saveScreenshot(activity.window.decorView, "chords_lessons")
+
+        val first = activity.findViewById<android.view.ViewGroup>(R.id.chordsLessonsGroup).getChildAt(0) as TextView
+        assertEquals("Two-note chords\nPluck two strings at once", first.text.toString())
+    }
+
+    @Test
     fun theChordCheckStopsListeningOnceTheChordIsRight() {
         shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         on<ChordsActivity> { activity ->
