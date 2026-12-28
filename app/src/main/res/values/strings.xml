@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">WaveFret</string>
     <string name="navigate_up">Back</string>
     <string name="cancel">Cancel</string>
@@ -955,10 +955,10 @@
     <string name="write_key_signs">%1$d %2$s</string>
     <string name="write_tempo">%1$d BPM</string>
     <string name="write_settings_description">Song settings: %1$s</string>
-    <string name="play_slide">Slide to fret %1$d without plucking again.</string>
+    <string name="play_slide" tools:ignore="PluralsCandidate">Slide to fret %1$d without plucking again.</string>
     <string name="play_slide_chord">Slide to %1$s without plucking again.</string>
-    <string name="play_hammer">Hammer a finger down on fret %1$d without plucking.</string>
-    <string name="play_pull_off">Pull the finger off without plucking, so that fret %1$d sounds.</string>
+    <string name="play_hammer" tools:ignore="PluralsCandidate">Hammer a finger down on fret %1$d without plucking.</string>
+    <string name="play_pull_off" tools:ignore="PluralsCandidate">Pull the finger off without plucking, so that fret %1$d sounds.</string>
     <string name="play_pull_off_open">Pull the finger off without plucking, so that the open string sounds.</string>
     <string name="title_octaves_together">Octaves together</string>
     <string name="title_chords_that_slide">Chords that slide</string>
