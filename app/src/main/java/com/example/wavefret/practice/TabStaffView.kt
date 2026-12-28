@@ -344,7 +344,7 @@ class TabStaffView @JvmOverloads constructor(
             for (noteIndex in state.noteStatuses.indices) {
                 val centerX = layout.slotCenterXPx(timeline.slotOfNote(noteIndex), playheadSlot)
                 if (centerX < 0 || centerX - slotWidth > staffWidth) continue
-                exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawArrival(canvas, score, noteIndex, centerX, slotWidth, it) }
+                exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawSlotArrival(canvas, score, noteIndex, centerX, slotWidth, it) }
             }
         }
     }

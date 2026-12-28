@@ -930,4 +930,12 @@
         <item quantity="many">Ver las %1$d lecciones de acordes</item>
         <item quantity="other">Ver las %1$d lecciones de acordes</item>
     </plurals>
+    <string name="share_song_title">Compartir esta canción</string>
+    <string name="share_song_wavefret">A alguien con WaveFret</string>
+    <string name="share_song_wavefret_body">Abre el archivo y la canción queda en su biblioteca</string>
+    <string name="share_song_pdf">En PDF</string>
+    <string name="share_song_pdf_body">Para imprimir, o para tocarla sin la app</string>
+    <string name="share_song_failed">No se pudo escribir el archivo. ¿Está lleno el teléfono?</string>
+    <string name="sheet_explains_slide">sl. = deslizar hasta ella sin volver a pulsar</string>
+    <string name="sheet_explains_hammer">h = ligado ascendente, p = ligado descendente, ambos sin volver a pulsar</string>
 </resources>

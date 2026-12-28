@@ -975,4 +975,12 @@
         <item quantity="one">See the %1$d chord lesson</item>
         <item quantity="other">See the %1$d chord lessons</item>
     </plurals>
+    <string name="share_song_title">Share this song</string>
+    <string name="share_song_wavefret">To someone with WaveFret</string>
+    <string name="share_song_wavefret_body">They open the file and the song goes into their library</string>
+    <string name="share_song_pdf">As a PDF</string>
+    <string name="share_song_pdf_body">To print, or to play from without the app</string>
+    <string name="share_song_failed">The file could not be written. Is the phone full?</string>
+    <string name="sheet_explains_slide">sl. = slide to it without plucking again</string>
+    <string name="sheet_explains_hammer">h = hammer on, p = pull off, both without plucking again</string>
 </resources>

@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
 import android.os.Looper
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -25,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -37,7 +39,7 @@ import java.io.File
 /** A song leaves the phone as a file for WaveFret or as a sheet for anyone. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi", shadows = [PdfOnPaper::class])
 class ShareSongScreenTest {
 
     private val application = ApplicationProvider.getApplicationContext<Application>()
@@ -54,6 +56,13 @@ class ShareSongScreenTest {
         """.trimIndent()
     )
     private val longSong = song.repeated(30)
+
+    /** Each test has its own folders, but the provider remembers the first ones. */
+    @Before
+    fun forgetTheFoldersOfTheLastTest() {
+        val remembered = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+        (remembered.get(null) as MutableMap<*, *>).clear()
+    }
 
     private fun Exercise.repeated(times: Int) = copy(
         notes = List(times) { notes }.flatten(),
@@ -105,8 +114,7 @@ class ShareSongScreenTest {
         assertEquals("My song.pdf", file.lastPathSegment)
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         val bytes = requireNotNull(application.contentResolver.openInputStream(file)).use { it.readBytes() }
-        assertEquals("%PDF", bytes.take(4).map { it.toInt().toChar() }.joinToString(""))
-        File("build/screenshots/sheet.pdf").writeBytes(bytes)
+        assertEquals(listOf("%PDF") + (1..SheetPainter(application, longSong).pageCount).map { "page $it" }, bytes.decodeToString().lines())
     }
 
     @Test
@@ -142,7 +150,9 @@ class ShareSongScreenTest {
                 val dialog = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
                 assertEquals(SongFormat.entries.size, dialog.listView.adapter.count)
                 saveScreenshot(requireNotNull(dialog.window).decorView, "share_dialog")
-                dialog.listView.performItemClick(null, SongFormat.PDF.ordinal, 0)
+                val row = dialog.listView.getChildAt(SongFormat.PDF.ordinal)
+                assertFalse("a row that takes the tap itself never reaches the list", row.isClickable || row.isFocusable)
+                dialog.listView.performItemClick(row, SongFormat.PDF.ordinal, 0)
                 var started: Intent? = null
                 waitFor { started = started ?: shadowOf(activity).nextStartedActivity; started != null }
                 assertEquals(Intent.ACTION_CHOOSER, started?.action)
