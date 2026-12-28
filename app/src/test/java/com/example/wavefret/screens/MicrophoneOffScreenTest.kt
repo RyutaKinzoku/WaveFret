@@ -69,14 +69,15 @@ class MicrophoneOffScreenTest {
 
     @Test
     fun hearingALessonIsNotListeningToThePlayer() = on<PracticeActivity>(PracticeActivity.intentFor(application, "Las Mañanitas")) { activity ->
-        shadowOf(Looper.getMainLooper()).idle()
-        activity.click(R.id.practiceHearButton)
         val mainLooper = shadowOf(Looper.getMainLooper())
-        repeat(200) {
-            Thread.sleep(2)
-            if (!mainLooper.isIdle) mainLooper.runOneTask()
-        }
-        activity.assertSays(R.id.practiceFeedbackTextView, R.string.practice_feedback_hearing)
+        mainLooper.idle()
         activity.click(R.id.practiceHearButton)
+        val hearButton = activity.findViewById<android.widget.TextView>(R.id.practiceHearButton)
+        // Sound takes no time here, so the lesson may end before all the steps are taken
+        repeat(200) {
+            if (hearButton.text != activity.getString(R.string.hear_lesson_stop)) return@repeat
+            activity.assertSays(R.id.practiceFeedbackTextView, R.string.practice_feedback_hearing)
+            if (mainLooper.isIdle) Thread.sleep(2) else mainLooper.runOneTask()
+        }
     }
 }

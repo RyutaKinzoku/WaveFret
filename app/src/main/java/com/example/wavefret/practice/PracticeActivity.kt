@@ -750,9 +750,11 @@ class PracticeActivity : WaveFretActivity() {
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
         val previewProgress = buildWaitSession(exercise).currentProgress()
+        feedbackTextView.setText(R.string.practice_feedback_hearing)
         hearingJob = lifecycleScope.launch {
             lessonSynthPlayer.play(exercise, fromNoteIndex = 0) { noteIndex ->
                 renderProgress(exercise, previewProgress.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble()))
+                feedbackTextView.setText(R.string.practice_feedback_hearing)
             }
             // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
             stopHearing()

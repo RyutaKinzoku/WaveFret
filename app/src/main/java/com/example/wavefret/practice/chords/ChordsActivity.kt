@@ -190,8 +190,9 @@ class ChordsActivity : WaveFretActivity() {
         checkButton.setIconResource(R.drawable.ic_stop)
     }
 
-    /** Lets go of the microphone. */
+    /** Lets go of the microphone; what was heard stays on screen. */
     private fun stopListening() {
+        if (resultTextView.text == getString(R.string.chords_listening)) resultTextView.setText(R.string.chords_check_hint)
         listeningJob?.cancel()
         listeningJob = null
         checkButton.setText(R.string.chords_check)
