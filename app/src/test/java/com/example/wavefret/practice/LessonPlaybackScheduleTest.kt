@@ -78,4 +78,28 @@ class LessonPlaybackScheduleTest {
 
         assertEquals(listOf(0L), schedule.schedule(groove, fromNoteIndex = 1).map { it.startMillis })
     }
+
+    private fun marked(notation: Notation, rhythm: LessonRhythm = LessonRhythm(List(4) { 0.5 }, List(4) { if (it == 0) 0.0 else 0.5 }, beatsPerBar = 4)) =
+        Exercise("Lesson", BassTunings.STANDARD, 60, List(4) { TabNote(0, 5, notation = if (it == 1) notation else Notation()) }, rhythm = rhythm)
+
+    @Test
+    fun marksChangeHowTheirNoteSounds() {
+        val sounds = NoteMark.entries.map { schedule.schedule(marked(Notation(marks = setOf(it))))[1] }
+        assertEquals("Every mark is heard differently", NoteMark.entries.size, sounds.toSet().size)
+        assertEquals(sounds.size, sounds.count { it != schedule.schedule(marked(Notation()))[1] })
+    }
+
+    @Test
+    fun aNoteLeftRingingLastsUntilTheNextOne() {
+        val notes = schedule.schedule(marked(Notation(marks = setOf(NoteMark.LET_RING))))
+        assertEquals(listOf(500L, 1_000L, 500L, 500L), notes.map { it.durationMillis })
+    }
+
+    @Test
+    fun aTempoChangeIsHeard() {
+        val rhythm = LessonRhythm.oneBeatPerNote(4).copy(beatsPerBar = 1)
+        val notes = schedule.schedule(marked(Notation(tempoBpm = 120), rhythm))
+        assertEquals(listOf(0L, 1_000L, 1_500L, 2_000L), notes.map { it.startMillis })
+        assertEquals(listOf(1_000L, 500L, 500L, 500L), notes.map { it.durationMillis })
+    }
 }
