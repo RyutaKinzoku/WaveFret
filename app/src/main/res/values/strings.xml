@@ -100,6 +100,7 @@
     <string name="practice_note_progress">Note %1$d of %2$d</string>
     <string name="practice_feedback_ready">Press Start, then play the highlighted note.</string>
     <string name="practice_feedback_listening">Listening…</string>
+    <string name="practice_feedback_hearing">This is how it sounds. Your turn comes after.</string>
     <string name="practice_feedback_correct">Nice!</string>
     <string name="practice_feedback_wrong_note">Not quite. Try again</string>
     <string name="practice_feedback_complete">Exercise complete</string>

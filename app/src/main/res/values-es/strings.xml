@@ -91,6 +91,7 @@
     <string name="practice_note_progress">Nota %1$d de %2$d</string>
     <string name="practice_feedback_ready">Presiona Empezar y toca la nota resaltada.</string>
     <string name="practice_feedback_listening">Escuchando…</string>
+    <string name="practice_feedback_hearing">Así suena. Después te toca a ti.</string>
     <string name="practice_feedback_correct">¡Bien!</string>
     <string name="practice_feedback_wrong_note">Casi. Prueba otra vez</string>
     <string name="practice_feedback_complete">Ejercicio completo</string>
