@@ -803,6 +803,7 @@
     <string name="write_beats_per_bar">%1$d/%2$d</string>
     <string name="write_rest">Add rest</string>
     <string name="write_undo">Undo</string>
+    <string name="write_chord_is">Chord: %1$s</string>
     <string name="write_chord">Build a chord</string>
     <string name="write_flat">Flat</string>
     <string name="write_natural">Natural</string>
@@ -986,6 +987,7 @@
     <string name="practice_only_dead_notes">This song only has dead notes, which can’t be heard. Tap Hear how it sounds instead.</string>
     <string name="write_marks">Marks, chord, words, repeats</string>
     <string name="marks_words">Words and chord</string>
+    <string name="marks_use_chord">Use %1$s</string>
     <string name="marks_chord_hint">Chord name, such as Am7</string>
     <string name="marks_lyric_hint">Words sung on this note</string>
     <string name="marks_bar">This bar</string>

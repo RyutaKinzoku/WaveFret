@@ -757,6 +757,7 @@
     <string name="write_beats_per_bar">%1$d/%2$d</string>
     <string name="write_rest">Añadir silencio</string>
     <string name="write_undo">Deshacer</string>
+    <string name="write_chord_is">Acorde: %1$s</string>
     <string name="write_chord">Armar un acorde</string>
     <string name="write_flat">Bemol</string>
     <string name="write_natural">Natural</string>
@@ -941,6 +942,7 @@
     <string name="practice_only_dead_notes">Esta canción solo tiene notas muertas, que no se pueden oír. Toca Escuchar cómo suena.</string>
     <string name="write_marks">Marcas, acorde, letra, repeticiones</string>
     <string name="marks_words">Letra y acorde</string>
+    <string name="marks_use_chord">Usar %1$s</string>
     <string name="marks_chord_hint">Nombre del acorde, como Am7</string>
     <string name="marks_lyric_hint">Letra que se canta en esta nota</string>
     <string name="marks_bar">Este compás</string>

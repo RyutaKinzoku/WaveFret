@@ -13,6 +13,7 @@ import androidx.core.text.inSpans
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.example.wavefret.R
+import com.example.wavefret.practice.chords.ChordNames
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
@@ -80,6 +81,12 @@ class MarksSheet(private val context: Context) {
         tempoLayout.isVisible = bar != null && bar > 0 || written.tempoBpm != null
         written.tempoBpm?.let { tempo.setText(String.format(Locale.ROOT, "%d", it)) }
         val chordName = view.findViewById<EditText>(R.id.marksChordEditText).apply { setText(written.chordName) }
+        val nameFromNotes = ChordNames(editor.lesson).fromNotes(noteIndex)?.takeIf { it.length <= Notation.LONGEST_CHORD_NAME }
+        view.findViewById<Chip>(R.id.marksUseChordChip).apply {
+            isVisible = nameFromNotes != null
+            text = context.getString(R.string.marks_use_chord, nameFromNotes)
+            setOnClickListener { chordName.setText(nameFromNotes) }
+        }
         val lyric = view.findViewById<EditText>(R.id.marksLyricEditText).apply { setText(written.lyric) }
 
         view.findViewById<View>(R.id.marksDoneButton).setOnClickListener {

@@ -35,6 +35,7 @@ import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.chords.ChordNames
 import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailySummary
 import com.example.wavefret.practice.daily.DailyTexts
@@ -112,6 +113,10 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var modeHelpTextView: TextView
     private lateinit var speedToggleGroup: MaterialButtonToggleGroup
     private lateinit var currentNoteTextView: TextView
+    private lateinit var chordNameTextView: TextView
+
+    /** Names of the chords in the lesson on screen, kept while it stays there. */
+    private var chordNames: Pair<Exercise, ChordNames>? = null
     private lateinit var pluckTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
@@ -197,6 +202,7 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView = findViewById(R.id.practiceModeHelpTextView)
         speedToggleGroup = findViewById(R.id.practiceSpeedToggleGroup)
         currentNoteTextView = findViewById(R.id.practiceCurrentNoteTextView)
+        chordNameTextView = findViewById(R.id.practiceChordNameTextView)
         pluckTextView = findViewById(R.id.practicePluckTextView)
         feedbackTextView = findViewById(R.id.practiceFeedbackTextView)
         timingTextView = findViewById(R.id.practiceTimingTextView)
@@ -1122,8 +1128,13 @@ class PracticeActivity : WaveFretActivity() {
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
         currentNoteTextView.isClickable = isHidden
+        val hasChords = exercise.notes.any { it.isChord }
+        if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
+        val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
+        chordNameTextView.visibility = if (chordName != null) View.VISIBLE else if (hasChords) View.INVISIBLE else View.GONE
+        chordNameTextView.text = chordName
         // A chord takes two lines; the tab below must not jump between a note and a chord
-        pluckTextView.minLines = if (exercise.notes.any { it.isChord }) 2 else 1
+        pluckTextView.minLines = if (hasChords) 2 else 1
         pluckTextView.isInvisible = note == null || isHidden
         if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
