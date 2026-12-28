@@ -615,6 +615,8 @@
     <string name="habit_widget_unsupported">Hold an empty spot on your home screen, touch Widgets and look for WaveFret.</string>
     <string name="widget_label">Today on your bass</string>
     <string name="widget_description">Your streak and what to play next</string>
+    <!-- Only in the picture the phone shows when choosing a widget -->
+    <string name="widget_sample_streak" translatable="false">7</string>
     <string name="widget_play_today">Play a little today</string>
     <string name="widget_last_chance">Play today to keep your streak</string>
     <string name="widget_today_counts">Today counts</string>
