@@ -144,6 +144,8 @@ class ShareSongScreenTest {
         ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, song.title)).use { scenario ->
             scenario.onActivity { activity ->
                 val menu = activity.findViewById<MaterialToolbar>(R.id.topAppBar).menu
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(activity.window.decorView, "practice_own_song")
                 assertTrue(menu.findItem(R.id.practiceShareMenuItem).isVisible)
                 menu.performIdentifierAction(R.id.practiceShareMenuItem, 0)
                 shadowOf(Looper.getMainLooper()).idle()

@@ -79,11 +79,15 @@ class WriteToolsScreenTest {
 
     @Test
     fun aBarIsRepeatedAndTheScreenSaysWhere() = onNewSong { activity ->
+        val copyButton = activity.findViewById<android.view.View>(R.id.writeCopyBarButton)
+        assertFalse("nothing to repeat yet, so one button less", copyButton.isVisible)
+        repeat(3) { activity.click(R.id.writeAddNoteButton) }
+        assertTrue(copyButton.isVisible)
         activity.click(R.id.writeCopyBarButton)
 
-        assertEquals(2, activity.lessonToHear().noteCount)
+        assertEquals(8, activity.lessonToHear().noteCount)
         assertEquals("Copied to the end as bar 2.", ShadowToast.getTextOfLatestToast())
-        assertEquals(1, activity.selectedNoteIndex)
+        assertEquals(4, activity.selectedNoteIndex)
     }
 
     @Test
