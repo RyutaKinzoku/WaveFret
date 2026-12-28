@@ -104,7 +104,7 @@ class DailySetScreenTest {
         record("Jingle Bells (part)", times = 3)
         onHome { activity ->
             assertEquals("Keep going", activity.text(R.id.homeDailyButton))
-            assertEquals("Next: the jam.", activity.text(R.id.homeDailyDetailTextView))
+            assertEquals("Today counts. Next: the jam.", activity.text(R.id.homeDailyDetailTextView))
             assertEquals("New, done", activity.findViewById<View>(R.id.homeNewStepButton).contentDescription)
             assertEquals("Jam, to do", activity.findViewById<View>(R.id.homeJamStepButton).contentDescription)
             saveScreenshot(activity.window.decorView, "home_daily_dark")
@@ -126,7 +126,8 @@ class DailySetScreenTest {
         record(DailySet.JAM_TITLE)
         onHome { activity ->
             assertEquals("Start the band", activity.text(R.id.homeDailyButton))
-            assertEquals("That's today done. See you tomorrow.", activity.text(R.id.homeDailyDetailTextView))
+            assertEquals("Full day: all three parts done. See you tomorrow.", activity.text(R.id.homeDailyDetailTextView))
+            assertEquals("1", activity.text(R.id.homeFullDaysValueTextView))
             saveScreenshot(activity.window.decorView, "home_daily_done_dark")
         }
     }
@@ -143,6 +144,17 @@ class DailySetScreenTest {
         listOf(9, 10).forEach { record("Open strings", daysAgo = it) }
 
         onHome { assertEquals("Welcome back. You've played 2 days so far.", it.text(R.id.homeGreetingTextView)) }
+        onHome {
+            assertEquals("the number that is never lost, not a zero", "2", it.text(R.id.homeStreakValueTextView))
+            assertEquals("Days played", it.text(R.id.homeStreakLabelTextView))
+        }
+    }
+
+    @Test
+    fun theDayTheStreakWouldEndIsSaidOnHome() {
+        listOf(1, 3, 4).forEach { record("Open strings", daysAgo = it) }
+
+        onHome { assertEquals("Welcome back. Play today to keep your 3-day streak.", it.text(R.id.homeGreetingTextView)) }
     }
 
     @Test
@@ -152,7 +164,7 @@ class DailySetScreenTest {
         onRiff("Jingle Bells") { activity ->
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
 
-            assertEquals("Today counts. You can stop here or go on.", summary(R.id.practiceSummaryDailyTextView).text)
+            assertEquals("Today counts. You can stop here, or go on: the new part is where you improve.", summary(R.id.practiceSummaryDailyTextView).text)
             assertEquals("Next: Ode to Joy", summary(R.id.practiceSummaryNextButton).text)
             saveScreenshot(ShadowDialog.getLatestDialog().window!!.decorView, "daily_warm_up_done_dark")
             summary(R.id.practiceSummaryNextButton).performClick()
@@ -169,7 +181,7 @@ class DailySetScreenTest {
         onRiff("Jingle Bells") { activity ->
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
 
-            assertEquals("Today counts. You can stop here or go on.", summary(R.id.practiceSummaryDailyTextView).text)
+            assertEquals("Today counts. You can stop here, or go on: the new part is where you improve.", summary(R.id.practiceSummaryDailyTextView).text)
             assertEquals("Next: Ode to Joy", summary(R.id.practiceSummaryNextButton).text)
         }
     }
@@ -222,7 +234,7 @@ class DailySetScreenTest {
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.WAIT)
 
             assertEquals(activity.getString(R.string.show_next_step), summary(R.id.practiceSummaryNextButton).text)
-            assertEquals("Today counts. You can stop here or go on.", summary(R.id.practiceSummaryDailyTextView).text)
+            assertEquals("Today counts. You can stop here, or go on: the new part is where you improve.", summary(R.id.practiceSummaryDailyTextView).text)
         }
         onRiff("Jingle Bells") { activity ->
             activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)

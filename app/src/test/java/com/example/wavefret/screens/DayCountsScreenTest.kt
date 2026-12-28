@@ -1,0 +1,125 @@
+package com.example.wavefret.screens
+
+import android.app.Activity
+import android.app.Application
+import android.content.Intent
+import android.os.Looper
+import android.view.View
+import android.widget.TextView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.example.wavefret.AppContainer
+import com.example.wavefret.MainActivity
+import com.example.wavefret.R
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.eartraining.EarTrainingActivity
+import com.example.wavefret.practice.PitchReading
+import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.PracticeProgress
+import com.example.wavefret.practice.chords.ChordsActivity
+import com.example.wavefret.practice.daily.DayState
+import com.example.wavefret.practice.reading.ReadingActivity
+import com.google.android.material.chip.ChipGroup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowToast
+
+/** The bass was played today, whichever screen it was played on. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
+class DayCountsScreenTest {
+
+    private val application = ApplicationProvider.getApplicationContext<Application>()
+    private val container = AppContainer(application)
+    private val today = LocalDay.of(System.currentTimeMillis())
+
+    @Before
+    fun getReady() {
+        QuietMicrophone.allowIn(application)
+        DailyTuningCheck(application).markDone(today)
+    }
+
+    private inline fun <reified A : Activity> on(intent: Intent = Intent(application, A::class.java), noinline check: (A) -> Unit) {
+        ActivityScenario.launch<A>(intent).use { it.onActivity(check) }
+    }
+
+    private fun notesToday(): Int = container.playedNotes.notesOn(today)
+
+    @Test
+    fun aNoteReadRightCounts() = on<ReadingActivity> { activity ->
+        val midi = activity.shownNote.let { it.notes.single().expectedFrequencyHz(it.tuning) }
+        repeat(8) { activity.onPitch(midi) }
+        assertEquals(2, notesToday())
+    }
+
+    @Test
+    fun aNoteRecognizedByEarCountsAndAWrongOneDoesNot() = on<EarTrainingActivity> { activity ->
+        repeat(6) {
+            val before = notesToday()
+            activity.findViewById<ChipGroup>(R.id.earTrainingChoiceChipGroup).let { group -> (0 until group.childCount).map(group::getChildAt) }
+                .forEach { it.isEnabled = true }
+            activity.findViewById<ChipGroup>(R.id.earTrainingChoiceChipGroup).getChildAt(0).performClick()
+            val isRight = activity.findViewById<TextView>(R.id.earTrainingFeedbackTextView).text.startsWith("Right")
+            assertEquals(before + if (isRight) 2 else 0, notesToday())
+            activity.findViewById<View>(R.id.earTrainingNextButton).performClick()
+        }
+    }
+
+    @Test
+    fun aRightChordCountsOnce() = on<ChordsActivity> { activity ->
+        val sound = PluckedStringSynthesizer().pluckTogether(listOf(31, 38).map(NoteMapper::frequencyOf), 8192, 44100)
+        repeat(6) { activity.onSound(sound.copyOfRange(4096, 8192).map { it * 0.3f }.toFloatArray(), 44100) }
+        assertEquals(2, notesToday())
+    }
+
+    @Test
+    fun aRunStoppedEarlyCountsItsRightNotesAndSaysWhenTheDayCounts() = on<PracticeActivity>(PracticeActivity.intentFor(application, "Habanera")) { activity ->
+        val lesson = container.allExercises().first { it.title == "Habanera" }
+        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        for (hits in 1..12) activity.onProgress(lesson, PracticeProgress(hits, lesson.noteCount, hits, 0, PitchReading.SILENT))
+        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        assertEquals(12, notesToday())
+        assertNull(ShadowToast.getTextOfLatestToast())
+
+        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        for (hits in 1..9) activity.onProgress(lesson, PracticeProgress(hits, lesson.noteCount, hits, 0, PitchReading.SILENT))
+        activity.findViewById<View>(R.id.practiceStartStopButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("Today counts.", ShadowToast.getTextOfLatestToast())
+        assertEquals(DayState.COUNTED, container.today().state)
+        assertEquals("no run was finished", emptyList<Any>(), container.practiceResultsRepository.listResults())
+    }
+
+    /** Playing nothing until the end is not practice, however short the lesson. */
+    @Test
+    fun aRunWithoutOneRightNoteDoesNotCount() = on<PracticeActivity>(PracticeActivity.intentFor(application, "Habanera")) { activity ->
+        val lesson = container.allExercises().first { it.title == "Habanera" }
+        activity.onPracticeCompleted(
+            lesson, com.example.wavefret.practice.progression.PracticeMode.TEMPO,
+            PracticeProgress(lesson.noteCount, lesson.noteCount, 0, lesson.noteCount, PitchReading.SILENT)
+        )
+        assertEquals(DayState.NOTHING_YET, container.today().state)
+    }
+
+    @Test
+    fun aDayOfSkillsKeepsTheStreakAndHomeSaysSo() {
+        container.playedNotes.add(today - 1, 30)
+        container.playedNotes.add(today, 30)
+        on<MainActivity> { activity ->
+            assertEquals("2", activity.findViewById<TextView>(R.id.homeStreakValueTextView).text)
+            assertEquals("Today counts. Next: Counting rests.", activity.findViewById<TextView>(R.id.homeDailyDetailTextView).text)
+            saveScreenshot(activity.window.decorView, "home_counted_dark")
+        }
+    }
+}
