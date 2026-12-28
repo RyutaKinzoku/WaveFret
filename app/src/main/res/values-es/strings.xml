@@ -819,6 +819,14 @@
     <string name="skill_accompany_body">Sigue los acordes de cualquier canción, aunque no la conozcas</string>
     <string name="skill_chords_title">Acordes en el bajo</string>
     <string name="skill_chords_body">Dos o tres cuerdas a la vez, y WaveFret revisa cada nota</string>
+    <string name="skill_name_chord_title">¿Qué acorde es?</string>
+    <string name="skill_name_chord_body">Toca cualquier acorde y WaveFret te dice su nombre</string>
+    <string name="name_chord_hint">Toca dos o más cuerdas a la vez y déjalas sonar un segundo.</string>
+    <string name="name_chord_notes">Notas: %1$s</string>
+    <string name="name_chord_one_note">Esa es una sola nota. Toca dos o más cuerdas para formar un acorde.</string>
+    <string name="name_chord_unclear_body">No pude reconocerlo. Déjalo sonar más o toca en un lugar más silencioso.</string>
+    <string name="name_chord_listen">Escuchar</string>
+    <string name="name_chord_stop">Parar</string>
     <string name="skill_reading_title">Leer pentagrama</string>
     <string name="skill_reading_body">Encuentra cada nota escrita en tu bajo, con pocas notas nuevas a la vez</string>
     <string name="reading_level_open_strings">Cuerdas al aire</string>
@@ -980,7 +988,10 @@
     <string name="share_song_wavefret_body">Abre el archivo y la canción queda en su biblioteca</string>
     <string name="share_song_pdf">En PDF</string>
     <string name="share_song_pdf_body">Para imprimir, o para tocarla sin la app</string>
-    <string name="share_song_failed">No se pudo escribir el archivo. ¿Está lleno el teléfono?</string>
+    <string name="share_song_audio">Como audio</string>
+    <string name="share_song_audio_body">Para escucharla en WhatsApp o en cualquier otra app</string>
+    <string name="share_song_preparing">Tocando la canción para guardarla…</string>
+    <string name="share_song_failed">No se pudo crear el archivo. ¿Está lleno el teléfono?</string>
     <string name="sheet_explains_slide">sl. = deslizar hasta ella sin volver a pulsar</string>
     <string name="sheet_explains_hammer">h = ligado ascendente, p = ligado descendente, ambos sin volver a pulsar</string>
     <string name="practice_only_dead_notes">Esta canción solo tiene notas muertas, que no se pueden oír. Toca Escuchar cómo suena.</string>

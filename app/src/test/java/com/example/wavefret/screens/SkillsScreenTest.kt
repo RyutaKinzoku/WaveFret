@@ -17,11 +17,13 @@ import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.accompany.FollowActivity
 import com.example.wavefret.practice.accompany.GuitarProgressions
 import com.example.wavefret.practice.chords.ChordsActivity
+import com.example.wavefret.practice.chords.NameChordActivity
 import com.example.wavefret.practice.reading.ReadingActivity
 import com.example.wavefret.skills.SkillsActivity
 import com.google.android.material.chip.Chip
@@ -73,7 +75,7 @@ class SkillsScreenTest {
     fun everySkillOpensItsScreen() = on<SkillsActivity> { activity ->
         settle()
         saveScreenshot(activity.window.decorView, "skills_dark")
-        for (row in listOf(R.id.skillAccompany, R.id.skillChords, R.id.skillReading, R.id.skillEarTraining)) {
+        for (row in listOf(R.id.skillAccompany, R.id.skillChords, R.id.skillNameChord, R.id.skillReading, R.id.skillEarTraining)) {
             activity.click(row)
             assertTrue(shadowOf(activity).nextStartedActivity != null)
         }
@@ -160,6 +162,50 @@ class SkillsScreenTest {
             assertEquals("Check mine", activity.text(R.id.chordsCheckButton))
             assertEquals("That's the whole chord!", activity.text(R.id.chordsResultTextView))
         }
+    }
+
+    @Test
+    fun whateverIsPlayedGetsItsName() = on<NameChordActivity> { activity ->
+        fun strum(vararg midis: Int) {
+            val sound = PluckedStringSynthesizer().pluckTogether(midis.map(NoteMapper::frequencyOf), 88_200, 44_100)
+            activity.onSound(null)
+            for (from in 0..sound.size - 4096 step 2048) activity.onSound(sound.copyOfRange(from, from + 4096).map { it * 0.3f }.toFloatArray())
+        }
+        settle()
+        saveScreenshot(activity.window.decorView, "name_chord_start")
+        strum(31, 38, 47)
+        assertEquals("G", activity.text(R.id.nameChordNameTextView))
+        assertEquals("Notes: G, D, B", activity.text(R.id.nameChordNotesTextView))
+        settle()
+        saveScreenshot(activity.window.decorView, "name_chord_dark")
+        strum(33)
+        assertEquals("A", activity.text(R.id.nameChordNameTextView))
+        assertEquals("That's one note. Pluck two or more strings to make a chord.", activity.text(R.id.nameChordNotesTextView))
+        assertTrue("naming is not answering", chimes.isEmpty())
+        activity.showChord(emptyList())
+        assertEquals("?", activity.text(R.id.nameChordNameTextView))
+        assertEquals("I couldn't tell that one. Let it ring, or play it somewhere quieter.", activity.text(R.id.nameChordNotesTextView))
+    }
+
+    @Test
+    fun namedChordsCountForTheDay() = on<NameChordActivity> { activity ->
+        val today = LocalDay.of(System.currentTimeMillis())
+        fun played() = AppContainer(application).playedNotes.notesOn(today)
+        val before = played()
+        activity.showChord(listOf(31, 38))
+        assertEquals(before + PlayedNotes.PER_ANSWER, played())
+        activity.showChord(listOf(31, 38))
+        activity.showChord(listOf(33))
+        activity.showChord(emptyList())
+        assertEquals("the same one again, one note or nothing clear adds nothing", before + PlayedNotes.PER_ANSWER, played())
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-notnight-xxhdpi", fontScale = 1.5f)
+    fun namingAChordFitsInLargeSpanish() = on<NameChordActivity> { activity ->
+        activity.showChord(listOf(31, 37, 44))
+        settle()
+        saveScreenshot(activity.window.decorView, "name_chord_es_large")
     }
 
     @Test

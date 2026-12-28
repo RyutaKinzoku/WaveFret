@@ -7,14 +7,19 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
 import android.os.Looper
+import android.view.View
+import android.widget.TextView
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonEditorActivity
+import com.example.wavefret.practice.Notation
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.TabTextParser
@@ -22,6 +27,7 @@ import com.example.wavefret.practice.share.SheetPainter
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
 import com.google.android.material.appbar.MaterialToolbar
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -102,7 +108,7 @@ class ShareSongScreenTest {
     }
 
     private fun sent(format: SongFormat, sentSong: Exercise = song): Pair<Intent, Uri> {
-        val send = requireNotNull(IntentCompat.getParcelableExtra(SongSharer(application).intentFor(sentSong, format), Intent.EXTRA_INTENT, Intent::class.java))
+        val send = requireNotNull(IntentCompat.getParcelableExtra(runBlocking { SongSharer(application).intentFor(sentSong, format) }, Intent.EXTRA_INTENT, Intent::class.java))
         return send to requireNotNull(IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
     }
 
@@ -115,6 +121,55 @@ class ShareSongScreenTest {
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         val bytes = requireNotNull(application.contentResolver.openInputStream(file)).use { it.readBytes() }
         assertEquals(listOf("%PDF") + (1..SheetPainter(application, longSong).pageCount).map { "page $it" }, bytes.decodeToString().lines())
+    }
+
+    /** Without a phone's encoder the samples pass through as they are, two bytes each. */
+    @Test
+    fun theAudioIsTheWholeSongWithItsRepeats() {
+        fun secondsOf(sentSong: Exercise): Double {
+            val (send, file) = sent(SongFormat.AUDIO, sentSong)
+            assertEquals("audio/mp4", send.type)
+            assertEquals("My song.m4a", file.lastPathSegment)
+            return requireNotNull(application.contentResolver.openInputStream(file)).use { it.readBytes().size } / 2.0 / 44_100
+        }
+        val fourBars = TabTextParser(BassTunings.STANDARD).parse(
+            "title: My song\ntempo: 240\nE0 A0 D0 G0 E1 A1\nbeats: 4 4 4 2 1 1\nrests: 0 0 0 0 1 0 1\nbar: 4"
+        )
+        assertEquals("the notes and the rests between them", 17 * 0.25, secondsOf(fourBars), 0.8)
+        val repeated = fourBars.copy(notes = fourBars.notes.mapIndexed { index, note -> if (index == 0) note.copy(notation = Notation(repeatTimes = 5)) else note })
+        assertEquals("the first bar four times more", 4 * 1.0, secondsOf(repeated) - secondsOf(fourBars), 0.05)
+    }
+
+    /** Editing a song from Practice left the old copy underneath, whose Share button did nothing. */
+    @Test
+    fun aSongChangedMeanwhileIsShownAndSharedAsItIsNow() {
+        val songs = AppContainer(application).importedExercisesRepository
+        songs.save(song)
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, song.title)).use { scenario ->
+            scenario.moveToState(Lifecycle.State.CREATED)
+            songs.save(longSong)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { activity ->
+                assertTrue("${longSong.noteCount} notes" in activity.findViewById<TextView>(R.id.practiceExerciseDetailTextView).text)
+                songs.delete(song.title)
+                activity.findViewById<MaterialToolbar>(R.id.topAppBar).menu.performIdentifierAction(R.id.practiceShareMenuItem, 0)
+                shadowOf(Looper.getMainLooper()).idle()
+                assertNotNull("never silent", ShadowDialog.getLatestDialog())
+            }
+        }
+    }
+
+    @Test
+    fun savingAnEditLeavesNoOldCopyOfTheSongUnderneath() {
+        AppContainer(application).importedExercisesRepository.save(song)
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(application, song, song.title)).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<View>(R.id.lessonEditorSaveButton).performClick()
+                val practice = shadowOf(activity).nextStartedActivity
+                assertEquals(PracticeActivity::class.java.name, practice.component?.className)
+                assertTrue(practice.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP != 0)
+            }
+        }
     }
 
     @Test

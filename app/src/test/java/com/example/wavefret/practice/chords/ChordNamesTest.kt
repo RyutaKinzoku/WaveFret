@@ -68,4 +68,13 @@ class ChordNamesTest {
         assertNull(ChordNames(lesson("E3", "E3+A5")).of(0))
         assertNull(ChordNames(lesson("E3")).fromNotes(0))
     }
+
+    @Test
+    fun heardNotesAreNamedToo() {
+        assertEquals("G/D", ChordNames.ofSound(listOf(38, 43, 47)))
+        assertEquals("B♭m", ChordNames.ofSound(listOf(34, 41, 49)))
+        assertEquals("Am7", ChordNames.ofSound(listOf(33, 43, 48)))
+        assertEquals("C + D", ChordNames.ofSound(listOf(36, 38)))
+        assertEquals("one note, however often", "G", ChordNames.ofSound(listOf(31, 43)))
+    }
 }

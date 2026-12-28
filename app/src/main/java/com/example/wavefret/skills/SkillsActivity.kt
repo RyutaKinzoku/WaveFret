@@ -16,6 +16,7 @@ import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.chords.ChordsActivity
+import com.example.wavefret.practice.chords.NameChordActivity
 import com.example.wavefret.practice.reading.ReadingActivity
 import com.google.android.material.appbar.MaterialToolbar
 
@@ -37,6 +38,7 @@ class SkillsActivity : WaveFretActivity() {
         }
         bind(R.id.skillAccompany, R.drawable.ic_library_music, R.string.skill_accompany_title, R.string.skill_accompany_body, AccompanyActivity::class.java)
         bind(R.id.skillChords, R.drawable.ic_tuner, R.string.skill_chords_title, R.string.skill_chords_body, ChordsActivity::class.java)
+        bind(R.id.skillNameChord, R.drawable.ic_mic, R.string.skill_name_chord_title, R.string.skill_name_chord_body, NameChordActivity::class.java)
         bind(R.id.skillReading, R.drawable.ic_music_note, R.string.skill_reading_title, R.string.skill_reading_body, ReadingActivity::class.java)
         bind(R.id.skillEarTraining, R.drawable.ic_hear, R.string.home_ear_training_title, R.string.home_ear_training_body, EarTrainingActivity::class.java)
     }
@@ -59,6 +61,6 @@ class SkillsActivity : WaveFretActivity() {
 
     private companion object {
         /** Screens that start listening to the bass; the others first ask for something else. */
-        val PLAYED_AT_ONCE = setOf(ReadingActivity::class.java, ChordsActivity::class.java)
+        val PLAYED_AT_ONCE = setOf(ReadingActivity::class.java, ChordsActivity::class.java, NameChordActivity::class.java)
     }
 }

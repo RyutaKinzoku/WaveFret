@@ -693,7 +693,8 @@ class LessonEditorActivity : WaveFretActivity() {
         val canPlayAlong = savedLesson.mediaSource != null && savedLesson.noteOnsetsMillis != null
         startActivity(
             if (canPlayAlong) PlayAlongActivity.intentFor(this, savedLesson.title)
-            else PracticeActivity.intentFor(this, savedLesson.title)
+            // In place of the screen it was edited from, which has the song as it was
+            else PracticeActivity.intentFor(this, savedLesson.title).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
         finish()
     }

@@ -30,8 +30,11 @@ class LessonSynthPlayer(
      */
     suspend fun play(lesson: Exercise, fromNoteIndex: Int, onNote: (Int) -> Unit) {
         val scheduledNotes = lessonPlaybackSchedule.schedule(lesson, fromNoteIndex)
-        synthNotePlayer.play(scheduledNotes.map { SynthNote(it.frequencyHz, it.startMillis, it.durationMillis, it.chordHz, it.glideMillis, it.touch) }) { position ->
+        synthNotePlayer.play(scheduledNotes.map(ScheduledNote::toSynthNote)) { position ->
             onNote(scheduledNotes[position].noteIndex)
         }
     }
 }
+
+/** @return What the synthesized bass needs to know to play it. Type: SynthNote */
+internal fun ScheduledNote.toSynthNote(): SynthNote = SynthNote(frequencyHz, startMillis, durationMillis, chordHz, glideMillis, touch)

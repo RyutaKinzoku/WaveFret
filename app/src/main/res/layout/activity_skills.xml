@@ -28,6 +28,10 @@
             layout="@layout/item_add_song_option" />
 
         <include
+            android:id="@+id/skillNameChord"
+            layout="@layout/item_add_song_option" />
+
+        <include
             android:id="@+id/skillReading"
             layout="@layout/item_add_song_option" />
 

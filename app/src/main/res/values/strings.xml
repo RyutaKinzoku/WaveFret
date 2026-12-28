@@ -864,6 +864,15 @@
     <string name="skill_accompany_body">Follow the chords of any song, even one you don\'t know</string>
     <string name="skill_chords_title">Chords on the bass</string>
     <string name="skill_chords_body">Two or three strings at once, and WaveFret checks each note</string>
+    <string name="skill_name_chord_title">What chord is this?</string>
+    <string name="skill_name_chord_body">Play any chord, and WaveFret says its name</string>
+    <string name="name_chord_hint">Pluck two or more strings at once and let them ring for a second.</string>
+    <string name="name_chord_notes">Notes: %1$s</string>
+    <string name="name_chord_one_note">That\'s one note. Pluck two or more strings to make a chord.</string>
+    <string name="name_chord_unclear" translatable="false">\?</string>
+    <string name="name_chord_unclear_body">I couldn\'t tell that one. Let it ring, or play it somewhere quieter.</string>
+    <string name="name_chord_listen">Listen</string>
+    <string name="name_chord_stop">Stop</string>
     <string name="skill_reading_title">Read music</string>
     <string name="skill_reading_body">Find each written note on your bass, a few new ones at a time</string>
     <string name="reading_level_open_strings">Open strings</string>
@@ -1024,7 +1033,10 @@
     <string name="share_song_wavefret_body">They open the file and the song goes into their library</string>
     <string name="share_song_pdf">As a PDF</string>
     <string name="share_song_pdf_body">To print, or to play from without the app</string>
-    <string name="share_song_failed">The file could not be written. Is the phone full?</string>
+    <string name="share_song_audio">As audio</string>
+    <string name="share_song_audio_body">To listen to, in WhatsApp or any other app</string>
+    <string name="share_song_preparing">Playing the song into a file…</string>
+    <string name="share_song_failed">The file could not be made. Is the phone full?</string>
     <string name="sheet_explains_slide">sl. = slide to it without plucking again</string>
     <string name="sheet_explains_hammer">h = hammer on, p = pull off, both without plucking again</string>
     <string name="practice_only_dead_notes">This song only has dead notes, which can’t be heard. Tap Hear how it sounds instead.</string>

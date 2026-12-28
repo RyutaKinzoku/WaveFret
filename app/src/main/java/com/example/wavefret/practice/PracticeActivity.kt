@@ -274,7 +274,21 @@ class PracticeActivity : WaveFretActivity() {
     override fun onResume() {
         super.onResume()
         isInFront = true
+        showSongAsItIsNow()
         listenForPluck()
+    }
+
+    /**
+     * The song may have been changed, renamed or deleted on another screen since it was shown.
+     *
+     * @return Unit
+     */
+    private fun showSongAsItIsNow() {
+        val title = selectedExercise?.title ?: return
+        val shown = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise
+        if (appContainer.allExercises().lastOrNull { it.title == title } == shown) return
+        partIndex = null
+        refreshExercises(preferredTitle = title)
     }
 
     /**
@@ -359,21 +373,41 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun askHowToShare(title: String) {
-        val song = appContainer.writtenSong(title) ?: return
+        val song = appContainer.writtenSong(title) ?: exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise ?: return
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_share)
             .setTitle(R.string.share_song_title)
             .setAdapter(shareChoices()) { _, choice ->
-                lifecycleScope.launch {
-                    try {
-                        startActivity(withContext(Dispatchers.IO) { SongSharer(this@PracticeActivity).intentFor(song, SongFormat.entries[choice]) })
-                    } catch (noRoom: IOException) {
-                        Toast.makeText(this@PracticeActivity, R.string.share_song_failed, Toast.LENGTH_LONG).show()
-                    }
-                }
+                share(song, SongFormat.entries[choice])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * @param song Song to send. Type: Exercise
+     * @param format What to send it as. Type: SongFormat
+     * @return Unit
+     */
+    private fun share(song: Exercise, format: SongFormat) {
+        val preparing = MaterialAlertDialogBuilder(this).setMessage(R.string.share_song_preparing)
+            // A stray touch must not stop it
+            .setCancelable(false).setNegativeButton(R.string.cancel, null).create()
+        val sharing = lifecycleScope.launch {
+            try {
+                val intent = withContext(Dispatchers.Default) { SongSharer(this@PracticeActivity).intentFor(song, format) }
+                startActivity(intent)
+            } catch (notWritten: IOException) {
+                Toast.makeText(this@PracticeActivity, R.string.share_song_failed, Toast.LENGTH_LONG).show()
+            } finally {
+                preparing.dismiss()
+            }
+        }
+        // Playing a whole song into a file takes a few seconds
+        if (format == SongFormat.AUDIO) {
+            preparing.setOnDismissListener { sharing.cancel() }
+            preparing.show()
+        }
     }
 
     /** @return A row for each way to send a song. Type: ArrayAdapter<SongFormat> */

@@ -8,7 +8,14 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import com.example.wavefret.R
+import com.example.wavefret.common.audio.AacFileWriter
+import com.example.wavefret.common.audio.PluckedStringSynthesizer
+import com.example.wavefret.common.audio.songSoundOf
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.LessonPlaybackSchedule
+import com.example.wavefret.practice.PlayedOrder
+import com.example.wavefret.practice.ScheduledNote
+import com.example.wavefret.practice.toSynthNote
 import com.example.wavefret.recording.RecordingSharer
 import java.io.File
 import java.io.IOException
@@ -29,7 +36,10 @@ enum class SongFormat(
     WAVEFRET(R.string.share_song_wavefret, R.string.share_song_wavefret_body, R.drawable.ic_library_music, ".wavefret.txt", "text/plain"),
 
     /** A printed sheet with staff and tab. */
-    PDF(R.string.share_song_pdf, R.string.share_song_pdf_body, R.drawable.ic_image, ".pdf", "application/pdf")
+    PDF(R.string.share_song_pdf, R.string.share_song_pdf_body, R.drawable.ic_image, ".pdf", "application/pdf"),
+
+    /** The song played by the synthesized bass, repeats included. */
+    AUDIO(R.string.share_song_audio, R.string.share_song_audio_body, R.drawable.ic_hear, ".m4a", "audio/mp4")
 }
 
 /**
@@ -41,7 +51,7 @@ enum class SongFormat(
 class SongSharer(private val context: Context) {
 
     /**
-     * Writes the file, so not for the main thread.
+     * Writes the file, so not for the main thread. Audio takes a few seconds and can be cancelled.
      *
      * @param song Song to send. Type: Exercise
      * @param format What to send it as. Type: SongFormat
@@ -49,11 +59,12 @@ class SongSharer(private val context: Context) {
      * @throws IOException If the phone has no room for the file.
      */
     @Throws(IOException::class)
-    fun intentFor(song: Exercise, format: SongFormat): Intent {
+    suspend fun intentFor(song: Exercise, format: SongFormat): Intent {
         val file = File(File(context.cacheDir, FOLDER_NAME).apply { mkdirs() }, SharedSong.fileNameOf(song.title) + format.extension)
         when (format) {
             SongFormat.WAVEFRET -> file.writeText(SharedSong.textOf(song))
             SongFormat.PDF -> writePdf(song, file)
+            SongFormat.AUDIO -> writeAudio(song, file)
         }
         val contentUri = FileProvider.getUriForFile(context, context.packageName + RecordingSharer.AUTHORITY_SUFFIX, file)
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -85,7 +96,19 @@ class SongSharer(private val context: Context) {
         }
     }
 
+    /**
+     * @param song Song to play. Type: Exercise
+     * @param file Where to. Type: File
+     * @return Unit
+     */
+    private suspend fun writeAudio(song: Exercise, file: File) {
+        val notes = LessonPlaybackSchedule().schedule(PlayedOrder(song).lesson).map(ScheduledNote::toSynthNote)
+        AacFileWriter(SAMPLE_RATE).write(songSoundOf(notes, PluckedStringSynthesizer(), SAMPLE_RATE), file)
+    }
+
     private companion object {
+        const val SAMPLE_RATE = 44_100
+
         /** Also named in `recording_file_paths.xml`. */
         const val FOLDER_NAME = "shared"
     }

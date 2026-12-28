@@ -93,6 +93,8 @@ harm. The first "no" ends it.
 | `PracticeActivity.startLoop` (0.44) | player, timer between rounds | `barLoop` | none: `stopPractice` cancels the timer on the same thread |  | no (3) |
 | `PlayedNotes` (0.45) | player, reminder, widget | the notes played each day | none: every write is on the main thread, and broadcasts arrive there too |  | no (3) |
 | `TodayWidget.draw` (0.45) | a screen left, midnight, restart, clock change | the widget, the next midnight alarm | none: all on the main thread; each draws the whole widget from the saved files and replaces the one alarm |  | no (3) |
+| `PracticeActivity.share` as audio (0.46) | player, the file being made | the file in the cache | making → sent | none: a dialog covers the screen until it is made, and cancelling deletes what was written |  | no (4) |
+| `NameChordActivity.startListening` (0.46) | player, listener on a background thread | the name shown | heard → shown | none: only the listener names chords, and stopping cancels it on the main thread |  | no (4) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
@@ -81,6 +82,27 @@ class SongPartsScreenTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("Part 3 of 3", activity.text(R.id.practicePartButton))
         assertEquals("Note 1 of 36", activity.text(R.id.practiceNoteProgressTextView))
+    }
+
+    /** Another app or a locked phone must not lose the player's place. */
+    @Test
+    fun comingBackToTheSameSongKeepsThePart() {
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, song.title)).use { scenario ->
+            scenario.onActivity { it.choosePart(2) }
+            scenario.moveToState(Lifecycle.State.CREATED).moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { assertEquals("Part 3 of 3", it.text(R.id.practicePartButton)) }
+        }
+    }
+
+    @Test
+    fun comingBackToAChangedSongShowsItWhole() {
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, song.title)).use { scenario ->
+            scenario.onActivity { it.choosePart(2) }
+            scenario.moveToState(Lifecycle.State.CREATED)
+            container.importedExercisesRepository.save(song.copy(notes = song.notes.take(60), rhythm = LessonRhythm.oneBeatPerNote(60).copy(beatsPerBar = 4)))
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { assertEquals("Note 1 of 60", it.text(R.id.practiceNoteProgressTextView)) }
+        }
     }
 
     @Test
