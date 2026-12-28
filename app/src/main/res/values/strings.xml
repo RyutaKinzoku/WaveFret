@@ -864,6 +864,13 @@
     <string name="skill_accompany_body">Follow the chords of any song, even one you don\'t know</string>
     <string name="skill_chords_title">Chords on the bass</string>
     <string name="skill_chords_body">Two or three strings at once, and WaveFret checks each note</string>
+    <string name="skill_name_chord_title">What chord is this?</string>
+    <string name="skill_name_chord_body">Play any chord, and WaveFret says its name</string>
+    <string name="name_chord_hint">Pluck two or more strings at once and let them ring for a second.</string>
+    <string name="name_chord_notes">Notes: %1$s</string>
+    <string name="name_chord_one_note">That\'s one note. Pluck two or more strings to make a chord.</string>
+    <string name="name_chord_listen">Listen</string>
+    <string name="name_chord_stop">Stop</string>
     <string name="skill_reading_title">Read music</string>
     <string name="skill_reading_body">Find each written note on your bass, a few new ones at a time</string>
     <string name="reading_level_open_strings">Open strings</string>

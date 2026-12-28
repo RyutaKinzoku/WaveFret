@@ -129,6 +129,11 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:parentActivityName=".skills.SkillsActivity" />
         <activity
+            android:name=".practice.chords.NameChordActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:parentActivityName=".skills.SkillsActivity" />
+        <activity
             android:name=".practice.accompany.AccompanyActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

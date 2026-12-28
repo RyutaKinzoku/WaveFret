@@ -25,27 +25,49 @@ class ChordNames(private val lesson: Exercise) {
      */
     fun fromNotes(noteIndex: Int): String? {
         if (!lesson.notes[noteIndex].isChord) return null
-        val pitches = heads[noteIndex].map { SEMITONES.getValue(it.name) to it.name }
-        val bass = pitches.first()
-        // The lowest note is the root more often than not, so C E G A is a C6 and A C E G an Am7
-        return pitches.distinct().firstNotNullOfOrNull { root ->
-            SUFFIXES[pitches.map { (it.first - root.first).mod(SEMITONES_PER_OCTAVE) }.toSet() - 0]
-                ?.takeIf { root == bass || it !in ONLY_ON_ITS_ROOT }
-                ?.let { suffix -> root.second + suffix + if (root == bass) "" else "/${bass.second}" }
-        } ?: pitches.joinToString(NOTE_SEPARATOR) { it.second }
+        return nameOf(heads[noteIndex].map { SEMITONES.getValue(it.name) to it.name })
     }
 
-    private companion object {
-        const val SEMITONES_PER_OCTAVE = 12
-        const val NOTE_SEPARATOR = " + "
+    companion object {
+        private const val SEMITONES_PER_OCTAVE = 12
+        private const val NOTE_SEPARATOR = " + "
+
+        /** The usual names of the notes from C, for sounds, which have no spelling. */
+        private val USUAL_NAMES = listOf("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
+
+        /**
+         * @param midis Notes heard together, lowest first. Type: List<Int>
+         * @return Their names, each once. Type: List<String>
+         */
+        fun notesOfSound(midis: List<Int>): List<String> = midis.map { USUAL_NAMES[it.mod(SEMITONES_PER_OCTAVE)] }.distinct()
+
+        /**
+         * @param midis Notes heard together, lowest first. Type: List<Int>
+         * @return The chord they make, or their names if they make none or are one note. Type: String
+         */
+        fun ofSound(midis: List<Int>): String = notesOfSound(midis).let { names -> names.singleOrNull() ?: nameOf(names.map { USUAL_NAMES.indexOf(it) to it }) }
+
+        /**
+         * @param pitches Semitones from C and name of each note, lowest first. Type: List<Pair<Int, String>>
+         * @return The chord they make, or their names if they make none. Type: String
+         */
+        private fun nameOf(pitches: List<Pair<Int, String>>): String {
+            val bass = pitches.first()
+            // The lowest note is the root more often than not, so C E G A is a C6 and A C E G an Am7
+            return pitches.distinct().firstNotNullOfOrNull { root ->
+                SUFFIXES[pitches.map { (it.first - root.first).mod(SEMITONES_PER_OCTAVE) }.toSet() - 0]
+                    ?.takeIf { root == bass || it !in ONLY_ON_ITS_ROOT }
+                    ?.let { suffix -> root.second + suffix + if (root == bass) "" else "/${bass.second}" }
+            } ?: pitches.joinToString(NOTE_SEPARATOR) { it.second }
+        }
 
         /** Every way a head can be spelled, from C. */
-        val SEMITONES = listOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11).flatMap { (letter, semitones) ->
+        private val SEMITONES = listOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11).flatMap { (letter, semitones) ->
             listOf(letter to semitones, "$letter♯" to (semitones + 1).mod(SEMITONES_PER_OCTAVE), "$letter♭" to (semitones - 1).mod(SEMITONES_PER_OCTAVE))
         }.toMap()
 
         /** How a chord is written after its root, by its other notes. Sevenths may leave out the fifth, as a bass usually does. */
-        val SUFFIXES = mapOf(
+        private val SUFFIXES = mapOf(
             setOf(7) to "5", setOf(4) to "", setOf(3) to "m",
             setOf(4, 7) to "", setOf(3, 7) to "m", setOf(3, 6) to "dim", setOf(4, 8) to "aug",
             setOf(5, 7) to "sus4", setOf(2, 7) to "sus2",
@@ -57,6 +79,6 @@ class ChordNames(private val lesson: Exercise) {
         )
 
         /** Turned around, these are the plain name of another chord. */
-        val ONLY_ON_ITS_ROOT = setOf("6", "m6", "sus2", "aug", "dim7")
+        private val ONLY_ON_ITS_ROOT = setOf("6", "m6", "sus2", "aug", "dim7")
     }
 }
