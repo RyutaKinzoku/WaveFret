@@ -91,19 +91,19 @@ class MarksScreenTest {
         sheet.findViewById<View>(R.id.marksDoneButton).performClick()
         idle()
 
-        val note = activity.writtenLesson().notes.first().notation
+        val note = activity.lessonToHear().notes.first().notation
         assertEquals(setOf(NoteMark.POP), note.marks)
         assertEquals("Am", note.chordName)
         assertEquals("la", note.lyric)
         assertTrue(note.startsRepeat)
         assertEquals(3, note.repeatTimes)
         activity.findViewById<View>(R.id.writeUndoButton).performClick()
-        assertEquals("one step back", TabTextParser(BassTunings.STANDARD).parse(plain).notes, activity.writtenLesson().notes)
+        assertEquals("one step back", TabTextParser(BassTunings.STANDARD).parse(plain).notes, activity.lessonToHear().notes)
     }
 
     @Test
     fun aTempoThatMakesNoSenseIsNotWritten() = onSong(plain) { activity ->
-        activity.selectNoteForTest(5)
+        activity.selectNote(5)
         activity.findViewById<View>(R.id.writeMarksButton).performClick()
         idle()
         val sheet = requireNotNull(ShadowDialog.getLatestDialog().window).decorView
@@ -115,12 +115,12 @@ class MarksScreenTest {
         sheet.findViewById<View>(R.id.marksDoneButton).performClick()
         idle()
 
-        assertEquals(95, activity.writtenLesson().notes[4].notation.tempoBpm)
+        assertEquals(95, activity.lessonToHear().notes[4].notation.tempoBpm)
     }
 
     @Test
     fun marksShowOnTabAndStaff() {
-        for (size in listOf(TextSize.entries.first { it.name != "EXTRA_LARGE" }, TextSize.entries.last())) {
+        for (size in listOf(TextSize.DEFAULT, TextSize.entries.last())) {
             AppearancePreferencesStore(application).textSize = size
             for (staff in listOf(false, true)) {
                 NotationPreference(application).showsStaff = staff

@@ -17,6 +17,10 @@ import com.example.wavefret.practice.Arrival
 import com.example.wavefret.practice.ArrivalPainter
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonTimeline
+import com.example.wavefret.practice.MarkTexts
+import com.example.wavefret.practice.NoteMark
+import com.example.wavefret.practice.RepeatSign
+import com.example.wavefret.practice.SignPainter
 import com.example.wavefret.practice.StaffPainter
 import com.example.wavefret.practice.StaffScore
 import com.example.wavefret.practice.TabNoteStatus
@@ -44,20 +48,31 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         strokeWidth = THIN_LINE
     }
     private val details = context.getString(R.string.practice_exercise_tempo, song.tempoBpm) + "  ·  " + song.tuning.strings.joinToString(" ") { it.name }
-    private val explanation = Arrival.entries.filter { arrival -> song.notes.indices.any { song.arrivalAt(it) == arrival } }
-        .joinToString("   ·   ") { context.getString(if (it == Arrival.SLIDE) R.string.sheet_explains_slide else R.string.sheet_explains_hammer) }
+    private val signPainter = SignPainter(SIGN_TEXT, Color.BLACK)
+    private val repeatSigns = RepeatSign.allIn(song)
+    private val explanations = Arrival.entries.filter { arrival -> song.notes.indices.any { song.arrivalAt(it) == arrival } }
+        .map { context.getString(if (it == Arrival.SLIDE) R.string.sheet_explains_slide else R.string.sheet_explains_hammer) } +
+        NoteMark.entries.filter { mark -> song.notes.any { mark in it.marks } }.map { MarkTexts.nameOf(context.resources, it).replace("  ", " = ") }
+    private val footer: List<String>
 
     init {
         val score = StaffScore(song)
+        signPainter.prepare(song)
+        ink.textSize = SMALL_TEXT
+        footer = explanations.fold(emptyList()) { lines, words ->
+            val longer = lines.lastOrNull()?.let { it + SEPARATOR + words }
+            if (longer != null && ink.measureText(longer) < WIDTH - PAGE_NUMBER_WIDTH) lines.dropLast(1) + longer else lines + words
+        }
         staffHeight = (score.highestStep - score.lowestStep + 1) * HALF_SPACE
         staffPainter.fit(score, staffHeight, HALF_SPACE)
         layout = SheetLayout(
             song,
             firstLineWidth = (WIDTH - staffPainter.headerWidth(score)) / HALF_SPACE,
-            lineWidth = (WIDTH - staffPainter.headerWidth(score, showsMeter = false)) / HALF_SPACE
+            lineWidth = (WIDTH - staffPainter.headerWidth(score, showsMeter = false)) / HALF_SPACE,
+            roomForWords = { signPainter.widthOf(it) / HALF_SPACE }
         )
-        lineHeight = staffHeight + STAFF_TO_TAB + STRING_SPACING * (song.tuning.strings.size - 1) + LINE_GAP
-        val room = HEIGHT - FOOTER_HEIGHT
+        lineHeight = signPainter.above + signPainter.below + staffHeight + STAFF_TO_TAB + STRING_SPACING * (song.tuning.strings.size - 1) + LINE_GAP
+        val room = HEIGHT - FOOTER_HEIGHT - SMALL_TEXT * FOOTER_LINE * (footer.size - 1).coerceAtLeast(0)
         linesPerPage = (room / lineHeight).toInt().coerceAtLeast(1)
         linesOnFirstPage = ((room - TITLE_HEIGHT) / lineHeight).toInt().coerceAtLeast(1)
     }
@@ -80,10 +95,10 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
             val first = if (page == 0) 0 else linesOnFirstPage + (page - 1) * linesPerPage
             val count = if (page == 0) linesOnFirstPage else linesPerPage
             for (lineIndex in first until minOf(first + count, layout.lines.size)) {
-                withTranslation(0f, top) { drawLine(this, lineIndex) }
+                withTranslation(0f, top + signPainter.above) { drawLine(this, lineIndex) }
                 top += lineHeight
             }
-            write(this, explanation, 0f, HEIGHT, SMALL_TEXT, Paint.Align.LEFT)
+            footer.reversed().forEachIndexed { index, words -> write(this, words, 0f, HEIGHT - index * SMALL_TEXT * FOOTER_LINE, SMALL_TEXT, Paint.Align.LEFT) }
             if (pageCount > 1) write(this, "${page + 1} / $pageCount", WIDTH, HEIGHT, SMALL_TEXT, Paint.Align.RIGHT)
         }
     }
@@ -154,7 +169,37 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
             }
         }
         drawBarLine(canvas, end)
+        drawSigns(canvas, line, header, end)
         if (isLast) for (step in 1..3) drawBarLine(canvas, end - step * thinLine.strokeWidth)
+    }
+
+    /**
+     * @param canvas Canvas to draw on, at the line's top. Type: Canvas
+     * @param line What the line has. Type: List<SheetLayout.Symbol>
+     * @param header Width of the clef. Type: Float
+     * @param end Where the line ends. Type: Float
+     * @return Unit
+     */
+    private fun drawSigns(canvas: Canvas, line: List<SheetLayout.Symbol>, header: Float, end: Float) {
+        val lowestString = stringY(0)
+        val xOfNote = line.filter { it.pieceIndex == 0 }.mapNotNull { symbol ->
+            (symbol.event as? LessonTimeline.NoteEvent)?.let { it.noteIndex to header + symbol.x * HALF_SPACE }
+        }.toMap()
+        for (noteIndex in xOfNote.keys) signPainter.drawSigns(canvas, noteIndex, xOfNote::get, end, top = -signPainter.above, bottom = lowestString + FRET_TEXT + signPainter.below)
+        for (sign in repeatSigns) {
+            val here = line.indexOfFirst { it.event.slot == sign.slot && it.pieceIndex == sign.pieceIndex }
+            // A part that ends with a line has its sign there and not on the next one
+            val isAtEnd = !sign.isStart && layout.score.pieces.getOrNull(sign.slot).let { pieces ->
+                val last = line.last()
+                if (sign.pieceIndex > 0) last.event.slot == sign.slot && last.pieceIndex == sign.pieceIndex - 1
+                else last.event.slot == sign.slot - 1 && (pieces == null || last.pieceIndex == layout.score.pieces[last.event.slot].lastIndex)
+            }
+            val x = if (isAtEnd) end else if (here > 0 || here == 0 && sign.isStart) header + line[here].left * HALF_SPACE else continue
+            for ((top, bottom) in listOf(staffPainter.topLineY to staffPainter.lowestLineY, stringY(song.tuning.strings.lastIndex) to lowestString)) {
+                // How often is said once, above the staff
+                signPainter.drawRepeat(canvas, if (bottom == lowestString) sign.copy(times = null) else sign, x, top, bottom, HALF_SPACE * 0.7f)
+            }
+        }
     }
 
     /**
@@ -181,7 +226,7 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         val shown = score.shownHeads[event.noteIndex]
         val isHeldOver = symbol.pieceIndex > 0
         val heads = if (isHeldOver) shown.map { it.copy(accidental = null) } else shown
-        staffPainter.drawNote(canvas, x, 0f, heads, listOf(symbol.piece), score.hasRhythm, TabNoteStatus.UPCOMING)
+        staffPainter.drawNote(canvas, x, 0f, heads, listOf(symbol.piece), score.hasRhythm, TabNoteStatus.UPCOMING, song.notes[event.noteIndex].isDead)
         // From the line above, only its end is seen
         val cameFrom = beforeX ?: (x - HALF_SPACE * SHORT_REACH)
         val isHeldPastTheLine = lineEnd != null && symbol.pieceIndex < score.pieces[event.slot].lastIndex
@@ -196,9 +241,10 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         ink.textAlign = Paint.Align.CENTER
         ink.typeface = Typeface.DEFAULT_BOLD
         for (tone in frets) {
-            val halfWidth = ink.measureText(tone.fret.toString()) / 2 + 2
+            val label = if (song.notes[event.noteIndex].isDead) NoteMark.DEAD.symbol else tone.fret.toString()
+            val halfWidth = ink.measureText(label) / 2 + 2
             canvas.drawRect(x - halfWidth, stringY(tone.stringIndex) - 2, x + halfWidth, stringY(tone.stringIndex) + 2, paper)
-            canvas.drawText(tone.fret.toString(), x, stringY(tone.stringIndex) + FRET_TEXT * CENTERED, ink)
+            canvas.drawText(label, x, stringY(tone.stringIndex) + FRET_TEXT * CENTERED, ink)
         }
         val arrival = song.arrivalAt(event.noteIndex) ?: return
         val isUp = score.isHigherThanBefore(event.noteIndex)
@@ -232,6 +278,10 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         private const val FOOTER_HEIGHT = 40f
         private const val TITLE_TEXT = 62f
         private const val SMALL_TEXT = 26f
+        private const val SIGN_TEXT = 28f
+        private const val SEPARATOR = "   ·   "
+        private const val FOOTER_LINE = 1.4f
+        private const val PAGE_NUMBER_WIDTH = 120f
         private const val FRET_TEXT = 28f
         private const val STRING_NAME_WIDTH = 28f
         private const val THIN_LINE = 1.8f

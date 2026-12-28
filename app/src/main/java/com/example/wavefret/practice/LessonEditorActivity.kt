@@ -168,7 +168,8 @@ class LessonEditorActivity : WaveFretActivity() {
         hearButton.setIconResource(R.drawable.ic_stop)
         hearFromButton.isEnabled = false
         hearingJob = lifecycleScope.launch {
-            lessonSynthPlayer.play(lessonToHear(), noteIndex) { soundingIndex -> selectNote(soundingIndex) }
+            val order = playedOrder()
+            lessonSynthPlayer.play(order.lesson, order.firstPlayed(noteIndex)) { soundingIndex -> selectNote(order.writtenIndices[soundingIndex]) }
             // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
             stopHearing()
         }
@@ -177,6 +178,10 @@ class LessonEditorActivity : WaveFretActivity() {
     /** @return The lesson at the tempo written on the screen. Type: Exercise */
     @VisibleForTesting
     internal fun lessonToHear(): Exercise = lessonEditor.changeTempo(tempoToPlay()).lesson
+
+    /** @return The same with its repeats written out, to be heard. Type: PlayedOrder */
+    @VisibleForTesting
+    internal fun playedOrder(): PlayedOrder = PlayedOrder(lessonToHear())
 
     /**
      * Lets the player tap the rhythm from the selected note on, then plays
@@ -221,7 +226,8 @@ class LessonEditorActivity : WaveFretActivity() {
      * @param noteIndex Note to highlight in the tab and the list. Type: Int
      * @return Unit
      */
-    private fun selectNote(noteIndex: Int) {
+    @VisibleForTesting
+    internal fun selectNote(noteIndex: Int) {
         val previousSelectedIndex = selectedNoteIndex
         lessonWriter = lessonWriter.select(noteIndex)
         renderLesson()
@@ -314,6 +320,10 @@ class LessonEditorActivity : WaveFretActivity() {
         }
         for ((id, arrival) in listOf(R.id.writeSlideChip to Arrival.SLIDE, R.id.writeHammerChip to Arrival.HAMMER)) {
             headerView.findViewById<View>(id).setOnClickListener { toggleArrival(arrival) }
+        }
+        headerView.findViewById<View>(R.id.writeMarksButton).setOnClickListener {
+            stopHearing()
+            MarksSheet(this).show(lessonEditor, selectedNoteIndex) { notation -> write { it.write(notation) } }
         }
         val settingsPanel = headerView.findViewById<View>(R.id.writeSettingsPanel)
         headerView.findViewById<View>(R.id.writeSettingsButton).setOnClickListener { settingsPanel.isVisible = !settingsPanel.isVisible }
@@ -411,6 +421,7 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeChordChip).isVisible = !isRest
+        headerView.findViewById<View>(R.id.writeMarksButton).isVisible = !isRest
         val followsANote = !isRest && lessonWriter.selectedIndex > 0
         headerView.findViewById<View>(R.id.writeTieButton).isVisible = followsANote && lessonWriter.lesson.rhythm != null
         for ((id, arrival) in listOf(R.id.writeSlideChip to Arrival.SLIDE, R.id.writeHammerChip to Arrival.HAMMER)) {

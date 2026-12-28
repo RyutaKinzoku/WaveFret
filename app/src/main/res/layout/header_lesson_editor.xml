@@ -65,7 +65,7 @@
             app:icon="@drawable/ic_content_paste" />
     </com.google.android.material.chip.ChipGroup>
 
-    <!-- How the selected note follows the one before it. -->
+    <!-- How the selected note follows the one before it, and what else is written on it. -->
     <com.google.android.material.chip.ChipGroup
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -95,6 +95,14 @@
             android:layout_height="wrap_content"
             android:contentDescription="@string/write_hammer_description"
             android:text="@string/write_hammer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeMarksButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_marks" />
     </com.google.android.material.chip.ChipGroup>
 
     <TextView

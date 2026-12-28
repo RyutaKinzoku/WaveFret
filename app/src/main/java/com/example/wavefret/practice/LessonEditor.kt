@@ -136,12 +136,32 @@ class LessonEditor(val lesson: Exercise) {
     }
 
     /**
+     * @param noteIndex A note. Type: Int
+     * @return What is written on it, with the signs of its whole bar. Type: Notation
+     */
+    fun notationAt(noteIndex: Int): Notation {
+        val bar = BarLines(lesson).notesBeside(noteIndex).map { lesson.notes[it].notation }
+        return lesson.notes[noteIndex].notation.copy(
+            tempoBpm = bar.firstNotNullOfOrNull { it.tempoBpm }, startsRepeat = bar.any { it.startsRepeat }, repeatTimes = bar.mapNotNull { it.repeatTimes }.maxOrNull()
+        )
+    }
+
+    /**
      * @param noteIndex Note to change. Type: Int
-     * @param notation What to write on it. Type: Notation
+     * @param notation What to write on it, as [notationAt] gives it; the signs of the bar go on its first note. Type: Notation
      * @return An editor with the change applied. Type: LessonEditor
      */
-    fun setNotation(noteIndex: Int, notation: Notation): LessonEditor =
-        LessonEditor(lesson.copy(notes = lesson.notes.mapIndexed { index, note -> if (index == noteIndex) note.copy(notation = notation) else note }))
+    fun setNotation(noteIndex: Int, notation: Notation): LessonEditor {
+        val bar = BarLines(lesson).notesBeside(noteIndex)
+        return LessonEditor(lesson.copy(notes = lesson.notes.mapIndexed { index, note ->
+            if (index !in bar) return@mapIndexed note
+            val own = (if (index == noteIndex) notation else note.notation).withoutBarSigns
+            note.copy(
+                notation = if (index != bar.first) own
+                else own.copy(tempoBpm = notation.tempoBpm, startsRepeat = notation.startsRepeat, repeatTimes = notation.repeatTimes)
+            )
+        }))
+    }
 
     /**
      * @param index Which one to leave out. Type: Int

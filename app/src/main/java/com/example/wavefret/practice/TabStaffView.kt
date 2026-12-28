@@ -109,6 +109,11 @@ class TabStaffView @JvmOverloads constructor(
         color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorPrimaryContainer)
     }
     private var staffScore: StaffScore? = null
+    private val signPainter = SignPainter(
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, SIGN_TEXT_SIZE_SP, resources.displayMetrics),
+        MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
+    )
+    private var repeatSigns: List<RepeatSign> = emptyList()
 
     /** Shrinks notes that would otherwise touch. */
     private var noteScale = 1f
@@ -135,12 +140,31 @@ class TabStaffView @JvmOverloads constructor(
         if (exercise != exerciseToShow) {
             lessonTimeline = LessonTimeline(exerciseToShow)
             staffScore = StaffScore(exerciseToShow)
+            repeatSigns = RepeatSign.allIn(exerciseToShow)
+            val (aboveBefore, belowBefore) = signPainter.above to signPainter.below
+            signPainter.prepare(exerciseToShow)
+            if (aboveBefore != signPainter.above || belowBefore != signPainter.below) {
+                tabStaffLayout = null
+                requestLayout()
+            }
             if (showsStaff) tabStaffLayout = null
         }
         if (exercise != exerciseToShow || displayState?.playheadPosition != latestDisplayState.playheadPosition) mustShowSelected = true
         exercise = exerciseToShow
         displayState = latestDisplayState
         invalidate()
+    }
+
+    /**
+     * Grows by what is written above and below the notes, so that they keep their size.
+     *
+     * @param widthMeasureSpec Room there is. Type: Int
+     * @param heightMeasureSpec Room there is. Type: Int
+     * @return Unit
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        setMeasuredDimension(measuredWidth, measuredHeight + (signPainter.above + signPainter.below).toInt())
     }
 
     /**
@@ -172,13 +196,13 @@ class TabStaffView @JvmOverloads constructor(
         val widestSpacingPx = maxOf(usualSpacingPx, staffSpacingPx)
         val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
-        val stringSpacingPx = (height - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
+        val stringSpacingPx = (height - signPainter.above - signPainter.below - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
         // The clef is wider than the string names, and must not cover the note to play
         playheadX = if (showsWholeLesson || isWriting) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
         return TabStaffLayout(
             noteSpacingPx = noteSpacingPx,
             playheadXPx = playheadX,
-            topPaddingPx = VERTICAL_PADDING_DP * density,
+            topPaddingPx = signPainter.above + VERTICAL_PADDING_DP * density,
             stringSpacingPx = stringSpacingPx
         )
     }
@@ -194,7 +218,7 @@ class TabStaffView @JvmOverloads constructor(
         val timeline = lessonTimeline ?: return
         val stringCount = shownExercise.tuning.strings.size
         val tabStaffLayout = tabStaffLayout ?: run {
-            staffScore?.let { staffPainter.fit(it, height.toFloat(), LARGEST_HALF_SPACE_DP * density) }
+            staffScore?.let { staffPainter.fit(it, height - signPainter.above - signPainter.below, LARGEST_HALF_SPACE_DP * density, top = signPainter.above) }
             namesWidth = if (showsStaff) staffPainter.headerWidth(requireNotNull(staffScore))
             else shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
             buildTabStaffLayout(stringCount, timeline.events.size).also { tabStaffLayout = it }
@@ -236,6 +260,8 @@ class TabStaffView @JvmOverloads constructor(
                 drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
             }
             if (isWriting) drawBarLines(canvas, tabStaffLayout, playheadSlot, stringCount)
+            val (topLineY, lowestLineY) = tabStaffLayout.stringLineYPx(stringCount - 1, stringCount) to tabStaffLayout.stringLineYPx(0, stringCount)
+            drawSigns(canvas, timeline, tabStaffLayout, playheadSlot, topLineY, lowestLineY, ::barLineX)
             for (noteIndex in 0 until shownExercise.noteCount) {
                 val noteSlot = timeline.slotOfNote(noteIndex)
                 drawArrival(canvas, shownExercise, noteIndex, tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot), tabStaffLayout, shownState.noteStatuses)
@@ -245,7 +271,7 @@ class TabStaffView @JvmOverloads constructor(
                     canvas = canvas,
                     centerX = tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot),
                     centerY = tabStaffLayout.stringLineYPx(tone.stringIndex, stringCount),
-                    fret = tone.fret,
+                    label = if (tabNote.isDead) NoteMark.DEAD.symbol else tone.fret.toString(),
                     tabNoteStatus = shownState.noteStatuses[noteIndex]
                 )
             }
@@ -302,10 +328,53 @@ class TabStaffView @JvmOverloads constructor(
         staffScore?.pieces?.forEachIndexed { slot, pieces ->
             // A long note can go on into several bars, which begin while it sounds
             pieces.withIndex().filter { it.value.startsBar }.forEach { (index, piece) ->
-                val x = layout.slotCenterXPx(slot.toDouble(), playheadSlot) + if (index == 0) -slotWidth() / 2 else slotWidth() * BAR_IN_NOTE_SHIFT
+                val x = barLineX(layout.slotCenterXPx(slot.toDouble(), playheadSlot), slotWidth(), pieces.size, index)
                 canvas.drawLine(x, minOf(top, bottom), x, maxOf(top, bottom), stringLinePaint)
                 canvas.drawText(piece.barNumber.toString(), x, minOf(top, bottom) - BAR_NUMBER_GAP_DP * density, barNumberPaint)
             }
+        }
+    }
+
+    /**
+     * @param centerX Middle of a slot, in px. Type: Float
+     * @param slotWidth Width of a slot, in px. Type: Float
+     * @param pieceCount Symbols in it, which a tab doesn't draw. Type: Int
+     * @param pieceIndex Symbol a bar begins with. Type: Int
+     * @return Where that bar's line is on the tab, in px. Type: Float
+     */
+    @Suppress("UNUSED_PARAMETER") // As a staff places them
+    private fun barLineX(centerX: Float, slotWidth: Float, pieceCount: Int, pieceIndex: Int): Float =
+        centerX + if (pieceIndex == 0) -slotWidth / 2 else slotWidth * BAR_IN_NOTE_SHIFT
+
+    /**
+     * Draws what is written around the notes, on a tab or a staff.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param timeline Slot of each note. Type: LessonTimeline
+     * @param layout Where each slot is. Type: TabStaffLayout
+     * @param playheadSlot Slot at the playhead. Type: Double
+     * @param topLineY Highest line, in px. Type: Float
+     * @param lowestLineY Lowest line, in px. Type: Float
+     * @param barLineX Where a bar's line is, from its slot's middle and width and which of its symbols it comes before. Type: (Float, Float, Int, Int) -> Float
+     * @return Unit
+     */
+    private fun drawSigns(
+        canvas: Canvas, timeline: LessonTimeline, layout: TabStaffLayout, playheadSlot: Double, topLineY: Float, lowestLineY: Float,
+        barLineX: (Float, Float, Int, Int) -> Float
+    ) {
+        val pieces = staffScore?.pieces ?: return
+        val edge = SIGN_EDGE_DP * density
+        for (sign in repeatSigns) {
+            val x = barLineX(layout.slotCenterXPx(sign.slot.toDouble(), playheadSlot), slotWidth(), pieces.getOrNull(sign.slot)?.size ?: 1, sign.pieceIndex)
+            signPainter.drawRepeat(canvas, sign, x, topLineY, lowestLineY, REPEAT_UNIT_DP * density)
+        }
+        for (noteIndex in 0 until (exercise?.noteCount ?: 0)) {
+            val x = layout.slotCenterXPx(timeline.slotOfNote(noteIndex), playheadSlot)
+            // Words can be longer than their slot
+            if (x < -slotWidth() * SLOTS_OF_WORDS || x > width + slotWidth()) continue
+            signPainter.drawSigns(
+                canvas, noteIndex, { layout.slotCenterXPx(timeline.slotOfNote(it), playheadSlot) }, right = x + slotWidth() * SLOTS_OF_WORDS, top = edge, bottom = height - edge
+            )
         }
     }
 
@@ -336,7 +405,8 @@ class TabStaffView @JvmOverloads constructor(
                 if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2, pieces.first().barNumber)
                 when (event) {
                     is LessonTimeline.NoteEvent -> staffPainter.drawNote(
-                        canvas, centerX, slotWidth, score.shownHeads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
+                        canvas, centerX, slotWidth, score.shownHeads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex],
+                        isDead = exercise?.notes?.get(event.noteIndex)?.isDead == true
                     )
                     is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces)
                 }
@@ -346,6 +416,7 @@ class TabStaffView @JvmOverloads constructor(
                 if (centerX < 0 || centerX - slotWidth > staffWidth) continue
                 exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawSlotArrival(canvas, score, noteIndex, centerX, slotWidth, it) }
             }
+            drawSigns(canvas, timeline, layout, playheadSlot, staffPainter.topLineY, staffPainter.lowestLineY, staffPainter::barLineX)
         }
     }
 
@@ -460,17 +531,17 @@ class TabStaffView @JvmOverloads constructor(
      * @param canvas Canvas to draw on. Type: Canvas
      * @param centerX Horizontal center of the note. Type: Float
      * @param centerY Vertical center of the note (its string line). Type: Float
-     * @param fret Fret number to print. Type: Int
+     * @param label Its fret, or a cross. Type: String
      * @param tabNoteStatus Decides the note's color. Type: TabNoteStatus
      * @return Unit
      */
-    private fun drawNote(canvas: Canvas, centerX: Float, centerY: Float, fret: Int, tabNoteStatus: TabNoteStatus) {
+    private fun drawNote(canvas: Canvas, centerX: Float, centerY: Float, label: String, tabNoteStatus: TabNoteStatus) {
         noteBackgroundPaint.color = MaterialColors.getColor(this, backgroundColorAttributeFor(tabNoteStatus))
         val radius = radiusOf(tabNoteStatus)
         canvas.drawCircle(centerX, centerY, radius, noteBackgroundPaint)
         fretNumberPaint.color = MaterialColors.getColor(this, textColorAttributeFor(tabNoteStatus))
         val baselineY = centerY - (fretNumberPaint.descent() + fretNumberPaint.ascent()) / 2
-        canvas.drawText(fret.toString(), centerX, baselineY, fretNumberPaint)
+        canvas.drawText(label, centerX, baselineY, fretNumberPaint)
     }
 
     /**
@@ -533,6 +604,10 @@ class TabStaffView @JvmOverloads constructor(
 
     private companion object {
         const val NOTE_SPACING_DP = 72f
+        const val SIGN_TEXT_SIZE_SP = 12f
+        const val SIGN_EDGE_DP = 2f
+        const val REPEAT_UNIT_DP = 4f
+        const val SLOTS_OF_WORDS = 4
         const val WRITING_SPACING_DP = 56f
         const val WRITING_STROKE_DP = 1.5f
         const val WRITING_DASH_DP = 6f

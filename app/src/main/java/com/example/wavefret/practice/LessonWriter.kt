@@ -235,6 +235,12 @@ data class LessonWriter(
         if (canArrive(arrival)) edited(editor.setArrival(selectedIndex, arrival.takeIf { it != lesson.arrivalAt(selectedIndex) })) else this
 
     /**
+     * @param notation What to write on the selected note and its bar. Type: Notation
+     * @return A writer with it written, or this one if it already was. Type: LessonWriter
+     */
+    fun write(notation: Notation): LessonWriter = if (notation == editor.notationAt(selectedIndex)) this else edited(editor.setNotation(selectedIndex, notation))
+
+    /**
      * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
      * @param part Which one of the rests there. Type: Int
      * @return A writer with it selected and its length chosen. Type: LessonWriter

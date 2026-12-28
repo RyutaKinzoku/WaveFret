@@ -13,8 +13,9 @@ import com.example.wavefret.practice.StaffScore
  * @param song Song to print. Type: Exercise
  * @param firstLineWidth Room on the first line, which also has the time signature. Type: Float
  * @param lineWidth Room on every other line. Type: Float
+ * @param roomForWords Room the words and names of a note need after it. Type: (Int) -> Float
  */
-internal class SheetLayout(song: Exercise, firstLineWidth: Float, lineWidth: Float) {
+internal class SheetLayout(song: Exercise, firstLineWidth: Float, lineWidth: Float, roomForWords: (Int) -> Float = { 0f }) {
 
     /**
      * One written symbol; a note held over a bar line has several.
@@ -41,8 +42,12 @@ internal class SheetLayout(song: Exercise, firstLineWidth: Float, lineWidth: Flo
         for (event in LessonTimeline(song).events) score.pieces[event.slot].forEachIndexed { index, piece ->
             if (piece.startsBar) bars += mutableListOf<Symbol>()
             val before = if (index == 0) roomBefore(event, song) else 0f
-            val room = USUAL_ROOM + (EXTRA_ROOM[piece.symbol.value] ?: 0f)
-            bars.last() += Symbol(event, piece, index, 0f, before + room / 2, before + room)
+            val usualRoom = USUAL_ROOM + (EXTRA_ROOM[piece.symbol.value] ?: 0f)
+            val words = if (event is LessonTimeline.NoteEvent && index == 0) roomForWords(event.noteIndex) else 0f
+            // They start at the note, so all the room they need is after it
+            val after = maxOf(usualRoom / 2, words)
+            val room = usualRoom / 2 + after
+            bars.last() += Symbol(event, piece, index, 0f, before + usualRoom / 2, before + room)
         }
         val filling = mutableListOf<MutableList<Symbol>>(mutableListOf())
         var used = 0f
