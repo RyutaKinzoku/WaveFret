@@ -113,6 +113,16 @@ class PracticeStatsCalculatorTest {
     }
 
     @Test
+    fun theDayOffIsLeftUntilADayIsMissed() {
+        assertTrue(statsAfterPlaying(8, 9, today = 10).isDayOffLeft)
+        assertTrue("tomorrow can be missed", statsAfterPlaying(8, 9, 10, today = 10).isDayOffLeft)
+        assertFalse(statsAfterPlaying(7, 9, 10, today = 10).isDayOffLeft)
+        assertFalse("yesterday used it", statsAfterPlaying(7, 8, today = 10).isDayOffLeft)
+        assertTrue("used a week ago, it is back", statsAfterPlaying(1, 2, 4, 5, 6, 7, 8, 9, 10, today = 10).isDayOffLeft)
+        assertFalse("no streak, no day off", statsAfterPlaying(1, today = 10).isDayOffLeft)
+    }
+
+    @Test
     fun daysPlayedAreNeverLost() {
         assertEquals(4, statsAfterPlaying(1, 2, 3, 40, today = 60).daysPlayed)
     }

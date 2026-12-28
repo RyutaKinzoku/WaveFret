@@ -94,7 +94,7 @@ class DayCountsScreenTest {
         for (hits in 1..9) activity.onProgress(lesson, PracticeProgress(hits, lesson.noteCount, hits, 0, PitchReading.SILENT))
         activity.findViewById<View>(R.id.practiceStartButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("Today counts.", ShadowToast.getTextOfLatestToast())
+        assertEquals("Today counts for your streak.", ShadowToast.getTextOfLatestToast())
         assertEquals(DayState.COUNTED, container.today().state)
         assertEquals("no run was finished", emptyList<Any>(), container.practiceResultsRepository.listResults())
     }
@@ -116,7 +116,7 @@ class DayCountsScreenTest {
         container.playedNotes.add(today, 30)
         on<MainActivity> { activity ->
             assertEquals("2", activity.findViewById<TextView>(R.id.homeStreakValueTextView).text)
-            assertEquals("Today counts. Next: Counting rests.", activity.findViewById<TextView>(R.id.homeDailyDetailTextView).text)
+            assertEquals("Streak safe today. Next: Counting rests.", activity.findViewById<TextView>(R.id.homeDailyDetailTextView).text)
             saveScreenshot(activity.window.decorView, "home_counted_dark")
         }
     }
@@ -135,9 +135,44 @@ class DayCountsScreenTest {
         assertEquals(1, container.today().fullDays)
     }
 
-    private fun record(title: String) = container.practiceResultsRepository.record(
+    /** The rule is where a worried player looks: on the number itself. */
+    @Test
+    fun touchingTheStreakExplainsHowToKeepIt() {
+        record("Open strings", daysAgo = 1)
+        record("Open strings", daysAgo = 3)
+        on<MainActivity> { activity ->
+            assertEquals("One lesson keeps your streak. First: Counting rests.", activity.findViewById<TextView>(R.id.homeDailyDetailTextView).text)
+            val streak = activity.findViewById<View>(R.id.homeStreakStat)
+            assertEquals("2-day streak. How to keep it", streak.contentDescription)
+            org.junit.Assert.assertTrue("easy to touch", streak.height >= 48 * activity.resources.displayMetrics.density)
+            streak.performClick()
+            val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            shadowOf(Looper.getMainLooper()).idle()
+            val text = dialog.findViewById<TextView>(android.R.id.message)?.text.toString()
+            for (part in listOf("one lesson or jam", "about 20 right notes", "A warm-up is enough", "one day in any seven", "You've used it", "tuner")) {
+                org.junit.Assert.assertTrue("$part in $text", part in text)
+            }
+            saveScreenshot(dialog.window!!.decorView, "streak_rule_dark")
+            saveScreenshot(activity.window.decorView, "home_streak_help_dark")
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+            assertEquals(PracticeActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
+        }
+    }
+
+    @Test
+    fun theRuleSaysWhenTheDayOffIsLeft() {
+        record("Open strings", daysAgo = 1)
+        on<MainActivity> { activity ->
+            activity.findViewById<View>(R.id.homeStreakStat).performClick()
+            val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            org.junit.Assert.assertTrue("You still have it" in dialog.findViewById<TextView>(android.R.id.message)?.text.toString())
+        }
+    }
+
+    private fun record(title: String, daysAgo: Int = 0) = container.practiceResultsRepository.record(
         com.example.wavefret.practice.progression.PracticeResult(
-            title, com.example.wavefret.practice.progression.PracticeMode.TEMPO, 100, 11, 0, System.currentTimeMillis()
+            title, com.example.wavefret.practice.progression.PracticeMode.TEMPO, 100, 11, 0,
+            System.currentTimeMillis() - java.util.concurrent.TimeUnit.DAYS.toMillis(daysAgo.toLong())
         )
     )
 }

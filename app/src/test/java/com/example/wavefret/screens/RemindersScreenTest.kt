@@ -172,7 +172,28 @@ class RemindersScreenTest {
         widgets.getViewFor(id).findViewById<View>(R.id.widgetRoot).performClick()
         val opened = generateSequence { shadowOf(application).nextStartedActivity }.map { it.component?.className }.toList()
         assertFalse(TunerActivity::class.java.name in opened)
+        assertEquals("the next part, and nothing under it", 1, opened.size)
         assertNotNull(opened.firstOrNull())
+    }
+
+    /** Whoever leaves a song half written and touches the widget finds it again on the way back. */
+    @Test
+    fun theWidgetNeverClosesWhatWasOpen() {
+        val id = addWidget()
+        val started = mutableListOf<Int>()
+        for (isDayFull in listOf(false, true)) {
+            if (isDayFull) {
+                repeat(3) { record("Jingle Bells (part)") }
+                record("Open strings")
+                record(DailySet.JAM_TITLE)
+                TodayWidget.refresh(application)
+            }
+            widgets.getViewFor(id).findViewById<View>(R.id.widgetRoot).performClick()
+            started += generateSequence { shadowOf(application).nextStartedActivity }.map { it.flags }.toList()
+        }
+        assertTrue(started.isNotEmpty())
+        assertTrue("the open task comes to the front", started.any { it and Intent.FLAG_ACTIVITY_NEW_TASK != 0 })
+        assertTrue(started.all { it and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP) == 0 })
     }
 
     /** One row of a home screen, dark, light and in Spanish. */
