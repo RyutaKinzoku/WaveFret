@@ -8,7 +8,7 @@ class BeatClockTest {
 
     @Test
     fun beatDurationAtSixtyBpmIsOneSecond() {
-        assertEquals(1000.0, BeatClock(tempoBpm = 60, startTimeMillis = 0).beatDurationMillis, 1e-9)
+        assertEquals(1000.0, BeatClock(tempoBpm = 60, startTimeMillis = 0).timeOfBeatMillis(1).toDouble(), 1e-9)
     }
 
     @Test
@@ -40,5 +40,20 @@ class BeatClockTest {
     @Test
     fun nonPositiveTempoIsRejected() {
         assertThrows(IllegalArgumentException::class.java) { BeatClock(tempoBpm = 0, startTimeMillis = 0) }
+    }
+
+    @Test
+    fun aTempoChangeMovesEveryLaterBeat() {
+        val clock = BeatClock(TempoMap(60, listOf(TempoChange(4.0, 120), TempoChange(8.0, 30))), startTimeMillis = 1_000)
+        val times = mapOf(-1.0 to 0L, 0.0 to 1_000L, 4.0 to 5_000L, 6.0 to 6_000L, 8.0 to 7_000L, 9.0 to 9_000L)
+        for ((beat, millis) in times) {
+            assertEquals(millis, clock.timeOfBeatMillis(beat))
+            assertEquals(beat, clock.beatPositionAt(millis), 1e-6)
+        }
+    }
+
+    @Test
+    fun aCountInMovesTheChangesButNotTheirSpeed() {
+        assertEquals(TempoMap(60, listOf(TempoChange(8.0, 120))), TempoMap(60, listOf(TempoChange(4.0, 120))).after(countInBeats = 4))
     }
 }

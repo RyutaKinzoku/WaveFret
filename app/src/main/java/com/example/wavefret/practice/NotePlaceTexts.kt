@@ -28,9 +28,20 @@ object NotePlaceTexts {
      * @param resources The app's resources. Type: Resources
      * @param lesson Lesson being played. Type: Exercise
      * @param noteIndex Note to play now. Type: Int
-     * @return Which strings to pluck, or what to do instead of plucking. Type: String
+     * @return Which strings to pluck, or what to do instead of plucking, and how the note is marked. Type: String
      */
     fun howToPlay(resources: Resources, lesson: Exercise, noteIndex: Int): String {
+        val marks = lesson.notes[noteIndex].marks.sorted().map { "\n" + MarkTexts.meaningOf(resources, it) }
+        return howToReach(resources, lesson, noteIndex) + marks.joinToString("")
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param lesson Lesson being played. Type: Exercise
+     * @param noteIndex Note to play now. Type: Int
+     * @return Which strings to pluck, or what to do instead of plucking. Type: String
+     */
+    private fun howToReach(resources: Resources, lesson: Exercise, noteIndex: Int): String {
         val note = lesson.notes[noteIndex]
         val arrival = lesson.arrivalAt(noteIndex) ?: return pluckedStringsOf(resources, note, lesson.tuning)
         return when {

@@ -1,6 +1,9 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.BassTuning
+import com.example.wavefret.common.time.TempoChange
+import com.example.wavefret.common.time.TempoMap
+import kotlin.math.roundToInt
 
 /**
  * A practice piece: an ordered sequence of tab notes, the tuning they are
@@ -58,6 +61,7 @@ data class Exercise(
     fun excerpt(noteRange: IntRange): Exercise {
         val onsetsMillis = noteOnsetsMillis?.slice(noteRange)
         return copy(
+            tempoBpm = tempoMap.bpmAt(LessonTimeline(this).noteStartBeat(noteRange.first) + ROUNDING_BEATS),
             notes = notes.slice(noteRange),
             noteOnsetsMillis = onsetsMillis?.map { it - onsetsMillis.first() },
             mediaSource = null,
@@ -83,6 +87,7 @@ data class Exercise(
         val from = notes.getOrNull(noteIndex - 1)?.allTones ?: return false
         val to = notes[noteIndex].allTones
         val keepsRinging = (rhythm?.restBeatsBefore?.get(noteIndex) ?: 0.0) == 0.0
+        if (listOf(noteIndex - 1, noteIndex).any { index -> notes[index].isDead || NoteMark.HARMONIC in notes[index].marks }) return false
         if (!keepsRinging || from.map { it.stringIndex } != to.map { it.stringIndex } || from == to) return false
         return when (arrival) {
             Arrival.SLIDE -> (from + to).none { it.fret == 0 }
@@ -90,6 +95,32 @@ data class Exercise(
         }
     }
 
+    /** The tempo at the start and wherever a bar has its own. Type: TempoMap */
+    val tempoMap: TempoMap by lazy {
+        val marked = notes.indices.filter { notes[it].notation.tempoBpm != null }
+        val bars = BarLines(this)
+        if (marked.isEmpty() || !bars.areKnown) return@lazy TempoMap(tempoBpm)
+        val tempoByBeat = marked.associate { bars.startOf(requireNotNull(bars.barOf(it))) to requireNotNull(notes[it].notation.tempoBpm) }
+        TempoMap(tempoByBeat[0.0] ?: tempoBpm, (tempoByBeat - 0.0).map { (beat, bpm) -> TempoChange(beat, bpm) }.sortedBy { it.beat })
+    }
+
+    /**
+     * @param newTempoBpm Tempo to play it at. Type: Int
+     * @return It at that tempo, with every tempo written in it as much faster or slower. Type: Exercise
+     */
+    fun atTempo(newTempoBpm: Int): Exercise = copy(
+        tempoBpm = newTempoBpm,
+        notes = if (notes.all { it.notation.tempoBpm == null }) notes else notes.map { note ->
+            val scaled = note.notation.tempoBpm?.let { (it.toDouble() * newTempoBpm / tempoBpm).roundToInt().coerceAtLeast(1) }
+            note.copy(notation = note.notation.copy(tempoBpm = scaled))
+        }
+    )
+
     /** How many notes the exercise has. Type: Int */
     val noteCount: Int get() = notes.size
+
+    private companion object {
+        /** Triplets don't add up to whole beats exactly. */
+        const val ROUNDING_BEATS = 1e-3
+    }
 }

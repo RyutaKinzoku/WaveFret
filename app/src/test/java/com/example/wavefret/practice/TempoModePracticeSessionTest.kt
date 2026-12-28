@@ -282,4 +282,45 @@ class TempoModePracticeSessionTest {
         assertEquals(8, beforeStarting)
         assertEquals(listOf(8, 8, 7, 1, 0), beatsLeft)
     }
+
+    private val dead = TabNote(1, 0, notation = Notation(marks = setOf(NoteMark.DEAD)))
+
+    @Test
+    fun deadNotesAreNeitherHitNorMissed() {
+        val session = startedSessionFor(dead, openA, dead, openD, dead)
+        assertEquals(1, session.currentProgress().currentNoteIndex)
+
+        session.onPitchDetected(openAHz, timestampMillis = 2_000)
+        assertEquals(3, session.currentProgress().currentNoteIndex)
+        val done = session.onPitchDetected(openDHz, timestampMillis = 4_000)
+
+        assertTrue(done.isComplete)
+        assertEquals(2, done.hitCount)
+        assertEquals(0, done.missCount)
+        assertEquals(100, PracticeDisplayFormatter().format(session.exercise, done).scorePercent)
+        assertEquals(1, session.restart().currentNoteIndex)
+    }
+
+    @Test
+    fun aSongOfDeadNotesEndsWithoutAPass() {
+        val done = startedSessionFor(dead, dead).currentProgress()
+        assertTrue(done.isComplete)
+        assertEquals(0, PracticeDisplayFormatter().format(Exercise("Test", BassTunings.STANDARD, 60, listOf(dead, dead)), done).scorePercent)
+    }
+
+    @Test
+    fun afterATempoChangeNotesAreDueAtTheNewSpeed() {
+        val notes = List(8) { if (it == 4) openA.copy(notation = Notation(tempoBpm = 120)) else openA }
+        val exercise = Exercise("Test", BassTunings.STANDARD, 60, notes, rhythm = LessonRhythm.oneBeatPerNote(8).copy(beatsPerBar = 4))
+        val session = TempoModePracticeSession(exercise, NoteMatcher(), HitConfirmer(1), countInBeats = 4, latencyMillis = 0)
+        session.start(startTimeMillis = 0)
+        val dueMillis = listOf(4_000L, 5_000L, 6_000L, 7_000L, 8_000L, 8_500L, 9_000L, 9_500L)
+        for (due in dueMillis) {
+            session.onAttack()
+            session.onPitchDetected(openAHz, due + 20)
+        }
+        val done = session.currentProgress()
+        assertEquals(8, done.hitCount)
+        assertEquals(setOf(20L), done.hitOffsetsMillis.values.toSet())
+    }
 }

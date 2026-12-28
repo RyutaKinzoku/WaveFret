@@ -938,4 +938,39 @@
     <string name="share_song_failed">No se pudo escribir el archivo. ¿Está lleno el teléfono?</string>
     <string name="sheet_explains_slide">sl. = deslizar hasta ella sin volver a pulsar</string>
     <string name="sheet_explains_hammer">h = ligado ascendente, p = ligado descendente, ambos sin volver a pulsar</string>
+    <string name="practice_only_dead_notes">Esta canción solo tiene notas muertas, que no se pueden oír. Toca Escuchar cómo suena.</string>
+    <string name="write_marks">Marcas, acorde, letra, repeticiones</string>
+    <string name="marks_words">Letra y acorde</string>
+    <string name="marks_chord_hint">Nombre del acorde, como Am7</string>
+    <string name="marks_lyric_hint">Letra que se canta en esta nota</string>
+    <string name="marks_bar">Este compás</string>
+    <string name="marks_repeat_start">Aquí empieza una parte que se repite</string>
+    <string name="marks_repeat_end">Aquí termina una parte que se repite</string>
+    <string name="marks_tempo_hint">Nuevo tempo desde este compás (BPM)</string>
+    <string name="marks_tempo_error">Elige de %1$d a %2$d, o déjalo vacío</string>
+    <string name="marks_how">Cómo se toca</string>
+    <string name="marks_not_judged">Estas marcas se ven y se oyen. Al practicar solo cuentan la nota y su tiempo, y las notas muertas se saltan.</string>
+    <string name="marks_done">Listo</string>
+    <string name="mark_dead">Nota muerta</string>
+    <string name="mark_dead_meaning">Toca la cuerda sin pisarla: un clic sin tono</string>
+    <string name="mark_slap">Slap</string>
+    <string name="mark_slap_meaning">Golpea la cuerda con el pulgar</string>
+    <string name="mark_pop">Pop</string>
+    <string name="mark_pop_meaning">Tira de la cuerda hacia arriba para que rebote</string>
+    <string name="mark_staccato">Staccato</string>
+    <string name="mark_staccato_meaning">Corta la nota antes</string>
+    <string name="mark_accent">Acento</string>
+    <string name="mark_accent_meaning">Tócala más fuerte que las demás</string>
+    <string name="mark_palm_mute">Palm mute</string>
+    <string name="mark_palm_mute_meaning">Apoya el lado de la mano en las cuerdas</string>
+    <string name="mark_let_ring">Dejar sonar</string>
+    <string name="mark_let_ring_meaning">Déjala sonar hasta la siguiente nota</string>
+    <string name="mark_vibrato">Vibrato</string>
+    <string name="mark_vibrato_meaning">Mueve el dedo para que el tono oscile</string>
+    <string name="mark_harmonic">Armónico</string>
+    <string name="mark_harmonic_meaning">Roza la cuerda justo sobre el traste 4, 5, 7, 9, 12, 16, 19 o 24, sin pisarla</string>
+    <string name="mark_half_bend">Bend de medio tono</string>
+    <string name="mark_half_bend_meaning">Pulsa y luego empuja la cuerda hasta que suene 1 traste más alta</string>
+    <string name="mark_full_bend">Bend de un tono</string>
+    <string name="mark_full_bend_meaning">Pulsa y luego empuja la cuerda hasta que suene 2 trastes más alta</string>
 </resources>

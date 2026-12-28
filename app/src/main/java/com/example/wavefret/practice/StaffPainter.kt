@@ -52,12 +52,13 @@ internal class StaffPainter(context: Context) {
      * @param score What will be written. Type: StaffScore
      * @param height Room for it, in px. Type: Float
      * @param largestHalfSpace Size beyond which notes only take up room, in px. Type: Float
+     * @param top Where that height begins, in px. Type: Float
      * @return Unit
      */
-    fun fit(score: StaffScore, height: Float, largestHalfSpace: Float) {
+    fun fit(score: StaffScore, height: Float, largestHalfSpace: Float, top: Float = 0f) {
         val steps = score.highestStep - score.lowestStep + 1
         halfSpace = minOf(largestHalfSpace, height / steps)
-        bottomLineY = height / 2 + (score.highestStep + score.lowestStep) * halfSpace / 2
+        bottomLineY = top + height / 2 + (score.highestStep + score.lowestStep) * halfSpace / 2
     }
 
     /**
@@ -196,10 +197,12 @@ internal class StaffPainter(context: Context) {
      * @param pieces Its lengths. Type: List<StaffScore.Piece>
      * @param hasRhythm Whether to show lengths at all. Type: Boolean
      * @param status Decides its colour. Type: TabNoteStatus
+     * @param isDead Whether it only clicks, which a cross instead of a head shows. Type: Boolean
      * @return Unit
      */
     fun drawNote(
-        canvas: Canvas, centerX: Float, slotWidth: Float, heads: List<StaffPitch>, pieces: List<StaffScore.Piece>, hasRhythm: Boolean, status: TabNoteStatus
+        canvas: Canvas, centerX: Float, slotWidth: Float, heads: List<StaffPitch>, pieces: List<StaffScore.Piece>, hasRhythm: Boolean, status: TabNoteStatus,
+        isDead: Boolean = false
     ) {
         val color = statusColors.getValue(status)
         val spacing = spacingOf(pieces.size, slotWidth)
@@ -212,7 +215,7 @@ internal class StaffPainter(context: Context) {
             val x = firstX + spacing * index
             if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2, piece.barNumber)
             if (index > 0) drawTie(canvas, x - spacing, x, heads, color)
-            drawHeads(canvas, x, heads, piece.symbol, color, showsAccidentals = index == 0)
+            drawHeads(canvas, x, heads, piece.symbol, color, showsAccidentals = index == 0, isDead)
             if (hasRhythm && piece.symbol.value != NoteValue.WHOLE) drawStem(canvas, x, heads, piece.symbol, color)
         }
     }
@@ -298,9 +301,10 @@ internal class StaffPainter(context: Context) {
      * @param symbol Their length. Type: NoteSymbol
      * @param color Their colour. Type: Int
      * @param showsAccidentals Whether to write their signs. Type: Boolean
+     * @param isDead Whether to draw crosses. Type: Boolean
      * @return Unit
      */
-    private fun drawHeads(canvas: Canvas, x: Float, heads: List<StaffPitch>, symbol: NoteSymbol, color: Int, showsAccidentals: Boolean) {
+    private fun drawHeads(canvas: Canvas, x: Float, heads: List<StaffPitch>, symbol: NoteSymbol, color: Int, showsAccidentals: Boolean, isDead: Boolean) {
         drawLedgerLines(canvas, x, heads)
         val isHollow = symbol.value == NoteValue.WHOLE || symbol.value == NoteValue.HALF
         val paint = if (isHollow) stroke else fill
@@ -313,7 +317,10 @@ internal class StaffPainter(context: Context) {
             val headX = if (isPushedAside) x + halfSpace * HEAD_HALF_WIDTH * 2 else x
             paint.color = color
             stroke.strokeWidth = halfSpace * HOLLOW_STROKE
-            canvas.withRotation(HEAD_TILT, headX, y) {
+            if (isDead) {
+                stroke.color = color
+                for (side in listOf(-1, 1)) canvas.drawLine(headX - halfSpace, y - side * halfSpace, headX + halfSpace, y + side * halfSpace, stroke)
+            } else canvas.withRotation(HEAD_TILT, headX, y) {
                 drawOval(headX - halfSpace * HEAD_HALF_WIDTH, y - halfSpace * HEAD_HALF_HEIGHT, headX + halfSpace * HEAD_HALF_WIDTH, y + halfSpace * HEAD_HALF_HEIGHT, paint)
             }
             fill.color = color
@@ -404,6 +411,22 @@ internal class StaffPainter(context: Context) {
             canvas.drawPath(path, stroke)
         }
     }
+
+    /**
+     * @param centerX Middle of a slot, in px. Type: Float
+     * @param slotWidth Width of a slot, in px. Type: Float
+     * @param pieceCount Symbols in it. Type: Int
+     * @param pieceIndex Symbol a bar begins with. Type: Int
+     * @return Where that bar's line is, in px. Type: Float
+     */
+    fun barLineX(centerX: Float, slotWidth: Float, pieceCount: Int, pieceIndex: Int): Float =
+        if (pieceIndex == 0) centerX - slotWidth / 2 else centerX + spacingOf(pieceCount, slotWidth) * (pieceIndex - pieceCount / 2f)
+
+    /** Highest line of the staff, in px. Type: Float */
+    val topLineY: Float get() = yOf(TOP_LINE_STEP.toFloat())
+
+    /** Lowest one. Type: Float */
+    val lowestLineY: Float get() = yOf(0f)
 
     /** Sizes below are in half spaces. */
     private companion object {

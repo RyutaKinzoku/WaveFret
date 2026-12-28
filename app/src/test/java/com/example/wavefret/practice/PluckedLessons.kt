@@ -3,6 +3,8 @@ package com.example.wavefret.practice
 import com.example.wavefret.common.audio.DecimatingPitchDetector
 import com.example.wavefret.common.audio.FakePcmAudioSource
 import com.example.wavefret.common.audio.LowPassFilter
+import com.example.wavefret.common.audio.NoteTouch
+import com.example.wavefret.common.audio.handBends
 import com.example.wavefret.common.audio.LowPassFilteredPitchDetector
 import com.example.wavefret.common.audio.PluckGate
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
@@ -48,7 +50,11 @@ abstract class PluckedLessons {
                     val ratio = lesson.notes[noteIndex].allTones[toneIndex].expectedFrequencyHz(lesson.tuning) / tone.expectedFrequencyHz(lesson.tuning)
                     PluckedStringSynthesizer.Bend(((atSeconds - pluck.atSeconds) * SAMPLE_RATE).toInt(), SAMPLE_RATE / 10, ratio)
                 }
-                val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke, bends)
+                val touch = noteOf(pluck).marks.sorted().fold(NoteTouch()) { touch, mark -> mark.changed(touch) }
+                val samples = (heldSeconds * touch.soundingShare * SAMPLE_RATE).toInt()
+                // The hand works for as long as the note is written
+                val written = (60.0 / lesson.tempoBpm * SAMPLE_RATE).toInt()
+                val note = PluckedStringSynthesizer().pluck(hz, samples, SAMPLE_RATE, stroke, bends + handBends(touch, 1.0, 0, written, SAMPLE_RATE), touch)
                 val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
                 for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
             }

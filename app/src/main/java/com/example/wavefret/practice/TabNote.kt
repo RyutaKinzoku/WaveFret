@@ -12,13 +12,15 @@ import com.example.wavefret.common.music.fretFrequencyHz
  * @property stringIndex Zero-based string index, 0 being the lowest string. Type: Int
  * @property fret Fret number, 0 being the open string. Type: Int
  * @property chordTones Notes plucked together with it, each on a higher string than the one before. Type: List<TabNote>
+ * @property notation What is written on it. Type: Notation
  * @property arrival How it is reached without a pluck, as written; [Exercise.arrivalAt] says whether it can be. Type: Arrival?
  */
 data class TabNote(
     val stringIndex: Int,
     val fret: Int,
     val chordTones: List<TabNote> = emptyList(),
-    val arrival: Arrival? = null
+    val arrival: Arrival? = null,
+    val notation: Notation = Notation()
 ) {
     init {
         require(stringIndex >= 0) { "String index must not be negative, was $stringIndex" }
@@ -33,7 +35,14 @@ data class TabNote(
     val isChord: Boolean get() = chordTones.isNotEmpty()
 
     /** Every note to pluck, lowest string first. Type: List<TabNote> */
-    val allTones: List<TabNote> get() = listOf(TabNote(stringIndex, fret)) + chordTones
+    val allTones: List<TabNote>
+        get() = listOf(TabNote(stringIndex, fret, notation = if (NoteMark.HARMONIC in marks) HARMONIC else Notation())) + chordTones
+
+    /** The marks that can be played here; a harmonic moved to another fret is just that fret. Type: Set<NoteMark> */
+    val marks: Set<NoteMark> get() = if (notation.marks.isEmpty()) emptySet() else notation.marks.filterTo(mutableSetOf()) { it.canBeOn(this) }
+
+    /** Whether it only clicks, without a pitch to listen for. Type: Boolean */
+    val isDead: Boolean get() = NoteMark.DEAD in marks
 
     /**
      * @param index Zero-based string index. Type: Int
@@ -46,7 +55,9 @@ data class TabNote(
      * @return The pitch this note should sound at, in Hz. Type: Double
      */
     fun expectedFrequencyHz(tuning: BassTuning): Double {
-        return fretFrequencyHz(stringIn(tuning).frequencyHz, fret)
+        val openHz = stringIn(tuning).frequencyHz
+        if (NoteMark.HARMONIC in marks) return openHz * NoteMark.HARMONIC_MULTIPLES.getValue(fret)
+        return fretFrequencyHz(openHz, fret)
     }
 
     /**
@@ -70,5 +81,9 @@ data class TabNote(
             "String index $stringIndex is outside the ${tuning.strings.size}-string ${tuning.name} tuning"
         }
         return tuning.strings[stringIndex]
+    }
+
+    private companion object {
+        val HARMONIC = Notation(marks = setOf(NoteMark.HARMONIC))
     }
 }

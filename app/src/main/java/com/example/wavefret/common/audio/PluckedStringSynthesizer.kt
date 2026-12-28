@@ -32,8 +32,9 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
      * @property position Where it plucks, as a share of the string from the bridge. Type: Double
      * @property toneCutoffHz Where the brightness starts to roll off, in Hz. Type: Double
      * @property level Loudness between 0 and 1. Type: Double
+     * @property extraFade How much faster it fades than an open string, per second. Type: Double
      */
-    private class Stroke(val position: Double, val toneCutoffHz: Double, val level: Double)
+    private class Stroke(val position: Double, val toneCutoffHz: Double, val level: Double, val extraFade: Double)
 
     /**
      * The string changing pitch while it rings, as when a finger slides.
@@ -50,12 +51,14 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
      * @param sampleRate Samples per second. Type: Int
      * @param strokeIndex Which stroke of a line this is. Type: Int
      * @param bends How each string changes pitch while it rings; empty for none. Type: List<List<Bend>>
+     * @param touch How they are played. Type: NoteTouch
      * @return The strings mixed, as PCM float samples between -1 and 1. Type: FloatArray
      */
     fun pluckTogether(
-        frequenciesHz: List<Double>, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<List<Bend>> = emptyList()
+        frequenciesHz: List<Double>, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<List<Bend>> = emptyList(),
+        touch: NoteTouch = NoteTouch()
     ): FloatArray {
-        val strings = frequenciesHz.mapIndexed { string, hz -> pluck(hz, sampleCount, sampleRate, strokeIndex, bends.getOrNull(string).orEmpty()) }
+        val strings = frequenciesHz.mapIndexed { string, hz -> pluck(hz, sampleCount, sampleRate, strokeIndex, bends.getOrNull(string).orEmpty(), touch) }
         if (strings.size == 1) return strings.single()
         return FloatArray(sampleCount) { index -> strings.sumOf { it[index].toDouble() }.toFloat() / strings.size }
     }
@@ -66,14 +69,16 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
      * @param sampleRate Samples per second. Type: Int
      * @param strokeIndex Which stroke of a line this is, so repeated notes don't sound copied. Type: Int
      * @param bends How it changes pitch while it rings, in order; empty for none. Type: List<Bend>
+     * @param touch How it is played. Type: NoteTouch
      * @return The note as PCM float samples between -1 and 1. Type: FloatArray
      */
-    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<Bend> = emptyList()): FloatArray {
+    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<Bend> = emptyList(), touch: NoteTouch = NoteTouch()): FloatArray {
         val random = Random(seed + strokeIndex)
         val stroke = Stroke(
             position = PLUCK_POSITION + random.nextDouble(-POSITION_SPREAD, POSITION_SPREAD),
-            toneCutoffHz = TONE_CUTOFF_HZ * (1 + random.nextDouble(-TONE_SPREAD, TONE_SPREAD)),
-            level = 1 - random.nextDouble(0.0, LEVEL_SPREAD)
+            toneCutoffHz = TONE_CUTOFF_HZ * touch.brightness * (1 + random.nextDouble(-TONE_SPREAD, TONE_SPREAD)),
+            level = ((1 - random.nextDouble(0.0, LEVEL_SPREAD)) * touch.loudness).coerceAtMost(LOUDEST),
+            extraFade = touch.extraFade
         )
         val string = DoubleArray(sampleCount)
         val highestRatio = maxOf(1.0, bends.maxOfOrNull { it.toRatio } ?: 1.0)
@@ -119,7 +124,7 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
         val brightness = overtoneHz / stroke.toneCutoffHz
         val level = sin(overtone * PI * stroke.position) * sin(overtone * PI * PICKUP_POSITION) / overtone / (1 + brightness * brightness)
         val kilohertz = overtoneHz / HZ_PER_KILOHERTZ
-        val fadePerSecond = FADE_BASE + FADE_PER_KILOHERTZ * kilohertz + FADE_PER_SQUARE_KILOHERTZ * kilohertz * kilohertz
+        val fadePerSecond = FADE_BASE + FADE_PER_KILOHERTZ * kilohertz + FADE_PER_SQUARE_KILOHERTZ * kilohertz * kilohertz + stroke.extraFade
         val shrink = exp(-fadePerSecond / sampleRate)
         var turnCos = cos(2 * PI * overtoneHz / sampleRate) * shrink
         var turnSin = sin(2 * PI * overtoneHz / sampleRate) * shrink
@@ -243,5 +248,8 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
         const val POSITION_SPREAD = 0.012
         const val TONE_SPREAD = 0.12
         const val LEVEL_SPREAD = 0.12
+
+        /** Any louder and the output would clip. */
+        const val LOUDEST = 1.24
     }
 }

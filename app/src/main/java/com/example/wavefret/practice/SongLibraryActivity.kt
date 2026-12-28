@@ -234,7 +234,7 @@ class SongLibraryActivity : WaveFretActivity() {
             onExerciseChosen = { libraryItem -> startPlaying(PracticeActivity.intentFor(this, libraryItem.exercise.title)) },
             onDeleteClicked = { libraryItem -> confirmDeleteSong(libraryItem.exercise) },
             onEditClicked = { libraryItem ->
-                startActivity(LessonEditorActivity.intentFor(this, libraryItem.exercise, libraryItem.exercise.title))
+                startActivity(LessonEditorActivity.intentFor(this, appContainer.writtenSong(libraryItem.exercise.title) ?: libraryItem.exercise, libraryItem.exercise.title))
             }
         )
         val songsToLearnAdapter = SongsToLearnAdapter(

@@ -1169,3 +1169,27 @@
   pictures.
 - Repeated bars are written out, not marked with repeat signs.
 - A slide needs a note to come from and one to go to.
+
+## [0.43.0] - 2026-12-27
+
+### Added
+- **Marks on notes** in Write a song: dead note, slap, pop, staccato, accent,
+  palm mute, let ring, vibrato, harmonic, half and full bend. Each is drawn as
+  printed and changes the sound when the song is heard.
+- **Repeat signs**, for two to nine times. Practice, parts and difficulty use
+  the song as it is played; editing, sharing and the PDF keep the signs.
+- **Tempo changes** from any bar on, which also follow the practice speed.
+- **Chord names and lyrics** over and under the notes.
+- One "Marks, chord, words, repeats" button opens all of it.
+
+### Changed
+- Practice says how a marked note is played.
+- The score counts only notes that can be heard, so dead notes are neither hit
+  nor missed.
+
+### Known limits
+- Practice judges the note and its timing, not whether it was slapped, bent or
+  muted.
+- No first and second endings.
+- Marks are not read from Guitar Pro, MusicXML or pasted tabs.
+- WaveFret 0.42 and older can't open a shared song that has marks.

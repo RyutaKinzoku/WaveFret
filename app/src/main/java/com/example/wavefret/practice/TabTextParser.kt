@@ -26,6 +26,10 @@ import com.example.wavefret.common.music.BassTuning
  * An optional `key:` line gives the sharps of the key signature, or its flats
  * as a negative number: `key: -2` has two flats.
  *
+ * A `mark:` line says what is written on a note, counted from 1: how to play
+ * it, the chord and the words with it, and the repeat signs and tempo of its
+ * bar, as in `mark: 3 slap accent chord=Am` or `mark: 8 repeat-end=2`.
+ *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
  * (`source: youtube <videoId>` or `source: audio <storedFileName>`).
@@ -58,6 +62,7 @@ class TabTextParser(private val tuning: BassTuning) {
         var isRhythmGuess = false
         var bar: List<Double>? = null
         var keyFifths = 0
+        val notations = mutableMapOf<Int, Pair<Notation, Int>>()
 
         tabText.lines().forEachIndexed { lineIndex, rawLine ->
             val lineNumber = lineIndex + 1
@@ -85,6 +90,10 @@ class TabTextParser(private val tuning: BassTuning) {
                     bar = parseBeats(line.substring(BAR_HEADER.length).trim(), lineNumber)
                     rhythmLineNumber = lineNumber
                 }
+                line.startsWith(MARK_HEADER, ignoreCase = true) -> {
+                    val (noteNumber, notation) = parseMark(line.substring(MARK_HEADER.length).trim(), lineNumber)
+                    notations[noteNumber] = notation to lineNumber
+                }
                 line.startsWith(KEY_HEADER, ignoreCase = true) -> keyFifths = parseKey(line.substring(KEY_HEADER.length).trim(), lineNumber)
                 line.startsWith(SOURCE_HEADER, ignoreCase = true) ->
                     mediaSource = parseMediaSource(line.substring(SOURCE_HEADER.length).trim(), lineNumber)
@@ -95,6 +104,10 @@ class TabTextParser(private val tuning: BassTuning) {
         }
 
         if (notes.isEmpty()) throw TabParseException(null, "Tab contains no notes")
+        for ((noteNumber, marked) in notations) {
+            val note = notes.getOrNull(noteNumber - 1) ?: throw TabParseException(marked.second, "There is no note $noteNumber")
+            notes[noteNumber - 1] = note.copy(notation = marked.first)
+        }
         if (noteOnsetsMillis != null && noteOnsetsMillis.size != notes.size) {
             throw TabParseException(timingLineNumber, "Expected ${notes.size} timings, found ${noteOnsetsMillis.size}")
         }
@@ -126,6 +139,20 @@ class TabTextParser(private val tuning: BassTuning) {
             throw TabParseException(lineNumber, "Tempo must be a positive whole number, was '$tempoText'")
         }
         return tempoBpm
+    }
+
+    /**
+     * @param markText Text after the mark header, e.g. "3 slap chord=Am". Type: String
+     * @param lineNumber Line being parsed, for error reporting. Type: Int
+     * @return Which note, counted from 1, and what is written on it. Type: Pair<Int, Notation>
+     */
+    private fun parseMark(markText: String, lineNumber: Int): Pair<Int, Notation> {
+        val noteNumber = markText.substringBefore(' ').toIntOrNull() ?: throw TabParseException(lineNumber, "'$markText' does not say which note")
+        return try {
+            noteNumber to NotationText.read(markText.substringAfter(' '))
+        } catch (notAMark: IllegalArgumentException) {
+            throw TabParseException(lineNumber, notAMark.message ?: "Invalid mark")
+        }
     }
 
     /**
@@ -279,6 +306,9 @@ class TabTextParser(private val tuning: BassTuning) {
         /** What a note reached without a pluck starts with. Type: Map<Arrival, String> */
         val ARRIVAL_MARKS = mapOf(Arrival.SLIDE to "/", Arrival.HAMMER to "^")
         private const val BAR_HEADER = "bar:"
+
+        /** Starts a line with what is written on a note. Type: String */
+        const val MARK_HEADER = "mark:"
 
         /** Starts the line of the key signature. Type: String */
         const val KEY_HEADER = "key:"

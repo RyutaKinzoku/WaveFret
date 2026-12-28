@@ -34,39 +34,14 @@ class BarRepeater(private val lesson: Exercise) {
      */
     fun repeat(slot: Int): Copy {
         val barBeats = requireNotNull(lesson.rhythm?.barBeats)
-        val filled = filledToTheBarLine()
+        val filled = BarCopier.filledToTheBarLine(lesson)
         val rhythm = requireNotNull(filled.rhythm)
-        val events = LessonTimeline(filled).events
-        val start = floor((events[slot].startBeat - rhythm.pickupBeats + ROUNDING_BEATS) / barBeats) * barBeats + rhythm.pickupBeats
-        val end = start + barBeats
-
-        val notes = filled.notes.toMutableList()
-        val noteBeats = rhythm.noteBeats.toMutableList()
-        val rests = rhythm.rests.toMutableList()
+        val start = floor((LessonTimeline(filled).events[slot].startBeat - rhythm.pickupBeats + ROUNDING_BEATS) / barBeats) * barBeats + rhythm.pickupBeats
+        val copier = BarCopier(filled, keepsSource = true)
         // A pickup is the end of a bar whose beginning is silent
-        if (start < -ROUNDING_BEATS) rests[rests.lastIndex] += -start
-        for (event in events) {
-            val from = maxOf(event.startBeat, start)
-            val beats = if (from == event.startBeat && event.startBeat + event.beats < end + ROUNDING_BEATS) event.beats else minOf(event.startBeat + event.beats, end) - from
-            if (beats < ROUNDING_BEATS) continue
-            when (event) {
-                is LessonTimeline.RestEvent -> rests[rests.lastIndex] += beats
-                is LessonTimeline.NoteEvent -> {
-                    notes += filled.notes[event.noteIndex].copy(arrival = filled.arrivalAt(event.noteIndex).takeIf { from == event.startBeat })
-                    noteBeats += beats
-                    rests += emptyList<Double>()
-                }
-            }
-        }
-        val longer = filled.copy(notes = notes, rhythm = rhythm.with(noteBeats, rests))
-        return Copy(longer, firstNote = lesson.noteCount.takeIf { it < notes.size })
-    }
-
-    /** @return The song with a rest up to the end of its last bar, if it stops before. Type: Exercise */
-    private fun filledToTheBarLine(): Exercise {
-        val rhythm = requireNotNull(lesson.rhythm)
-        val missing = rhythm.pickupFrom(LessonTimeline(lesson).totalBeats)
-        return if (missing == 0.0) lesson else lesson.copy(rhythm = rhythm.withRests(lesson.noteCount, rhythm.rests.last() + missing))
+        if (start < -ROUNDING_BEATS) copier.addRest(-start)
+        copier.copy(start, start + barBeats) { notation, _ -> notation.withoutBarSigns }
+        return Copy(copier.song(), firstNote = lesson.noteCount.takeIf { it < copier.noteCount })
     }
 
     private companion object {

@@ -25,6 +25,9 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
                 TabTextParser.ARRIVAL_MARKS[note.arrival].orEmpty() + note.allTones.joinToString(TabTextParser.CHORD_SEPARATOR) { it.stringName(exercise.tuning) + it.fret }
             }).append('\n')
         }
+        exercise.notes.forEachIndexed { index, note ->
+            if (note.notation != Notation()) append(TabTextParser.MARK_HEADER).append(' ').append(index + 1).append(' ').append(NotationText.write(note.notation)).append('\n')
+        }
         exercise.rhythm?.let { rhythm ->
             append("beats: ").append(rhythm.noteBeats.joinToString(" ", transform = ::beatsText)).append('\n')
             append("rests: ").append(rhythm.rests.joinToString(" ") { gap -> gap.ifEmpty { listOf(0.0) }.joinToString(TabTextParser.CHORD_SEPARATOR, transform = ::beatsText) }).append('\n')

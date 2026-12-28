@@ -32,7 +32,7 @@ data class TrickyDrill(
     val practiceMode: PracticeMode get() = if (hasFoundNotes) PracticeMode.TEMPO else PracticeMode.WAIT
 
     /** What the next pass plays, at its speed. Type: Exercise */
-    val lesson: Exercise get() = passage.copy(tempoBpm = tempoBpmAfter(cleanPasses.coerceAtMost(SPEED_SHARES.lastIndex)))
+    val lesson: Exercise get() = passage.atTempo(tempoBpmAfter(cleanPasses.coerceAtMost(SPEED_SHARES.lastIndex)))
 
     /** Tempo of the fastest clean pass, or null before any. Type: Int? */
     val fastestCleanBpm: Int? get() = if (cleanPasses == 0) null else tempoBpmAfter(cleanPasses - 1)

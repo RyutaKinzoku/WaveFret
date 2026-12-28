@@ -204,4 +204,24 @@ class WaitModePracticeSessionTest {
 
         assertEquals(null, session.expectedFrequencyHz())
     }
+
+    @Test
+    fun deadNotesAreNotWaitedFor() {
+        val dead = TabNote(1, 0, notation = Notation(marks = setOf(NoteMark.DEAD)))
+        val openA = TabNote(1, 0)
+        val exercise = Exercise("Test", com.example.wavefret.common.music.BassTunings.STANDARD, 60, listOf(dead, openA, dead, openA, dead))
+        val session = WaitModePracticeSession(exercise, NoteMatcher(), HitConfirmer(1))
+        assertEquals(1, session.currentProgress().currentNoteIndex)
+
+        session.onPitchDetected(55.0, 0)
+        assertEquals(3, session.currentProgress().currentNoteIndex)
+        // The first one ringing on is not the second one
+        session.onPitchDetected(55.0, 10)
+        assertEquals(1, session.currentProgress().hitCount)
+        session.onAttack()
+        val done = session.onPitchDetected(55.0, 20)
+
+        assertEquals(true, done.isComplete)
+        assertEquals(2, done.hitCount)
+    }
 }

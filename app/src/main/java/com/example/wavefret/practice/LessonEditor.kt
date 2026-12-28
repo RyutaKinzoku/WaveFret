@@ -17,10 +17,12 @@ class LessonEditor(val lesson: Exercise) {
     /**
      * @param noteIndex Note to change. Type: Int
      * @param newNote Where it should be played instead. Type: TabNote
-     * @return An editor with the change applied; it is still reached as it was. Type: LessonEditor
+     * @return An editor with the change applied; what is written on it stays. Type: LessonEditor
      */
     fun changeNote(noteIndex: Int, newNote: TabNote): LessonEditor =
-        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote.copy(arrival = it[noteIndex].arrival) }))
+        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote.copy(
+            chordTones = newNote.chordTones.map { tone -> tone.copy(notation = Notation()) }, arrival = it[noteIndex].arrival, notation = it[noteIndex].notation
+        ) }))
 
     /**
      * @param noteIndex Note to change. Type: Int
@@ -40,7 +42,7 @@ class LessonEditor(val lesson: Exercise) {
         return LessonEditor(
             lesson.copy(
                 // What slid from it has nothing to slide from
-                notes = lesson.notes.mapIndexed { index, note -> if (index == noteIndex + 1) note.copy(arrival = null) else note }.without(noteIndex),
+                notes = notesInheritingFrom(noteIndex).mapIndexed { index, note -> if (index == noteIndex + 1) note.copy(arrival = null) else note }.without(noteIndex),
                 noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
                 rhythm = lesson.rhythm?.let { rhythmWithout(it, noteIndex) }
             )
@@ -114,11 +116,51 @@ class LessonEditor(val lesson: Exercise) {
         val tiedBeats = rhythm.noteBeats[noteIndex - 1] + rhythm.noteBeats[noteIndex]
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.without(noteIndex),
+                notes = notesInheritingFrom(noteIndex).without(noteIndex),
                 noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
                 rhythm = rhythm.with(rhythm.noteBeats.without(noteIndex).toMutableList().also { it[noteIndex - 1] = tiedBeats }, rhythm.rests.without(noteIndex))
             )
         )
+    }
+
+    /**
+     * What is written on a whole bar must not go away with one of its notes.
+     *
+     * @param noteIndex Note about to go. Type: Int
+     * @return The notes, with its chord name and bar signs on a neighbour in the same bar. Type: List<TabNote>
+     */
+    private fun notesInheritingFrom(noteIndex: Int): List<TabNote> {
+        val besides = BarLines(lesson).notesBeside(noteIndex)
+        val heir = (noteIndex + 1).takeIf { it in besides } ?: (noteIndex - 1).takeIf { it in besides } ?: return lesson.notes
+        return lesson.notes.mapIndexed { index, note -> if (index == heir) note.copy(notation = note.notation.inheriting(lesson.notes[noteIndex].notation)) else note }
+    }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return What is written on it, with the signs of its whole bar. Type: Notation
+     */
+    fun notationAt(noteIndex: Int): Notation {
+        val bar = BarLines(lesson).notesBeside(noteIndex).map { lesson.notes[it].notation }
+        return lesson.notes[noteIndex].notation.copy(
+            tempoBpm = bar.firstNotNullOfOrNull { it.tempoBpm }, startsRepeat = bar.any { it.startsRepeat }, repeatTimes = bar.mapNotNull { it.repeatTimes }.maxOrNull()
+        )
+    }
+
+    /**
+     * @param noteIndex Note to change. Type: Int
+     * @param notation What to write on it, as [notationAt] gives it; the signs of the bar go on its first note. Type: Notation
+     * @return An editor with the change applied. Type: LessonEditor
+     */
+    fun setNotation(noteIndex: Int, notation: Notation): LessonEditor {
+        val bar = BarLines(lesson).notesBeside(noteIndex)
+        return LessonEditor(lesson.copy(notes = lesson.notes.mapIndexed { index, note ->
+            if (index !in bar) return@mapIndexed note
+            val own = (if (index == noteIndex) notation else note.notation).withoutBarSigns
+            note.copy(
+                notation = if (index != bar.first) own
+                else own.copy(tempoBpm = notation.tempoBpm, startsRepeat = notation.startsRepeat, repeatTimes = notation.repeatTimes)
+            )
+        }))
     }
 
     /**

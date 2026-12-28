@@ -211,7 +211,7 @@ class PracticeActivity : WaveFretActivity() {
             when (menuItem.itemId) {
                 R.id.practiceImportSongMenuItem -> startActivity(SongLibraryActivity.intentFor(this, showAddSong = true))
                 R.id.practiceEditLessonMenuItem -> exercise?.let {
-                    startActivity(LessonEditorActivity.intentFor(this, it, originalTitle = it.title))
+                    startActivity(LessonEditorActivity.intentFor(this, appContainer.writtenSong(it.title) ?: it, originalTitle = it.title))
                 }
                 R.id.practiceShareMenuItem -> exercise?.title?.let(::askHowToShare)
                 R.id.practiceAddYouTubeMenuItem -> exercise?.let(::askForYouTubeVideoToSync)
@@ -343,7 +343,7 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun askHowToShare(title: String) {
-        val song = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise ?: return
+        val song = appContainer.writtenSong(title) ?: return
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_share)
             .setTitle(R.string.share_song_title)
@@ -421,7 +421,7 @@ class PracticeActivity : WaveFretActivity() {
         val piece = appContainer.setlistRepository.load().pieceNamed(lesson.title) ?: Showpiece(lesson.title)
         val attempt = piece.attempt()
         showpieceAttempt = attempt
-        val riff = piece.lessonFrom(lesson).let { it.copy(tempoBpm = attempt.tempoBpm(it.tempoBpm)) }
+        val riff = piece.lessonFrom(lesson).let { it.atTempo(attempt.tempoBpm(it.tempoBpm)) }
         selectedExercise = riff
         practiceModeToggleGroup.check(
             if (attempt.step.practiceMode == PracticeMode.TEMPO) R.id.practiceTempoModeButton else R.id.practiceWaitModeButton
@@ -686,6 +686,10 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun startPractice(isByPluck: Boolean = false) {
+        if (selectedExercise?.notes?.all { it.isDead } == true) {
+            Toast.makeText(this, R.string.practice_only_dead_notes, Toast.LENGTH_LONG).show()
+            return
+        }
         startRun(
             exercise = selectedExercise?.let(currentSpeed()::applyTo) ?: return,
             practiceMode = if (isTempoModeSelected()) PracticeMode.TEMPO else PracticeMode.WAIT,
@@ -1010,7 +1014,7 @@ class PracticeActivity : WaveFretActivity() {
         tabStaffView.render(exercise, displayState)
         noteProgressTextView.text = getString(R.string.practice_note_progress, displayState.currentNoteNumber, displayState.noteCount)
         progressIndicator.max = displayState.noteCount
-        progressIndicator.setProgressCompat(progress.hitCount + progress.missCount, true)
+        progressIndicator.setProgressCompat(progress.currentNoteIndex, true)
 
         shownProgress = exercise to progress
         renderCurrentNote()

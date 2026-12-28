@@ -1,5 +1,6 @@
 package com.example.wavefret.practice
 
+import com.example.wavefret.common.audio.NoteTouch
 import kotlin.math.roundToLong
 
 /**
@@ -18,7 +19,9 @@ class LessonPlaybackSchedule {
      * @return Its notes from that one on, in order, each with its start and length. Type: List<ScheduledNote>
      */
     fun schedule(lesson: Exercise, fromNoteIndex: Int = 0): List<ScheduledNote> {
-        val notes = scheduleOnsets(lesson, fromNoteIndex)
+        val notes = scheduleOnsets(lesson, fromNoteIndex).map { note ->
+            note.copy(touch = lesson.notes[note.noteIndex].marks.sorted().fold(NoteTouch()) { touch, mark -> mark.changed(touch) })
+        }
         return notes.mapIndexed { position, note ->
             // The first one sounded has nothing to slide from
             val before = notes.getOrNull(position - 1) ?: return@mapIndexed note
@@ -59,15 +62,19 @@ class LessonPlaybackSchedule {
      * @return Its notes from that one on, each starting on its beat and lasting its length. Type: List<ScheduledNote>
      */
     private fun scheduleWrittenRhythm(lesson: Exercise, rhythm: LessonRhythm, fromNoteIndex: Int): List<ScheduledNote> {
-        val beatMillis = MILLIS_PER_MINUTE.toDouble() / lesson.tempoBpm
+        val tempoMap = lesson.tempoMap
         val timeline = LessonTimeline(lesson)
-        val firstBeat = timeline.noteStartBeat(fromNoteIndex)
+        val firstMillis = tempoMap.millisAt(timeline.noteStartBeat(fromNoteIndex))
         return (fromNoteIndex until lesson.noteCount).map { index ->
+            val startBeat = timeline.noteStartBeat(index)
+            val startMillis = tempoMap.millisAt(startBeat)
+            val ringsOn = NoteMark.LET_RING in lesson.notes[index].marks
+            val endBeat = if (!ringsOn) startBeat + rhythm.noteBeats[index] else if (index == lesson.notes.lastIndex) timeline.totalBeats else timeline.noteStartBeat(index + 1)
             ScheduledNote(
                 noteIndex = index,
                 frequencyHz = lesson.notes[index].expectedFrequencyHz(lesson.tuning),
-                startMillis = ((timeline.noteStartBeat(index) - firstBeat) * beatMillis).roundToLong(),
-                durationMillis = (rhythm.noteBeats[index] * beatMillis).roundToLong(),
+                startMillis = (startMillis - firstMillis).roundToLong(),
+                durationMillis = (tempoMap.millisAt(endBeat) - startMillis).roundToLong(),
                 chordHz = lesson.notes[index].chordHz(lesson.tuning)
             )
         }

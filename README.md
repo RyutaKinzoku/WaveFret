@@ -4,10 +4,14 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.42.0 — write it as it's printed, and share it
+## Status: 0.43.0 — every mark on the page
 
 The current build lets you:
 
+- write how each note is played (0.43): slap, pop, dead notes, bends, vibrato,
+  harmonics, palm mute, let ring, staccato and accents, all seen and heard;
+- write repeat signs, tempo changes, chord names and lyrics (0.43), on tab,
+  staff and PDF;
 - write slides, hammer-ons, pull-offs, triplets, key signatures and any rests in
   any order, and repeat a bar with one tap (0.42);
 - share a song you wrote (0.42): as a file another WaveFret adds to its library,
@@ -238,11 +242,13 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **As it's printed (0.42)**: slides, hammer-ons, triplets, key signatures, bar
   numbers and repeated bars in Write a song, songs shared as a file or a PDF,
   and a lesson for every kind of chord.
+- **Every mark on the page (0.43)**: ways to play a note, repeat signs, tempo
+  changes, chord names and lyrics in Write a song, all from one button.
 
 ### Next for Write a song
 
-- Dead notes (x), which need a note that is played but not scored.
-- Chord names above the notes.
+- First and second endings for repeats.
+- Marks kept from Guitar Pro and MusicXML files, which now bring only the notes.
 
 ### Ideas, not decided
 
