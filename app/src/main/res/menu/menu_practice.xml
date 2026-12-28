@@ -15,6 +15,13 @@
         app:iconTint="?attr/colorOnSurface"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/practiceShareMenuItem"
+        android:icon="@drawable/ic_share"
+        android:title="@string/share_song_title"
+        android:visible="false"
+        app:iconTint="?attr/colorOnSurface"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/practiceAddYouTubeMenuItem"
         android:title="@string/practice_add_youtube"
         android:visible="false"

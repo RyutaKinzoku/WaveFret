@@ -30,7 +30,7 @@ class LessonSynthPlayer(
      */
     suspend fun play(lesson: Exercise, fromNoteIndex: Int, onNote: (Int) -> Unit) {
         val scheduledNotes = lessonPlaybackSchedule.schedule(lesson, fromNoteIndex)
-        synthNotePlayer.play(scheduledNotes.map { SynthNote(it.frequencyHz, it.startMillis, it.durationMillis, it.chordHz) }) { position ->
+        synthNotePlayer.play(scheduledNotes.map { SynthNote(it.frequencyHz, it.startMillis, it.durationMillis, it.chordHz, it.glideMillis) }) { position ->
             onNote(scheduledNotes[position].noteIndex)
         }
     }

@@ -85,6 +85,7 @@ harm. The first "no" ends it.
 | `ReadingActivity.onRight` (0.38) | player, microphone, timer | the note shown | none: all on the main thread, and nothing counts while the timer runs |  | no (3) |
 | `ChordsActivity.startListening` (0.40) | player, listener on a background thread | the chord being checked | heard → shown | another chord's notes shown | no (4): a result is shown only if its check is still the one on screen, and stopping cancels it on the main thread |
 | `ChordsActivity.hearChord` (0.38) | player, a stopped chord ending | the speaker | stopped → silent | none: two sounds overlap for a moment, and nothing is scored | no (4) |
+| `PracticeActivity.askHowToShare` (0.42) | player, the file being written | the file in the cache | written → sent | none: the dialog closes on the choice, and the same song gives the same file | no (4) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

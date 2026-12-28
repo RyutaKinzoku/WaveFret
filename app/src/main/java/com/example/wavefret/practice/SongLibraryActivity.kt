@@ -759,11 +759,11 @@ class SongLibraryActivity : WaveFretActivity() {
     }
 
     /**
-     * @param importedSong Lesson to store. Type: Exercise
+     * @param received Lesson to store, beside any other with its name. Type: Exercise
      * @return Unit
      */
-    private fun saveImportedSong(importedSong: Exercise) {
-        appContainer.importedExercisesRepository.save(importedSong)
+    private fun saveImportedSong(received: Exercise) {
+        val importedSong = appContainer.importedExercisesRepository.saveBeside(received, appContainer.builtInExercises.all().map { it.title }.toSet())
         reloadLibrary()
         val hasKnownRhythm = importedSong.rhythm?.isGuess == false || importedSong.noteOnsetsMillis != null
         if (!hasKnownRhythm) {

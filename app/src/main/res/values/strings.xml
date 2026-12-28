@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">WaveFret</string>
     <string name="navigate_up">Back</string>
     <string name="cancel">Cancel</string>
@@ -100,6 +100,7 @@
     <string name="practice_note_progress">Note %1$d of %2$d</string>
     <string name="practice_feedback_ready">Press Start, then play the highlighted note.</string>
     <string name="practice_feedback_listening">Listening…</string>
+    <string name="practice_feedback_hearing">This is how it sounds. Your turn comes after.</string>
     <string name="practice_feedback_correct">Nice!</string>
     <string name="practice_feedback_wrong_note">Not quite. Try again</string>
     <string name="practice_feedback_complete">Exercise complete</string>
@@ -938,4 +939,48 @@
     <string name="write_help_first_rest">The song starts with this rest. Choose how long it lasts, then tap the first note to go on.</string>
     <string name="write_length_is">%1$s: %2$s</string>
     <string name="write_string">Which string plays it</string>
+    <string name="write_first_note">Add a note before</string>
+    <string name="write_copy_bar">Repeat this bar</string>
+    <string name="write_bar_copied">Copied to the end as bar %1$d.</string>
+    <string name="write_slide">Slide</string>
+    <string name="write_slide_description">Slide here from the note before, without plucking</string>
+    <string name="write_hammer">Hammer-on or pull-off</string>
+    <string name="write_hammer_description">Hammer on or pull off from the note before, without plucking</string>
+    <string name="write_slide_impossible">To slide, the note before must be on the same strings and other frets, with no open string and no rest between.</string>
+    <string name="write_hammer_impossible">The note before must be a single note on the same string, on another fret, with no rest between.</string>
+    <string name="write_triplet">Triplet</string>
+    <string name="write_triplet_description">Triplet: three in the time of two</string>
+    <string name="write_key">Key signature (sharps or flats beside the clef)</string>
+    <string name="write_key_none">None</string>
+    <string name="write_key_signs">%1$d %2$s</string>
+    <string name="write_tempo">%1$d BPM</string>
+    <string name="write_settings_description">Song settings: %1$s</string>
+    <string name="play_slide" tools:ignore="PluralsCandidate">Slide to fret %1$d without plucking again.</string>
+    <string name="play_slide_chord">Slide to %1$s without plucking again.</string>
+    <string name="play_hammer" tools:ignore="PluralsCandidate">Hammer a finger down on fret %1$d without plucking.</string>
+    <string name="play_pull_off" tools:ignore="PluralsCandidate">Pull the finger off without plucking, so that fret %1$d sounds.</string>
+    <string name="play_pull_off_open">Pull the finger off without plucking, so that the open string sounds.</string>
+    <string name="title_octaves_together">Octaves together</string>
+    <string name="title_chords_that_slide">Chords that slide</string>
+    <string name="title_seventh_chords">Seventh chords</string>
+    <string name="chords_lesson">%1$s\n%2$s</string>
+    <string name="chords_teaches_two">Pluck two strings at once</string>
+    <string name="chords_teaches_bass_then_chord">Thumb first, then two fingers answer</string>
+    <string name="chords_teaches_octaves">One shape that moves along the neck</string>
+    <string name="chords_teaches_slides">Pluck once, then slide the whole shape</string>
+    <string name="chords_teaches_tenths">Wide two-note chords, major and minor</string>
+    <string name="chords_teaches_three">A whole chord on your own</string>
+    <string name="chords_teaches_sevenths">The sound of blues and jazz</string>
+    <plurals name="chords_see_lessons">
+        <item quantity="one">See the %1$d chord lesson</item>
+        <item quantity="other">See the %1$d chord lessons</item>
+    </plurals>
+    <string name="share_song_title">Share this song</string>
+    <string name="share_song_wavefret">To someone with WaveFret</string>
+    <string name="share_song_wavefret_body">They open the file and the song goes into their library</string>
+    <string name="share_song_pdf">As a PDF</string>
+    <string name="share_song_pdf_body">To print, or to play from without the app</string>
+    <string name="share_song_failed">The file could not be written. Is the phone full?</string>
+    <string name="sheet_explains_slide">sl. = slide to it without plucking again</string>
+    <string name="sheet_explains_hammer">h = hammer on, p = pull off, both without plucking again</string>
 </resources>

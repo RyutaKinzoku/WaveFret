@@ -1135,3 +1135,37 @@
 - Adding a note after a rest that opens a timed song no longer fails.
 - `docs/tla/check.sh` finds the checker and Java, says so if one is missing, and
   covers `JamThreads`. All the models were run again.
+
+## [0.42.0] - 2026-12-27
+
+### Added
+- **Slides, hammer-ons and pull-offs** in Write a song, between notes or whole
+  chords. They are drawn as printed ("sl.", "h", "p"), heard, and count in
+  practice without a new pluck.
+- **Triplets**, **key signatures** and **bar numbers** in Write a song.
+- **Repeat this bar**, once the song has a whole one, and a note before the
+  first one.
+- **Share this song**, under ⋮ in Practice: a file that another WaveFret adds to its
+  library, or a PDF with staff and tab.
+- Three chord lessons: Octaves together, Chords that slide and Seventh chords.
+  With the four there were, every kind of chord has one.
+
+### Changed
+- Rests stay as written: an eighth, a quarter and a half rest in a row are three
+  rests, in that order, instead of joining into one.
+- Title, tempo, time and key signature are folded into one "song settings" row.
+- The chord lessons are one tap from the top of Chords, and each says what it
+  teaches.
+- A song that is opened, shared or pasted keeps the name written inside it and
+  never replaces another with the same name.
+
+### Fixed
+- "Listening" no longer shows while the microphone is off.
+- After a chord, a lower note no longer counts before it is played.
+- A # in a song's name is kept.
+
+### Known limits
+- The PDF file has not been opened on a phone yet; its pages were checked as
+  pictures.
+- Repeated bars are written out, not marked with repeat signs.
+- A slide needs a note to come from and one to go to.

@@ -143,4 +143,22 @@ class LessonEditorTest {
         assertEquals(listOf(0.5, 0.5, 1.0), edited.noteBeats)
         assertEquals(true, edited.isGuess)
     }
+
+    @Test
+    fun editsAroundSeparateRestsKeepThem() {
+        val rhythm = LessonRhythm.of(listOf(1.0, 2.0, 1.0), listOf(listOf(), listOf(0.5, 1.0), listOf()), end = listOf(1.0, 2.0))
+        val editor = LessonEditor(Exercise("Rests", BassTunings.STANDARD, 80, List(3) { TabNote(0, it) }, rhythm = rhythm))
+
+        assertEquals("the note becomes a rest among them", listOf(listOf(), listOf(0.5, 1.0, 2.0), listOf(1.0, 2.0)), editor.deleteNote(1).lesson.rhythm!!.rests)
+        assertEquals(listOf(listOf(), listOf(), listOf(0.5, 1.0), listOf(), listOf(1.0, 2.0)), editor.insertNoteAfter(0, TabNote(0, 9)).lesson.rhythm!!.rests)
+        assertEquals(listOf(listOf(), listOf(0.5, 1.0), listOf(1.0, 2.0)), editor.tieToPrevious(2).lesson.rhythm!!.rests)
+        assertEquals("one length, one rest", listOf(4.0), editor.setRestAfter(2, 4.0).lesson.rhythm!!.rests.last())
+    }
+
+    @Test
+    fun aLengthThatNoLongerFitsItsRestsIsOneRest() {
+        val rhythm = LessonRhythm.of(listOf(1.0), listOf(listOf(0.5, 1.0)), end = listOf())
+
+        assertEquals(listOf(listOf(3.0), listOf()), rhythm.copy(restBeatsBefore = listOf(3.0)).rests)
+    }
 }

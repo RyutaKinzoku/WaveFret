@@ -247,8 +247,9 @@ class ReadingActivity : WaveFretActivity() {
         listenButton.setIconResource(R.drawable.ic_stop)
     }
 
-    /** Lets go of the microphone. */
+    /** Lets go of the microphone; what was heard stays on screen. */
     private fun stopListening() {
+        if (feedbackTextView.text == getString(R.string.reading_play_it)) feedbackTextView.setText(R.string.reading_start_hint)
         listeningJob?.cancel()
         listeningJob = null
         listenButton.setText(R.string.reading_start)

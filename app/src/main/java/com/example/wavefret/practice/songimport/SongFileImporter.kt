@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.songimport
 
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.TabTextParser
 
 /** What happened when a shared file was imported. */
 sealed class SongImportOutcome {
@@ -67,9 +68,8 @@ class SongFileImporter(
                     if (fileName.substringAfterLast('.').lowercase() in OLD_GUITAR_PRO_EXTENSIONS) LessonProblem.OLD_GUITAR_PRO
                     else LessonProblem.UNSUPPORTED_FILE
                 )
-                SongFileFormat.TAB_TEXT -> SongImportOutcome.Imported(
-                    songImporter.import(fileBytes.toString(Charsets.UTF_8), titleOverride.ifBlank { nameWithoutExtension }, null)
-                )
+                SongFileFormat.TAB_TEXT -> if (fileBytes.size > LONGEST_TEXT_BYTES) SongImportOutcome.Failed(LessonProblem.UNSUPPORTED_FILE)
+                else SongImportOutcome.Imported(withTitle(songImporter.import(fileBytes.toString(Charsets.UTF_8), "", null), titleOverride, nameWithoutExtension))
                 SongFileFormat.MUSIC_XML -> SongImportOutcome.Imported(
                     withTitle(musicXmlBassParser.parse(musicXmlFileReader.readMusicXmlText(fileBytes)), titleOverride, nameWithoutExtension)
                 )
@@ -93,17 +93,20 @@ class SongFileImporter(
     }
 
     /**
-     * @param exercise Lesson read from a score. Type: Exercise
+     * @param exercise Lesson read from a score or a text. Type: Exercise
      * @param titleOverride Title typed by the player, possibly blank. Type: String
      * @param fileTitle File name without extension. Type: String
      * @return The lesson with the best available title. Type: Exercise
      */
     private fun withTitle(exercise: Exercise, titleOverride: String, fileTitle: String): Exercise {
-        val scoreTitle = exercise.title.takeUnless { it == SongImporter.DEFAULT_IMPORTED_TITLE }
+        val scoreTitle = exercise.title.takeUnless { it in NO_TITLES }
         return exercise.copy(title = titleOverride.trim().ifEmpty { scoreTitle ?: fileTitle.ifEmpty { exercise.title } })
     }
 
     private companion object {
+        /** Many times the longest song. */
+        const val LONGEST_TEXT_BYTES = 200_000
+        val NO_TITLES = setOf(SongImporter.DEFAULT_IMPORTED_TITLE, TabTextParser.UNTITLED_EXERCISE_TITLE)
         val OLD_GUITAR_PRO_EXTENSIONS = setOf("gp3", "gp4", "gp5", "gpx")
     }
 }

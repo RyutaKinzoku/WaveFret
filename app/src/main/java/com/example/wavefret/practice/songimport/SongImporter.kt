@@ -2,6 +2,7 @@ package com.example.wavefret.practice.songimport
 
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.TabTextParser
+import com.example.wavefret.practice.share.SharedSong
 
 /**
  * Turns pasted text into an [Exercise], detecting whether it is an ASCII
@@ -55,7 +56,7 @@ class SongImporter(
      * @return The exercise if the text is WaveFret tab text, otherwise null. Type: Exercise?
      */
     private fun parseTabTextOrNull(pastedText: String): Exercise? = try {
-        tabTextParser.parse(pastedText)
+        SharedSong.withoutThisPhone(tabTextParser.parse(pastedText))
     } catch (notTabText: IllegalArgumentException) {
         null
     }

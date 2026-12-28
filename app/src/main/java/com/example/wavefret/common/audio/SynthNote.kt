@@ -7,10 +7,12 @@ package com.example.wavefret.common.audio
  * @property startMillis When it starts, from the start of playback. Type: Long
  * @property durationMillis How long it sounds. Type: Long
  * @property chordHz Pitches plucked together with it, in Hz. Type: List<Double>
+ * @property glideMillis How long the string takes to get here from the note before, arriving as this one starts, or null when it is plucked. Type: Long?
  */
 data class SynthNote(
     val frequencyHz: Double,
     val startMillis: Long,
     val durationMillis: Long,
-    val chordHz: List<Double> = emptyList()
+    val chordHz: List<Double> = emptyList(),
+    val glideMillis: Long? = null
 )

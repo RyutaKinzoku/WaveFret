@@ -17,6 +17,9 @@ data class NoteSymbol(val value: NoteValue, val isDotted: Boolean = false, val i
     /** Length in beats. Type: Double */
     val beats: Double get() = value.beats * (if (isDotted) DOTTED else 1.0) * (if (isTriplet) TRIPLET else 1.0)
 
+    /** Whether three of it can take the time of two; longer ones are rare on a bass. Type: Boolean */
+    val fitsInTriplet: Boolean get() = !isDotted && value.beats <= NoteValue.QUARTER.beats
+
     companion object {
         private const val DOTTED = 1.5
         private const val TRIPLET = 2.0 / 3

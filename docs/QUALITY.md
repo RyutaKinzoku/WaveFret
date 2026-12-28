@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.41.0**.
+open. It is updated with every release; the current state is **0.42.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -47,6 +47,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.37) | Today's parts are derived only from today's finished runs, so playing more never empties one (checked with random days); a date's songs are taught in order and rehearsed at the end; called notes count in any octave, checked against every note from the open E to the 7th fret of the G string, with a guard for the one confusion found; a ringing string never starts the jam opened from another part. | UT (`DailySetPlanner`, `Gig`, `NoteCall`, `TuneUpWatch`), RT (`DailySetScreenTest`), TLC (`JamThreads`), DEV pending |
 | Functional correctness (0.38) | A chord counts only when every note that can be told apart sounds, over strings still ringing, in every built-in chord lesson; a missing note is named. The top note of an octave can't be told apart, and the app says so. Every pitch goes to the staff and back unchanged, and a song written on either saves the same. Generated bass lines fill their bars exactly. | UT (`ChordDetectorTest`, `BuiltInLessonsPluckedTest`, `StaffScoreTest`, `LessonWriterTest`, `BassLineWriterTest`, `FollowRunTest`), RT (`SkillsScreenTest`, `WriteSongScreenTest`); chords on a real bass DEV pending |
 | Usability (0.38.1) | A player looking at the strings hears when something went right: a chord, a note read or named, a good run. Each strum of a chord is judged once, and a right one stays right while it fades. | UT (`ChordCheckTest`, `SummaryIconTest`), RT (`SkillsScreenTest`); the first chord check on a real bass was right |
+| Functional correctness (0.42) | A note reached by a slide, hammer-on or pull-off counts without a new pluck, and only then. A shared song arrives exactly as written, beside any other with its name, and its file can't name files of the phone, other pages, or a tempo or size no song has. The sheet has every symbol once, ends its lines at bars and stays inside its margins. | UT (`SlidPracticeTest`, `ArrivalTest`, `WriterToolsTest`, `SharedSongTest`, `SheetLayoutTest`), RT (`WriteToolsScreenTest`, `ShareSongScreenTest`); the PDF file itself is written by Android and DEV pending |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

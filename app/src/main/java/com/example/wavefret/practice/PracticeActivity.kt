@@ -8,8 +8,10 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -50,6 +52,8 @@ import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.progression.PracticeSummary
 import com.example.wavefret.practice.progression.PracticeSummaryBuilder
 import com.example.wavefret.practice.progression.TimingSummary
+import com.example.wavefret.practice.share.SongFormat
+import com.example.wavefret.practice.share.SongSharer
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
@@ -72,6 +76,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import java.io.IOException
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
@@ -208,6 +213,7 @@ class PracticeActivity : WaveFretActivity() {
                 R.id.practiceEditLessonMenuItem -> exercise?.let {
                     startActivity(LessonEditorActivity.intentFor(this, it, originalTitle = it.title))
                 }
+                R.id.practiceShareMenuItem -> exercise?.title?.let(::askHowToShare)
                 R.id.practiceAddYouTubeMenuItem -> exercise?.let(::askForYouTubeVideoToSync)
                 R.id.practiceAddAudioMenuItem -> exercise?.let { syncAudioPicker.launch(arrayOf("audio/*", "video/mp4")) }
                 else -> return@setOnMenuItemClickListener false
@@ -323,11 +329,51 @@ class PracticeActivity : WaveFretActivity() {
         findViewById<View>(R.id.practicePlayAlongButton).isVisible =
             pickerItem.exercise.noteOnsetsMillis != null && pickerItem.exercise.mediaSource != null
         val practiceMenu = findViewById<MaterialToolbar>(R.id.topAppBar).menu
-        listOf(R.id.practiceEditLessonMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
+        listOf(R.id.practiceEditLessonMenuItem, R.id.practiceShareMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
             practiceMenu.findItem(itemId)?.isVisible = pickerItem.isImported
         }
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
         selectedExercise?.let(::showPreview)
+    }
+
+    /**
+     * Sends the whole song, even while only a part of it is being practised.
+     *
+     * @param title The player's own song. Type: String
+     * @return Unit
+     */
+    private fun askHowToShare(title: String) {
+        val song = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise ?: return
+        MaterialAlertDialogBuilder(this)
+            .setIcon(R.drawable.ic_share)
+            .setTitle(R.string.share_song_title)
+            .setAdapter(shareChoices()) { _, choice ->
+                lifecycleScope.launch {
+                    try {
+                        startActivity(withContext(Dispatchers.IO) { SongSharer(this@PracticeActivity).intentFor(song, SongFormat.entries[choice]) })
+                    } catch (noRoom: IOException) {
+                        Toast.makeText(this@PracticeActivity, R.string.share_song_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** @return A row for each way to send a song. Type: ArrayAdapter<SongFormat> */
+    private fun shareChoices() = object : ArrayAdapter<SongFormat>(this, R.layout.item_add_song_option, SongFormat.entries) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val row = convertView ?: layoutInflater.inflate(R.layout.item_add_song_option, parent, false).apply {
+                // The list takes the tap
+                isClickable = false
+                isFocusable = false
+            }
+            val format = SongFormat.entries[position]
+            row.findViewById<ImageView>(R.id.addSongOptionIcon).setImageResource(format.icon)
+            row.findViewById<TextView>(R.id.addSongOptionTitle).setText(format.label)
+            row.findViewById<TextView>(R.id.addSongOptionBody).setText(format.explanation)
+            return row
+        }
     }
 
     /**
@@ -750,9 +796,11 @@ class PracticeActivity : WaveFretActivity() {
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
         val previewProgress = buildWaitSession(exercise).currentProgress()
+        feedbackTextView.setText(R.string.practice_feedback_hearing)
         hearingJob = lifecycleScope.launch {
             lessonSynthPlayer.play(exercise, fromNoteIndex = 0) { noteIndex ->
                 renderProgress(exercise, previewProgress.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble()))
+                feedbackTextView.setText(R.string.practice_feedback_hearing)
             }
             // Only a lesson heard to its end gets here; whoever stops one tidies up at once.
             stopHearing()
@@ -996,7 +1044,7 @@ class PracticeActivity : WaveFretActivity() {
         // A chord takes two lines; the tab below must not jump between a note and a chord
         pluckTextView.minLines = if (exercise.notes.any { it.isChord }) 2 else 1
         pluckTextView.isInvisible = note == null || isHidden
-        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.pluckedStringsOf(resources, note, exercise.tuning)
+        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
     }
 

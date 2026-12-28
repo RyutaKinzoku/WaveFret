@@ -14,6 +14,7 @@ import com.example.wavefret.common.music.BassTuning
  *   for exercises without timing. Type: List<Long>?
  * @property mediaSource Recording the timings refer to, for play-along, or null. Type: LessonMediaSource?
  * @property rhythm Written rhythm with rests, or null to play one note per beat. Type: LessonRhythm?
+ * @property keyFifths Sharps of its key signature, or flats when negative; 0 when none is written. Type: Int
  */
 data class Exercise(
     val title: String,
@@ -22,7 +23,8 @@ data class Exercise(
     val notes: List<TabNote>,
     val noteOnsetsMillis: List<Long>? = null,
     val mediaSource: LessonMediaSource? = null,
-    val rhythm: LessonRhythm? = null
+    val rhythm: LessonRhythm? = null,
+    val keyFifths: Int = 0
 ) {
     init {
         require(notes.isNotEmpty()) { "Exercise must contain at least one note" }
@@ -31,6 +33,7 @@ data class Exercise(
             "Every note must be on a string of the ${tuning.name} tuning"
         }
         require(rhythm == null || rhythm.noteBeats.size == notes.size) { "The rhythm must give every note a length" }
+        require(keyFifths in KeySignature.RANGE) { "There is no key signature with $keyFifths signs" }
         if (noteOnsetsMillis != null) {
             require(noteOnsetsMillis.size == notes.size) { "There must be one timing per note" }
             require(noteOnsetsMillis.zipWithNext().all { (earlier, later) -> later >= earlier }) {
@@ -59,14 +62,32 @@ data class Exercise(
             noteOnsetsMillis = onsetsMillis?.map { it - onsetsMillis.first() },
             mediaSource = null,
             rhythm = rhythm?.let { whole ->
-                whole.copy(
-                    noteBeats = whole.noteBeats.slice(noteRange),
-                    restBeatsBefore = listOf(0.0) + whole.restBeatsBefore.slice(noteRange).drop(1),
-                    restBeatsAtEnd = whole.restBeatsBefore.getOrNull(noteRange.last + 1) ?: whole.restBeatsAtEnd,
-                    pickupBeats = whole.pickupFrom(LessonTimeline(this).noteStartBeat(noteRange.first))
-                )
+                whole.with(whole.noteBeats.slice(noteRange), listOf(emptyList<Double>()) + whole.rests.slice(noteRange.first + 1..noteRange.last + 1))
+                    .copy(pickupBeats = whole.pickupFrom(LessonTimeline(this).noteStartBeat(noteRange.first)))
             }
         )
+    }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return How it is reached from the one before, or null if it is plucked. Type: Arrival?
+     */
+    fun arrivalAt(noteIndex: Int): Arrival? = notes[noteIndex].arrival?.takeIf { canArriveAt(noteIndex, it) }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @param arrival A way to reach it. Type: Arrival
+     * @return Whether the note before it can lead there: the same strings, other frets and no rest between. Type: Boolean
+     */
+    fun canArriveAt(noteIndex: Int, arrival: Arrival): Boolean {
+        val from = notes.getOrNull(noteIndex - 1)?.allTones ?: return false
+        val to = notes[noteIndex].allTones
+        val keepsRinging = (rhythm?.restBeatsBefore?.get(noteIndex) ?: 0.0) == 0.0
+        if (!keepsRinging || from.map { it.stringIndex } != to.map { it.stringIndex } || from == to) return false
+        return when (arrival) {
+            Arrival.SLIDE -> (from + to).none { it.fret == 0 }
+            Arrival.HAMMER -> to.size == 1
+        }
     }
 
     /** How many notes the exercise has. Type: Int */

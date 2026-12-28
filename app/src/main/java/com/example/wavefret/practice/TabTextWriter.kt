@@ -19,14 +19,15 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
     fun write(exercise: Exercise): String = buildString {
         append("title: ").append(exercise.title).append('\n')
         append("tempo: ").append(exercise.tempoBpm).append('\n')
+        if (exercise.keyFifths != 0) append(TabTextParser.KEY_HEADER).append(' ').append(exercise.keyFifths).append('\n')
         exercise.notes.chunked(notesPerLine).forEach { lineNotes ->
             append(lineNotes.joinToString(" ") { note ->
-                note.allTones.joinToString(TabTextParser.CHORD_SEPARATOR) { it.stringName(exercise.tuning) + it.fret }
+                TabTextParser.ARRIVAL_MARKS[note.arrival].orEmpty() + note.allTones.joinToString(TabTextParser.CHORD_SEPARATOR) { it.stringName(exercise.tuning) + it.fret }
             }).append('\n')
         }
         exercise.rhythm?.let { rhythm ->
             append("beats: ").append(rhythm.noteBeats.joinToString(" ", transform = ::beatsText)).append('\n')
-            append("rests: ").append((rhythm.restBeatsBefore + rhythm.restBeatsAtEnd).joinToString(" ", transform = ::beatsText)).append('\n')
+            append("rests: ").append(rhythm.rests.joinToString(" ") { gap -> gap.ifEmpty { listOf(0.0) }.joinToString(TabTextParser.CHORD_SEPARATOR, transform = ::beatsText) }).append('\n')
             rhythm.beatsPerBar?.let { append("bar: ").append(it).append(' ').append(beatsText(rhythm.pickupBeats)).append(if (rhythm.beatUnit == TabTextParser.USUAL_BEAT_UNIT) "" else " ${rhythm.beatUnit}").append('\n') }
             if (rhythm.isGuess) append(TabTextParser.GUESSED_RHYTHM_LINE).append('\n')
         }

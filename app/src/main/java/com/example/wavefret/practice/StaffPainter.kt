@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.Typeface
 import androidx.core.graphics.withRotation
 import com.google.android.material.color.MaterialColors
@@ -40,6 +41,7 @@ internal class StaffPainter(context: Context) {
     }
     private val path = Path()
     private val restPainter = RestPainter(context)
+    private val arrivalPainter = ArrivalPainter()
 
     /** Distance from a line to the space next to it, in px. Type: Float */
     var halfSpace = 0f
@@ -100,9 +102,17 @@ internal class StaffPainter(context: Context) {
 
     /**
      * @param score What will be written. Type: StaffScore
-     * @return Room the clef and the time signature take on the left, in px. Type: Float
+     * @param showsMeter Whether the time signature is one of them. Type: Boolean
+     * @return Room the clef and the signatures take on the left, in px. Type: Float
      */
-    fun headerWidth(score: StaffScore): Float = halfSpace * (if (score.beatsPerBar == null) CLEF_WIDTH else CLEF_WIDTH + METER_WIDTH)
+    fun headerWidth(score: StaffScore, showsMeter: Boolean = true): Float =
+        halfSpace * (CLEF_WIDTH + keyWidth(score.key) + if (showsMeter && score.beatsPerBar != null) METER_WIDTH else 0f)
+
+    /**
+     * @param key Signs beside the clef. Type: KeySignature
+     * @return Room they take, in half spaces. Type: Float
+     */
+    private fun keyWidth(key: KeySignature): Float = if (key.steps.isEmpty()) 0f else key.steps.size * KEY_SIGN_WIDTH + KEY_GAP
 
     /**
      * @param score What will be written. Type: StaffScore
@@ -111,14 +121,15 @@ internal class StaffPainter(context: Context) {
     fun slotWidth(score: StaffScore): Float = halfSpace * PIECE_SPACING / PIECES_SHARE * score.pieces.maxOf { it.size }.coerceAtMost(MOST_PIECES_WITH_ROOM)
 
     /**
-     * Draws the five lines, the clef and the time signature.
+     * Draws the five lines, the clef, the key signature and the time signature.
      *
      * @param canvas Canvas to draw on. Type: Canvas
      * @param score What is written. Type: StaffScore
      * @param width Width of the view, in px. Type: Float
+     * @param showsMeter Whether to write the time signature. Type: Boolean
      * @return Unit
      */
-    fun drawStaff(canvas: Canvas, score: StaffScore, width: Float) {
+    fun drawStaff(canvas: Canvas, score: StaffScore, width: Float, showsMeter: Boolean = true) {
         stroke.color = lineColor
         stroke.strokeWidth = halfSpace * LINE_WIDTH
         for (line in 0..TOP_LINE_STEP step 2) canvas.drawLine(0f, yOf(line.toFloat()), width, yOf(line.toFloat()), stroke)
@@ -136,10 +147,15 @@ internal class StaffPainter(context: Context) {
         canvas.drawPath(path, stroke)
         for (step in listOf(F_LINE_STEP + 1, F_LINE_STEP - 1)) canvas.drawCircle(right + halfSpace * 1.1f, yOf(step), halfSpace * DOT_RADIUS, fill)
 
-        val beatsPerBar = score.beatsPerBar ?: return
         text.color = inkColor
+        text.textSize = halfSpace * ACCIDENTAL_TEXT_SIZE
+        score.key.steps.forEachIndexed { index, step ->
+            val signX = halfSpace * (CLEF_WIDTH + (index + 0.3f) * KEY_SIGN_WIDTH)
+            canvas.drawText(requireNotNull(score.key.accidental).symbol, signX, yOf(step.toFloat()) - (text.ascent() + text.descent()) / 2, text)
+        }
+        val beatsPerBar = score.beatsPerBar?.takeIf { showsMeter } ?: return
         text.textSize = halfSpace * METER_TEXT_SIZE
-        val x = halfSpace * (CLEF_WIDTH + METER_WIDTH / 2 - 1)
+        val x = headerWidth(score) - halfSpace * (METER_WIDTH / 2 + 1)
         for ((number, step) in listOf(beatsPerBar to 6f, score.beatUnit to 2f)) {
             canvas.drawText(number.toString(), x, yOf(step) - (text.ascent() + text.descent()) / 2, text)
         }
@@ -148,12 +164,26 @@ internal class StaffPainter(context: Context) {
     /**
      * @param canvas Canvas to draw on. Type: Canvas
      * @param x Where the bar begins, in px. Type: Float
+     * @param number Which bar begins there, or null to leave it out. Type: Int?
      * @return Unit
      */
-    fun drawBarLine(canvas: Canvas, x: Float) {
+    fun drawBarLine(canvas: Canvas, x: Float, number: Int?) {
         stroke.color = quietColor
         stroke.strokeWidth = halfSpace * STEM_WIDTH
         canvas.drawLine(x, yOf(0f), x, yOf(TOP_LINE_STEP.toFloat()), stroke)
+        number?.let { drawBarNumber(canvas, x, it) }
+    }
+
+    /**
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param x Its middle, in px. Type: Float
+     * @param number Which bar begins there. Type: Int
+     * @return Unit
+     */
+    fun drawBarNumber(canvas: Canvas, x: Float, number: Int) {
+        text.color = quietColor
+        text.textSize = halfSpace * BAR_NUMBER_TEXT_SIZE
+        canvas.drawText(number.toString(), x, yOf(BAR_NUMBER_STEP), text)
     }
 
     /**
@@ -172,7 +202,7 @@ internal class StaffPainter(context: Context) {
         canvas: Canvas, centerX: Float, slotWidth: Float, heads: List<StaffPitch>, pieces: List<StaffScore.Piece>, hasRhythm: Boolean, status: TabNoteStatus
     ) {
         val color = statusColors.getValue(status)
-        val spacing = minOf(halfSpace * PIECE_SPACING, slotWidth * PIECES_SHARE / pieces.size)
+        val spacing = spacingOf(pieces.size, slotWidth)
         val firstX = centerX - spacing * (pieces.size - 1) / 2
         if (status == TabNoteStatus.CURRENT) {
             fill.color = haloColor
@@ -180,12 +210,65 @@ internal class StaffPainter(context: Context) {
         }
         pieces.forEachIndexed { index, piece ->
             val x = firstX + spacing * index
-            if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2)
+            if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2, piece.barNumber)
             if (index > 0) drawTie(canvas, x - spacing, x, heads, color)
             drawHeads(canvas, x, heads, piece.symbol, color, showsAccidentals = index == 0)
             if (hasRhythm && piece.symbol.value != NoteValue.WHOLE) drawStem(canvas, x, heads, piece.symbol, color)
         }
     }
+
+    /**
+     * Marks a note reached from the one in the slot before without a pluck.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param score What is written. Type: StaffScore
+     * @param noteIndex The note reached. Type: Int
+     * @param centerX Middle of its slot, in px. Type: Float
+     * @param slotWidth Distance between two slots, in px. Type: Float
+     * @param arrival How it is reached. Type: Arrival
+     * @return Unit
+     */
+    fun drawSlotArrival(canvas: Canvas, score: StaffScore, noteIndex: Int, centerX: Float, slotWidth: Float, arrival: Arrival) {
+        val piecesBefore = score.piecesOfNote(noteIndex - 1).size
+        val piecesHere = score.piecesOfNote(noteIndex).size
+        val beforeX = centerX - slotWidth + spacingOf(piecesBefore, slotWidth) * (piecesBefore - 1) / 2
+        drawArrival(canvas, score, noteIndex, beforeX, centerX - spacingOf(piecesHere, slotWidth) * (piecesHere - 1) / 2, arrival)
+    }
+
+    /**
+     * Marks a note reached without a pluck, wherever the two are.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param score What is written. Type: StaffScore
+     * @param noteIndex The note reached. Type: Int
+     * @param beforeX Middle of the note before, in px. Type: Float
+     * @param hereX Middle of the note reached, in px. Type: Float
+     * @param arrival How it is reached. Type: Arrival
+     * @return Unit
+     */
+    fun drawArrival(canvas: Canvas, score: StaffScore, noteIndex: Int, beforeX: Float, hereX: Float, arrival: Arrival) {
+        val from = score.shownHeads[noteIndex - 1]
+        val to = score.shownHeads[noteIndex]
+        val beside = halfSpace * (HEAD_HALF_WIDTH + 0.4f)
+        val fromX = beforeX + beside
+        val signs = if (to.any { it.accidental != null }) halfSpace * ACCIDENTAL_OFFSET else 0f
+        val toX = hereX - beside - signs
+        val lift = if (arrival == Arrival.HAMMER) halfSpace * 1.2f else 0f
+        for (index in from.indices) {
+            val fromY = yOf(from[index].step.toFloat()) - lift
+            val toY = yOf(to[index].step.toFloat()) - lift
+            // Beside the middle, where a bar line and its number may be
+            val letters = PointF((fromX + toX) / 2 + halfSpace * (if (toY > fromY) 2.2f else -2.2f), (fromY + toY) / 2 - halfSpace * 2.6f).takeIf { index == from.lastIndex }
+            arrivalPainter.draw(canvas, arrival, score.isHigherThanBefore(noteIndex), ArrivalPainter.Span(fromX, fromY, toX, toY), halfSpace, inkColor, letters)
+        }
+    }
+
+    /**
+     * @param pieceCount Symbols in a slot. Type: Int
+     * @param slotWidth Room for them, in px. Type: Float
+     * @return Distance between two of them, in px. Type: Float
+     */
+    private fun spacingOf(pieceCount: Int, slotWidth: Float): Float = minOf(halfSpace * PIECE_SPACING, slotWidth * PIECES_SHARE / pieceCount)
 
     /**
      * @param canvas Canvas to draw on. Type: Canvas
@@ -195,10 +278,10 @@ internal class StaffPainter(context: Context) {
      * @return Unit
      */
     fun drawRest(canvas: Canvas, centerX: Float, slotWidth: Float, pieces: List<StaffScore.Piece>) {
-        val spacing = minOf(halfSpace * PIECE_SPACING, slotWidth * PIECES_SHARE / pieces.size)
+        val spacing = spacingOf(pieces.size, slotWidth)
         pieces.forEachIndexed { index, piece ->
             val x = centerX + spacing * (index - (pieces.size - 1) / 2f)
-            if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2)
+            if (piece.startsBar && index > 0) drawBarLine(canvas, x - spacing / 2, piece.barNumber)
             // A whole rest hangs from the line above the middle one
             val y = yOf(TOP_LINE_STEP / 2f) - if (piece.symbol.value == NoteValue.WHOLE) halfSpace else 0f
             restPainter.draw(canvas, x, y, halfSpace * 2, piece.symbol.value)
@@ -310,7 +393,7 @@ internal class StaffPainter(context: Context) {
      * @param color Its colour. Type: Int
      * @return Unit
      */
-    private fun drawTie(canvas: Canvas, fromX: Float, toX: Float, heads: List<StaffPitch>, color: Int) {
+    fun drawTie(canvas: Canvas, fromX: Float, toX: Float, heads: List<StaffPitch>, color: Int = inkColor) {
         stroke.color = color
         stroke.strokeWidth = halfSpace * STEM_WIDTH
         for (head in heads) {
@@ -331,6 +414,10 @@ internal class StaffPainter(context: Context) {
         const val LINE_WIDTH = 0.12f
         const val CLEF_WIDTH = 7f
         const val METER_WIDTH = 4f
+        const val KEY_SIGN_WIDTH = 1.9f
+        const val KEY_GAP = 1.2f
+        const val BAR_NUMBER_TEXT_SIZE = 2.2f
+        const val BAR_NUMBER_STEP = 9.4f
         const val CLEF_LEFT = 1f
         const val CLEF_CURVE_WIDTH = 3.4f
         const val CLEF_STROKE = 0.55f

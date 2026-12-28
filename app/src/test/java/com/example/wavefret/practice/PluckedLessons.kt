@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.toList
 /** Plays lessons, strings left ringing, through the pipeline the practice screen listens with. */
 abstract class PluckedLessons {
 
-    protected class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0, val playedInstead: TabNote? = null)
+    protected class Pluck(val atSeconds: Double, val noteIndex: Int, val heldSeconds: Double, val loudness: Double = 1.0, val playedInstead: TabNote? = null, val slidesTo: List<Pair<Double, Int>> = emptyList())
 
     protected val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
     protected var centsOff = 0.0
@@ -39,12 +39,16 @@ abstract class PluckedLessons {
         val random = Random(3)
         val sound = FloatArray(((plucks.maxOf { it.atSeconds } + 2.5) * SAMPLE_RATE).toInt()) { (random.nextGaussian() * 0.0005).toFloat() }
         plucks.forEachIndexed { stroke, pluck ->
-            for (tone in noteOf(pluck).allTones) {
+            noteOf(pluck).allTones.forEachIndexed { toneIndex, tone ->
                 val hz = tone.expectedFrequencyHz(lesson.tuning) * 2.0.pow(centsOff / 1200)
                 // Playing a string again ends the note it was still ringing with
                 val nextOnString = plucks.drop(stroke + 1).firstOrNull { later -> noteOf(later).allTones.any { it.stringIndex == tone.stringIndex } }?.atSeconds ?: Double.MAX_VALUE
                 val heldSeconds = minOf(pluck.heldSeconds, nextOnString - pluck.atSeconds, sound.size.toDouble() / SAMPLE_RATE - pluck.atSeconds)
-                val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke)
+                val bends = pluck.slidesTo.map { (atSeconds, noteIndex) ->
+                    val ratio = lesson.notes[noteIndex].allTones[toneIndex].expectedFrequencyHz(lesson.tuning) / tone.expectedFrequencyHz(lesson.tuning)
+                    PluckedStringSynthesizer.Bend(((atSeconds - pluck.atSeconds) * SAMPLE_RATE).toInt(), SAMPLE_RATE / 10, ratio)
+                }
+                val note = PluckedStringSynthesizer().pluck(hz, (heldSeconds * SAMPLE_RATE).toInt(), SAMPLE_RATE, stroke, bends)
                 val start = (pluck.atSeconds * SAMPLE_RATE).toInt()
                 for (index in note.indices) if (start + index < sound.size) sound[start + index] += (note[index] * 0.12 * pluck.loudness).toFloat()
             }

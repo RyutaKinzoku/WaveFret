@@ -97,4 +97,23 @@ class ImportedExercisesRepositoryTest {
         assertEquals(listOf("${song.title} 2", "${song.title} 3"), listOf(kept.title, keptAgain.title))
         assertEquals(setOf(song.tempoBpm, 99, 101), repository.listExercises().map { it.tempoBpm }.toSet())
     }
+
+    @Test
+    fun aReceivedSongNeverReplacesAnother() {
+        val mine = exerciseTitled("Riff")
+        val theirs = mine.copy(tempoBpm = 120)
+        repository().save(mine)
+
+        assertEquals("Riff 2", repository().saveBeside(theirs).title)
+        assertEquals("opened twice, it is still one song", "Riff 2", repository().saveBeside(theirs).title)
+        assertEquals("nor a lesson of the app", "Habanera 2", repository().saveBeside(exerciseTitled("Habanera"), takenTitles = setOf("Habanera")).title)
+        assertEquals(listOf(90, 120), repository().listExercises().filter { it.title.startsWith("Riff") }.map { it.tempoBpm })
+    }
+
+    @Test
+    fun aNameTooLongForAFileIsCut() {
+        val saved = repository().saveBeside(exerciseTitled("ñ".repeat(500)))
+
+        assertEquals(listOf(saved), repository().listExercises())
+    }
 }

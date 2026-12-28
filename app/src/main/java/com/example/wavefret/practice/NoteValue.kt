@@ -24,6 +24,8 @@ enum class NoteValue(val beats: Double) {
          * @return The values that add up to it; a sixteenth for anything shorter. Type: List<NoteValue>
          */
         fun spelling(beats: Double): List<NoteValue> {
+            // A triplet looks like the value it is part of
+            NoteSymbol.spelling(beats).singleOrNull { it.isTriplet }?.let { return listOf(it.value) }
             val values = mutableListOf<NoteValue>()
             var remainingBeats = beats
             for (value in entries) {

@@ -17,10 +17,18 @@ class LessonEditor(val lesson: Exercise) {
     /**
      * @param noteIndex Note to change. Type: Int
      * @param newNote Where it should be played instead. Type: TabNote
-     * @return An editor with the change applied. Type: LessonEditor
+     * @return An editor with the change applied; it is still reached as it was. Type: LessonEditor
      */
     fun changeNote(noteIndex: Int, newNote: TabNote): LessonEditor =
-        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote }))
+        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote.copy(arrival = it[noteIndex].arrival) }))
+
+    /**
+     * @param noteIndex Note to change. Type: Int
+     * @param arrival How it is reached from the one before, or null to pluck it. Type: Arrival?
+     * @return An editor with the change applied. Type: LessonEditor
+     */
+    fun setArrival(noteIndex: Int, arrival: Arrival?): LessonEditor =
+        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = it[noteIndex].copy(arrival = arrival) }))
 
     /**
      * @param noteIndex Note to remove. Type: Int
@@ -31,7 +39,8 @@ class LessonEditor(val lesson: Exercise) {
         check(lesson.noteCount > 1) { "A lesson needs at least one note" }
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.without(noteIndex),
+                // What slid from it has nothing to slide from
+                notes = lesson.notes.mapIndexed { index, note -> if (index == noteIndex + 1) note.copy(arrival = null) else note }.without(noteIndex),
                 noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
                 rhythm = lesson.rhythm?.let { rhythmWithout(it, noteIndex) }
             )
@@ -54,12 +63,12 @@ class LessonEditor(val lesson: Exercise) {
         }
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.toMutableList().also { it.add(noteIndex + 1, newNote) },
+                notes = lesson.notes.toMutableList().also { it.add(noteIndex + 1, newNote.copy(arrival = null)) },
                 noteOnsetsMillis = newOnsetsMillis,
                 rhythm = lesson.rhythm?.let { rhythm ->
-                    rhythm.copy(
+                    rhythm.with(
                         noteBeats = rhythm.noteBeats.toMutableList().also { it.add(noteIndex + 1, INSERTED_NOTE_BEATS) },
-                        restBeatsBefore = rhythm.restBeatsBefore.toMutableList().also { it.add(noteIndex + 1, 0.0) }
+                        rests = rhythm.rests.toMutableList().also { it.add(noteIndex + 1, emptyList()) }
                     )
                 }
             )
@@ -68,18 +77,19 @@ class LessonEditor(val lesson: Exercise) {
 
     /**
      * @param noteIndex Note after which the rest falls. Type: Int
-     * @param restBeats Length of the rest, in beats; 0 removes it. Type: Double
+     * @param restBeats Length of the one rest there, in beats; 0 for none. Type: Double
      * @return An editor with that rest; a lesson without a rhythm gets one beat per note first. Type: LessonEditor
      */
-    fun setRestAfter(noteIndex: Int, restBeats: Double): LessonEditor {
+    fun setRestAfter(noteIndex: Int, restBeats: Double): LessonEditor = setRestsAfter(noteIndex, listOf(restBeats).filter { it > 0.0 })
+
+    /**
+     * @param noteIndex Note after which the rests fall; one before the first for rests that open the lesson. Type: Int
+     * @param rests Length of each, in order. Type: List<Double>
+     * @return An editor with them; a lesson without a rhythm gets one beat per note first. Type: LessonEditor
+     */
+    fun setRestsAfter(noteIndex: Int, rests: List<Double>): LessonEditor {
         val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount)
-        // One before the first note is a rest that opens the lesson
-        val newRhythm = if (noteIndex == lesson.noteCount - 1) {
-            rhythm.copy(restBeatsAtEnd = restBeats)
-        } else {
-            rhythm.copy(restBeatsBefore = rhythm.restBeatsBefore.toMutableList().also { it[noteIndex + 1] = restBeats })
-        }
-        return LessonEditor(lesson.copy(rhythm = newRhythm))
+        return LessonEditor(lesson.copy(rhythm = rhythm.withRests(noteIndex + 1, rests)))
     }
 
     /**
@@ -106,10 +116,7 @@ class LessonEditor(val lesson: Exercise) {
             lesson.copy(
                 notes = lesson.notes.without(noteIndex),
                 noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
-                rhythm = rhythm.copy(
-                    noteBeats = rhythm.noteBeats.without(noteIndex).toMutableList().also { it[noteIndex - 1] = tiedBeats },
-                    restBeatsBefore = rhythm.restBeatsBefore.without(noteIndex)
-                )
+                rhythm = rhythm.with(rhythm.noteBeats.without(noteIndex).toMutableList().also { it[noteIndex - 1] = tiedBeats }, rhythm.rests.without(noteIndex))
             )
         )
     }
@@ -136,30 +143,26 @@ class LessonEditor(val lesson: Exercise) {
         }
         val rhythm = lesson.rhythm ?: LessonRhythm.oneBeatPerNote(lesson.noteCount).copy(isGuess = true)
         val noteBeats = rhythm.noteBeats.toMutableList()
-        val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()
+        val rests = rhythm.rests.toMutableList()
         for (offset in 0 until tappedCount) {
             noteBeats[fromNoteIndex + offset] = tapped.noteBeats[offset]
-            if (offset > 0) restBeatsBefore[fromNoteIndex + offset] = tapped.restBeatsBefore[offset]
+            if (offset > 0) rests[fromNoteIndex + offset] = tapped.rests[offset]
         }
-        return LessonEditor(lesson.copy(rhythm = rhythm.copy(noteBeats = noteBeats, restBeatsBefore = restBeatsBefore)))
+        return LessonEditor(lesson.copy(rhythm = rhythm.with(noteBeats, rests)))
     }
 
     /**
      * @param rhythm Rhythm of the lesson. Type: LessonRhythm
      * @param noteIndex Note being deleted. Type: Int
-     * @return The rhythm without that note, its time and the rest before it added to the next rest. Type: LessonRhythm
+     * @return The rhythm without that note, its time turned into rest. Type: LessonRhythm
      */
     private fun rhythmWithout(rhythm: LessonRhythm, noteIndex: Int): LessonRhythm {
-        val freedBeats = rhythm.restBeatsBefore[noteIndex] + rhythm.noteBeats[noteIndex]
-        val restBeatsBefore = rhythm.restBeatsBefore.toMutableList()
-        var restBeatsAtEnd = rhythm.restBeatsAtEnd
-        if (noteIndex + 1 < restBeatsBefore.size) restBeatsBefore[noteIndex + 1] += freedBeats else restBeatsAtEnd += freedBeats
-        restBeatsBefore.removeAt(noteIndex)
-        return rhythm.copy(
-            noteBeats = rhythm.noteBeats.without(noteIndex),
-            restBeatsBefore = restBeatsBefore,
-            restBeatsAtEnd = restBeatsAtEnd
-        )
+        val (before, after) = rhythm.rests[noteIndex] to rhythm.rests[noteIndex + 1]
+        val inARow = before + rhythm.noteBeats[noteIndex] + after
+        // Rests written one by one stay so; otherwise the silence is one rest, however many notes are deleted
+        val silence = if (before.size > 1 || after.size > 1) inARow else listOf(inARow.sum())
+        val rests = rhythm.rests.toMutableList().also { it[noteIndex + 1] = silence }
+        return rhythm.with(rhythm.noteBeats.without(noteIndex), rests.without(noteIndex))
     }
 
     /**

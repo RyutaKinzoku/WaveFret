@@ -3,12 +3,14 @@ package com.example.wavefret.practice.chords
 import android.Manifest
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.children
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
@@ -97,10 +99,17 @@ class ChordsActivity : WaveFretActivity() {
 
         addChips(findViewById(R.id.chordsRootChipGroup), ROOT_NAMES) { root = it }
         addChips(findViewById(R.id.chordsShapeChipGroup), ChordShape.entries.map { getString(nameOf(it)) to it }) { shape = it }
-        val lessonsGroup = findViewById<ChipGroup>(R.id.chordsLessonsGroup)
-        for (title in ChordTabs.titles) {
+        val lessonsGroup = findViewById<LinearLayout>(R.id.chordsLessonsGroup)
+        findViewById<MaterialButton>(R.id.chordsLessonsButton).apply {
+            text = resources.getQuantityString(R.plurals.chords_see_lessons, ChordTabs.titles.size, ChordTabs.titles.size)
+            setOnClickListener {
+                val scrollView = this@ChordsActivity.findViewById<NestedScrollView>(R.id.chordsScrollView)
+                scrollView.scrollTo(0, this@ChordsActivity.findViewById<View>(R.id.chordsLessonsHeading).top)
+            }
+        }
+        for ((title, teaches) in ChordTabs.titles.zip(WHAT_LESSONS_TEACH)) {
             val button = layoutInflater.inflate(R.layout.item_lesson_link, lessonsGroup, false) as MaterialButton
-            button.text = ShownNames.of(resources, title)
+            button.text = getString(R.string.chords_lesson, ShownNames.of(resources, title), getString(teaches))
             button.setOnClickListener { startPlaying(PracticeActivity.intentFor(this, title)) }
             lessonsGroup.addView(button)
         }
@@ -190,8 +199,9 @@ class ChordsActivity : WaveFretActivity() {
         checkButton.setIconResource(R.drawable.ic_stop)
     }
 
-    /** Lets go of the microphone. */
+    /** Lets go of the microphone; what was heard stays on screen. */
     private fun stopListening() {
+        if (resultTextView.text == getString(R.string.chords_listening)) resultTextView.setText(R.string.chords_check_hint)
         listeningJob?.cancel()
         listeningJob = null
         checkButton.setText(R.string.chords_check)
@@ -273,5 +283,11 @@ class ChordsActivity : WaveFretActivity() {
             "G" to 7, "A" to 9, "C" to 0, "D" to 2, "E" to 4, "F" to 5, "B" to 11, "B♭" to 10, "F♯" to 6, "E♭" to 3, "C♯" to 1, "G♯" to 8
         )
         const val FIRST_ROOT = 7
+
+        /** In the order of [ChordTabs.titles]. */
+        val WHAT_LESSONS_TEACH = listOf(
+            R.string.chords_teaches_two, R.string.chords_teaches_bass_then_chord, R.string.chords_teaches_octaves, R.string.chords_teaches_slides,
+            R.string.chords_teaches_tenths, R.string.chords_teaches_three, R.string.chords_teaches_sevenths
+        )
     }
 }

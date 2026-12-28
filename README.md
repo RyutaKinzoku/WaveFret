@@ -4,10 +4,15 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.41.0 — one pluck, the right strings
+## Status: 0.42.0 — write it as it's printed, and share it
 
 The current build lets you:
 
+- write slides, hammer-ons, pull-offs, triplets, key signatures and any rests in
+  any order, and repeat a bar with one tap (0.42);
+- share a song you wrote (0.42): as a file another WaveFret adds to its library,
+  or as a PDF with staff and tab for anyone;
+- learn chords in seven lessons (0.42), one tap from the top of Chords;
 - write notes that go on sounding (0.41): tie two into one pluck, start with a
   rest, and choose the string while writing on the staff;
 - see which strings to pluck and which to keep quiet, on every tab (0.41);
@@ -26,8 +31,7 @@ The current build lets you:
   own songs on either;
 - learn to read music (0.38): a written note, found on the bass, a few new
   ones at a time;
-- play chords (0.38): shapes to see, hear and check note by note, and four
-  lessons that use them;
+- play chords (0.38): shapes to see, hear and check note by note;
 - get ready to play with a guitarist (0.38): write the chords of any song, in
   C D E or Do Re Mi and with a capo, then practise following them, or get a
   bass line to learn;
@@ -231,9 +235,19 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   a song, the string chosen on the staff, and every tab says which strings to
   pluck and which to keep quiet.
 
+- **As it's printed (0.42)**: slides, hammer-ons, triplets, key signatures, bar
+  numbers and repeated bars in Write a song, songs shared as a file or a PDF,
+  and a lesson for every kind of chord.
+
+### Next for Write a song
+
+- Dead notes (x), which need a note that is played but not scored.
+- Chord names above the notes.
+
 ### Ideas, not decided
 
-- Key signatures and beams on the staff.
+- Beams on the staff.
+- Slides from nowhere and off a note.
 - Chords kept from Guitar Pro, MusicXML and MIDI files, which now bring only
   the lowest note of each. Text tabs already keep them.
 

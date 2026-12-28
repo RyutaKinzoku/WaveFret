@@ -42,4 +42,13 @@ class ExerciseExcerptTest {
     fun aLessonWithoutARhythmStaysWithoutOne() {
         assertNull(song.copy(rhythm = null).excerpt(0..1).rhythm)
     }
+
+    @Test
+    fun separateRestsStaySeparateInAPart() {
+        val rhythm = LessonRhythm.of(listOf(1.0, 1.0, 1.0), listOf(listOf(), listOf(0.5, 1.0), listOf(0.25, 0.5)), end = listOf(1.0, 2.0))
+        val whole = Exercise("Rests", BassTunings.STANDARD, 80, List(3) { TabNote(0, it) }, rhythm = rhythm)
+
+        assertEquals(listOf(listOf(), listOf(0.5, 1.0), listOf(0.25, 0.5)), whole.excerpt(0..1).rhythm!!.rests)
+        assertEquals(listOf(listOf(), listOf(1.0, 2.0)), whole.excerpt(2..2).rhythm!!.rests)
+    }
 }

@@ -18,6 +18,24 @@ class LessonPlaybackSchedule {
      * @return Its notes from that one on, in order, each with its start and length. Type: List<ScheduledNote>
      */
     fun schedule(lesson: Exercise, fromNoteIndex: Int = 0): List<ScheduledNote> {
+        val notes = scheduleOnsets(lesson, fromNoteIndex)
+        return notes.mapIndexed { position, note ->
+            // The first one sounded has nothing to slide from
+            val before = notes.getOrNull(position - 1) ?: return@mapIndexed note
+            when (lesson.arrivalAt(note.noteIndex)) {
+                Arrival.SLIDE -> note.copy(glideMillis = minOf(SLIDE_MILLIS, before.durationMillis / 2))
+                Arrival.HAMMER -> note.copy(glideMillis = HAMMER_MILLIS)
+                null -> note
+            }
+        }
+    }
+
+    /**
+     * @param lesson Lesson to play back. Type: Exercise
+     * @param fromNoteIndex First note to play. Type: Int
+     * @return Its notes from that one on, as if each were plucked. Type: List<ScheduledNote>
+     */
+    private fun scheduleOnsets(lesson: Exercise, fromNoteIndex: Int): List<ScheduledNote> {
         val rhythm = lesson.rhythm
         if (rhythm != null) return scheduleWrittenRhythm(lesson, rhythm, fromNoteIndex)
         val beatMillis = MILLIS_PER_MINUTE / lesson.tempoBpm
@@ -57,6 +75,8 @@ class LessonPlaybackSchedule {
 
     private companion object {
         const val MILLIS_PER_MINUTE = 60_000L
+        const val SLIDE_MILLIS = 150L
+        const val HAMMER_MILLIS = 8L
         const val SHORTEST_NOTE_MILLIS = 80L
         const val LONGEST_GAP_MILLIS = 2_000L
     }

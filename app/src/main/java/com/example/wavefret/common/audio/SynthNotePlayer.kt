@@ -6,9 +6,7 @@ import android.media.AudioTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.buffer
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
@@ -55,10 +53,7 @@ class SynthNotePlayer(private val synthesizer: PluckedStringSynthesizer = Plucke
             audioTrack.play()
             var writtenMillis = 0L
             // The next notes are made while this one plays, so a long note never leaves a gap.
-            val sounds = notes.asFlow().withIndex().map { (position, note) ->
-                val sampleCount = (note.durationMillis * SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()
-                synthesizer.pluckTogether(listOf(note.frequencyHz) + note.chordHz, sampleCount, SAMPLE_RATE_HZ, strokeIndex = position)
-            }.buffer(NOTES_MADE_AHEAD)
+            val sounds = soundsOf(notes, synthesizer, SAMPLE_RATE_HZ).buffer(NOTES_MADE_AHEAD)
             sounds.withIndex().collect { (position, samples) ->
                 val note = notes[position]
                 val restMillis = note.startMillis - writtenMillis

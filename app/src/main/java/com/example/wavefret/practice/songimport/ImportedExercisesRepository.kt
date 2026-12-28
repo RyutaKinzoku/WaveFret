@@ -44,14 +44,17 @@ class ImportedExercisesRepository(
 
     /**
      * Saves an exercise without touching any other: if its title is taken,
-     * it gets the next free number.
+     * it gets the next free number. The very same exercise is stored once.
      *
      * @param exercise Exercise to store. Type: Exercise
+     * @param takenTitles Titles it can't have either, such as the built-in lessons'. Type: Set<String>
      * @return The exercise as stored. Type: Exercise
      */
-    fun saveBeside(exercise: Exercise): Exercise {
-        val titles = sequenceOf(exercise.title) + generateSequence(2) { it + 1 }.map { "${exercise.title} $it" }
-        return exercise.copy(title = titles.first { !fileFor(it).exists() }).also(::save)
+    fun saveBeside(exercise: Exercise, takenTitles: Set<String> = emptySet()): Exercise {
+        val name = generateSequence(exercise.title.take(LONGEST_TITLE)) { it.dropLast(1) }.first { encoded(it).length <= LONGEST_FILE_NAME }
+        val titles = sequenceOf(name) + generateSequence(2) { it + 1 }.map { "$name $it" }
+        return titles.filter { it !in takenTitles }.map { exercise.copy(title = it) }
+            .first { named -> fileFor(named.title).let { !it.exists() || readExerciseOrNull(it) == named } }.also(::save)
     }
 
     /**
@@ -77,8 +80,14 @@ class ImportedExercisesRepository(
      * @return The file that stores it; the title is URL-encoded to be a safe file name. Type: File
      */
     private fun fileFor(title: String): File {
-        return File(importedTabsFolder(), URLEncoder.encode(title, Charsets.UTF_8.name()) + FILE_SUFFIX)
+        return File(importedTabsFolder(), encoded(title) + FILE_SUFFIX)
     }
+
+    /**
+     * @param title Exercise title. Type: String
+     * @return It as a safe file name. Type: String
+     */
+    private fun encoded(title: String): String = URLEncoder.encode(title, Charsets.UTF_8.name())
 
     /**
      * @return The storage folder, created on first use. Type: File
@@ -88,6 +97,10 @@ class ImportedExercisesRepository(
     }
 
     private companion object {
+        const val LONGEST_TITLE = 200
+
+        /** Phones allow 255 bytes, some of them for the number and the suffix. */
+        const val LONGEST_FILE_NAME = 220
         const val FOLDER_NAME = "imported_tabs"
         const val FILE_SUFFIX = ".wavefret.txt"
     }

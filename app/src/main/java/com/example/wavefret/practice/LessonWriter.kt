@@ -2,6 +2,7 @@ package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
+import kotlin.math.abs
 
 /**
  * Writes a song by tapping where its notes go, on a tab or on a staff. A
@@ -15,6 +16,7 @@ import com.example.wavefret.practice.songimport.FretboardPositionFinder
  * @property noteBeats Length of the selected note or rest, and of the next one, in beats. Type: Double
  * @property addsToChord Whether a tap on another string joins the selected note instead of moving it. Type: Boolean
  * @property selectedRest The selected rest, by the note it comes before (one past the last for a rest at the end), or null when a note is selected. Type: Int?
+ * @property selectedRestPart Which one it is of the rests there, 0 being the first. Type: Int
  * @param toneIndex Which of a chord's notes was touched last, lowest first. Type: Int
  * @param writtenStep Line or space the selected note was put on, or null to leave it to the staff. Type: Int?
  * @param previous The writer before the latest edit, or null at the start. Type: LessonWriter?
@@ -25,6 +27,7 @@ data class LessonWriter(
     val noteBeats: Double = lesson.rhythm?.noteBeats?.getOrNull(selectedIndex) ?: NoteValue.QUARTER.beats,
     val addsToChord: Boolean = false,
     val selectedRest: Int? = null,
+    val selectedRestPart: Int = 0,
     private val toneIndex: Int = 0,
     private val writtenStep: Int? = null,
     private val previous: LessonWriter? = null
@@ -46,6 +49,15 @@ data class LessonWriter(
     /** Length of the next note or rest: a tied length isn't repeated, only its longest symbol. Type: Double */
     private val nextBeats: Double get() = NoteSymbol.spelling(noteBeats).let { if (it.size > 1) it.maxOf(NoteSymbol::beats) else noteBeats }
 
+    /** Place of the selected note or rest among the lesson's notes and rests. Type: Int */
+    val selectedSlot: Int
+        get() = LessonTimeline(lesson).events.indexOfFirst { event ->
+            when (event) {
+                is LessonTimeline.RestEvent -> event.before == selectedRest && event.part == selectedRestPart
+                is LessonTimeline.NoteEvent -> selectedRest == null && event.noteIndex == selectedIndex
+            }
+        }
+
     /** Whether there is an edit to undo. Type: Boolean */
     val canUndo: Boolean get() = previous != null
 
@@ -61,7 +73,7 @@ data class LessonWriter(
      * @return A writer with what that means; unchanged for a pitch the bass doesn't have. Type: LessonWriter
      */
     fun tap(place: StaffPlace): LessonWriter {
-        if (place.restBefore != null) return selectRest(place.restBefore)
+        if (place.restBefore != null) return selectRest(place.restBefore, place.restPart)
         if (place.noteIndex != null && (place.noteIndex != selectedIndex || selectedRest != null)) return select(place.noteIndex)
         val tapped = positionOf(place) ?: return this
         val writer = when {
@@ -104,19 +116,7 @@ data class LessonWriter(
     fun chooseString(stringIndex: Int): LessonWriter = places().find { it.stringIndex == stringIndex }?.let(::replaceTone) ?: this
 
     /** @return Symbols that write the selected note's or rest's length, in order; several are tied. Type: List<NoteSymbol> */
-    fun writtenLength(): List<NoteSymbol> {
-        val events = LessonTimeline(lesson).events
-        val slot = selectedRest?.let { rest -> events.indices.find { events[it] is LessonTimeline.RestEvent && notesBefore(events, it) == rest } }
-            ?: events.indexOfFirst { it is LessonTimeline.NoteEvent && it.noteIndex == selectedIndex }
-        return StaffScore(lesson).pieces[slot].map { it.symbol }
-    }
-
-    /**
-     * @param events Notes and rests in order. Type: List<LessonTimeline.Event>
-     * @param slot A place among them. Type: Int
-     * @return How many notes come before it. Type: Int
-     */
-    private fun notesBefore(events: List<LessonTimeline.Event>, slot: Int): Int = events.take(slot).count { it is LessonTimeline.NoteEvent }
+    fun writtenLength(): List<NoteSymbol> = StaffScore(lesson).pieces[selectedSlot].map { it.symbol }
 
     /**
      * @param tone A single note. Type: TabNote
@@ -149,61 +149,113 @@ data class LessonWriter(
      * @return A writer using it. Type: LessonWriter
      */
     fun chooseLength(beats: Double): LessonWriter =
-        edited(selectedRest?.let { editor.setRestAfter(it - 1, beats) } ?: editor.setNoteLength(selectedIndex, beats)).copy(noteBeats = beats)
+        edited(selectedRest?.let { editor.setRestsAfter(it - 1, restsAt(it).replaced(selectedRestPart, beats)) } ?: editor.setNoteLength(selectedIndex, beats)).copy(noteBeats = beats)
+
+    /** The chosen length when one symbol writes it, or null. Type: NoteSymbol? */
+    val chosenSymbol: NoteSymbol? get() = NoteSymbol.spelling(noteBeats).singleOrNull()?.takeIf { abs(it.beats - noteBeats) < ROUNDING_BEATS }
+
+    /** Whether the chosen length is one of three in the time of two. Type: Boolean */
+    val isTriplet: Boolean get() = chosenSymbol?.isTriplet ?: false
+
+    /**
+     * @param symbol Length for the selected note or rest, and for what is added next; it stays in a triplet if it can. Type: NoteSymbol
+     * @return A writer using it. Type: LessonWriter
+     */
+    fun chooseSymbol(symbol: NoteSymbol): LessonWriter = chooseLength(symbol.copy(isTriplet = isTriplet && symbol.fitsInTriplet).beats)
+
+    /** @return A writer with the chosen length put in a triplet or taken out; unchanged if it has none. Type: LessonWriter */
+    fun toggleTriplet(): LessonWriter = chosenSymbol?.takeIf { it.fitsInTriplet }?.let { chooseLength(it.copy(isTriplet = !it.isTriplet).beats) } ?: this
+
+    /** Whether the bar being written can be repeated at the end. Type: Boolean */
+    val canCopyBar: Boolean get() = BarRepeater(lesson).canRepeat
+
+    /** @return A writer with the bar of the selected note or rest again at the end, its copy selected; unchanged if it can't be. Type: LessonWriter */
+    fun copyBar(): LessonWriter {
+        if (!canCopyBar) return this
+        val copy = BarRepeater(lesson).repeat(selectedSlot)
+        val longer = edited(LessonEditor(copy.lesson))
+        return copy.firstNote?.let(longer::select) ?: longer.selectRest(lesson.noteCount, longer.restsAt(lesson.noteCount).lastIndex)
+    }
+
+    /**
+     * @param fifths Sharps of the key signature, or flats when negative. Type: Int
+     * @return A writer with it beside the clef; no note changes. Type: LessonWriter
+     */
+    fun chooseKey(fifths: Int): LessonWriter = edited(LessonEditor(lesson.copy(keyFifths = fifths)))
+
+    /** @return A writer with a new note before everything else, selected. Type: LessonWriter */
+    fun addFirstNote(): LessonWriter {
+        val plucked = LessonEditor(lesson).setArrival(0, null)
+        val longer = plucked.insertNoteAfter(-1, TabNote(selectedTone.stringIndex, selectedTone.fret)).lesson
+        val rhythm = longer.rhythm?.let { it.with(it.noteBeats.replaced(0, nextBeats), it.rests.replaced(0, emptyList()).replaced(1, restsAt(0))) }
+        return edited(LessonEditor(longer.copy(rhythm = rhythm))).select(0)
+    }
 
     /** @return A writer with the next note after the selected note or rest, on the same string and fret until it is moved. Type: LessonWriter */
     fun addNote(): LessonWriter {
         val newIndex = selectedRest ?: (selectedIndex + 1)
-        val restBefore = selectedRest?.let(::restBeats) ?: 0.0
+        // The rests up to the selected one now come before the new note
+        val (restsBefore, restsAfter) = selectedRest?.let { restsAt(it).run { take(selectedRestPart + 1) to drop(selectedRestPart + 1) } } ?: (emptyList<Double>() to restsAt(newIndex))
         val note = TabNote(selectedTone.stringIndex, selectedTone.fret)
         val beats = if (selectedRest == null) nextBeats else lesson.rhythm?.noteBeats?.get(selectedIndex) ?: nextBeats
         val longer = editor.insertNoteAfter(newIndex - 1, note).lesson
         val rhythm = longer.rhythm?.let { rhythm ->
-            rhythm.copy(
-                noteBeats = rhythm.noteBeats.replaced(newIndex, beats),
-                // The selected rest now comes before the new note, no longer after it
-                restBeatsBefore = rhythm.restBeatsBefore.replaced(newIndex, restBefore).let {
-                    if (selectedRest != null && newIndex < longer.noteCount - 1) it.replaced(newIndex + 1, 0.0) else it
-                },
-                restBeatsAtEnd = if (selectedRest == lesson.noteCount) 0.0 else rhythm.restBeatsAtEnd
-            )
+            rhythm.with(rhythm.noteBeats.replaced(newIndex, beats), rhythm.rests.replaced(newIndex, restsBefore).replaced(newIndex + 1, restsAfter))
         }
         return edited(LessonEditor(longer.copy(rhythm = rhythm)))
             .copy(selectedIndex = newIndex, selectedRest = null, toneIndex = 0, writtenStep = null, noteBeats = beats)
     }
 
-    /** @return A writer with a rest of the chosen length after the selected note, selected; the selected rest gets longer. Type: LessonWriter */
+    /** @return A writer with a rest of the chosen length right after the selected note or rest, selected. Type: LessonWriter */
     fun addRest(): LessonWriter {
         val restIndex = selectedRest ?: (selectedIndex + 1)
-        return edited(editor.setRestAfter(restIndex - 1, restBeats(restIndex) + nextBeats)).copy(selectedRest = restIndex)
+        val part = if (selectedRest == null) 0 else selectedRestPart + 1
+        val rests = restsAt(restIndex).toMutableList().also { it.add(part, nextBeats) }
+        return edited(editor.setRestsAfter(restIndex - 1, rests)).copy(selectedRest = restIndex, selectedRestPart = part, noteBeats = nextBeats)
     }
 
     /** @return A writer with a rest of the chosen length before the first note, selected. Type: LessonWriter */
     fun addFirstRest(): LessonWriter =
-        edited(editor.setRestAfter(-1, nextBeats)).copy(selectedRest = 0, selectedIndex = 0, toneIndex = 0, writtenStep = null, noteBeats = nextBeats)
+        edited(editor.setRestsAfter(-1, listOf(nextBeats) + restsAt(0))).copy(selectedRest = 0, selectedRestPart = 0, selectedIndex = 0, toneIndex = 0, writtenStep = null, noteBeats = nextBeats)
 
     /** @return A writer with the selected note tied to the one before: one pluck as long as both; unchanged if it can't be. Type: LessonWriter */
     fun tie(): LessonWriter = if (canTie) edited(editor.tieToPrevious(selectedIndex)).select(selectedIndex - 1) else this
 
     /**
-     * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
-     * @return A writer with it selected and its length chosen. Type: LessonWriter
+     * @param arrival A way to reach the selected note. Type: Arrival
+     * @return Whether the note before it can lead there. Type: Boolean
      */
-    private fun selectRest(restIndex: Int): LessonWriter =
-        copy(selectedRest = restIndex, selectedIndex = (restIndex - 1).coerceAtLeast(0), toneIndex = 0, writtenStep = null, noteBeats = restBeats(restIndex))
+    fun canArrive(arrival: Arrival): Boolean = selectedRest == null && lesson.canArriveAt(selectedIndex, arrival)
+
+    /**
+     * @param arrival A way to reach the selected note without a pluck. Type: Arrival
+     * @return A writer with it reached that way, or plucked again if it already was; unchanged if it can't be. Type: LessonWriter
+     */
+    fun toggleArrival(arrival: Arrival): LessonWriter =
+        if (canArrive(arrival)) edited(editor.setArrival(selectedIndex, arrival.takeIf { it != lesson.arrivalAt(selectedIndex) })) else this
 
     /**
      * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
-     * @return Its length in beats, 0 for none. Type: Double
+     * @param part Which one of the rests there. Type: Int
+     * @return A writer with it selected and its length chosen. Type: LessonWriter
      */
-    private fun restBeats(restIndex: Int): Double = lesson.rhythm?.let { it.restBeatsBefore.getOrNull(restIndex) ?: it.restBeatsAtEnd } ?: 0.0
+    private fun selectRest(restIndex: Int, part: Int): LessonWriter = copy(
+        selectedRest = restIndex, selectedRestPart = part, selectedIndex = (restIndex - 1).coerceAtLeast(0), toneIndex = 0, writtenStep = null,
+        noteBeats = restsAt(restIndex)[part]
+    )
+
+    /**
+     * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
+     * @return Length of each rest there, in beats. Type: List<Double>
+     */
+    private fun restsAt(restIndex: Int): List<Double> = lesson.rhythm?.rests?.get(restIndex).orEmpty()
 
     /**
      * @param index Which one to change. Type: Int
-     * @param value What it becomes. Type: Double
-     * @return A list with it changed. Type: List<Double>
+     * @param value What it becomes. Type: T
+     * @return A list with it changed. Type: List<T>
      */
-    private fun List<Double>.replaced(index: Int, value: Double): List<Double> = toMutableList().also { it[index] = value }
+    private fun <T> List<T>.replaced(index: Int, value: T): List<T> = toMutableList().also { it[index] = value }
 
     /**
      * @param beatsPerBar Beats in each bar, the 6 of 6/8. Type: Int
@@ -218,7 +270,11 @@ data class LessonWriter(
 
     /** @return A writer without the selected note or rest; the only note stays. Type: LessonWriter */
     fun delete(): LessonWriter {
-        selectedRest?.let { return edited(editor.setRestAfter(it - 1, 0.0)).select(selectedIndex) }
+        selectedRest?.let { restIndex ->
+            val left = restsAt(restIndex).filterIndexed { part, _ -> part != selectedRestPart }
+            val shorter = edited(editor.setRestsAfter(restIndex - 1, left))
+            return if (left.isEmpty()) shorter.select(selectedIndex) else shorter.selectRest(restIndex, (selectedRestPart - 1).coerceAtLeast(0))
+        }
         if (lesson.noteCount == 1) return this
         return edited(editor.deleteNote(selectedIndex)).copy(selectedIndex = (selectedIndex - 1).coerceAtLeast(0), toneIndex = 0)
     }
@@ -242,11 +298,7 @@ data class LessonWriter(
         val last = lesson.noteCount - 1
         val longer = editor.insertNoteAfter(last, note).lesson
         val rhythm = longer.rhythm?.let { rhythm ->
-            rhythm.copy(
-                noteBeats = rhythm.noteBeats.dropLast(1) + nextBeats,
-                restBeatsBefore = rhythm.restBeatsBefore.dropLast(1) + rhythm.restBeatsAtEnd,
-                restBeatsAtEnd = 0.0
-            )
+            rhythm.with(rhythm.noteBeats.dropLast(1) + nextBeats, rhythm.rests.dropLast(2) + listOf(rhythm.rests.last(), emptyList()))
         }
         return edited(LessonEditor(longer.copy(rhythm = rhythm))).copy(selectedIndex = last + 1, selectedRest = null, toneIndex = 0, noteBeats = nextBeats)
     }
@@ -288,7 +340,7 @@ data class LessonWriter(
      */
     private fun positionOf(place: StaffPlace): TabNote? {
         place.stringIndex?.let { return TabNote(it, if (it == selectedTone.stringIndex) selectedTone.fret else 0) }
-        return place.step?.let { positionOf(StaffPitch.midiAt(it)) }
+        return place.step?.let { positionOf(StaffPitch.midiAt(it, KeySignature(lesson.keyFifths).accidentalAt(it))) }
     }
 
     /**
@@ -309,6 +361,7 @@ data class LessonWriter(
     }
 
     companion object {
+        private const val ROUNDING_BEATS = 1e-3
         private const val USUAL_TEMPO_BPM = 80
         private const val USUAL_BEATS_PER_BAR = 4
 

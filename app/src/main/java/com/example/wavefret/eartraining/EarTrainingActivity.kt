@@ -305,6 +305,7 @@ class EarTrainingActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun stopListening() {
+        listeningJob?.let { listeningTextView.setText(R.string.ear_training_tap_play) }
         listeningJob?.cancel()
         listeningJob = null
     }

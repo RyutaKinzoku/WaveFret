@@ -51,6 +51,23 @@ class SongFileImporterTest {
         assertEquals(listOf(TabNote(1, 2)), (outcome as SongImportOutcome.Imported).exercise.notes)
     }
 
+    /** Chat apps rename what they carry. */
+    @Test
+    fun aSharedSongKeepsItsOwnNameWhateverTheFileIsCalled() {
+        fun titleOf(text: String) = (songFileImporter.import("DOC-0042.txt", "text/plain", text.toByteArray(), "") as SongImportOutcome.Imported).exercise.title
+
+        assertEquals("Our song", titleOf("title: Our song\nE0 A0"))
+        assertEquals("a file without a title is called like the file", "DOC-0042", titleOf("E0 A0"))
+        assertEquals("DOC-0042", titleOf("G|-----|\nD|-----|\nA|--2--|\nE|-----|"))
+    }
+
+    @Test
+    fun aTextFarLongerThanAnySongIsRefused() {
+        val outcome = songFileImporter.import("x.txt", "text/plain", "E0 ".repeat(200_000).toByteArray(), "")
+
+        assertEquals(SongImportOutcome.Failed(LessonProblem.UNSUPPORTED_FILE), outcome)
+    }
+
     @Test
     fun audioIsHandedOnForTranscription() {
         val outcome = songFileImporter.import("song.mp3", "audio/mpeg", byteArrayOf(1, 2, 3), "")
