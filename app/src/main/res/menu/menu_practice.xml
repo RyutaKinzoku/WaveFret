@@ -22,6 +22,10 @@
         app:iconTint="?attr/colorOnSurface"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/practiceLoopMenuItem"
+        android:title="@string/loop_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/practiceAddYouTubeMenuItem"
         android:title="@string/practice_add_youtube"
         android:visible="false"

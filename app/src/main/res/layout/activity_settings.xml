@@ -67,6 +67,50 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xl"
                 android:accessibilityHeading="true"
+                android:text="@string/settings_experience_heading"
+                tools:targetApi="28" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/settings_experience_body" />
+
+            <RadioGroup
+                android:id="@+id/settingsExperienceRadioGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settingsExperienceNewRadioButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/experience_new" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settingsExperienceSongsRadioButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/experience_songs" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settingsExperienceYearsRadioButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/experience_years" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_theme_heading"
                 tools:targetApi="28" />
 

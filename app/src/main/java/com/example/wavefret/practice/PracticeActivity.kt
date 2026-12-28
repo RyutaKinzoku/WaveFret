@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
@@ -139,6 +140,8 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The tricky bit being practised, pauses between passes included, or null. */
     private var trickyDrill: TrickyDrill? = null
+    private var barLoop: BarLoop? = null
+    private val isExperienced by lazy { ExperiencePreference(this).experience.isExperienced }
 
     /** The song's parts, and which one is practised, or null for the whole song. */
     private var songParts: List<IntRange> = emptyList()
@@ -214,6 +217,7 @@ class PracticeActivity : WaveFretActivity() {
                     startActivity(LessonEditorActivity.intentFor(this, appContainer.writtenSong(it.title) ?: it, originalTitle = it.title))
                 }
                 R.id.practiceShareMenuItem -> exercise?.title?.let(::askHowToShare)
+                R.id.practiceLoopMenuItem -> exercise?.let { askForLoop(it.title) }
                 R.id.practiceAddYouTubeMenuItem -> exercise?.let(::askForYouTubeVideoToSync)
                 R.id.practiceAddAudioMenuItem -> exercise?.let { syncAudioPicker.launch(arrayOf("audio/*", "video/mp4")) }
                 else -> return@setOnMenuItemClickListener false
@@ -223,7 +227,7 @@ class PracticeActivity : WaveFretActivity() {
         topAppBar.applySystemBarPadding(applyTop = true, applyBottom = false)
         findViewById<View>(R.id.practiceBottomBar).applySystemBarPadding(applyTop = false, applyBottom = true)
 
-        practiceModeToggleGroup.check(R.id.practiceWaitModeButton)
+        practiceModeToggleGroup.check(if (isExperienced) R.id.practiceTempoModeButton else R.id.practiceWaitModeButton)
         practiceModeToggleGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) onPracticeModeChanged() }
         speedToggleGroup.check(R.id.practiceSlowSpeedButton)
         speedToggleGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) onPracticeModeChanged() }
@@ -274,6 +278,7 @@ class PracticeActivity : WaveFretActivity() {
         stopListeningForPluck()
         stopHearing()
         leaveTrickyBit()
+        leaveLoop()
         stopPractice()
         selectedExercise?.let(::showPreview)
         metronomeClickPlayer?.release()
@@ -308,6 +313,7 @@ class PracticeActivity : WaveFretActivity() {
         stopHearing()
         stopPractice()
         trickyDrill = null
+        barLoop = null
         val isNewChoice = selectedExercise?.title != pickerItem.exercise.title
         songParts = if (isShowpiece()) emptyList() else SongParts.of(pickerItem.exercise)
         if (isNewChoice) partIndex = null
@@ -318,7 +324,7 @@ class PracticeActivity : WaveFretActivity() {
         }
         showSpeeds(pickerItem.exercise)
         if (isNewChoice) {
-            selectSpeed(PracticeSpeed.startingFor(pickerItem.exercise.title, appContainer.practiceResultsRepository.listResults()))
+            selectSpeed(PracticeSpeed.startingFor(pickerItem.exercise.title, appContainer.practiceResultsRepository.listResults(), isExperienced))
         }
         val shownTitle = ShownNames.of(resources, pickerItem.exercise.title)
         exerciseTitleTextView.text = shownTitle
@@ -668,6 +674,7 @@ class PracticeActivity : WaveFretActivity() {
                 leaveTrickyBit()
                 listenForPluck()
             }
+            barLoop != null -> leaveLoop()
             practiceProgressJob != null -> selectedExercise?.let { exercise ->
                 stopPractice()
                 showPreview(exercise)
@@ -727,7 +734,11 @@ class PracticeActivity : WaveFretActivity() {
             .onEach { progress ->
                 renderProgress(exercise, progress)
                 if (progress.isComplete) {
-                    if (trickyDrill != null) onPassCompleted(progress) else onPracticeCompleted(exercise, practiceMode, progress)
+                    when {
+                        trickyDrill != null -> onPassCompleted(progress)
+                        barLoop != null -> onLoopCompleted(progress)
+                        else -> onPracticeCompleted(exercise, practiceMode, progress)
+                    }
                 }
             }
             .launchIn(lifecycleScope)
@@ -961,6 +972,72 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
+     * Asks which bars go round and how fast.
+     *
+     * @param title The song on the screen, of which all bars can be chosen. Type: String
+     * @return Unit
+     */
+    private fun askForLoop(title: String) {
+        val song = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise ?: return
+        val tempoBpm = currentSpeed().tempoFor(song.tempoBpm)
+        LoopDialog(this).show(song, tempoBpm, ::startLoop)
+    }
+
+    /**
+     * @param loop Bars to play until stopped. Type: BarLoop
+     * @return Unit
+     */
+    private fun startLoop(loop: BarLoop) {
+        stopHearing()
+        leaveTrickyBit()
+        if (appContainer.microphonePermissionManager.needsPermissionRequest()) {
+            requestMicrophonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        barLoop = loop
+        startRun(loop.lesson, PracticeMode.TEMPO, TempoModePracticeSession.DEFAULT_COUNT_IN_BEATS, isByPluck = false)
+        exerciseDetailTextView.text = listOf(
+            getString(R.string.loop_name),
+            getString(if (loop.countsBars) R.string.loop_bars else R.string.loop_notes, loop.first, loop.last),
+            getString(R.string.practice_exercise_tempo, loop.lesson.tempoBpm)
+        ).joinToString(DETAIL_SEPARATOR)
+        exerciseDetailTextView.contentDescription = null
+    }
+
+    /**
+     * Says how it went and goes on after a breath. A loop is not recorded:
+     * only the whole piece counts as playing it.
+     *
+     * @param progress How the rounds went. Type: PracticeProgress
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onLoopCompleted(progress: PracticeProgress) {
+        val loop = barLoop ?: return
+        stopPractice()
+        showRunning()
+        val missed = progress.missedNoteIndices.size
+        feedbackTextView.text = if (missed == 0) getString(R.string.loop_clean) else getString(R.string.loop_missed, missed, progress.noteCount)
+        nextPassJob = lifecycleScope.launch {
+            delay(PAUSE_BETWEEN_PASSES_MILLIS)
+            nextPassJob = null
+            startLoop(loop)
+        }
+    }
+
+    /**
+     * Puts the whole song back on the screen, if a few bars of it were going round.
+     *
+     * @return Unit
+     */
+    private fun leaveLoop() {
+        if (barLoop == null) return
+        stopPractice()
+        barLoop = null
+        refreshExercises(preferredTitle = selectedExercise?.title)
+    }
+
+    /**
      * @param drill The practice that has ended. Type: TrickyDrill
      * @return Unit
      */
@@ -1100,7 +1177,8 @@ class PracticeActivity : WaveFretActivity() {
             hitCount = progress.hitCount,
             missCount = progress.missCount,
             completedAtMillis = appContainer.clock.currentTimeMillis(),
-            isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true
+            isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true,
+            passesAlone = isExperienced
         )
         appContainer.practiceResultsRepository.record(finishedResult)
         val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises(), exercise.title)
@@ -1117,7 +1195,8 @@ class PracticeActivity : WaveFretActivity() {
             val verdict = LessonVerdict.of(
                 finishedResult, speed,
                 before = LessonPass.progressOf(exercise.title, earlierResults, today),
-                after = LessonPass.progressOf(exercise.title, earlierResults + finishedResult, today)
+                after = LessonPass.progressOf(exercise.title, earlierResults + finishedResult, today),
+                isExperienced = isExperienced
             )
             val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
             showSummary(
@@ -1174,6 +1253,7 @@ class PracticeActivity : WaveFretActivity() {
             LessonSummary.bind(
                 sheetView, lessonVerdict, lesson, missedNoteIndices, practiceSummary.isJustMastered,
                 nextLesson = nextExercise?.let { ShownNames.of(resources, it.title) },
+                isExperienced = isExperienced,
                 actions = object : LessonSummary.Actions {
                     override fun playAgain() {
                         summarySheet.dismiss()

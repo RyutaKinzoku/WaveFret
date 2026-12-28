@@ -5,10 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingHorizontal="@dimen/screen_gutter"
-    android:paddingVertical="@dimen/space_m">
+    android:paddingVertical="@dimen/space_m"
+    tools:targetApi="23">
 
     <ImageView
         android:id="@+id/mineralGemImageView"

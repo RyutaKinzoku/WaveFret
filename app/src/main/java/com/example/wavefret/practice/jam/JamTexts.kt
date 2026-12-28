@@ -59,7 +59,8 @@ object JamTexts {
      * @return Where they are on the way to the last one. Type: String
      */
     fun placeOf(resources: Resources, minerals: MineralProgress): String {
-        val current = minerals.current ?: return resources.getString(R.string.minerals_mastered)
+        val current = minerals.current ?: return if (minerals.isMastered) resources.getString(R.string.minerals_mastered)
+            else resources.getString(R.string.minerals_top, Mineral.entries.size - minerals.collected.size)
         return resources.getString(R.string.home_jam_title, resources.getString(nameOf(current)), current.level, Mineral.entries.size)
     }
 

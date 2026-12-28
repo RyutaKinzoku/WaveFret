@@ -42,16 +42,17 @@ object LessonSummary {
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
      * @param isJustMastered Whether the run earned the trophy, which then stays on the card. Type: Boolean
      * @param nextLesson The next lesson's title as shown, or null if there is none today. Type: String?
+     * @param isExperienced Whether one clean run at full speed passes lessons for this player. Type: Boolean
      * @param actions What the buttons do. Type: Actions
      * @return Unit
      */
     fun bind(
         sheetView: View, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, isJustMastered: Boolean,
-        nextLesson: String?, actions: Actions
+        nextLesson: String?, isExperienced: Boolean, actions: Actions
     ) {
         val resources = sheetView.resources
         if (verdict.outcome != LessonOutcome.NOTES_FOUND) {
-            sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = headlineFor(resources, verdict)
+            sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text = headlineFor(resources, verdict, isExperienced)
             sheetView.findViewById<ImageView>(R.id.practiceSummaryIconImageView).setImageResource(
                 when {
                     isJustMastered -> R.drawable.ic_trophy
@@ -61,15 +62,17 @@ object LessonSummary {
             )
         }
         val reasons = listOfNotNull(
-            reasonFor(resources, verdict, lesson, missedNoteIndices),
+            reasonFor(resources, verdict, lesson, missedNoteIndices, isExperienced),
             resources.getString(R.string.lesson_message_enough).takeIf { verdict.progress.isDoneForToday && !verdict.progress.isPassed }
         )
         val dots = DONE_MARK.repeat(verdict.progress.dots) + TO_DO_MARK.repeat(LessonPass.RUNS_NEEDED - verdict.progress.dots)
         val dotsInWords = resources.getString(R.string.lesson_dots, verdict.progress.dots, LessonPass.RUNS_NEEDED)
-        val message = (listOf(dots) + reasons).joinToString("\n")
-        val spokenMessage = (listOf(dotsInWords) + reasons).joinToString("\n")
+        // Three runs are not what passes it for someone experienced
+        val showsDots = !isExperienced || verdict.progress.isPassed
+        val message = (listOf(dots).filter { showsDots } + reasons).joinToString("\n")
+        val spokenMessage = (listOf(dotsInWords).filter { showsDots } + reasons).joinToString("\n")
         sheetView.findViewById<TextView>(R.id.practiceSummaryMessageTextView).apply {
-            isVisible = true
+            isVisible = message.isNotEmpty()
             text = message
             contentDescription = spokenMessage
         }
@@ -109,11 +112,13 @@ object LessonSummary {
     /**
      * @param resources The app's resources. Type: Resources
      * @param verdict What a run with the metronome was worth. Type: LessonVerdict
+     * @param isExperienced Whether one clean run at full speed passes it. Type: Boolean
      * @return A headline for it. Type: String
      */
-    private fun headlineFor(resources: Resources, verdict: LessonVerdict): String = when (verdict.outcome) {
+    private fun headlineFor(resources: Resources, verdict: LessonVerdict, isExperienced: Boolean): String = when (verdict.outcome) {
         LessonOutcome.PASSED -> resources.getString(R.string.lesson_headline_passed)
-        LessonOutcome.ALL_RIGHT -> resources.getString(R.string.lesson_headline_all_right, verdict.progress.dots, LessonPass.RUNS_NEEDED)
+        LessonOutcome.ALL_RIGHT -> if (isExperienced && !verdict.progress.isPassed) resources.getString(R.string.lesson_headline_faster)
+            else resources.getString(R.string.lesson_headline_all_right, verdict.progress.dots, LessonPass.RUNS_NEEDED)
         LessonOutcome.READY_FOR_SPEED -> resources.getString(R.string.lesson_headline_faster)
         LessonOutcome.UNEVEN -> resources.getString(R.string.show_headline_uneven)
         LessonOutcome.MISSED, LessonOutcome.NOTES_FOUND -> resources.getString(R.string.show_headline_not_yet)
@@ -124,10 +129,13 @@ object LessonSummary {
      * @param verdict What the run was worth. Type: LessonVerdict
      * @param lesson The lesson played. Type: Exercise
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
+     * @param isExperienced Whether one clean run at full speed passes it. Type: Boolean
      * @return Why, or null if the headline says it all. Type: String?
      */
-    private fun reasonFor(resources: Resources, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>): String? = when (verdict.outcome) {
-        LessonOutcome.NOTES_FOUND -> resources.getString(R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
+    private fun reasonFor(
+        resources: Resources, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, isExperienced: Boolean
+    ): String? = when (verdict.outcome) {
+        LessonOutcome.NOTES_FOUND -> resources.getString(if (isExperienced) R.string.lesson_message_rule_once else R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
         LessonOutcome.READY_FOR_SPEED -> resources.getString(R.string.lesson_message_faster).takeUnless { verdict.progress.isPassed || verdict.movesOn }
         LessonOutcome.UNEVEN -> resources.getString(
             if (verdict.nextSpeed == null) R.string.show_message_uneven else R.string.lesson_message_uneven_slower

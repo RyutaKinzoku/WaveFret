@@ -14,6 +14,8 @@ import com.example.wavefret.common.appearance.applyLanguage
 import com.example.wavefret.common.appearance.applyThemeMode
 import com.example.wavefret.common.appearance.chosenLanguage
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.player.ExperiencePreference
+import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.google.android.material.appbar.MaterialToolbar
@@ -45,6 +47,7 @@ class SettingsActivity : WaveFretActivity() {
         topAppBar.setTitle(R.string.settings_title)
         topAppBar.setNavigationOnClickListener { finish() }
 
+        bindExperienceChoices(findViewById(R.id.settingsExperienceRadioGroup))
         bindLanguageChoices(findViewById(R.id.settingsLanguageRadioGroup))
         bindThemeChoices(findViewById(R.id.settingsThemeRadioGroup))
         bindTextSizeChoices(findViewById(R.id.settingsTextSizeRadioGroup))
@@ -62,6 +65,23 @@ class SettingsActivity : WaveFretActivity() {
     private fun showInstalledVersion(versionTextView: TextView) {
         val packageInfo = packageManager.getPackageInfo(packageName, 0)
         versionTextView.text = getString(R.string.settings_version, packageInfo.versionName, PackageInfoCompat.getLongVersionCode(packageInfo))
+    }
+
+    /**
+     * @param experienceRadioGroup How long the player has played. Type: RadioGroup
+     * @return Unit
+     */
+    private fun bindExperienceChoices(experienceRadioGroup: RadioGroup) {
+        val preference = ExperiencePreference(this)
+        val buttonIds = mapOf(
+            PlayerExperience.NEW to R.id.settingsExperienceNewRadioButton,
+            PlayerExperience.KNOWS_SONGS to R.id.settingsExperienceSongsRadioButton,
+            PlayerExperience.PLAYED_FOR_YEARS to R.id.settingsExperienceYearsRadioButton
+        )
+        experienceRadioGroup.check(buttonIds.getValue(preference.experience))
+        experienceRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+            preference.experience = buttonIds.entries.first { it.value == checkedId }.key
+        }
     }
 
     /**

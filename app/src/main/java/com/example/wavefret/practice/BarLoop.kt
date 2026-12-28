@@ -8,9 +8,10 @@ import kotlin.math.roundToLong
  *
  * @property first First bar, or note, counted from 1. Type: Int
  * @property last Last one. Type: Int
+ * @property countsBars Whether they are bars. Type: Boolean
  * @property lesson What is played: every round, with nothing between them. Type: Exercise
  */
-class BarLoop private constructor(val first: Int, val last: Int, val lesson: Exercise) {
+class BarLoop private constructor(val first: Int, val last: Int, val countsBars: Boolean, val lesson: Exercise) {
 
     companion object {
         /** Rounds played before the count comes back. Type: Int */
@@ -39,7 +40,7 @@ class BarLoop private constructor(val first: Int, val last: Int, val lesson: Exe
             if (first < 1 || last !in first..unitsIn(song) || tempoBpm !in TEMPOS_BPM) return null
             val bars = BarLines(song)
             val lesson = if (bars.areKnown) roundsOf(song, bars.startOf(first - 1), bars.startOf(last)) else notesOf(song, first - 1..<last, tempoBpm)
-            return lesson?.takeUnless { cut -> cut.notes.all { it.isDead } }?.let { BarLoop(first, last, it.copy(tempoBpm = tempoBpm)) }
+            return lesson?.takeUnless { cut -> cut.notes.all { it.isDead } }?.let { BarLoop(first, last, bars.areKnown, it.copy(tempoBpm = tempoBpm)) }
         }
 
         /**

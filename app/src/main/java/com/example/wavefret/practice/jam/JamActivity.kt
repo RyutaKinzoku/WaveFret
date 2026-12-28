@@ -28,6 +28,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.player.ExperiencePreference
+import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.CaptureClock
 import com.example.wavefret.common.audio.MusicStream
@@ -65,6 +67,9 @@ class JamActivity : WaveFretActivity() {
     private val appContainer = AppContainer(this)
 
     private lateinit var rootView: View
+    /** The string plucked before the answer may still be ringing. */
+    private var hasJustAnswered = false
+    private lateinit var placementGroup: View
     private lateinit var startGroup: View
     private lateinit var playGroup: View
     private lateinit var recapGroup: View
@@ -110,6 +115,7 @@ class JamActivity : WaveFretActivity() {
         setContentView(R.layout.activity_jam)
         rootView = findViewById(R.id.jamRoot)
         rootView.applySystemBarPadding(applyTop = true, applyBottom = true)
+        placementGroup = findViewById(R.id.jamPlacementGroup)
         startGroup = findViewById(R.id.jamStartGroup)
         playGroup = findViewById(R.id.jamPlayGroup)
         recapGroup = findViewById(R.id.jamRecapGroup)
@@ -122,6 +128,15 @@ class JamActivity : WaveFretActivity() {
         riffView = findViewById(R.id.jamRiffView)
         bandView = findViewById(R.id.jamBandView)
         progressIndicator = findViewById<LinearProgressIndicator>(R.id.jamProgressIndicator).apply { max = JamConductor.CARDS }
+
+        mapOf(
+            R.id.jamPlacementNewButton to PlayerExperience.NEW,
+            R.id.jamPlacementSongsButton to PlayerExperience.KNOWS_SONGS,
+            R.id.jamPlacementYearsButton to PlayerExperience.PLAYED_FOR_YEARS
+        ).forEach { (buttonId, experience) -> findViewById<View>(buttonId).setOnClickListener { placePlayer(experience) } }
+        findViewById<View>(R.id.jamRecapTooEasyButton).setOnClickListener { adjustLevel(isTooEasy = true) }
+        findViewById<View>(R.id.jamRecapTooHardButton).setOnClickListener { adjustLevel(isTooEasy = false) }
+        show(if (appContainer.jamProfileRepository.hasMetThePlayer()) startGroup else placementGroup)
 
         findViewById<View>(R.id.jamCloseButton).setOnClickListener { finish() }
         findViewById<View>(R.id.jamRecapDoneButton).setOnClickListener { finish() }
@@ -151,6 +166,17 @@ class JamActivity : WaveFretActivity() {
     override fun onResume() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        listenForTheBass()
+    }
+
+    /**
+     * Nothing listens while the first question is open, so no string can
+     * start the band before it is answered.
+     *
+     * @return Unit
+     */
+    private fun listenForTheBass() {
+        if (placementGroup.isVisible) return
         if (!appContainer.microphonePermissionManager.needsPermissionRequest()) {
             startListening()
         } else if (!hasAskedForMicrophone) {
@@ -188,7 +214,7 @@ class JamActivity : WaveFretActivity() {
         microphoneJob = lifecycleScope.launch(Dispatchers.Default) {
             val captureClock = CaptureClock(SAMPLE_RATE_HZ)
             val tuneUpListener = BassListener(SAMPLE_RATE_HZ)
-            val tuneUpWatch = TuneUpWatch(needsQuietFirst = intent.getBooleanExtra(EXTRA_FOLLOWS_PLAYING, false)) { setsEnded }
+            val tuneUpWatch = TuneUpWatch(needsQuietFirst = hasJustAnswered || intent.getBooleanExtra(EXTRA_FOLLOWS_PLAYING, false)) { setsEnded }
             AudioRecordPcmSource(SAMPLE_RATE_HZ, BassListener.SAMPLES_PER_READING, phoneMicrophone()).audioBufferStream().collect { samples ->
                 val recordedAtNanos = captureClock.onSamples(samples.size, System.nanoTime())
                 val playing = session
@@ -218,7 +244,7 @@ class JamActivity : WaveFretActivity() {
      */
     @VisibleForTesting
     internal fun onTuneUp(tuneUp: TuneUp) {
-        if (recapGroup.isVisible && !canReplay) return
+        if (placementGroup.isVisible || (recapGroup.isVisible && !canReplay)) return
         if (tuneUp == TuneUp.Ready) startBand() else if (startGroup.isVisible) showTuneUp(tuneUp)
     }
 
@@ -386,6 +412,7 @@ class JamActivity : WaveFretActivity() {
         // Offered once, while the first set is still ringing.
         findViewById<View>(R.id.jamRecapHabitButton).isVisible = setsPlayed == 1 && !recap.isAbandoned
         showLevel(recap)
+        offerAdjusting(recap)
         showNailedRiffs(recap.nailed)
         showDay(dailyStep)
     }
@@ -449,14 +476,14 @@ class JamActivity : WaveFretActivity() {
         val newSkill = recap.newSkill?.let { getString(JamTexts.nameOf(it)) }
         val newMineral = recap.newMineral?.let { getString(JamTexts.nameOf(it)) }
         findViewById<TextView>(R.id.jamRecapUnlockedTextView).apply {
-            isVisible = newMineral != null
-            text = if (newSkill == null) getString(R.string.jam_recap_new_mineral, newMineral) else getString(R.string.jam_recap_new_mineral_and_skill, newMineral, newSkill)
+            isVisible = newMineral != null || recap.foundTheLevel
+            text = if (newMineral == null) getString(R.string.jam_recap_placed) else if (newSkill == null) getString(R.string.jam_recap_new_mineral, newMineral) else getString(R.string.jam_recap_new_mineral_and_skill, newMineral, newSkill)
         }
         findViewById<TextView>(R.id.jamRecapLevelTextView).apply {
             text = JamTexts.placeOf(resources, minerals)
             setCompoundDrawablesRelativeWithIntrinsicBounds(MineralGem.of(this@JamActivity, current ?: Mineral.entries.last(), minerals), null, null, null)
         }
-        findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(if (minerals.isMastered) PERCENT else minerals.percent, true)
+        findViewById<LinearProgressIndicator>(R.id.jamRecapLevelIndicator).setProgressCompat(if (current == null) PERCENT else minerals.percent, true)
         val next = current?.let { Mineral.entries.getOrNull(it.ordinal + 1) }
         findViewById<TextView>(R.id.jamRecapNextTextView).apply {
             isVisible = next != null || minerals.isEasedOff
@@ -465,6 +492,51 @@ class JamActivity : WaveFretActivity() {
                 next != null -> getString(R.string.jam_recap_next, getString(JamTexts.nameOf(next)), getString(JamTexts.nameOf(next.skill)))
                 else -> ""
             }
+        }
+    }
+
+    /**
+     * Takes the answer to the only question of the first jam.
+     *
+     * @param experience How long the player has played. Type: PlayerExperience
+     * @return Unit
+     */
+    private fun placePlayer(experience: PlayerExperience) {
+        ExperiencePreference(this).experience = experience
+        appContainer.jamProfileRepository.save(JamProfile.startingFor(experience))
+        hasJustAnswered = true
+        show(startGroup)
+        listenForTheBass()
+    }
+
+    /**
+     * Offers another level to anyone who was heard, also when the band gave up.
+     *
+     * @param recap How the set went. Type: JamRecap
+     * @return Unit
+     */
+    private fun offerAdjusting(recap: JamRecap) {
+        val profile = appContainer.jamProfileRepository.load()
+        val canBeHarder = !recap.isAbandoned && profile.adjusted(isTooEasy = true) != null
+        val canBeEasier = profile.adjusted(isTooEasy = false) != null
+        findViewById<View>(R.id.jamRecapTooEasyButton).isVisible = canBeHarder
+        findViewById<View>(R.id.jamRecapTooHardButton).isVisible = canBeEasier
+        findViewById<View>(R.id.jamRecapAdjustGroup).isVisible = recap.isHeard && (canBeHarder || canBeEasier)
+        findViewById<View>(R.id.jamRecapAdjustedTextView).isVisible = false
+    }
+
+    /**
+     * @param isTooEasy What the player said about the set. Type: Boolean
+     * @return Unit
+     */
+    private fun adjustLevel(isTooEasy: Boolean) {
+        val adjusted = appContainer.jamProfileRepository.load().adjusted(isTooEasy) ?: return
+        appContainer.jamProfileRepository.save(adjusted)
+        findViewById<View>(R.id.jamRecapAdjustGroup).isVisible = false
+        findViewById<TextView>(R.id.jamRecapAdjustedTextView).apply {
+            isVisible = true
+            val level = adjusted.level.toInt()
+            text = getString(R.string.jam_recap_adjusted, getString(JamTexts.nameOf(JamSkill.forLevel(level))), level)
         }
     }
 
@@ -498,8 +570,11 @@ class JamActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun show(group: View) {
-        listOf(startGroup, playGroup, recapGroup).forEach { it.isVisible = it === group }
-        if (group === startGroup) startBodyTextView.setText(R.string.jam_start_body)
+        listOf(placementGroup, startGroup, playGroup, recapGroup).forEach { it.isVisible = it === group }
+        if (group !== startGroup) return
+        startBodyTextView.setText(R.string.jam_start_body)
+        val isPlacing = appContainer.jamProfileRepository.load().isPlacing
+        findViewById<TextView>(R.id.jamStartHowTextView).setText(if (isPlacing) R.string.jam_start_placing else R.string.jam_start_how)
     }
 
     /**

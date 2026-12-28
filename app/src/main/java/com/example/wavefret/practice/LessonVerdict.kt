@@ -48,9 +48,12 @@ data class LessonVerdict(
          * @param speed Speed it was played at. Type: PracticeSpeed
          * @param before The lesson before it. Type: LessonProgress
          * @param after The lesson with it counted. Type: LessonProgress
+         * @param isExperienced Whether one clean run at full speed passes lessons for this player. Type: Boolean
          * @return What it was worth. Type: LessonVerdict
          */
-        fun of(run: PracticeResult, speed: PracticeSpeed, before: LessonProgress, after: LessonProgress): LessonVerdict {
+        fun of(
+            run: PracticeResult, speed: PracticeSpeed, before: LessonProgress, after: LessonProgress, isExperienced: Boolean = false
+        ): LessonVerdict {
             val outcome = when {
                 run.practiceMode != PracticeMode.TEMPO -> LessonOutcome.NOTES_FOUND
                 after.isPassed && !before.isPassed -> LessonOutcome.PASSED
@@ -62,7 +65,7 @@ data class LessonVerdict(
             val nextSpeed = when (outcome) {
                 LessonOutcome.NOTES_FOUND, LessonOutcome.PASSED -> null
                 LessonOutcome.READY_FOR_SPEED -> PracticeSpeed.MEDIUM
-                LessonOutcome.ALL_RIGHT -> PracticeSpeed.FULL.takeIf { speed == PracticeSpeed.MEDIUM && after.isPassed }
+                LessonOutcome.ALL_RIGHT -> PracticeSpeed.FULL.takeIf { speed == PracticeSpeed.MEDIUM && (after.isPassed || isExperienced) }
                 LessonOutcome.UNEVEN -> slower
                 LessonOutcome.MISSED -> slower.takeIf { run.scorePercent < TOO_FAST_PERCENT }
             }

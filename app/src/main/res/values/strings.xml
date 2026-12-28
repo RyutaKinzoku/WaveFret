@@ -707,7 +707,7 @@
     <string name="home_jam_title">%1$s · level %2$d of %3$d</string>
     <string name="home_jam_detail">%1$d%% done · %2$s</string>
     <string name="minerals_title">My minerals</string>
-    <string name="minerals_body">Every level of the jam teaches one skill. Finish the level and its mineral is yours to keep.</string>
+    <string name="minerals_body">Every level of the jam teaches one skill. Finish the level and its mineral is yours to keep. Tap any of them to start the jam there.</string>
     <string name="minerals_level">Level %1$d · %2$s</string>
     <string name="minerals_collected">Yours</string>
     <string name="minerals_percent">%1$d%%</string>
@@ -1018,4 +1018,41 @@
     <string name="mark_half_bend_meaning">Pluck, then push the string until it sounds 1 fret higher</string>
     <string name="mark_full_bend">Full bend</string>
     <string name="mark_full_bend_meaning">Pluck, then push the string until it sounds 2 frets higher</string>
+
+    <!-- Where the player is -->
+    <string name="experience_title">Where should the band start?</string>
+    <string name="experience_new">I\'m new to the bass</string>
+    <string name="experience_songs">I know some songs</string>
+    <string name="experience_years">I\'ve played for years</string>
+    <string name="experience_note">You can change it later: tap any mineral in My minerals.</string>
+    <string name="jam_start_placing">This set finds your level. It gets harder or easier quickly, so just play.</string>
+    <string name="jam_recap_placed">Your jam starts here.</string>
+    <string name="jam_recap_too_easy">Too easy</string>
+    <string name="jam_recap_too_hard">Too hard</string>
+    <string name="jam_recap_adjusted">From the next set: %1$s · level %2$d</string>
+    <string name="minerals_not_played">Not played yet</string>
+    <string name="minerals_top">You finished the last level. Minerals left to play: %1$d</string>
+    <string name="minerals_start_title">Start the jam at %1$s?</string>
+    <string name="minerals_start_message">It\'s level %1$d: %2$s. Your minerals stay yours, and you can come back to where you were.</string>
+    <string name="minerals_start_here">Start here</string>
+    <string name="settings_experience_heading">How long have you played?</string>
+    <string name="settings_experience_body">If it\'s been years, lessons open with the metronome at full speed, and one clean run passes them. Your jam level doesn\'t change here.</string>
+    <string name="lesson_message_rule_once">To pass it, play it once all right with the metronome, at Full speed.</string>
+
+    <!-- Bar loop -->
+    <string name="loop_title">Loop a few bars</string>
+    <string name="loop_body">They go round at the speed you choose until you stop them. A loop doesn\'t count towards passing.</string>
+    <string name="loop_first_bar">From bar</string>
+    <string name="loop_last_bar">To bar</string>
+    <string name="loop_first_note">From note</string>
+    <string name="loop_last_note">To note</string>
+    <string name="loop_tempo">Speed in BPM</string>
+    <string name="loop_start">Start</string>
+    <string name="loop_wrong_bars">Choose bars 1 to %1$d that have notes, and a speed from %2$d to %3$d.</string>
+    <string name="loop_wrong_notes">Choose notes 1 to %1$d, and a speed from %2$d to %3$d.</string>
+    <string name="loop_name">Loop</string>
+    <string name="loop_bars">Bars %1$d–%2$d</string>
+    <string name="loop_notes">Notes %1$d–%2$d</string>
+    <string name="loop_clean">Nothing missed. Here it comes again.</string>
+    <string name="loop_missed">%1$d of %2$d notes missed. Here it comes again.</string>
 </resources>

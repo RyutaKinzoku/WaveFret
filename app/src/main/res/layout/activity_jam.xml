@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The jam: waiting for the first pluck, playing, and the recap. Only one group shows at a time.
+<!-- The jam: where to start the first time, waiting for the first pluck, playing, and the recap. Only one group shows at a time.
      The root stays because its colour changes with whose turn it is. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -9,6 +9,68 @@
     android:layout_height="match_parent"
     tools:context=".practice.jam.JamActivity"
     tools:ignore="MergeRootFrame">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/jamPlacementGroup"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_l"
+            android:paddingTop="72dp"
+            android:paddingBottom="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_l"
+            android:accessibilityHeading="true"
+            android:text="@string/experience_title"
+            android:textAppearance="@style/TextAppearance.WaveFret.Display"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jamPlacementNewButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/experience_new" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jamPlacementSongsButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/experience_songs" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jamPlacementYearsButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/experience_years" />
+
+        <TextView
+            style="@style/Widget.WaveFret.SecondaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/experience_note" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
         android:id="@+id/jamStartGroup"
@@ -46,6 +108,7 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
+            android:id="@+id/jamStartHowTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_m"
@@ -289,6 +352,44 @@
                     android:layout_marginTop="@dimen/space_s"
                     app:chipSpacingHorizontal="@dimen/space_s" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/jamRecapAdjustGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/jamRecapTooEasyButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/touch_target"
+                    android:text="@string/jam_recap_too_easy" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/jamRecapTooHardButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_m"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/touch_target"
+                    android:text="@string/jam_recap_too_hard" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/jamRecapAdjustedTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorSecondary"
+                android:visibility="gone"
+                tools:text="From the next set: Off the beat · level 5" />
 
             <TextView
                 android:id="@+id/jamRecapDailyTextView"
