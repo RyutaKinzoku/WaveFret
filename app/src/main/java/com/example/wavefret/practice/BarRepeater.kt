@@ -22,6 +22,9 @@ class BarRepeater(private val lesson: Exercise) {
     /** Whether the song has written bars; a recording keeps its own time. Type: Boolean */
     val canRepeat: Boolean = lesson.rhythm?.barBeats != null && lesson.noteOnsetsMillis == null
 
+    /** Whether there is a whole bar worth repeating yet. Type: Boolean */
+    val hasWholeBar: Boolean get() = canRepeat && LessonTimeline(lesson).totalBeats + ROUNDING_BEATS > (lesson.rhythm?.barBeats ?: 0.0)
+
     /**
      * An unfinished last bar is filled with a rest first. What crosses a bar
      * line is cut there, and a note held into the bar is plucked in the copy.

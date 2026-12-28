@@ -418,7 +418,7 @@ class LessonEditorActivity : WaveFretActivity() {
             chip.isVisible = followsANote
             chip.isChecked = followsANote && lessonWriter.lesson.arrivalAt(lessonWriter.selectedIndex) == arrival
         }
-        headerView.findViewById<View>(R.id.writeCopyBarButton).isVisible = lessonWriter.canCopyBar
+        headerView.findViewById<View>(R.id.writeCopyBarButton).isVisible = BarRepeater(lessonWriter.lesson).hasWholeBar
         headerView.findViewById<View>(R.id.writeFirstNoteButton).isVisible =
             lessonWriter.lesson.noteOnsetsMillis == null && if (isRest) lessonWriter.selectedRest == 0 else lessonWriter.selectedIndex == 0
         val tripletChip = headerView.findViewById<Chip>(R.id.writeTripletChip)

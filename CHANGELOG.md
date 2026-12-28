@@ -1143,8 +1143,9 @@
   chords. They are drawn as printed ("sl.", "h", "p"), heard, and count in
   practice without a new pluck.
 - **Triplets**, **key signatures** and **bar numbers** in Write a song.
-- **Repeat this bar**, and a note before the first one.
-- **Share this song**, from Practice: a file that another WaveFret adds to its
+- **Repeat this bar**, once the song has a whole one, and a note before the
+  first one.
+- **Share this song**, under ⋮ in Practice: a file that another WaveFret adds to its
   library, or a PDF with staff and tab.
 - Three chord lessons: Octaves together, Chords that slide and Seventh chords.
   With the four there were, every kind of chord has one.
