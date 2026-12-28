@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.43.0**.
+open. It is updated with every release; the current state is **0.44.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -49,6 +49,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Usability (0.38.1) | A player looking at the strings hears when something went right: a chord, a note read or named, a good run. Each strum of a chord is judged once, and a right one stays right while it fades. | UT (`ChordCheckTest`, `SummaryIconTest`), RT (`SkillsScreenTest`); the first chord check on a real bass was right |
 | Functional correctness (0.42) | A note reached by a slide, hammer-on or pull-off counts without a new pluck, and only then. A shared song arrives exactly as written, beside any other with its name, and its file can't name files of the phone, other pages, or a tempo or size no song has. The sheet has every symbol once, ends its lines at bars and stays inside its margins. | UT (`SlidPracticeTest`, `ArrivalTest`, `WriterToolsTest`, `SharedSongTest`, `SheetLayoutTest`), RT (`WriteToolsScreenTest`, `ShareSongScreenTest`); the PDF file itself is written by Android and DEV pending |
 | Functional correctness (0.43) | Every mark is written, saved, shared and read back unchanged, and a song from an older version opens as it was. Repeats are played, heard and scored in the order they are written. A dead note is played by the synth and never scored; bends and vibrato still count as their note. Slap, pop and let ring change the sound and the page but are not judged. | UT (`NotationTest`, `PlayedOrderTest`, `BarSignsTest`, `MarkedPracticeTest`, with simulated strings), RT (`MarksScreenTest`); with a real bass DEV pending |
+| Functional correctness (0.44) | The first jam asks once where to start and nothing listens until it is answered. The set that finds the level moves two levels after two riffs alike and earns no mineral; minerals come only from levels played, and none is lost by starting elsewhere. A set in which no string was heard never lowers the level. An older profile keeps every mineral. A bar loop is never recorded as a run. | UT (`JamProfileTest`, `JamConductorTest`, `JamSessionTest` with a simulated band and bassist, `BarLoopTest`, `LessonPassTest`), RT (`JamScreenTest`, `ExperiencedPlayerScreenTest`), TLA+ (`JamThreads`); DEV open: no experienced bassist has tried the levels |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |
 
 ## 2. Performance efficiency

@@ -1,5 +1,6 @@
 package com.example.wavefret.practice.jam
 
+import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.audio.OutputRoute
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -136,5 +137,40 @@ class JamSessionTest {
         assertEquals("nothing is composed after the sound broke", 5, pieces)
         assertEquals(4.4, session.profile().level, 0.0)
         assertEquals("a broken set is not a finished one", 3, session.profile().setsPlayed)
+    }
+
+    /** The phone's delay is unknown on the first set, and it must not look like bad timing. */
+    @Test
+    fun anExperiencedPlayerClimbsOnTheFirstSetWhateverThePhonesDelay() = listOf(0.03, 0.16).forEach { delaySeconds ->
+        val session = session(JamProfile.startingFor(PlayerExperience.PLAYED_FOR_YEARS))
+
+        SimulatedPhone(session, sampleRate, delaySeconds, bandLoudness = 0.2) { note, _ -> note.midiNumber }.playToTheEnd()
+
+        val profile = session.profile()
+        assertTrue("with $delaySeconds s reached ${profile.level}", profile.level >= 12.0)
+        assertFalse(profile.isPlacing)
+        assertEquals(emptyList<Mineral>(), profile.minerals.collected)
+        assertNull(session.recap().newMineral)
+        assertTrue(session.recap().foundTheLevel)
+    }
+
+    @Test
+    fun aBandNobodyAnswersLowersNothing() {
+        val session = session(JamProfile(level = 4.4, setsPlayed = 3))
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.1, bandLoudness = 0.2) { _, _ -> null }.playToTheEnd()
+
+        assertEquals(4.4, session.profile().level, 0.0)
+        assertFalse(session.recap().isHeard)
+    }
+
+    @Test
+    fun wrongNotesAreHeardAndDoLowerIt() {
+        val session = session(JamProfile(level = 4.4, setsPlayed = 3))
+
+        SimulatedPhone(session, sampleRate, delaySeconds = 0.05, bandLoudness = 0.2) { note, _ -> note.midiNumber.takeIf { note.step < 4 } ?: (note.midiNumber + 1) }.playToTheEnd()
+
+        assertTrue(session.recap().isHeard)
+        assertTrue("${session.profile().level}", session.profile().level < 4.4)
     }
 }

@@ -656,7 +656,7 @@
     <string name="home_jam_title">%1$s · nivel %2$d de %3$d</string>
     <string name="home_jam_detail">%1$d%% listo · %2$s</string>
     <string name="minerals_title">Mis minerales</string>
-    <string name="minerals_body">Cada nivel del jam enseña una habilidad. Termina el nivel y te quedas con su mineral.</string>
+    <string name="minerals_body">Cada nivel del jam enseña una habilidad. Termina el nivel y te quedas con su mineral. Toca cualquiera para empezar el jam ahí.</string>
     <string name="minerals_level">Nivel %1$d · %2$s</string>
     <string name="minerals_collected">Tuyo</string>
     <string name="minerals_percent">%1$d %%</string>
@@ -973,4 +973,41 @@
     <string name="mark_half_bend_meaning">Pulsa y luego empuja la cuerda hasta que suene 1 traste más alta</string>
     <string name="mark_full_bend">Bend de un tono</string>
     <string name="mark_full_bend_meaning">Pulsa y luego empuja la cuerda hasta que suene 2 trastes más alta</string>
+
+    <!-- Where the player is -->
+    <string name="experience_title">¿Dónde empieza la banda?</string>
+    <string name="experience_new">Empiezo con el bajo</string>
+    <string name="experience_songs">Ya toco algunas canciones</string>
+    <string name="experience_years">Llevo años tocando</string>
+    <string name="experience_note">Puedes cambiarlo después: toca cualquier mineral en Mis minerales.</string>
+    <string name="jam_start_placing">Esta ronda encuentra tu nivel. Sube o baja rápido, así que solo toca.</string>
+    <string name="jam_recap_placed">Tu jam empieza aquí.</string>
+    <string name="jam_recap_too_easy">Muy fácil</string>
+    <string name="jam_recap_too_hard">Muy difícil</string>
+    <string name="jam_recap_adjusted">Desde la próxima ronda: %1$s · nivel %2$d</string>
+    <string name="minerals_not_played">Aún sin tocar</string>
+    <string name="minerals_top">Terminaste el último nivel. Minerales que faltan por tocar: %1$d</string>
+    <string name="minerals_start_title">¿Empezar el jam en %1$s?</string>
+    <string name="minerals_start_message">Es el nivel %1$d: %2$s. Tus minerales siguen siendo tuyos y puedes volver a donde estabas.</string>
+    <string name="minerals_start_here">Empezar aquí</string>
+    <string name="settings_experience_heading">¿Cuánto llevas tocando?</string>
+    <string name="settings_experience_body">Si llevas años, las lecciones se abren con el metrónomo a velocidad normal y se superan con una sola vez bien tocada. Tu nivel del jam no cambia aquí.</string>
+    <string name="lesson_message_rule_once">Para superarla, tócala bien una vez con el metrónomo, a velocidad Normal.</string>
+
+    <!-- Bar loop -->
+    <string name="loop_title">Repetir unos compases</string>
+    <string name="loop_body">Se repiten a la velocidad que elijas hasta que los pares. Repetir no cuenta para superar la lección.</string>
+    <string name="loop_first_bar">Del compás</string>
+    <string name="loop_last_bar">Al compás</string>
+    <string name="loop_first_note">De la nota</string>
+    <string name="loop_last_note">A la nota</string>
+    <string name="loop_tempo">Velocidad en BPM</string>
+    <string name="loop_start">Empezar</string>
+    <string name="loop_wrong_bars">Elige compases del 1 al %1$d que tengan notas, y una velocidad de %2$d a %3$d.</string>
+    <string name="loop_wrong_notes">Elige notas de la 1 a la %1$d, y una velocidad de %2$d a %3$d.</string>
+    <string name="loop_name">Repetición</string>
+    <string name="loop_bars">Compases %1$d–%2$d</string>
+    <string name="loop_notes">Notas %1$d–%2$d</string>
+    <string name="loop_clean">No fallaste ninguna. Aquí viene otra vez.</string>
+    <string name="loop_missed">Fallaste %1$d de %2$d notas. Aquí viene otra vez.</string>
 </resources>

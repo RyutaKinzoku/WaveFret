@@ -50,9 +50,11 @@ enum class PracticeSpeed(private val tempoShare: Double, private val resultSuffi
          *
          * @param lessonTitle A lesson's title. Type: String
          * @param results Practice history. Type: List<PracticeResult>
+         * @param isExperienced Whether the player has played for years. Type: Boolean
          * @return The speed to begin at. Type: PracticeSpeed
          */
-        fun startingFor(lessonTitle: String, results: List<PracticeResult>): PracticeSpeed {
+        fun startingFor(lessonTitle: String, results: List<PracticeResult>, isExperienced: Boolean = false): PracticeSpeed {
+            if (isExperienced) return FULL
             val speedsPlayedRight = entries.filter { speed ->
                 results.any { it.exerciseTitle == speed.resultTitle(lessonTitle) && LessonPass.isAllRight(it) }
             }

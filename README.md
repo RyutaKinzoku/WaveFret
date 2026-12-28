@@ -4,10 +4,16 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.43.0 — every mark on the page
+## Status: 0.44.0 — start where you are
 
 The current build lets you:
 
+- start the jam where you are (0.44): one question the first time, and for anyone
+  who already plays, a first set that finds the level; say "Too easy" or "Too
+  hard" after a set, or tap any mineral to start there;
+- if you have played for years (0.44), open lessons at full speed and pass them
+  with one clean run;
+- loop any bars at any speed from 30 to 300 BPM (0.44);
 - write how each note is played (0.43): slap, pop, dead notes, bends, vibrato,
   harmonics, palm mute, let ring, staccato and accents, all seen and heard;
 - write repeat signs, tempo changes, chord names and lyrics (0.43), on tab,
@@ -244,6 +250,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   and a lesson for every kind of chord.
 - **Every mark on the page (0.43)**: ways to play a note, repeat signs, tempo
   changes, chord names and lyrics in Write a song, all from one button.
+- **Start where you are (0.44)**: a first set that finds your level, minerals
+  only for what you played, lessons an experienced player passes in one clean
+  run, and bar loops at any speed.
 
 ### Next for Write a song
 

@@ -1,5 +1,7 @@
 package com.example.wavefret.screens
 
+import com.example.wavefret.common.player.ExperiencePreference
+import com.example.wavefret.common.player.PlayerExperience
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.ColorDrawable
@@ -63,7 +65,15 @@ class JamScreenTest {
 
     private fun JamActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
+    private val profiles = AppContainer(ApplicationProvider.getApplicationContext()).jamProfileRepository
+
+    /** Opens the jam for someone it already knows. */
     private fun onJam(check: (JamActivity) -> Unit) {
+        profiles.save(JamProfile(level = 4.4, setsPlayed = 6))
+        openJam(check)
+    }
+
+    private fun openJam(check: (JamActivity) -> Unit) {
         ActivityScenario.launch(JamActivity::class.java).use { it.onActivity(check) }
     }
 
@@ -292,5 +302,91 @@ class JamScreenTest {
 
         chip.performClick()
         assertEquals(listOf(70), repository.listExercises().map { it.tempoBpm })
+    }
+
+    @Test
+    fun theFirstJamAsksWhereToStartOnceAndPlayingWaits() {
+        openJam { activity ->
+            assertTrue(activity.findViewById<View>(R.id.jamPlacementGroup).isShown)
+            assertFalse(activity.findViewById<View>(R.id.jamStartGroup).isShown)
+            activity.onTuneUp(TuneUp.Ready)
+            assertFalse("a string doesn't answer the question", activity.findViewById<View>(R.id.jamPlayGroup).isShown)
+            screenshot(activity, "jam_placement_dark")
+
+            activity.findViewById<View>(R.id.jamPlacementYearsButton).performClick()
+
+            assertTrue(activity.findViewById<View>(R.id.jamStartGroup).isShown)
+            assertEquals(activity.getString(R.string.jam_start_placing), activity.text(R.id.jamStartHowTextView))
+            screenshot(activity, "jam_start_placing_dark")
+        }
+        assertEquals(JamProfile.startingFor(PlayerExperience.PLAYED_FOR_YEARS), profiles.load())
+        assertEquals(PlayerExperience.PLAYED_FOR_YEARS, ExperiencePreference(ApplicationProvider.getApplicationContext()).experience)
+        openJam { assertFalse("asked once", it.findViewById<View>(R.id.jamPlacementGroup).isShown) }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-notnight-xxhdpi")
+    fun someoneNewStartsAsAlways() {
+        openJam { activity ->
+            screenshot(activity, "jam_placement_es_light")
+            activity.findViewById<View>(R.id.jamPlacementNewButton).performClick()
+            assertEquals(activity.getString(R.string.jam_start_how), activity.text(R.id.jamStartHowTextView))
+        }
+        assertEquals(JamProfile(), profiles.load())
+    }
+
+    @Test
+    fun aPlayerFromBeforeTheQuestionIsNeverAsked() = onJam { assertTrue(it.findViewById<View>(R.id.jamStartGroup).isShown) }
+
+    @Test
+    fun afterASetThePlayerCanSayItWasTooEasyOrTooHard() = onJam { activity ->
+        activity.showRecap(JamRecap(97, 40, false, 30, 40, emptyList(), 4.4, 4.4, isAbandoned = false))
+        screenshot(activity, "jam_recap_adjust_dark")
+
+        activity.findViewById<View>(R.id.jamRecapTooEasyButton).performClick()
+
+        assertEquals(5.0, profiles.load().level, 0.0)
+        assertEquals("From the next set: Off the beat · level 5", activity.text(R.id.jamRecapAdjustedTextView))
+        assertFalse("one step per set", activity.findViewById<View>(R.id.jamRecapTooHardButton).isShown)
+        screenshot(activity, "jam_recap_adjusted_dark")
+    }
+
+    @Test
+    fun tooHardWorksEvenWhenTheBandGaveUp() = onJam { activity ->
+        activity.showRecap(JamRecap(0, 0, false, 0, 0, emptyList(), 4.4, 4.4, isAbandoned = true, isHeard = true))
+
+        activity.findViewById<View>(R.id.jamRecapTooHardButton).performClick()
+
+        assertEquals(3.4, profiles.load().level, 1e-9)
+        activity.showRecap(JamRecap(0, 0, false, 0, 0, emptyList(), 4.4, 4.4, isAbandoned = true, isHeard = false))
+        assertFalse("nobody played", activity.findViewById<View>(R.id.jamRecapTooHardButton).isShown)
+    }
+
+    @Test
+    fun theSetThatFindsTheLevelSaysSo() = onJam { activity ->
+        val found = JamProfile.startingFor(PlayerExperience.PLAYED_FOR_YEARS).after(14.0, isFinished = true)
+        activity.showRecap(JamRecap(97, 40, true, 30, 40, emptyList(), 10.0, 14.0, false, 14.0, found.minerals, newMineral = null, foundTheLevel = true))
+
+        assertEquals("Your jam starts here.", activity.text(R.id.jamRecapUnlockedTextView))
+        assertEquals("Ruby · level 14 of 15", activity.text(R.id.jamRecapLevelTextView))
+        screenshot(activity, "jam_recap_placed_dark")
+    }
+
+    @Test
+    fun anyMineralCanBeChosenToStartFrom() {
+        onMinerals(JamProfile(level = 4.4, setsPlayed = 6)) { activity ->
+            activity.row(13).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            assertEquals(4.4, profiles.load().level, 0.0)
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals("40%", activity.row(3).text(R.id.mineralStateTextView))
+            assertEquals("Not played yet", activity.row(4).text(R.id.mineralStateTextView))
+            assertEquals("3 of 15 minerals are yours", activity.findViewById<TextView>(R.id.mineralsCountTextView).text.toString())
+            screenshot(activity, "minerals_expert_dark")
+        }
+        assertEquals(14.0, profiles.load().level, 0.0)
     }
 }

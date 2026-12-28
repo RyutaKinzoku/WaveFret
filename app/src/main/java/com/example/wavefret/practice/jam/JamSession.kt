@@ -32,12 +32,15 @@ class JamSession(
      */
     private data class PlacedTurn(val turn: Turn, val startSeconds: Double, val notes: List<Boolean?>)
 
-    private val conductor = JamConductor(RiffComposer(random), random, startingProfile.level)
+    private val conductor = JamConductor(RiffComposer(random), random, startingProfile.level, startingProfile.isPlacing)
     private val renderer = BandRenderer(sampleRate, isOnSpeaker = route == OutputRoute.SPEAKER)
     private val listener = BassListener(sampleRate)
     private val delay = DelayEstimator(startingProfile.delaySeconds[route.key] ?: 0.0)
     private val tally = JamTally()
     private val judges = HashMap<Int, RiffJudge>()
+
+    /** Per turn, readings of the microphone with a plucked string in them. */
+    private val stringReadings = HashMap<Int, Int>()
 
     @Volatile private var placed: List<PlacedTurn> = emptyList()
     @Volatile private var run = 0
@@ -83,8 +86,10 @@ class JamSession(
     @Synchronized
     fun hear(samples: FloatArray, endSeconds: Double) {
         val playedSeconds = endSeconds - delay.seconds
-        val turn = placed.lastOrNull { it.startSeconds <= playedSeconds }?.turn
+        val turnIndex = placed.indexOfLast { it.startSeconds <= playedSeconds }
+        val turn = placed.getOrNull(turnIndex)?.turn
         listener.hear(samples, playedSeconds, isPlayersTurn = turn?.isPlayersTurn != false)
+        if (turn?.isPlayersTurn == true && !isHeardIn(turnIndex) && (listener.pitchHz() ?: 0.0) > BELOW_LOW_E_HZ) stringReadings.merge(turnIndex, 1, Int::plus)
         judges.entries.sortedBy { it.key }.forEach { (index, judge) ->
             val results = judge.judge(listener)
             if (results.isNotEmpty()) takeIn(index, results)
@@ -104,8 +109,8 @@ class JamSession(
     /** Notes asked for and not played. Type: Int */
     val missCount: Int @Synchronized get() = tally.notes - tally.hits
 
-    /** The highest level reached, this set included. Type: Double */
-    private val bestLevel: Double get() = maxOf(startingProfile.bestLevel, conductor.level)
+    /** The player's place with this set, or what was played of it, counted. Type: JamProfile */
+    private val reached: JamProfile get() = startingProfile.after(conductor.level, isFinished = hasEnded && !isAbandoned)
 
     /** @return How the set went. Type: JamRecap */
     @Synchronized
@@ -117,25 +122,33 @@ class JamSession(
         hits = tally.hits,
         nailed = conductor.nailed.toList(),
         levelBefore = startingProfile.bestLevel,
-        levelAfter = bestLevel,
+        levelAfter = reached.bestLevel,
         isAbandoned = isAbandoned,
-        levelNow = conductor.level
+        levelNow = conductor.level,
+        minerals = reached.minerals,
+        newMineral = (reached.earned - startingProfile.earned).maxOrNull(),
+        foundTheLevel = startingProfile.isPlacing && !reached.isPlacing,
+        isHeard = stringReadings.keys.any(::isHeardIn)
     )
 
     /** @return What to remember about the player and phone after this set. Type: JamProfile */
     @Synchronized
-    fun profile(): JamProfile = JamProfile(
-        level = conductor.level,
-        bestLevel = bestLevel,
+    fun profile(): JamProfile = reached.copy(
         bestRun = maxOf(startingProfile.bestRun, tally.bestRun),
         setsPlayed = startingProfile.setsPlayed + if (hasEnded && !isAbandoned) 1 else 0,
         delaySeconds = startingProfile.delaySeconds + (route.key to delay.seconds)
     )
 
+    /**
+     * @param turnIndex One of the turns. Type: Int
+     * @return Whether a string was heard in it, right or wrong. Type: Boolean
+     */
+    private fun isHeardIn(turnIndex: Int): Boolean = (stringReadings[turnIndex] ?: 0) >= READINGS_OF_A_STRING
+
     /** @return The turn that follows, or null when the set is over or nobody can be heard playing. Type: Turn? */
     private fun nextTurn(): Turn? {
         val lastIndex = placed.lastIndex
-        val playersScore = judges[lastIndex]?.score
+        val playersScore = judges[lastIndex]?.score?.copy(isHeard = isHeardIn(lastIndex))
         if (playersScore != null) emptyTurns = if (playersScore.hits == 0) emptyTurns + 1 else 0
         isAbandoned = emptyTurns >= EMPTY_TURNS_UNTIL_LEAVING
         val turn = if (isAbandoned) null else conductor.nextTurn(playersScore)
@@ -183,5 +196,11 @@ class JamSession(
 
         /** Turns in a row without one right note: the player left, or the microphone can't hear the bass. */
         const val EMPTY_TURNS_UNTIL_LEAVING = 3
+
+        /** The band's drums are lower than any string: measured at 33 Hz at most, and the low E is at 41. */
+        const val BELOW_LOW_E_HZ = 38.0
+
+        /** A tenth of a second: longer than a knock on the phone. */
+        const val READINGS_OF_A_STRING = 4
     }
 }

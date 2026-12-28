@@ -11,6 +11,7 @@ package com.example.wavefret.practice.progression
  * @property missCount Notes missed. Type: Int
  * @property completedAtMillis Wall-clock time the run finished. Type: Long
  * @property isSteady False if the notes came too unevenly for a good run. Type: Boolean
+ * @property passesAlone True if the player was experienced when they played it: clean at full speed, it passes the lesson by itself. Type: Boolean
  */
 data class PracticeResult(
     val exerciseTitle: String,
@@ -19,7 +20,8 @@ data class PracticeResult(
     val hitCount: Int,
     val missCount: Int,
     val completedAtMillis: Long,
-    val isSteady: Boolean = true
+    val isSteady: Boolean = true,
+    val passesAlone: Boolean = false
 ) {
     companion object {
 
