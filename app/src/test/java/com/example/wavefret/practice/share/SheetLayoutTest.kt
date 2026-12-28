@@ -49,4 +49,12 @@ class SheetLayoutTest {
         assertEquals(listOf(0, 1, 1, 2), symbols.map { it.event.slot })
         assertEquals(listOf(0, 0, 1, 0), symbols.map { it.pieceIndex })
     }
+
+    @Test
+    fun wordsGetTheRoomTheyNeed() {
+        val line = SheetLayout(song(List(4) { 1.0 }), firstLineWidth = 200f, lineWidth = 200f) { if (it == 1) 30f else 0f }.lines.single()
+
+        assertTrue(line[2].x - line[1].x >= 30f)
+        assertTrue(line[1].x - line[0].x < 15f)
+    }
 }
