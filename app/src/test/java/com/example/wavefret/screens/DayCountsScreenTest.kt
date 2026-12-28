@@ -155,6 +155,7 @@ class DayCountsScreenTest {
             saveScreenshot(dialog.window!!.decorView, "streak_rule_dark")
             saveScreenshot(activity.window.decorView, "home_streak_help_dark")
             dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
             assertEquals(PracticeActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
         }
     }

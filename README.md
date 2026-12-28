@@ -10,6 +10,8 @@ The current build lets you:
 
 - keep your streak whatever you play (0.45): notes read, chords, answers by ear
   and runs stopped early all add up, and enough of them makes the day count;
+- touch your streak (0.45) to see what keeps it and whether you can still miss
+  a day;
 - see your streak and what is next on your home screen (0.45), with a widget
   that opens it in one touch;
 - see the name of each chord (0.45), worked out from its notes, while you write

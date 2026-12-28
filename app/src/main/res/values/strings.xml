@@ -13,7 +13,22 @@
     <string name="home_greeting_returning">Welcome back. Ready for today\'s practice?</string>
     <string name="home_greeting_last_chance">Welcome back. Play today to keep your %1$d-day streak.</string>
     <string name="home_stat_days_played">Days played</string>
-    <string name="today_counts">Today counts.</string>
+    <string name="today_counts">Today counts for your streak.</string>
+    <string name="daily_about_streak">One lesson keeps your streak. First: %1$s.</string>
+    <string name="streak_describe">%1$d-day streak. How to keep it</string>
+    <plurals name="streak_describe_none">
+        <item quantity="one">%1$d day played. How a streak works</item>
+        <item quantity="other">%1$d days played. How a streak works</item>
+    </plurals>
+    <string name="streak_rule_title">Keep your streak</string>
+    <string name="streak_rule_counts">Each day, finish one lesson or jam, or play about 20 right notes anywhere. A warm-up is enough: you don\'t need all three parts.</string>
+    <string name="streak_rule_day_off">You can miss one day in any seven. %1$s</string>
+    <string name="streak_rule_day_off_left">You still have it.</string>
+    <string name="streak_rule_day_off_used">You\'ve used it, so missing another one now ends the streak.</string>
+    <string name="streak_rule_ended">A second one ends the streak, but your days played are never lost.</string>
+    <string name="streak_rule_not">The tuner and listening don\'t count.</string>
+    <string name="streak_rule_play">Play now</string>
+    <string name="streak_rule_close">Got it</string>
     <string name="home_stat_streak">Day streak</string>
     <string name="home_stat_week">Runs this week</string>
     <string name="home_stat_riffs">Riffs you own</string>
@@ -760,7 +775,7 @@
     <string name="daily_start">Play today</string>
     <string name="daily_keep_going">Keep going</string>
     <string name="daily_about">About 10 minutes. First: %1$s.</string>
-    <string name="daily_next_sentence">Today counts. Next: %1$s.</string>
+    <string name="daily_next_sentence">Streak safe today. Next: %1$s.</string>
     <string name="daily_next">Next: %1$s</string>
     <string name="daily_pluck">Pluck your open E to go on</string>
     <string name="daily_the_jam">the jam</string>
@@ -770,7 +785,7 @@
     <string name="daily_step_jam">Jam</string>
     <string name="daily_step_done">%1$s, done</string>
     <string name="daily_step_to_do">%1$s, to do</string>
-    <string name="daily_counts">Today counts. You can stop here, or go on: the new part is where you improve.</string>
+    <string name="daily_counts">Today counts for your streak. You can stop here, or go on: the new part is where you improve.</string>
     <string name="daily_new_done">That\'s enough new for one day. Sleep does the rest.</string>
     <string name="daily_rehearse">Every song, start to finish. If you miss, don\'t stop: keep going.</string>
     <string name="daily_rehearsed">Every song played. That\'s how the day itself will go.</string>
@@ -784,11 +799,11 @@
         <item quantity="other">That\'s today done. %1$d days until %2$s.</item>
     </plurals>
     <string name="daily_done_button">Done for today</string>
-    <string name="home_greeting_rest_day_last_chance">Rest day covered. Play today to keep your %1$d-day streak.</string>
-    <string name="home_greeting_rest_day">Rest day covered. Your %1$d-day streak is still going.</string>
+    <string name="home_greeting_rest_day_last_chance">You missed a day, and that\'s fine. Play today to keep your %1$d-day streak.</string>
+    <string name="home_greeting_rest_day">You missed a day, and that\'s fine. Your %1$d-day streak goes on.</string>
     <plurals name="home_greeting_days_played">
-        <item quantity="one">Welcome back. You\'ve played %1$d day so far.</item>
-        <item quantity="other">Welcome back. You\'ve played %1$d days so far.</item>
+        <item quantity="one">Play today to start a new streak. The day you played still counts.</item>
+        <item quantity="other">Play today to start a new streak. Your %1$d days played still count.</item>
     </plurals>
     <string name="gig_title">Play for someone</string>
     <string name="gig_home_body">Pick a date and songs. Your daily practice gets you ready.</string>

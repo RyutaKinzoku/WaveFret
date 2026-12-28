@@ -313,6 +313,7 @@ class PlayAlongActivity : WaveFretActivity() {
         hasRecordedCompletion = true
         // The finished song itself makes the day count
         countedHits = progress.hitCount
+        val dayBefore = appContainer.dailySet()
         appContainer.practiceResultsRepository.record(
             PracticeResult(
                 exerciseTitle = lesson.title,
@@ -323,6 +324,7 @@ class PlayAlongActivity : WaveFretActivity() {
                 completedAtMillis = appContainer.clock.currentTimeMillis()
             )
         )
+        appContainer.dailyStepSince(dayBefore)
         Snackbar.make(rootView, R.string.play_along_complete, Snackbar.LENGTH_LONG)
             .setAnchorView(R.id.playAlongBottomBar)
             .show()

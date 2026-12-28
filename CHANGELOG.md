@@ -1228,11 +1228,18 @@
   next. One touch opens it, with the tuner first if the day's check is due.
 - **Chord names**: Practice and Write a song name each chord from its notes,
   such as G/D, and the marks sheet offers to write the name down.
+- **How to keep your streak**: touch the streak on Home for the rule, and
+  whether your one missed day in seven is still left. For the first three days
+  Home also says that one lesson is enough.
 - Home says when the streak would end today, and counts full days.
 - The reminder is offered once, after a day that counts, and "Reminder and
   widget" is in Settings too.
 
 ### Changed
+- "Today counts" now says what for: your streak. A forgiven day and a streak
+  that ended are explained in plain words.
+- The reminder and the widget open on top of what was open, so a song half
+  written is never closed.
 - A streak that ended is shown as days played instead of a zero.
 - A run that reaches its end without one right note is no longer recorded.
 - The reminder opens the tuner first when the day's check is due, and says

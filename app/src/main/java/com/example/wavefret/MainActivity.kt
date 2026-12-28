@@ -43,6 +43,7 @@ import com.example.wavefret.skills.SkillsActivity
 import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.text.NumberFormat
 
@@ -172,6 +173,26 @@ class MainActivity : WaveFretActivity() {
     }
 
     /**
+     * Says how the streak is kept, where someone worried about it looks.
+     *
+     * @param practiceStats The streak as it stands. Type: PracticeStats
+     * @return Unit
+     */
+    private fun explainStreak(practiceStats: PracticeStats) {
+        val dayOff = when {
+            practiceStats.currentStreakDays == 0 -> getString(R.string.streak_rule_ended)
+            practiceStats.isDayOffLeft -> getString(R.string.streak_rule_day_off_left)
+            else -> getString(R.string.streak_rule_day_off_used)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.streak_rule_title)
+            .setMessage(listOf(getString(R.string.streak_rule_counts), getString(R.string.streak_rule_day_off, dayOff), getString(R.string.streak_rule_not)).joinToString("\n\n"))
+            .setPositiveButton(R.string.streak_rule_play) { _, _ -> findViewById<View>(R.id.homeDailyButton).performClick() }
+            .setNegativeButton(R.string.streak_rule_close, null)
+            .show()
+    }
+
+    /**
      * Once a day counts, tells the player that there is a reminder, one time only.
      *
      * @param today Today at a glance. Type: Today
@@ -231,6 +252,9 @@ class MainActivity : WaveFretActivity() {
         val next = day.next
         findViewById<TextView>(R.id.homeDailyDetailTextView).text = when {
             next == null -> resources.getQuantityString(R.plurals.daily_full, today.fullDays, today.fullDays)
+            // Said while the streak is new; before the first day there is nothing to keep yet
+            today.state == DayState.NOTHING_YET && today.stats.daysPlayed in 1..DAYS_TO_EXPLAIN_THE_STREAK ->
+                getString(R.string.daily_about_streak, DailyTexts.nameOf(resources, day, next))
             today.state == DayState.NOTHING_YET -> getString(R.string.daily_about, DailyTexts.nameOf(resources, day, next))
             else -> getString(R.string.daily_next_sentence, DailyTexts.nameOf(resources, day, next))
         }
@@ -337,11 +361,17 @@ class MainActivity : WaveFretActivity() {
         val hasStreak = practiceStats.currentStreakDays > 0
         streakValueTextView.text = integerFormat.format(if (hasStreak) practiceStats.currentStreakDays else practiceStats.daysPlayed)
         findViewById<TextView>(R.id.homeStreakLabelTextView).setText(if (hasStreak) R.string.home_stat_streak else R.string.home_stat_days_played)
+        findViewById<View>(R.id.homeStreakStat).apply {
+            contentDescription = if (hasStreak) getString(R.string.streak_describe, practiceStats.currentStreakDays)
+            else resources.getQuantityString(R.plurals.streak_describe_none, practiceStats.daysPlayed, practiceStats.daysPlayed)
+            setOnClickListener { explainStreak(practiceStats) }
+        }
         weekValueTextView.text = integerFormat.format(practiceStats.runsInLastSevenDays)
     }
 
     private companion object {
         const val OFFER_MILLIS = 10_000
+        const val DAYS_TO_EXPLAIN_THE_STREAK = 3
         const val DETAIL_SEPARATOR = " · "
         val STEP_BUTTONS = mapOf(
             DailyPart.WARM_UP to (R.id.homeWarmUpStepButton to R.string.daily_step_warm_up),

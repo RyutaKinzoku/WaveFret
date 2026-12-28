@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
-import androidx.core.app.TaskStackBuilder
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
 import com.example.wavefret.common.music.DailyTuningCheck
@@ -37,21 +36,27 @@ object DailyTexts {
     }
 
     /**
-     * For the reminder and the widget, which open the app from outside.
+     * For the reminder and the widget, which open the app from outside. The
+     * screen goes on top of whatever is open, such as a song half written,
+     * which a new back stack would close.
      *
      * @param context Any context. Type: Context
      * @param day Today's practice. Type: DailySet
      * @param requestCode Tells apart those who ask. Type: Int
-     * @return Opens the next part, or Home once all are done, with the day's look at the strings on top if it is due. Type: PendingIntent?
+     * @return Opens the next part, or the app as it was left once all are done, with the day's look at the strings on top if it is due. Type: PendingIntent
      */
-    fun openNext(context: Context, day: DailySet, requestCode: Int): PendingIntent? {
-        val next = day.next
-        val screens = TaskStackBuilder.create(context)
-        if (next == null) screens.addNextIntent(Intent(context, MainActivity::class.java)) else {
-            screens.addNextIntentWithParentStack(intentFor(context, day, next))
-            if (DailyTuningCheck(context).isDue(LocalDay.of(System.currentTimeMillis()))) screens.addNextIntent(DailyTuningCheck.tunerIntent(context))
-        }
-        return screens.getPendingIntent(requestCode, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    fun openNext(context: Context, day: DailySet, requestCode: Int): PendingIntent {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val next = day.next ?: return PendingIntent.getActivity(
+            context, requestCode,
+            // The same as touching the app's icon
+            Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            flags
+        )
+        val screen = intentFor(context, day, next).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val isTunerDue = DailyTuningCheck(context).isDue(LocalDay.of(System.currentTimeMillis()))
+        val screens = if (isTunerDue) arrayOf(screen, DailyTuningCheck.tunerIntent(context)) else arrayOf(screen)
+        return PendingIntent.getActivities(context, requestCode, screens, flags)
     }
 
     /**

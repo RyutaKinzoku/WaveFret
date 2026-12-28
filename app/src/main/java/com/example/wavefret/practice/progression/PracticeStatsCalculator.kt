@@ -24,6 +24,9 @@ class PracticeStatsCalculator {
         val today = localDayOf(nowMillis, utcOffsetMillis)
         val practiceDays = results.map { localDayOf(it.completedAtMillis, utcOffsetMillis) }.toSet() + countedDays
         val streakDays = streakEndingAt(today, practiceDays)
+        val nextUnplayedDay = if (today in practiceDays) today + 1 else today
+        // As it would be on the day after it, before playing
+        val isDayOffLeft = streakDays > 0 && streakEndingAt(nextUnplayedDay + 1, practiceDays) > 0
         return PracticeStats(
             totalRuns = results.size,
             runsInLastSevenDays = results.count { today - localDayOf(it.completedAtMillis, utcOffsetMillis) in 0 until DAYS_PER_WEEK },
@@ -31,7 +34,8 @@ class PracticeStatsCalculator {
             daysPlayed = practiceDays.size,
             wasRestDayCovered = today - 1 !in practiceDays && streakDays > (if (today in practiceDays) 1 else 0),
             isTodayCounted = today in practiceDays,
-            isLastChance = streakDays > 0 && today !in practiceDays && streakEndingAt(today + 1, practiceDays) == 0
+            isDayOffLeft = isDayOffLeft,
+            isLastChance = streakDays > 0 && today !in practiceDays && !isDayOffLeft
         )
     }
 
