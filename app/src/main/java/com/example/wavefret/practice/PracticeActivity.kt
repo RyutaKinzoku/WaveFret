@@ -390,7 +390,9 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun share(song: Exercise, format: SongFormat) {
-        val preparing = MaterialAlertDialogBuilder(this).setMessage(R.string.share_song_preparing).setNegativeButton(R.string.cancel, null).create()
+        val preparing = MaterialAlertDialogBuilder(this).setMessage(R.string.share_song_preparing)
+            // A stray touch must not stop it
+            .setCancelable(false).setNegativeButton(R.string.cancel, null).create()
         val sharing = lifecycleScope.launch {
             try {
                 val intent = withContext(Dispatchers.Default) { SongSharer(this@PracticeActivity).intentFor(song, format) }

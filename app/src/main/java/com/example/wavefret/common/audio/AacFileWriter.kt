@@ -98,7 +98,7 @@ class AacFileWriter(private val sampleRate: Int) {
         /** Writes what the encoder still holds and closes the file. */
         suspend fun finish() {
             addSome(FloatArray(0), 0)
-            while (!writeEncoded()) currentCoroutineContext().ensureActive()
+            while (!writeEncoded(WAIT_MICROS)) currentCoroutineContext().ensureActive()
             muxer.stop()
         }
 
@@ -119,7 +119,7 @@ class AacFileWriter(private val sampleRate: Int) {
                 val index = encoder.dequeueInputBuffer(WAIT_MICROS)
                 if (index < 0) {
                     // It takes no more until what is ready has been taken away
-                    writeEncoded()
+                    writeEncoded(WAIT_MICROS)
                     continue
                 }
                 val buffer = requireNotNull(encoder.getInputBuffer(index)).order(ByteOrder.nativeOrder())
@@ -129,15 +129,18 @@ class AacFileWriter(private val sampleRate: Int) {
                 val flags = if (samples.isEmpty()) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
                 encoder.queueInputBuffer(index, 0, count * BYTES_PER_SAMPLE, samplesAdded * MICROS_PER_SECOND / sampleRate, flags)
                 samplesAdded += count
-                if (samples.isNotEmpty()) writeEncoded()
+                if (samples.isNotEmpty()) writeEncoded(NO_WAIT)
                 return count
             }
         }
 
-        /** @return True once the encoder has nothing more to give, ever. Type: Boolean */
-        private fun writeEncoded(): Boolean {
+        /**
+         * @param waitMicros How long to wait for more; waiting after every piece would take longer than the encoding. Type: Long
+         * @return True once the encoder has nothing more to give, ever. Type: Boolean
+         */
+        private fun writeEncoded(waitMicros: Long): Boolean {
             while (true) {
-                val index = encoder.dequeueOutputBuffer(encoded, WAIT_MICROS)
+                val index = encoder.dequeueOutputBuffer(encoded, waitMicros)
                 if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     track = muxer.addTrack(encoder.outputFormat)
                     muxer.start()
@@ -166,6 +169,7 @@ class AacFileWriter(private val sampleRate: Int) {
         const val NO_TRACK = -1
         const val BITS_PER_SECOND = 128_000
         const val BYTES_PER_SAMPLE = 2
+        const val NO_WAIT = 0L
         const val WAIT_MICROS = 5_000L
         const val MICROS_PER_SECOND = 1_000_000L
     }

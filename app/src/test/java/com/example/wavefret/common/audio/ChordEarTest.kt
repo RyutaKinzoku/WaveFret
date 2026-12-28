@@ -24,16 +24,16 @@ class ChordEarTest {
     @Test
     fun everyShapeOnEveryRootIsNearlyAlwaysHeard() {
         val chords = ChordShape.entries.flatMap { shape -> (0..11).map { root -> shape.on(root).allTones.map { openMidis[it.stringIndex] + it.fret } } }
-        val wrong = chords.indices.toList().parallelStream().flatMap { index ->
-            (0L until 3).map { chords[index] to heard(chords[index], 90_000 + index * 10L + it) }.stream()
-        }.filter { (played, found) -> namesOf(found) != namesOf(played) || found.first() != played.first() }.toList()
+        val wrong = chords.indices.flatMap { index ->
+            (0L until 3).map { chords[index] to heard(chords[index], 90_000 + index * 10L + it) }
+        }.filter { (played, found) -> namesOf(found) != namesOf(played) || found.first() != played.first() }
 
         assertTrue("${wrong.size} of ${chords.size * 3}: $wrong", wrong.size <= chords.size * 3 * 0.07)
     }
 
     @Test
     fun aSingleNoteIsNoChord() {
-        val wrong = (28..55).toList().parallelStream().map { it to heard(listOf(it), 70_000L + it) }.filter { (midi, found) -> found.size != 1 || (found.single() - midi) % 12 != 0 }.toList()
+        val wrong = (28..55).map { it to heard(listOf(it), 70_000L + it) }.filter { (midi, found) -> found.size != 1 || (found.single() - midi) % 12 != 0 }
         assertTrue("$wrong", wrong.size <= 2)
     }
 

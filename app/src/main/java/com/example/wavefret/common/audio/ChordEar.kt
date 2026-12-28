@@ -22,30 +22,42 @@ class ChordEar {
      * @return Its notes as MIDI numbers, lowest first; none if they can't be told. Type: List<Int>
      */
     fun notesIn(samples: FloatArray, sampleRate: Int): List<Int> {
-        val tones = SoundSpectrum.tonesOf(samples, sampleRate, WEAKEST_TONE)
+        val tones = SoundSpectrum.tonesOf(samples, sampleRate, WEAKEST_TONE).sortedByDescending { it.level }.take(MOST_TONES)
         if (tones.isEmpty()) return emptyList()
-        val weights = tones.map { it.level.pow(LOUDNESS_POWER) }
-        val total = weights.sum()
+        val weights = tones.map { it.level.pow(LOUDNESS_POWER) }.let { all -> all.map { it / all.sum() } }
         val notes = (LOWEST_MIDI..HIGHEST_MIDI).map { Note(it, tones) }.filter { it.missing <= MOST_MISSING }
         var best: List<Note> = emptyList()
         var bestCost = LEAST_CLEAR
 
-        fun search(chosen: List<Note>, from: Int, cost: Double) {
-            if (chosen.isNotEmpty()) {
-                val unexplained = tones.indices.sumOf { tone -> if (chosen.any { tone in it.tones }) 0.0 else weights[tone] } / total
-                if (cost + unexplained < bestCost) {
-                    bestCost = cost + unexplained
-                    best = chosen
-                }
+        fun search(chosen: List<Note>, from: Int, cost: Double, unexplained: Long) {
+            val total = cost + unexplained.sumOfBits(weights)
+            if (chosen.isNotEmpty() && total < bestCost) {
+                bestCost = total
+                best = chosen
             }
             if (chosen.size == MOST_NOTES) return
             for (index in from until notes.size) {
-                val withThis = cost + COST_OF_NOTE + notes[index].missing * COST_OF_MISSING
-                if (withThis < bestCost) search(chosen + notes[index], index + 1, withThis)
+                val note = notes[index]
+                val withThis = cost + COST_OF_NOTE + note.missing * COST_OF_MISSING
+                if (withThis < bestCost && note.tones and unexplained != 0L) search(chosen + note, index + 1, withThis, unexplained and note.tones.inv())
             }
         }
-        search(emptyList(), 0, 0.0)
+        search(emptyList(), 0, 0.0, tones.indices.fold(0L) { bits, tone -> bits or (1L shl tone) })
         return best.map { it.midi }
+    }
+
+    /**
+     * @param weights What each bit is worth, the lowest first. Type: List<Double>
+     * @return What the bits that are set are worth together. Type: Double
+     */
+    private fun Long.sumOfBits(weights: List<Double>): Double {
+        var sum = 0.0
+        var left = this
+        while (left != 0L) {
+            sum += weights[left.countTrailingZeroBits()]
+            left = left and (left - 1)
+        }
+        return sum
     }
 
     /**
@@ -56,8 +68,8 @@ class ChordEar {
      */
     private class Note(val midi: Int, all: List<SoundSpectrum.Tone>) {
 
-        /** Which of the tones can be its own. Type: Set<Int> */
-        val tones: Set<Int>
+        /** Which of the tones can be its own, one bit each. Type: Long */
+        val tones: Long
 
         /** How many of its first overtones are not there. Type: Double */
         val missing: Double
@@ -65,7 +77,7 @@ class ChordEar {
         init {
             val hz = NoteMapper.frequencyOf(midi)
             val overtones = all.map { tone -> overtoneAt(tone.hz, hz) }
-            tones = overtones.indices.filterTo(mutableSetOf()) { overtones[it] > 0 }
+            tones = overtones.foldIndexed(0L) { tone, bits, overtone -> if (overtone > 0) bits or (1L shl tone) else bits }
             missing = (1..FIRST_OVERTONES).sumOf { if (it in overtones) 0.0 else if (it == 1 && hz < WEAK_BELOW_HZ) HARDLY_HEARD else 1.0 }
         }
 
@@ -97,7 +109,10 @@ class ChordEar {
         private const val MOST_MISSING = 3.0
         private const val FIRST_OVERTONES = 6
         private const val HIGHEST_OVERTONE = 16
-        private const val LEAST_CLEAR = 0.6
+        private const val LEAST_CLEAR = 0.25
+
+        /** Traffic adds many tones; the strings are among the strongest. */
+        private const val MOST_TONES = 30
 
         /** Phones hardly hear the lowest notes themselves, only their overtones. */
         private const val WEAK_BELOW_HZ = 90.0

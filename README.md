@@ -4,10 +4,13 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.45.0 — every day counts
+## Status: 0.46.0 — hear and share
 
 The current build lets you:
 
+- play any chord and see its name (0.46), one after another, without touching the
+  phone;
+- share a song as audio (0.46), repeats included, for WhatsApp or any other app;
 - keep your streak whatever you play (0.45): notes read, chords, answers by ear
   and runs stopped early all add up, and enough of them makes the day count;
 - touch your streak (0.45) to see what keeps it and whether you can still miss
@@ -264,6 +267,8 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Every day counts (0.45)**: playing on any screen keeps the streak, a
   reminder that is easy to find, a home screen widget, and chords named from
   their notes.
+- **Hear and share (0.46)**: chords named by listening to the bass, and songs
+  shared as audio.
 
 ### Next for Write a song
 

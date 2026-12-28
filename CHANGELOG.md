@@ -1249,3 +1249,24 @@
 - Chords are named from the written notes, not from the microphone.
 - Full days are counted from this version on.
 - The widget may take a few minutes after midnight to start the new day.
+
+## [0.46.0] - 2026-12-28
+
+### Added
+- What chord is this? in Skills: play any chord and see its name and notes,
+  one chord after another, hands free. New chords count for the day, and one
+  it can't tell gets a "?" instead of a guess.
+- Share a song as audio: the synthesized bass plays all of it, repeats
+  included, into an .m4a file for WhatsApp or any other app.
+
+### Fixed
+- Share did nothing for a song that had been edited and renamed: an older
+  Practice screen stayed underneath and still held the old copy. Saving now
+  replaces that screen, and Practice always shows the song as it is now.
+- If a file can't be made, the message says so.
+
+### Known limits
+- Naming by ear has only been tried with simulated basses. Octaves sound like
+  one note to it, close chords high on the neck are harder, and beside traffic
+  many chords stay unnamed and some get a wrong name.
+- The audio file has not been tried on a phone yet.

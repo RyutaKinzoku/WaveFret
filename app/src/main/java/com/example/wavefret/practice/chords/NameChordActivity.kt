@@ -13,6 +13,7 @@ import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.ChordListener
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -38,6 +39,7 @@ class NameChordActivity : WaveFretActivity() {
     private var chordListener = ChordListener(SAMPLE_RATE)
     private var listeningJob: Job? = null
     private var isWanted = true
+    private var lastChord: List<Int> = emptyList()
 
     private lateinit var nameTextView: TextView
     private lateinit var notesTextView: TextView
@@ -112,13 +114,22 @@ class NameChordActivity : WaveFretActivity() {
     }
 
     /**
-     * @param midis Notes that were played, lowest first. Type: List<Int>
+     * @param midis Notes that were played, lowest first; none if they were unclear. Type: List<Int>
      * @return Unit
      */
-    private fun showChord(midis: List<Int>) {
+    @VisibleForTesting
+    internal fun showChord(midis: List<Int>) {
+        if (midis.isEmpty()) {
+            nameTextView.setText(R.string.name_chord_unclear)
+            notesTextView.setText(R.string.name_chord_unclear_body)
+            return
+        }
         nameTextView.text = ChordNames.ofSound(midis)
         val notes = ChordNames.notesOfSound(midis)
         notesTextView.text = if (notes.size == 1) getString(R.string.name_chord_one_note) else getString(R.string.name_chord_notes, notes.joinToString(", "))
+        // Strumming the same chord on and on is not practice
+        if (notes.size > 1 && midis != lastChord) countPlayed(PlayedNotes.PER_ANSWER)
+        lastChord = midis
     }
 
     private companion object {

@@ -5,7 +5,7 @@ import kotlin.math.sqrt
 /**
  * Follows a player strumming one chord after another, and tells the notes
  * of each strum once: after it has rung for about a second, and when two
- * looks at it agree.
+ * looks at it agree. A strum that stays unclear is told as no notes.
  *
  * It expects windows that half overlap, as [SlidingWindowAudioSource] gives.
  *
@@ -19,10 +19,11 @@ class ChordListener(private val sampleRate: Int, private val chordEar: ChordEar 
     private var windowsSinceStrum = 0
     private var lastFound: List<Int> = emptyList()
     private var isTold = false
+    private var looks = 0
 
     /**
      * @param window The latest moment of sound, or null while no string rings. Type: FloatArray?
-     * @return Notes of a strum as MIDI numbers, lowest first, the moment they are sure; otherwise null. Type: List<Int>?
+     * @return Notes of a strum as MIDI numbers, lowest first, the moment they are sure; none if it stays unclear; otherwise null. Type: List<Int>?
      */
     fun onSound(window: FloatArray?): List<Int>? {
         if (window == null) {
@@ -43,7 +44,12 @@ class ChordListener(private val sampleRate: Int, private val chordEar: ChordEar 
         val found = chordEar.notesIn(recent, sampleRate)
         isTold = found.isNotEmpty() && found == lastFound
         lastFound = found
-        return found.takeIf { isTold }
+        looks++
+        return when {
+            isTold -> found
+            looks == LOOKS_TO_ADMIT -> emptyList()
+            else -> null
+        }
     }
 
     /** Waits for the next strum to ring. */
@@ -51,6 +57,7 @@ class ChordListener(private val sampleRate: Int, private val chordEar: ChordEar 
         windowsSinceStrum = 0
         lastFound = emptyList()
         isTold = false
+        looks = 0
     }
 
     private companion object {
@@ -60,5 +67,6 @@ class ChordListener(private val sampleRate: Int, private val chordEar: ChordEar 
         /** The fingers cross the strings and click on them; about a tenth of a second. */
         const val ATTACK_WINDOWS = 2
         const val WINDOWS_BETWEEN_LOOKS = 4
+        const val LOOKS_TO_ADMIT = 4
     }
 }

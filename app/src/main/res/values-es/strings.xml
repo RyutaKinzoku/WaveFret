@@ -824,6 +824,7 @@
     <string name="name_chord_hint">Toca dos o más cuerdas a la vez y déjalas sonar un segundo.</string>
     <string name="name_chord_notes">Notas: %1$s</string>
     <string name="name_chord_one_note">Esa es una sola nota. Toca dos o más cuerdas para formar un acorde.</string>
+    <string name="name_chord_unclear_body">No pude reconocerlo. Déjalo sonar más o toca en un lugar más silencioso.</string>
     <string name="name_chord_listen">Escuchar</string>
     <string name="name_chord_stop">Parar</string>
     <string name="skill_reading_title">Leer pentagrama</string>

@@ -869,6 +869,8 @@
     <string name="name_chord_hint">Pluck two or more strings at once and let them ring for a second.</string>
     <string name="name_chord_notes">Notes: %1$s</string>
     <string name="name_chord_one_note">That\'s one note. Pluck two or more strings to make a chord.</string>
+    <string name="name_chord_unclear" translatable="false">\?</string>
+    <string name="name_chord_unclear_body">I couldn\'t tell that one. Let it ring, or play it somewhere quieter.</string>
     <string name="name_chord_listen">Listen</string>
     <string name="name_chord_stop">Stop</string>
     <string name="skill_reading_title">Read music</string>
