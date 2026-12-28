@@ -57,7 +57,7 @@ fun soundsOf(notes: List<SynthNote>, synthesizer: PluckedStringSynthesizer, samp
  * @param sampleRate Samples per second. Type: Int
  * @return What the fretting hand does to its pitch while it rings. Type: List<PluckedStringSynthesizer.Bend>
  */
-private fun handBends(touch: NoteTouch, ratio: Double, start: Int, length: Int, sampleRate: Int): List<PluckedStringSynthesizer.Bend> {
+internal fun handBends(touch: NoteTouch, ratio: Double, start: Int, length: Int, sampleRate: Int): List<PluckedStringSynthesizer.Bend> {
     val top = ratio * 2.0.pow(touch.bendSemitones / SEMITONES_PER_OCTAVE)
     val bendEnd = minOf(length * 2 / 3, (sampleRate * BEND_SECONDS).toInt())
     val bend = if (touch.bendSemitones == 0) emptyList() else listOf(PluckedStringSynthesizer.Bend(start + bendEnd, bendEnd / 2, top))
