@@ -9,13 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.app.TaskStackBuilder
 import androidx.core.content.ContextCompat
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.daily.DailyTexts
-import com.example.wavefret.practice.progression.PracticeStatsCalculator
+import com.example.wavefret.practice.daily.DayState
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
@@ -45,15 +44,10 @@ class DailyReminder : BroadcastReceiver() {
      * @return Unit
      */
     private fun remindIfNeeded(context: Context) {
-        val appContainer = AppContainer(context)
-        val results = appContainer.practiceResultsRepository.listResults()
-        val nowMillis = appContainer.clock.currentTimeMillis()
-        val timeZone = TimeZone.getDefault()
-        if (!ReminderPlanner.isNeeded(results.map { it.completedAtMillis }, nowMillis, timeZone)) return
-        val utcOffsetMillis = timeZone.getOffset(nowMillis)
-        val streakDays = PracticeStatsCalculator()
-            .calculate(results, nowMillis, utcOffsetMillis).currentStreakDays
-        val message = ReminderPlanner.messageFor(TimeUnit.MILLISECONDS.toDays(nowMillis + utcOffsetMillis), streakDays)
+        val today = AppContainer(context).today()
+        if (today.state != DayState.NOTHING_YET) return
+        val streakDays = today.stats.currentStreakDays
+        val message = ReminderPlanner.messageFor(LocalDay.of(System.currentTimeMillis()), streakDays, today.stats.isLastChance)
         // Before Android 13 only screens know the language chosen in the app.
         val localized = ContextCompat.getContextForLanguage(context)
         show(localized, textOf(localized, message, streakDays))
@@ -70,6 +64,7 @@ class DailyReminder : BroadcastReceiver() {
         ReminderMessage.NEVER_PLAYED_RIFF -> context.getString(R.string.reminder_never_played)
         ReminderMessage.THREE_MINUTES -> context.getString(R.string.reminder_three_minutes)
         ReminderMessage.FINGERS_REMEMBER -> context.getString(R.string.reminder_fingers_remember)
+        ReminderMessage.LAST_CHANCE -> context.resources.getQuantityString(R.plurals.reminder_last_chance, streakDays, streakDays)
         ReminderMessage.STREAK -> context.resources.getQuantityString(R.plurals.reminder_streak, streakDays, streakDays)
     }
 
@@ -85,14 +80,11 @@ class DailyReminder : BroadcastReceiver() {
                 NotificationChannel(CHANNEL_ID, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_DEFAULT)
             )
         }
-        val day = AppContainer(context).dailySet()
-        val openToday = TaskStackBuilder.create(context).addNextIntentWithParentStack(DailyTexts.intentFor(context, day, day.next ?: DailyPart.JAM))
-            .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_note)
             .setContentTitle(context.getString(R.string.reminder_title))
             .setContentText(text)
-            .setContentIntent(openToday)
+            .setContentIntent(DailyTexts.openNext(context, AppContainer(context).dailySet(), OPEN_REQUEST))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
@@ -103,6 +95,7 @@ class DailyReminder : BroadcastReceiver() {
         private const val ACTION_REMIND = "com.example.wavefret.action.REMIND"
         private const val CHANNEL_ID = "daily_reminder"
         private const val NOTIFICATION_ID = 21
+        private const val OPEN_REQUEST = 0
         private val WINDOW_MILLIS = TimeUnit.MINUTES.toMillis(10)
 
         /**

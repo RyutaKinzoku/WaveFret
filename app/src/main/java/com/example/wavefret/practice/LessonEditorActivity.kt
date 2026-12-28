@@ -23,6 +23,7 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.practice.chords.ChordNames
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.share.SharedSong
 import com.google.android.material.appbar.MaterialToolbar
@@ -418,6 +419,11 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(
             if (lessonWriter.selectedRest == 0) R.string.write_help_first_rest else if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
         )
+        val chordName = if (isRest) null else ChordNames(lessonWriter.lesson).of(lessonWriter.selectedIndex)
+        headerView.findViewById<TextView>(R.id.writeChordNameTextView).apply {
+            isVisible = chordName != null
+            text = chordName?.let { getString(R.string.write_chord_is, it) }
+        }
         headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeChordChip).isVisible = !isRest

@@ -310,8 +310,8 @@ class JamActivity : WaveFretActivity() {
                 )
             )
         }
-        stopBand()
-        showRecap(recap, profile.setsPlayed, DailyStep(dayBefore, appContainer.dailySet()))
+        stopBand(isRecorded = !recap.isAbandoned)
+        showRecap(recap, profile.setsPlayed, appContainer.dailyStepSince(dayBefore))
     }
 
     /**
@@ -328,8 +328,12 @@ class JamActivity : WaveFretActivity() {
         startBodyTextView.setText(R.string.jam_sound_stopped)
     }
 
-    /** @return Unit */
-    private fun stopBand() {
+    /**
+     * @param isRecorded Whether the set was kept as a finished run; if not, its right notes still count for the day. Type: Boolean
+     * @return Unit
+     */
+    private fun stopBand(isRecorded: Boolean = false) {
+        if (!isRecorded) session?.let { countPlayed(it.recap().hits) }
         bandJob?.cancel()
         bandJob = null
         music?.close()

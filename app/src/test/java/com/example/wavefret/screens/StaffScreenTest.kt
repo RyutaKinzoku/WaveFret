@@ -16,6 +16,7 @@ import com.example.wavefret.practice.NotationPreference
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.TabStaffView
+import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -68,6 +69,26 @@ class StaffScreenTest {
             assertEquals("Pluck only the E string", activity.text(R.id.practicePluckTextView))
             assertTrue(activity.findViewById<View>(R.id.practicePluckTextView).isVisible)
         }
+    }
+
+    /** A chord's name is worth knowing while reading; where to play it stays the question. */
+    @Test
+    fun aChordIsNamedOnTheStaffAndOnTheTab() {
+        val chords = TabTextParser(BassTunings.STANDARD).parse("title: Mine\ntempo: 60\nA5+D5+G4 E0+A3+D5 E3\nbeats: 2 2 4\nrests: 0 0 0 0\nbar: 4")
+        AppContainer(application).importedExercisesRepository.save(chords)
+        NotationPreference(application).showsStaff = true
+        onLesson("Mine") { activity ->
+            assertEquals("G/D", activity.text(R.id.practiceChordNameTextView))
+            assertEquals("Where is it?", activity.text(R.id.practiceCurrentNoteTextView))
+            saveScreenshot(activity.window.decorView, "practice_chord_staff")
+        }
+        NotationPreference(application).showsStaff = false
+        onLesson("Mine") { activity ->
+            assertEquals("G/D", activity.text(R.id.practiceChordNameTextView))
+            assertEquals("A5 + D5 + G4", activity.text(R.id.practiceCurrentNoteTextView))
+            saveScreenshot(activity.window.decorView, "practice_chord_tab")
+        }
+        onLesson("Habanera") { assertFalse("no chords, no room kept", it.findViewById<View>(R.id.practiceChordNameTextView).isVisible) }
     }
 
     @Test

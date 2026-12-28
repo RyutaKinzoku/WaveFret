@@ -91,6 +91,8 @@ harm. The first "no" ends it.
 | `JamActivity.placePlayer` (0.44) | player, microphone | whether the question is open, the string still ringing | answered → listening | a set starts unasked, at a level nobody chose | modelled: `JamThreads` |
 | `JamActivity.adjustLevel`, `MineralsActivity.askToStartAt` (0.44) | player, a set being saved | the saved profile | none: every save is on the main thread, and the set is over before its recap shows |  | no (3) |
 | `PracticeActivity.startLoop` (0.44) | player, timer between rounds | `barLoop` | none: `stopPractice` cancels the timer on the same thread |  | no (3) |
+| `PlayedNotes` (0.45) | player, reminder, widget | the notes played each day | none: every write is on the main thread, and broadcasts arrive there too |  | no (3) |
+| `TodayWidget.draw` (0.45) | a screen left, midnight, restart, clock change | the widget, the next midnight alarm | none: all on the main thread; each draws the whole widget from the saved files and replaces the one alarm |  | no (3) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

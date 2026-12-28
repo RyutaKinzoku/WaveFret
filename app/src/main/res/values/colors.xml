@@ -16,6 +16,9 @@
     <color name="wf_surface">#FFF8F4</color>
     <color name="wf_on_surface">#201B16</color>
     <color name="wf_on_surface_variant">#50453A</color>
+    <color name="wf_inverse_surface">#2F2924</color>
+    <color name="wf_inverse_on_surface">#ECE0D7</color>
+    <color name="wf_inverse_primary">#FFB95C</color>
     <color name="wf_outline">#827568</color>
     <color name="wf_outline_variant">#D4C4B5</color>
     <color name="wf_surface_container_lowest">#FFFFFF</color>

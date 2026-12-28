@@ -4,10 +4,18 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.44.0 — start where you are
+## Status: 0.45.0 — every day counts
 
 The current build lets you:
 
+- keep your streak whatever you play (0.45): notes read, chords, answers by ear
+  and runs stopped early all add up, and enough of them makes the day count;
+- touch your streak (0.45) to see what keeps it and whether you can still miss
+  a day;
+- see your streak and what is next on your home screen (0.45), with a widget
+  that opens it in one touch;
+- see the name of each chord (0.45), worked out from its notes, while you write
+  and practise;
 - start the jam where you are (0.44): one question the first time, and for anyone
   who already plays, a first set that finds the level; say "Too easy" or "Too
   hard" after a set, or tap any mineral to start there;
@@ -46,7 +54,7 @@ The current build lets you:
   C D E or Do Re Mi and with a capo, then practise following them, or get a
   bass line to learn;
 - press one button a day (0.37): a warm-up on something you know, one new
-  thing and the jam, about ten minutes. Any finished run keeps the streak, one
+  thing and the jam, about ten minutes. Any run with a right note keeps the streak, one
   missed day a week is forgiven, and each part names the next, or says when
   it is enough;
 - prepare to play for or with someone (0.37): give it a name, a day and songs,
@@ -253,6 +261,9 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Start where you are (0.44)**: a first set that finds your level, minerals
   only for what you played, lessons an experienced player passes in one clean
   run, and bar loops at any speed.
+- **Every day counts (0.45)**: playing on any screen keeps the streak, a
+  reminder that is easy to find, a home screen widget, and chords named from
+  their notes.
 
 ### Next for Write a song
 

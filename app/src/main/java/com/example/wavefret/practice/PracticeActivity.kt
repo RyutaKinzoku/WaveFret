@@ -35,6 +35,7 @@ import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.chords.ChordNames
 import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailySummary
 import com.example.wavefret.practice.daily.DailyTexts
@@ -112,6 +113,14 @@ class PracticeActivity : WaveFretActivity() {
     private lateinit var modeHelpTextView: TextView
     private lateinit var speedToggleGroup: MaterialButtonToggleGroup
     private lateinit var currentNoteTextView: TextView
+    private lateinit var chordNameTextView: TextView
+
+    /** Right notes of this run so far, and those of any run not yet added to the day. */
+    private var lastHitCount = 0
+    private var uncountedHits = 0
+
+    /** Names of the chords in the lesson on screen, kept while it stays there. */
+    private var chordNames: Pair<Exercise, ChordNames>? = null
     private lateinit var pluckTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
@@ -197,6 +206,7 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView = findViewById(R.id.practiceModeHelpTextView)
         speedToggleGroup = findViewById(R.id.practiceSpeedToggleGroup)
         currentNoteTextView = findViewById(R.id.practiceCurrentNoteTextView)
+        chordNameTextView = findViewById(R.id.practiceChordNameTextView)
         pluckTextView = findViewById(R.id.practicePluckTextView)
         feedbackTextView = findViewById(R.id.practiceFeedbackTextView)
         timingTextView = findViewById(R.id.practiceTimingTextView)
@@ -718,6 +728,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun startRun(exercise: Exercise, practiceMode: PracticeMode, countInBeats: Int, isByPluck: Boolean) {
         stopPractice()
         stopListeningForPluck()
+        lastHitCount = 0
         val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
         val practiceSession = if (isByPluck) PluckStartedSession.guard(run, hitConfirmer) else run
@@ -732,7 +743,7 @@ class PracticeActivity : WaveFretActivity() {
                 !progress.isComplete
             }
             .onEach { progress ->
-                renderProgress(exercise, progress)
+                onProgress(exercise, progress)
                 if (progress.isComplete) {
                     when {
                         trickyDrill != null -> onPassCompleted(progress)
@@ -1068,6 +1079,8 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun stopPractice() {
+        countPlayed(uncountedHits)
+        uncountedHits = 0
         nextPassJob?.cancel()
         nextPassJob = null
         practiceProgressJob?.cancel()
@@ -1079,6 +1092,18 @@ class PracticeActivity : WaveFretActivity() {
         findViewById<View>(R.id.practiceSetupGroup).isVisible = true
         startStopButton.setText(R.string.practice_start)
         startStopButton.setIconResource(R.drawable.ic_play)
+    }
+
+    /**
+     * @param exercise Exercise being practiced. Type: Exercise
+     * @param progress What the player has done so far in this run. Type: PracticeProgress
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onProgress(exercise: Exercise, progress: PracticeProgress) {
+        uncountedHits += maxOf(0, progress.hitCount - lastHitCount)
+        lastHitCount = progress.hitCount
+        renderProgress(exercise, progress)
     }
 
     /**
@@ -1122,8 +1147,13 @@ class PracticeActivity : WaveFretActivity() {
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
         currentNoteTextView.isClickable = isHidden
+        val hasChords = exercise.notes.any { it.isChord }
+        if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
+        val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
+        chordNameTextView.visibility = if (chordName != null) View.VISIBLE else if (hasChords) View.INVISIBLE else View.GONE
+        chordNameTextView.text = chordName
         // A chord takes two lines; the tab below must not jump between a note and a chord
-        pluckTextView.minLines = if (exercise.notes.any { it.isChord }) 2 else 1
+        pluckTextView.minLines = if (hasChords) 2 else 1
         pluckTextView.isInvisible = note == null || isHidden
         if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
@@ -1159,6 +1189,8 @@ class PracticeActivity : WaveFretActivity() {
      */
     @VisibleForTesting
     internal fun onPracticeCompleted(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
+        // The finished run itself makes the day count
+        uncountedHits = 0
         stopPractice()
         val dayBefore = appContainer.dailySet()
         val earlierResults = appContainer.practiceResultsRepository.listResults()
@@ -1180,14 +1212,15 @@ class PracticeActivity : WaveFretActivity() {
             isSteady = timingSummary?.isSteadyAt(exercise.tempoBpm) ?: true,
             passesAlone = isExperienced
         )
-        appContainer.practiceResultsRepository.record(finishedResult)
+        // Tempo mode reaches the end without the player too, which is not practice
+        if (progress.hitCount > 0) appContainer.practiceResultsRepository.record(finishedResult)
         val practiceSummary = practiceSummaryBuilder.build(finishedResult, earlierResults, appContainer.allExercises(), exercise.title)
             .let { if (speed == PracticeSpeed.FULL) it else it.copy(isJustMastered = false) }
         refreshExercises(preferredTitle = exercise.title)
         if (practiceMode == PracticeMode.TEMPO) ClickDelay.after(timingSummary, clickDelayStore.load(clickRoute))?.let { clickDelayStore.save(clickRoute, it) }
         val trickyPassage = if (practiceMode == PracticeMode.TEMPO) TrickyPassage.of(exercise, progress.missedNoteIndices) else null
         if (partIndex != null) {
-            showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), trickyPassage = trickyPassage)
+            showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), trickyPassage = trickyPassage)
             return
         }
         if (attempt == null) {
@@ -1200,7 +1233,7 @@ class PracticeActivity : WaveFretActivity() {
             )
             val isTooFast = verdict.nextSpeed != null && verdict.nextSpeed < speed
             showSummary(
-                practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), lessonVerdict = verdict,
+                practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), lessonVerdict = verdict,
                 missedNoteIndices = progress.missedNoteIndices, trickyPassage = trickyPassage.takeUnless { isTooFast || verdict.movesOn }
             )
             return
@@ -1209,7 +1242,7 @@ class PracticeActivity : WaveFretActivity() {
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
-        showSummary(practiceSummary, timingSummary, DailyStep(dayBefore, appContainer.dailySet()), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
+        showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
     }
 
     /**

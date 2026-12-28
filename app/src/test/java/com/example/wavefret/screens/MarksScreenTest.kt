@@ -102,6 +102,28 @@ class MarksScreenTest {
     }
 
     @Test
+    fun aChordIsNamedWhileWritingAndOneTapWritesTheName() = onSong("title: Mine\ntempo: 60\nA5+D5+G4 E3\nbeats: 2 2\nrests: 0 0 0\nbar: 4") { activity ->
+        val name = activity.findViewById<TextView>(R.id.writeChordNameTextView)
+        assertEquals("Chord: G/D", name.text.toString())
+        saveScreenshot(activity.window.decorView, "write_chord_name")
+        activity.findViewById<View>(R.id.writeMarksButton).performClick()
+        idle()
+        val sheet = requireNotNull(ShadowDialog.getLatestDialog().window).decorView
+        assertEquals("Use G/D", sheet.findViewById<TextView>(R.id.marksUseChordChip).text.toString())
+        saveScreenshot(sheet, "marks_use_chord")
+        sheet.findViewById<View>(R.id.marksUseChordChip).performClick()
+        sheet.findViewById<View>(R.id.marksDoneButton).performClick()
+        idle()
+        assertEquals("G/D", activity.lessonToHear().notes.first().notation.chordName)
+
+        activity.selectNote(1)
+        assertFalse(name.isVisible)
+        activity.findViewById<View>(R.id.writeMarksButton).performClick()
+        idle()
+        assertFalse(requireNotNull(ShadowDialog.getLatestDialog().window).decorView.findViewById<View>(R.id.marksUseChordChip).isVisible)
+    }
+
+    @Test
     fun aTempoThatMakesNoSenseIsNotWritten() = onSong(plain) { activity ->
         activity.selectNote(5)
         activity.findViewById<View>(R.id.writeMarksButton).performClick()

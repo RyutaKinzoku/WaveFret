@@ -5,29 +5,34 @@ import androidx.core.os.ConfigurationCompat
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.storage.AppStorageDirectoryProvider
 import com.example.wavefret.common.storage.ExternalAppStorageDirectoryProvider
 import com.example.wavefret.common.time.Clock
 import com.example.wavefret.common.time.DateFormatter
 import com.example.wavefret.common.time.DurationFormatter
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.time.SystemClock
 import com.example.wavefret.common.time.SystemDateFormatter
-import com.example.wavefret.practice.PlayedOrder
-import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.PlayedOrder
 import com.example.wavefret.practice.TabTextParser
 import com.example.wavefret.practice.TabTextWriter
+import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailySetPlanner
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.GigRepository
+import com.example.wavefret.practice.daily.Today
+import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.PracticeResultsRepository
+import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 import java.util.Locale
-import com.example.wavefret.common.time.LocalDay
-import com.example.wavefret.practice.daily.DailySet
-import com.example.wavefret.practice.daily.DailySetPlanner
-import com.example.wavefret.practice.daily.GigRepository
+import java.util.TimeZone
 
 /**
  * Composition root: builds the app's shared dependencies exactly once per
@@ -75,6 +80,9 @@ class AppContainer(private val context: Context) {
         PracticeResultsRepository(appStorageDirectoryProvider)
     }
 
+    /** What was played on each day outside finished runs. Type: PlayedNotes */
+    val playedNotes: PlayedNotes by lazy { PlayedNotes(appStorageDirectoryProvider) }
+
     /** What the jam remembers about the player and phone. Type: JamProfileRepository */
     val jamProfileRepository: JamProfileRepository by lazy { JamProfileRepository(appStorageDirectoryProvider) }
 
@@ -91,6 +99,27 @@ class AppContainer(private val context: Context) {
     fun dailySet(): DailySet = dailySetPlanner.plan(
         practiceResultsRepository.listResults(), LocalDay.of(clock.currentTimeMillis()), setlistRepository.load(), allExercises(), gigRepository.load()
     )
+
+    /**
+     * Compares the day with how it was before a run, and remembers it as a full one if the run ended it.
+     *
+     * @param before Today's practice before the run. Type: DailySet
+     * @return What the run changed. Type: DailyStep
+     */
+    fun dailyStepSince(before: DailySet): DailyStep = DailyStep(before, dailySet()).also { step ->
+        if (step.isDayDone) playedNotes.markFull(LocalDay.of(clock.currentTimeMillis()))
+    }
+
+    /** @return Today at a glance. Type: Today */
+    fun today(): Today {
+        val nowMillis = clock.currentTimeMillis()
+        val set = dailySet()
+        val stats = PracticeStatsCalculator().calculate(
+            practiceResultsRepository.listResults(), nowMillis, TimeZone.getDefault().getOffset(nowMillis), playedNotes.countedDays
+        )
+        val fullDays = playedNotes.fullDays + if (set.isDone) setOf(LocalDay.of(nowMillis)) else emptySet()
+        return Today(set, stats, fullDays.size)
+    }
 
     /** Difficulty ordering, mastery and recommendations. Type: ExerciseProgression */
     val exerciseProgression: ExerciseProgression by lazy { ExerciseProgression(DifficultyScorer()) }

@@ -1,7 +1,6 @@
 package com.example.wavefret.practice.reminder
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -36,12 +35,10 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun nobodyIsRemindedToDoWhatTheyAlreadyDidToday() {
-        val now = at(costaRica, 12, 24, 21, 30)
-
-        assertFalse(ReminderPlanner.isNeeded(playedAtMillis = listOf(at(costaRica, 12, 24, 0, 5)), nowMillis = now, timeZone = costaRica))
-        assertTrue(ReminderPlanner.isNeeded(playedAtMillis = listOf(at(costaRica, 12, 23, 23, 55)), nowMillis = now, timeZone = costaRica))
-        assertTrue(ReminderPlanner.isNeeded(emptyList(), now, costaRica))
+    fun theDayAStreakWouldEndIsSaidPlainly() {
+        assertTrue((0L until 20L).all { ReminderPlanner.messageFor(it, streakDays = 4, isLastChance = true) == ReminderMessage.LAST_CHANCE })
+        assertTrue("one day is no streak to save", (0L until 20L).none { ReminderPlanner.messageFor(it, streakDays = 1, isLastChance = true) == ReminderMessage.LAST_CHANCE })
+        assertTrue((0L until 20L).none { ReminderPlanner.messageFor(it, streakDays = 4) == ReminderMessage.LAST_CHANCE })
     }
 
     @Test

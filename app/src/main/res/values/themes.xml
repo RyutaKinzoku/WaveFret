@@ -18,6 +18,9 @@
         <item name="colorErrorContainer">@color/wf_error_container</item>
         <item name="colorOnErrorContainer">@color/wf_on_error_container</item>
         <item name="colorSurface">@color/wf_surface</item>
+        <item name="colorSurfaceInverse">@color/wf_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/wf_inverse_on_surface</item>
+        <item name="colorPrimaryInverse">@color/wf_inverse_primary</item>
         <item name="colorOnSurface">@color/wf_on_surface</item>
         <item name="colorOnSurfaceVariant">@color/wf_on_surface_variant</item>
         <item name="colorOutline">@color/wf_outline</item>

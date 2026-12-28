@@ -14,6 +14,7 @@ import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
@@ -218,6 +219,7 @@ class ReadingActivity : WaveFretActivity() {
 
     /** Chimes, says where the note was and how long it took, then moves on by itself. */
     private fun onRight() {
+        countPlayed(PlayedNotes.PER_ANSWER)
         chime(if (course.hasJustUnlocked) Chime.ALL_DONE else Chime.RIGHT)
         val seconds = (SystemClock.elapsedRealtime() - shownAtMillis) / MILLIS_PER_SECOND
         val feedback = getString(R.string.reading_right, nameAndPlace(), seconds)

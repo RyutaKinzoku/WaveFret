@@ -79,7 +79,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
                             android:focusable="true"
+                            android:minHeight="@dimen/touch_target"
                             android:orientation="vertical"
                             android:paddingEnd="@dimen/space_s"
                             android:paddingStart="0dp">
@@ -98,11 +101,15 @@
                                 tools:text="3" />
 
                             <TextView
+                                android:id="@+id/homeStreakLabelTextView"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:drawablePadding="@dimen/space_xs"
                                 android:text="@string/home_stat_streak"
                                 android:textAppearance="@style/TextAppearance.WaveFret.Label"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                app:drawableEndCompat="@drawable/ic_help"
+                                app:drawableTint="?attr/colorOnSurfaceVariant" />
                         </LinearLayout>
 
                         <LinearLayout

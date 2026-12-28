@@ -3,13 +3,17 @@ package com.example.wavefret.common.ui
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
+import com.example.wavefret.R
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.common.appearance.TextSize
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.player.PlayedNotes
+import com.example.wavefret.common.storage.ExternalAppStorageDirectoryProvider
 import com.example.wavefret.common.time.LocalDay
 
 /**
@@ -63,6 +67,18 @@ open class WaveFretActivity : AppCompatActivity() {
     }
 
     /**
+     * Adds what was just played to the day, and says so once it is enough for the day to count.
+     *
+     * @param notes Right notes; see [PlayedNotes.PER_ANSWER] for an answer. Type: Int
+     * @return Unit
+     */
+    protected fun countPlayed(notes: Int) {
+        if (notes <= 0) return
+        val hasMadeTheDayCount = PlayedNotes(ExternalAppStorageDirectoryProvider(this)).add(LocalDay.of(System.currentTimeMillis()), notes)
+        if (hasMadeTheDayCount) Toast.makeText(this, R.string.today_counts, Toast.LENGTH_SHORT).show()
+    }
+
+    /**
      * Opens a screen where the player plays, after the day's look at the
      * open strings if that hasn't been done.
      *
@@ -71,9 +87,8 @@ open class WaveFretActivity : AppCompatActivity() {
      */
     protected fun startPlaying(screen: Intent) {
         if (!DailyTuningCheck(this).isDue(LocalDay.of(System.currentTimeMillis()))) return startActivity(screen)
-        val tuner = Intent().setClassName(this, DailyTuningCheck.TUNER_ACTIVITY).putExtra(DailyTuningCheck.EXTRA_IS_DAILY_CHECK, true)
         // The screen is only created once the tuner on top of it closes, so the two never share the microphone
-        startActivities(arrayOf(screen, tuner))
+        startActivities(arrayOf(screen, DailyTuningCheck.tunerIntent(this)))
     }
 
     /**

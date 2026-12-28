@@ -88,6 +88,40 @@ class PracticeStatsCalculatorTest {
         assertFalse(statsAfterPlaying(5, 7, 8, today = 9).wasRestDayCovered)
     }
 
+    /** Skills and runs stopped early leave no run, but the day was played. */
+    @Test
+    fun daysWithEnoughNotesCountLikeDaysWithARun() {
+        fun stats(vararg counted: Long) =
+            calculator.calculate(listOf(runOnDay(8), runOnDay(10)), nowMillis = 11 * DAY_MILLIS, utcOffsetMillis = 0, countedDays = counted.toSet())
+
+        assertEquals(3, stats(9).currentStreakDays)
+        assertEquals(3, stats(9).daysPlayed)
+        assertEquals("the runs are still two", 2, stats(9).totalRuns)
+        assertFalse(stats(9).isTodayCounted)
+        assertTrue(stats(9, 11).isTodayCounted)
+        assertFalse("someone who only trained their ear is not new", calculator.calculate(emptyList(), 11 * DAY_MILLIS, 0, setOf(11)).isNewPlayer)
+    }
+
+    @Test
+    fun todayIsTheLastChanceOnlyWhenMissingItEndsTheStreak() {
+        assertFalse("a missed day would be forgiven", statsAfterPlaying(8, 9, today = 10).isLastChance)
+        assertTrue("the rest day is spent", statsAfterPlaying(7, 9, today = 10).isLastChance)
+        assertTrue("yesterday was the rest day", statsAfterPlaying(7, 8, today = 10).isLastChance)
+        assertFalse("already played", statsAfterPlaying(7, 8, 10, today = 10).isLastChance)
+        assertFalse("the rest day is a week old", statsAfterPlaying(1, 2, 4, 5, 6, 7, 8, 9, today = 10).isLastChance)
+        assertFalse("no streak to lose", statsAfterPlaying(1, today = 10).isLastChance)
+    }
+
+    @Test
+    fun theDayOffIsLeftUntilADayIsMissed() {
+        assertTrue(statsAfterPlaying(8, 9, today = 10).isDayOffLeft)
+        assertTrue("tomorrow can be missed", statsAfterPlaying(8, 9, 10, today = 10).isDayOffLeft)
+        assertFalse(statsAfterPlaying(7, 9, 10, today = 10).isDayOffLeft)
+        assertFalse("yesterday used it", statsAfterPlaying(7, 8, today = 10).isDayOffLeft)
+        assertTrue("used a week ago, it is back", statsAfterPlaying(1, 2, 4, 5, 6, 7, 8, 9, 10, today = 10).isDayOffLeft)
+        assertFalse("no streak, no day off", statsAfterPlaying(1, today = 10).isDayOffLeft)
+    }
+
     @Test
     fun daysPlayedAreNeverLost() {
         assertEquals(4, statsAfterPlaying(1, 2, 3, 40, today = 60).daysPlayed)
