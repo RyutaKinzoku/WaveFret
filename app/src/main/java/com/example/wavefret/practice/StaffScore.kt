@@ -1,14 +1,15 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
+import kotlin.math.roundToInt
 
 /**
  * A lesson as written music: which line or space each note goes on, with
  * which sign, how long it is and where the bars begin. Everything keeps the
  * slot it has in the tab, so both scroll alike.
  *
- * Every raised or lowered note carries its own sign instead of relying on a
- * key signature, which a beginner would have to remember.
+ * Every raised or lowered note carries its own sign, which a beginner reads
+ * more easily, unless the player wrote a key signature.
  *
  * @param lesson Lesson to write. Type: Exercise
  */
@@ -19,8 +20,9 @@ class StaffScore(lesson: Exercise) {
      *
      * @property symbol Its length. Type: NoteSymbol
      * @property startsBar Whether a bar line comes just before it. Type: Boolean
+     * @property barNumber Which bar begins with it, counting from 1 after any pickup, or null if none does. Type: Int?
      */
-    data class Piece(val symbol: NoteSymbol, val startsBar: Boolean)
+    data class Piece(val symbol: NoteSymbol, val startsBar: Boolean, val barNumber: Int? = null)
 
     /** Whether the note lengths are known, and so can be written. Type: Boolean */
     val hasRhythm: Boolean = lesson.rhythm?.let { !it.isGuess } ?: (lesson.noteOnsetsMillis == null)
@@ -45,6 +47,12 @@ class StaffScore(lesson: Exercise) {
     /** What each note looks like: one head, or a stack for a chord, lowest first. Type: List<List<StaffPitch>> */
     val heads: List<List<StaffPitch>>
 
+    /** Signs beside the clef. Type: KeySignature */
+    val key: KeySignature = KeySignature(lesson.keyFifths)
+
+    /** The same, only with the signs to write: none where the key signature already says it. Type: List<List<StaffPitch>> */
+    val shownHeads: List<List<StaffPitch>>
+
     /** Symbols in each slot, by [LessonTimeline.Event.slot]. Type: List<List<Piece>> */
     val pieces: List<List<Piece>>
 
@@ -60,18 +68,14 @@ class StaffScore(lesson: Exercise) {
     init {
         val openStrings = FretboardPositionFinder(lesson.tuning).openStringMidiNumbers()
         val pitches = lesson.notes.map { note -> note.allTones.map { openStrings[it.stringIndex] + it.fret } }
-        val flats = flatPitchClasses(pitches.flatten())
-        val altered = mutableSetOf<Int>()
+        // A key signature decides; without one the notes do
+        val flats = if (key.fifths == 0) flatPitchClasses(pitches.flatten()) else if (key.fifths < 0) allButLeadingNote(FIFTH * key.fifths) else emptySet()
         heads = pitches.map { chord ->
             chord.sorted().map { midi ->
-                val pitch = StaffPitch.of(midi, prefersFlat = midi.mod(SEMITONES_PER_OCTAVE) in flats)
-                when {
-                    pitch.accidental != null -> pitch.also { altered += it.step }
-                    altered.remove(pitch.step) -> pitch.copy(accidental = StaffPitch.Accidental.NATURAL)
-                    else -> pitch
-                }
+                key.pitchOf(midi).takeIf { key.fifths != 0 } ?: StaffPitch.of(midi, prefersFlat = midi.mod(SEMITONES_PER_OCTAVE) in flats)
             }
         }
+        shownHeads = signsToWrite()
         val pickupBeats = lesson.rhythm?.pickupBeats ?: 0.0
         pieces = LessonTimeline(lesson).events.map { event ->
             if (hasRhythm) piecesOf(event.startBeat, event.beats, pickupBeats) else listOf(Piece(NoteSymbol(NoteValue.QUARTER), startsBar = false))
@@ -95,10 +99,32 @@ class StaffScore(lesson: Exercise) {
             val intoBar = (at - pickupBeats + ROUNDING_BEATS).mod(barBeats) - ROUNDING_BEATS
             val next = minOf(end, at + barBeats - intoBar)
             val isOnBarLine = intoBar < ROUNDING_BEATS && at > ROUNDING_BEATS
-            NoteSymbol.spelling(next - at, (beatLength - intoBar).mod(beatLength)).forEachIndexed { index, symbol -> found += Piece(symbol, isOnBarLine && index == 0) }
+            val barNumber = (((at - pickupBeats) / barBeats).roundToInt() + 1).takeIf { intoBar < ROUNDING_BEATS }
+            NoteSymbol.spelling(next - at, (beatLength - intoBar).mod(beatLength)).forEachIndexed { index, symbol ->
+                found += Piece(symbol, isOnBarLine && index == 0, barNumber.takeIf { index == 0 })
+            }
             at = next
         }
         return found.ifEmpty { listOf(Piece(NoteSymbol(NoteValue.SIXTEENTH), startsBar = false)) }
+    }
+
+    /**
+     * A note outside the key carries its sign; the next plain one on its line does too, to be sure.
+     *
+     * @return The heads with only the signs a reader needs. Type: List<List<StaffPitch>>
+     */
+    private fun signsToWrite(): List<List<StaffPitch>> {
+        val altered = mutableSetOf<Int>()
+        return heads.map { chord ->
+            chord.map { pitch ->
+                val isInKey = pitch.accidental == key.accidentalAt(pitch.step)
+                when {
+                    !isInKey -> pitch.copy(accidental = pitch.accidental ?: StaffPitch.Accidental.NATURAL).also { altered += it.step }
+                    altered.remove(pitch.step) -> pitch.copy(accidental = pitch.accidental ?: StaffPitch.Accidental.NATURAL)
+                    else -> pitch.copy(accidental = null)
+                }
+            }
+        }
     }
 
     /**
@@ -112,12 +138,19 @@ class StaffScore(lesson: Exercise) {
         val pitchClasses = midiNumbers.map { it.mod(SEMITONES_PER_OCTAVE) }
         val key = KEYS_SIMPLEST_FIRST.maxBy { key -> pitchClasses.count { (it - key).mod(SEMITONES_PER_OCTAVE) in MAJOR_SCALE } }
         if (key !in FLAT_KEYS) return emptySet()
-        // The note that leads into the relative minor is a raised one, even in a flat key
-        return (0 until SEMITONES_PER_OCTAVE).toSet() - (key + LEADING_NOTE_OF_RELATIVE_MINOR).mod(SEMITONES_PER_OCTAVE)
+        return allButLeadingNote(key)
     }
+
+    /**
+     * @param key Pitch class of a flat key's keynote. Type: Int
+     * @return Pitch classes to write as flats: the note that leads into the relative minor is a raised one, even there. Type: Set<Int>
+     */
+    private fun allButLeadingNote(key: Int): Set<Int> =
+        (0 until SEMITONES_PER_OCTAVE).toSet() - (key + LEADING_NOTE_OF_RELATIVE_MINOR).mod(SEMITONES_PER_OCTAVE)
 
     private companion object {
         const val SEMITONES_PER_OCTAVE = 12
+        const val FIFTH = 7
         const val USUAL_BEATS_PER_BAR = 4
         const val USUAL_BEAT_UNIT = 4
         const val EIGHTH_UNIT = 8

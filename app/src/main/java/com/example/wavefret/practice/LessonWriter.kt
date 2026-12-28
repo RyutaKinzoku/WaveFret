@@ -150,6 +150,46 @@ data class LessonWriter(
     fun chooseLength(beats: Double): LessonWriter =
         edited(selectedRest?.let { editor.setRestsAfter(it - 1, restsAt(it).replaced(selectedRestPart, beats)) } ?: editor.setNoteLength(selectedIndex, beats)).copy(noteBeats = beats)
 
+    /** The chosen length when one symbol writes it, or null. Type: NoteSymbol? */
+    private val chosenSymbol: NoteSymbol? get() = NoteSymbol.spelling(noteBeats).singleOrNull()
+
+    /** Whether the chosen length is one of three in the time of two. Type: Boolean */
+    val isTriplet: Boolean get() = chosenSymbol?.isTriplet ?: false
+
+    /**
+     * @param symbol Length for the selected note or rest, and for what is added next; it stays in a triplet if it can. Type: NoteSymbol
+     * @return A writer using it. Type: LessonWriter
+     */
+    fun chooseSymbol(symbol: NoteSymbol): LessonWriter = chooseLength(symbol.copy(isTriplet = isTriplet && symbol.fitsInTriplet).beats)
+
+    /** @return A writer with the chosen length put in a triplet or taken out; unchanged if it has none. Type: LessonWriter */
+    fun toggleTriplet(): LessonWriter = chosenSymbol?.takeIf { it.fitsInTriplet }?.let { chooseLength(it.copy(isTriplet = !it.isTriplet).beats) } ?: this
+
+    /** Whether the bar being written can be repeated at the end. Type: Boolean */
+    val canCopyBar: Boolean get() = BarRepeater(lesson).canRepeat
+
+    /** @return A writer with the bar of the selected note or rest again at the end, its copy selected; unchanged if it can't be. Type: LessonWriter */
+    fun copyBar(): LessonWriter {
+        if (!canCopyBar) return this
+        val copy = BarRepeater(lesson).repeat(selectedSlot)
+        val longer = edited(LessonEditor(copy.lesson))
+        return copy.firstNote?.let(longer::select) ?: longer.selectRest(lesson.noteCount, longer.restsAt(lesson.noteCount).lastIndex)
+    }
+
+    /**
+     * @param fifths Sharps of the key signature, or flats when negative. Type: Int
+     * @return A writer with it beside the clef; no note changes. Type: LessonWriter
+     */
+    fun chooseKey(fifths: Int): LessonWriter = edited(LessonEditor(lesson.copy(keyFifths = fifths)))
+
+    /** @return A writer with a new note before everything else, selected. Type: LessonWriter */
+    fun addFirstNote(): LessonWriter {
+        val plucked = LessonEditor(lesson).setArrival(0, null)
+        val longer = plucked.insertNoteAfter(-1, TabNote(selectedTone.stringIndex, selectedTone.fret)).lesson
+        val rhythm = longer.rhythm?.let { it.with(it.noteBeats.replaced(0, nextBeats), it.rests.replaced(0, emptyList()).replaced(1, restsAt(0))) }
+        return edited(LessonEditor(longer.copy(rhythm = rhythm))).select(0)
+    }
+
     /** @return A writer with the next note after the selected note or rest, on the same string and fret until it is moved. Type: LessonWriter */
     fun addNote(): LessonWriter {
         val newIndex = selectedRest ?: (selectedIndex + 1)
@@ -299,7 +339,7 @@ data class LessonWriter(
      */
     private fun positionOf(place: StaffPlace): TabNote? {
         place.stringIndex?.let { return TabNote(it, if (it == selectedTone.stringIndex) selectedTone.fret else 0) }
-        return place.step?.let { positionOf(StaffPitch.midiAt(it)) }
+        return place.step?.let { positionOf(StaffPitch.midiAt(it, KeySignature(lesson.keyFifths).accidentalAt(it))) }
     }
 
     /**

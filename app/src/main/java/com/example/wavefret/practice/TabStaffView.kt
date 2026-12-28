@@ -270,7 +270,7 @@ class TabStaffView @JvmOverloads constructor(
                 if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2)
                 when (event) {
                     is LessonTimeline.NoteEvent -> staffPainter.drawNote(
-                        canvas, centerX, slotWidth, score.heads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
+                        canvas, centerX, slotWidth, score.shownHeads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
                     )
                     is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces)
                 }

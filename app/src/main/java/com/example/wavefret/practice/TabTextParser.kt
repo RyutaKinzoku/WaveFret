@@ -23,6 +23,9 @@ import com.example.wavefret.common.music.BassTuning
  * leads into its first bar, the beats before it, as in `bar: 3 1`. A third
  * number says what the bar counts if not quarters: `bar: 6 0 8` is 6/8.
  *
+ * An optional `key:` line gives the sharps of the key signature, or its flats
+ * as a negative number: `key: -2` has two flats.
+ *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
  * (`source: youtube <videoId>` or `source: audio <storedFileName>`).
@@ -54,6 +57,7 @@ class TabTextParser(private val tuning: BassTuning) {
         var rhythmLineNumber = 0
         var isRhythmGuess = false
         var bar: List<Double>? = null
+        var keyFifths = 0
 
         tabText.lines().forEachIndexed { lineIndex, rawLine ->
             val lineNumber = lineIndex + 1
@@ -80,6 +84,7 @@ class TabTextParser(private val tuning: BassTuning) {
                     bar = parseBeats(line.substring(BAR_HEADER.length).trim(), lineNumber)
                     rhythmLineNumber = lineNumber
                 }
+                line.startsWith(KEY_HEADER, ignoreCase = true) -> keyFifths = parseKey(line.substring(KEY_HEADER.length).trim(), lineNumber)
                 line.startsWith(SOURCE_HEADER, ignoreCase = true) ->
                     mediaSource = parseMediaSource(line.substring(SOURCE_HEADER.length).trim(), lineNumber)
                 line.startsWith(TEMPO_HEADER, ignoreCase = true) ->
@@ -101,7 +106,8 @@ class TabTextParser(private val tuning: BassTuning) {
                 notes = notes,
                 noteOnsetsMillis = noteOnsetsMillis,
                 mediaSource = mediaSource,
-                rhythm = rhythm
+                rhythm = rhythm,
+                keyFifths = keyFifths
             )
         } catch (invalidTiming: IllegalArgumentException) {
             throw TabParseException(timingLineNumber, invalidTiming.message ?: "Invalid timing")
@@ -120,6 +126,14 @@ class TabTextParser(private val tuning: BassTuning) {
         }
         return tempoBpm
     }
+
+    /**
+     * @param keyText Text after the key header. Type: String
+     * @param lineNumber Line being parsed, for error reporting. Type: Int
+     * @return Its sharps, or its flats as a negative number. Type: Int
+     */
+    private fun parseKey(keyText: String, lineNumber: Int): Int =
+        keyText.toIntOrNull()?.takeIf { it in KeySignature.RANGE } ?: throw TabParseException(lineNumber, "'$keyText' is not a key signature")
 
     /**
      * @param sourceText Text after the source header, e.g. "youtube dQw4w9WgXcQ". Type: String
@@ -264,6 +278,9 @@ class TabTextParser(private val tuning: BassTuning) {
         /** What a note reached without a pluck starts with. Type: Map<Arrival, String> */
         val ARRIVAL_MARKS = mapOf(Arrival.SLIDE to "/", Arrival.HAMMER to "^")
         private const val BAR_HEADER = "bar:"
+
+        /** Starts the line of the key signature. Type: String */
+        const val KEY_HEADER = "key:"
         private val WHITESPACE = Regex("\\s+")
         private val NOTE_TOKEN_PATTERN = Regex("([A-Za-z]+)(\\d+)")
     }
