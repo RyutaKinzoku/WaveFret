@@ -182,6 +182,21 @@ class NothingStuckScreenTest {
         }
     }
 
+    /** Stopping a play-along keeps what was played, once, also after starting the song again. */
+    @Test
+    fun aPlayAlongStoppedEarlyCountsForTheDay() {
+        val container = AppContainer(context)
+        val lesson = Exercise(
+            "Along", 60, listOf(TabNote(3, 0), TabNote(3, 3)),
+            noteOnsetsMillis = listOf(1_000L, 1_300L), mediaSource = LessonMediaSource.YouTubeVideo("rY0WxgSXdEE")
+        )
+        container.importedExercisesRepository.save(lesson)
+        on<PlayAlongActivity>(PlayAlongActivity.intentFor(context, lesson.title)) { activity ->
+            for (hits in listOf(7, 7, 9, 0, 4)) activity.countHits(hits)
+            assertEquals(13, container.playedNotes.notesOn(com.example.wavefret.common.time.LocalDay.of(System.currentTimeMillis())))
+        }
+    }
+
     @Test
     fun listenSaysWhenTheVideoDoesNotLoad() {
         on<ListenActivity>(ListenActivity.intentFor(context, "rY0WxgSXdEE")) { activity ->
