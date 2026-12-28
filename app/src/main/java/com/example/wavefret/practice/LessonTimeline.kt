@@ -36,12 +36,16 @@ class LessonTimeline(exercise: Exercise) {
 
     /**
      * @property spelling Standard rest values that write it. Type: List<NoteValue>
+     * @property before Note it comes before, one past the last at the end. Type: Int
+     * @property part Which one it is of the rests there, 0 being the first. Type: Int
      */
     data class RestEvent(
         override val slot: Int,
         override val startBeat: Double,
         override val beats: Double,
-        val spelling: List<NoteValue>
+        val spelling: List<NoteValue>,
+        val before: Int,
+        val part: Int
     ) : Event
 
     /** Notes and rests in order. Type: List<Event> */
@@ -60,20 +64,21 @@ class LessonTimeline(exercise: Exercise) {
         val laidOut = mutableListOf<Event>()
         var beat = 0.0
 
-        /** Adds a rest of the given length if there is one. */
-        fun addRest(restBeats: Double) {
-            if (restBeats <= 0.0) return
-            laidOut += RestEvent(laidOut.size, beat, restBeats, NoteValue.spelling(restBeats))
+        val rests = rhythm.rests
+
+        /** Adds the rests before a note, or at the end. */
+        fun addRests(before: Int) = rests[before].forEachIndexed { part, restBeats ->
+            laidOut += RestEvent(laidOut.size, beat, restBeats, NoteValue.spelling(restBeats), before, part)
             beat += restBeats
         }
         for (noteIndex in 0 until exercise.noteCount) {
-            addRest(rhythm.restBeatsBefore[noteIndex])
+            addRests(noteIndex)
             laidOut += NoteEvent(noteIndex, laidOut.size, beat, rhythm.noteBeats[noteIndex])
             beat += rhythm.noteBeats[noteIndex]
         }
-        addRest(rhythm.restBeatsAtEnd)
+        addRests(exercise.noteCount)
         events = laidOut
-        rests = laidOut.filterIsInstance<RestEvent>()
+        this.rests = laidOut.filterIsInstance<RestEvent>()
         noteEvents = laidOut.filterIsInstance<NoteEvent>()
         totalBeats = beat
     }

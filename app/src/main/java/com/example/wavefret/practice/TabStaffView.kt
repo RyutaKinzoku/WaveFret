@@ -89,8 +89,8 @@ class TabStaffView @JvmOverloads constructor(
     private var isDragging = false
     private val staffPainter = StaffPainter(context)
 
-    /** While writing, the selected rest by the note it comes before, one past the last for a rest at the end; null for none. Type: Int? */
-    var selectedRest: Int? = null
+    /** While writing, the slot of the selected rest, or null for none. Type: Int? */
+    var selectedRestSlot: Int? = null
         set(value) {
             if (field != value) mustShowSelected = true
             field = value
@@ -194,8 +194,7 @@ class TabStaffView @JvmOverloads constructor(
             buildTabStaffLayout(stringCount, timeline.events.size).also { tabStaffLayout = it }
         }
         if (isWriting && mustShowSelected) {
-            val selectedSlot = timeline.rests.find { restBefore(timeline, it.slot) == selectedRest }?.slot
-                ?: timeline.slotAtNotePosition(shownState.playheadPosition).toInt()
+            val selectedSlot = selectedRestSlot ?: timeline.slotAtNotePosition(shownState.playheadPosition).toInt()
             writingScroll.keepInSight(selectedSlot, columnsShown())
             mustShowSelected = false
         }
@@ -298,20 +297,13 @@ class TabStaffView @JvmOverloads constructor(
             val x = layout.slotCenterXPx(slot.toDouble(), playheadSlot)
             canvas.drawRoundRect(x - halfWidth, margin, x + halfWidth, height - margin, radius, radius, paint)
         }
-        timeline.rests.find { restBefore(timeline, it.slot) == selectedRest }?.let { markAt(it.slot, selectedRestPaint) }
+        selectedRestSlot?.let { markAt(it, selectedRestPaint) }
         markAt(timeline.events.size, writingPaint)
         val x = layout.slotCenterXPx(timeline.events.size.toDouble(), playheadSlot)
         val arm = WRITING_PLUS_DP * density
         canvas.drawLine(x - arm, height / 2f, x + arm, height / 2f, playheadPaint)
         canvas.drawLine(x, height / 2f - arm, x, height / 2f + arm, playheadPaint)
     }
-
-    /**
-     * @param timeline Where notes and rests are. Type: LessonTimeline
-     * @param slot Slot of a rest. Type: Int
-     * @return The note it comes before, one past the last for a rest at the end. Type: Int
-     */
-    private fun restBefore(timeline: LessonTimeline, slot: Int): Int = timeline.events.take(slot).count { it is LessonTimeline.NoteEvent }
 
     /**
      * @param event A touch. Type: MotionEvent
@@ -387,7 +379,7 @@ class TabStaffView @JvmOverloads constructor(
         val stringCount = exercise?.tuning?.strings?.size ?: return null
         val slot = Math.round(writingScroll.firstSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth()).toInt()
         if (slot < 0) return null
-        if (timeline.events.getOrNull(slot) is LessonTimeline.RestEvent) return StaffPlace(null, restBefore = restBefore(timeline, slot))
+        (timeline.events.getOrNull(slot) as? LessonTimeline.RestEvent)?.let { return StaffPlace(null, restBefore = it.before, restPart = it.part) }
         val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
         return if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
         else StaffPlace(noteIndex, stringIndex = (0 until stringCount).minBy { abs(layout.stringLineYPx(it, stringCount) - y) })

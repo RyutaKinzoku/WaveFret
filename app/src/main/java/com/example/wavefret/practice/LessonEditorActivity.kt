@@ -255,7 +255,7 @@ class LessonEditorActivity : WaveFretActivity() {
             }
         )
         tabStaffView.render(lesson, previewState)
-        tabStaffView.selectedRest = lessonWriter.selectedRest
+        tabStaffView.selectedRestSlot = lessonWriter.selectedRest?.let { lessonWriter.selectedSlot }
         val rhythm = lesson.rhythm
         headerView.findViewById<TextView>(R.id.lessonEditorRhythmTextView).setText(
             when {

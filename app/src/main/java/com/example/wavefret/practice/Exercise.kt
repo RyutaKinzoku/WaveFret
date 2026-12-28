@@ -59,12 +59,8 @@ data class Exercise(
             noteOnsetsMillis = onsetsMillis?.map { it - onsetsMillis.first() },
             mediaSource = null,
             rhythm = rhythm?.let { whole ->
-                whole.copy(
-                    noteBeats = whole.noteBeats.slice(noteRange),
-                    restBeatsBefore = listOf(0.0) + whole.restBeatsBefore.slice(noteRange).drop(1),
-                    restBeatsAtEnd = whole.restBeatsBefore.getOrNull(noteRange.last + 1) ?: whole.restBeatsAtEnd,
-                    pickupBeats = whole.pickupFrom(LessonTimeline(this).noteStartBeat(noteRange.first))
-                )
+                whole.with(whole.noteBeats.slice(noteRange), listOf(emptyList<Double>()) + whole.rests.slice(noteRange.first + 1..noteRange.last + 1))
+                    .copy(pickupBeats = whole.pickupFrom(LessonTimeline(this).noteStartBeat(noteRange.first)))
             }
         )
     }
