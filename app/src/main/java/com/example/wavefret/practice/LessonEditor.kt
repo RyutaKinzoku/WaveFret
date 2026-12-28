@@ -17,10 +17,18 @@ class LessonEditor(val lesson: Exercise) {
     /**
      * @param noteIndex Note to change. Type: Int
      * @param newNote Where it should be played instead. Type: TabNote
-     * @return An editor with the change applied. Type: LessonEditor
+     * @return An editor with the change applied; it is still reached as it was. Type: LessonEditor
      */
     fun changeNote(noteIndex: Int, newNote: TabNote): LessonEditor =
-        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote }))
+        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = newNote.copy(arrival = it[noteIndex].arrival) }))
+
+    /**
+     * @param noteIndex Note to change. Type: Int
+     * @param arrival How it is reached from the one before, or null to pluck it. Type: Arrival?
+     * @return An editor with the change applied. Type: LessonEditor
+     */
+    fun setArrival(noteIndex: Int, arrival: Arrival?): LessonEditor =
+        LessonEditor(lesson.copy(notes = lesson.notes.toMutableList().also { it[noteIndex] = it[noteIndex].copy(arrival = arrival) }))
 
     /**
      * @param noteIndex Note to remove. Type: Int
@@ -31,7 +39,8 @@ class LessonEditor(val lesson: Exercise) {
         check(lesson.noteCount > 1) { "A lesson needs at least one note" }
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.without(noteIndex),
+                // What slid from it has nothing to slide from
+                notes = lesson.notes.mapIndexed { index, note -> if (index == noteIndex + 1) note.copy(arrival = null) else note }.without(noteIndex),
                 noteOnsetsMillis = lesson.noteOnsetsMillis?.without(noteIndex),
                 rhythm = lesson.rhythm?.let { rhythmWithout(it, noteIndex) }
             )
@@ -54,7 +63,7 @@ class LessonEditor(val lesson: Exercise) {
         }
         return LessonEditor(
             lesson.copy(
-                notes = lesson.notes.toMutableList().also { it.add(noteIndex + 1, newNote) },
+                notes = lesson.notes.toMutableList().also { it.add(noteIndex + 1, newNote.copy(arrival = null)) },
                 noteOnsetsMillis = newOnsetsMillis,
                 rhythm = lesson.rhythm?.let { rhythm ->
                     rhythm.with(

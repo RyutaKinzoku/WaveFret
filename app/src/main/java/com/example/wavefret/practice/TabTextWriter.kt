@@ -21,7 +21,7 @@ class TabTextWriter(private val notesPerLine: Int = DEFAULT_NOTES_PER_LINE) {
         append("tempo: ").append(exercise.tempoBpm).append('\n')
         exercise.notes.chunked(notesPerLine).forEach { lineNotes ->
             append(lineNotes.joinToString(" ") { note ->
-                note.allTones.joinToString(TabTextParser.CHORD_SEPARATOR) { it.stringName(exercise.tuning) + it.fret }
+                TabTextParser.ARRIVAL_MARKS[note.arrival].orEmpty() + note.allTones.joinToString(TabTextParser.CHORD_SEPARATOR) { it.stringName(exercise.tuning) + it.fret }
             }).append('\n')
         }
         exercise.rhythm?.let { rhythm ->

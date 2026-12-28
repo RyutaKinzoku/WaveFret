@@ -36,6 +36,7 @@ class ExpectedNoteJudge(
      * Prepares for the next note after leaving one (hit or missed). When an
      * earlier note had the same pitch or string, however long ago, it must be
      * plucked again: that string may still be ringing, and that doesn't count.
+     * A note to slide to or hammer on is just that ringing string, so it isn't.
      *
      * @param leftNoteIndex Index of the note just left behind. Type: Int
      * @return Unit
@@ -44,14 +45,15 @@ class ExpectedNoteJudge(
         val nextNoteIndex = leftNoteIndex + 1
         if (nextNoteIndex >= exercise.noteCount) return
         hitConfirmer.reset()
-        if (mayStillBeRinging(nextNoteIndex)) hitConfirmer.requireFreshAttack()
+        if (exercise.arrivalAt(nextNoteIndex) == null && mayStillBeRinging(nextNoteIndex)) hitConfirmer.requireFreshAttack()
     }
 
     /**
      * @param noteIndex Index of a note in the exercise. Type: Int
-     * @return True if its pitch or its string was already played earlier in the exercise. Type: Boolean
+     * @return True if its pitch or its string was already played earlier in the exercise, or a chord was: its notes together can sound like a lower one. Type: Boolean
      */
     private fun mayStillBeRinging(noteIndex: Int): Boolean = (0 until noteIndex).any { earlierIndex ->
+        exercise.notes[earlierIndex].isChord ||
         exercise.notes[earlierIndex].stringIndex == exercise.notes[noteIndex].stringIndex ||
             noteMatcher.matches(expectedFrequencyHzOf(earlierIndex), expectedFrequencyHzOf(noteIndex))
     }

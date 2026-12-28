@@ -65,6 +65,28 @@ data class Exercise(
         )
     }
 
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return How it is reached from the one before, or null if it is plucked. Type: Arrival?
+     */
+    fun arrivalAt(noteIndex: Int): Arrival? = notes[noteIndex].arrival?.takeIf { canArriveAt(noteIndex, it) }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @param arrival A way to reach it. Type: Arrival
+     * @return Whether the note before it can lead there: the same strings, other frets and no rest between. Type: Boolean
+     */
+    fun canArriveAt(noteIndex: Int, arrival: Arrival): Boolean {
+        val from = notes.getOrNull(noteIndex - 1)?.allTones ?: return false
+        val to = notes[noteIndex].allTones
+        val keepsRinging = (rhythm?.restBeatsBefore?.get(noteIndex) ?: 0.0) == 0.0
+        if (!keepsRinging || from.map { it.stringIndex } != to.map { it.stringIndex } || from == to) return false
+        return when (arrival) {
+            Arrival.SLIDE -> (from + to).none { it.fret == 0 }
+            Arrival.HAMMER -> to.size == 1
+        }
+    }
+
     /** How many notes the exercise has. Type: Int */
     val noteCount: Int get() = notes.size
 }

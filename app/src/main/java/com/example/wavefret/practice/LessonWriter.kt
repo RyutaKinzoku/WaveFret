@@ -181,6 +181,19 @@ data class LessonWriter(
     fun tie(): LessonWriter = if (canTie) edited(editor.tieToPrevious(selectedIndex)).select(selectedIndex - 1) else this
 
     /**
+     * @param arrival A way to reach the selected note. Type: Arrival
+     * @return Whether the note before it can lead there. Type: Boolean
+     */
+    fun canArrive(arrival: Arrival): Boolean = selectedRest == null && lesson.canArriveAt(selectedIndex, arrival)
+
+    /**
+     * @param arrival A way to reach the selected note without a pluck. Type: Arrival
+     * @return A writer with it reached that way, or plucked again if it already was; unchanged if it can't be. Type: LessonWriter
+     */
+    fun toggleArrival(arrival: Arrival): LessonWriter =
+        if (canArrive(arrival)) edited(editor.setArrival(selectedIndex, arrival.takeIf { it != lesson.arrivalAt(selectedIndex) })) else this
+
+    /**
      * @param restIndex Note the rest comes before, one past the last for a rest at the end. Type: Int
      * @param part Which one of the rests there. Type: Int
      * @return A writer with it selected and its length chosen. Type: LessonWriter

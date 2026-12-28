@@ -12,11 +12,13 @@ import com.example.wavefret.common.music.fretFrequencyHz
  * @property stringIndex Zero-based string index, 0 being the lowest string. Type: Int
  * @property fret Fret number, 0 being the open string. Type: Int
  * @property chordTones Notes plucked together with it, each on a higher string than the one before. Type: List<TabNote>
+ * @property arrival How it is reached without a pluck, as written; [Exercise.arrivalAt] says whether it can be. Type: Arrival?
  */
 data class TabNote(
     val stringIndex: Int,
     val fret: Int,
-    val chordTones: List<TabNote> = emptyList()
+    val chordTones: List<TabNote> = emptyList(),
+    val arrival: Arrival? = null
 ) {
     init {
         require(stringIndex >= 0) { "String index must not be negative, was $stringIndex" }

@@ -30,7 +30,8 @@ import com.example.wavefret.common.music.BassTuning
  * Each note token is a string name from the tuning (case-insensitive)
  * immediately followed by a fret number. Note lines are read in order and
  * joined into one sequence; `+` joins notes plucked together, lowest
- * string first, as in `E3+G4`. `#` starts a comment that runs to end of line.
+ * string first, as in `E3+G4`. A note reached without a pluck starts with `/`
+ * for a slide or `^` for a hammer-on or pull-off, as in `A5 /A7`. `#` starts a comment that runs to end of line.
  *
  * @property tuning Tuning whose string names the tab refers to. Type: BassTuning
  */
@@ -201,9 +202,10 @@ class TabTextParser(private val tuning: BassTuning) {
      * @return The note the token describes. Type: TabNote
      */
     private fun parseNoteToken(noteToken: String, lineNumber: Int): TabNote {
-        val tones = noteToken.split(CHORD_SEPARATOR).map { parseTone(it, lineNumber) }
+        val arrival = ARRIVAL_MARKS.entries.find { noteToken.startsWith(it.value) }
+        val tones = noteToken.removePrefix(arrival?.value.orEmpty()).split(CHORD_SEPARATOR).map { parseTone(it, lineNumber) }
         return try {
-            tones.first().copy(chordTones = tones.drop(1))
+            tones.first().copy(chordTones = tones.drop(1), arrival = arrival?.key)
         } catch (invalidChord: IllegalArgumentException) {
             throw TabParseException(lineNumber, invalidChord.message ?: "Invalid chord")
         }
@@ -258,6 +260,9 @@ class TabTextParser(private val tuning: BassTuning) {
 
         /** Joins notes plucked together. Type: String */
         const val CHORD_SEPARATOR = "+"
+
+        /** What a note reached without a pluck starts with. Type: Map<Arrival, String> */
+        val ARRIVAL_MARKS = mapOf(Arrival.SLIDE to "/", Arrival.HAMMER to "^")
         private const val BAR_HEADER = "bar:"
         private val WHITESPACE = Regex("\\s+")
         private val NOTE_TOKEN_PATTERN = Regex("([A-Za-z]+)(\\d+)")

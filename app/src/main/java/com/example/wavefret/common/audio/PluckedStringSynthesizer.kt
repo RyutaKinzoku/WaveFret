@@ -36,15 +36,27 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
     private class Stroke(val position: Double, val toneCutoffHz: Double, val level: Double)
 
     /**
+     * The string changing pitch while it rings, as when a finger slides.
+     *
+     * @property atSample When it gets there. Type: Int
+     * @property glideSamples How long it takes to. Type: Int
+     * @property toRatio Its pitch from then on, as a multiple of the plucked one. Type: Double
+     */
+    data class Bend(val atSample: Int, val glideSamples: Int, val toRatio: Double)
+
+    /**
      * @param frequenciesHz Pitches of the strings plucked at once, in Hz. Type: List<Double>
      * @param sampleCount Length in samples; the strings are damped at the end of it. Type: Int
      * @param sampleRate Samples per second. Type: Int
      * @param strokeIndex Which stroke of a line this is. Type: Int
+     * @param bends How each string changes pitch while it rings; empty for none. Type: List<List<Bend>>
      * @return The strings mixed, as PCM float samples between -1 and 1. Type: FloatArray
      */
-    fun pluckTogether(frequenciesHz: List<Double>, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0): FloatArray {
-        if (frequenciesHz.size == 1) return pluck(frequenciesHz.single(), sampleCount, sampleRate, strokeIndex)
-        val strings = frequenciesHz.map { pluck(it, sampleCount, sampleRate, strokeIndex) }
+    fun pluckTogether(
+        frequenciesHz: List<Double>, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<List<Bend>> = emptyList()
+    ): FloatArray {
+        val strings = frequenciesHz.mapIndexed { string, hz -> pluck(hz, sampleCount, sampleRate, strokeIndex, bends.getOrNull(string).orEmpty()) }
+        if (strings.size == 1) return strings.single()
         return FloatArray(sampleCount) { index -> strings.sumOf { it[index].toDouble() }.toFloat() / strings.size }
     }
 
@@ -53,9 +65,10 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
      * @param sampleCount Length of the note in samples; the string is damped at the end of it. Type: Int
      * @param sampleRate Samples per second. Type: Int
      * @param strokeIndex Which stroke of a line this is, so repeated notes don't sound copied. Type: Int
+     * @param bends How it changes pitch while it rings, in order; empty for none. Type: List<Bend>
      * @return The note as PCM float samples between -1 and 1. Type: FloatArray
      */
-    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0): FloatArray {
+    fun pluck(frequencyHz: Double, sampleCount: Int, sampleRate: Int, strokeIndex: Int = 0, bends: List<Bend> = emptyList()): FloatArray {
         val random = Random(seed + strokeIndex)
         val stroke = Stroke(
             position = PLUCK_POSITION + random.nextDouble(-POSITION_SPREAD, POSITION_SPREAD),
@@ -63,9 +76,10 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
             level = 1 - random.nextDouble(0.0, LEVEL_SPREAD)
         )
         val string = DoubleArray(sampleCount)
+        val highestRatio = maxOf(1.0, bends.maxOfOrNull { it.toRatio } ?: 1.0)
         var overtone = 1
-        while (overtoneFrequency(frequencyHz, overtone) < minOf(HIGHEST_OVERTONE_HZ, sampleRate / 2.0)) {
-            addOvertone(string, frequencyHz, overtone, stroke, sampleRate)
+        while (overtoneFrequency(frequencyHz, overtone) < minOf(HIGHEST_OVERTONE_HZ, sampleRate / 2.0 / highestRatio)) {
+            addOvertone(string, frequencyHz, overtone, stroke, sampleRate, bends)
             overtone++
         }
         shapeAttack(string, sampleRate)
@@ -97,26 +111,42 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
      * @param overtone Which overtone, 1 being the note itself. Type: Int
      * @param stroke How the finger lands. Type: Stroke
      * @param sampleRate Samples per second. Type: Int
+     * @param bends How the string changes pitch. Type: List<Bend>
      * @return Unit
      */
-    private fun addOvertone(string: DoubleArray, frequencyHz: Double, overtone: Int, stroke: Stroke, sampleRate: Int) {
+    private fun addOvertone(string: DoubleArray, frequencyHz: Double, overtone: Int, stroke: Stroke, sampleRate: Int, bends: List<Bend>) {
         val overtoneHz = overtoneFrequency(frequencyHz, overtone)
         val brightness = overtoneHz / stroke.toneCutoffHz
         val level = sin(overtone * PI * stroke.position) * sin(overtone * PI * PICKUP_POSITION) / overtone / (1 + brightness * brightness)
         val kilohertz = overtoneHz / HZ_PER_KILOHERTZ
         val fadePerSecond = FADE_BASE + FADE_PER_KILOHERTZ * kilohertz + FADE_PER_SQUARE_KILOHERTZ * kilohertz * kilohertz
         val shrink = exp(-fadePerSecond / sampleRate)
-        val turnCos = cos(2 * PI * overtoneHz / sampleRate) * shrink
-        val turnSin = sin(2 * PI * overtoneHz / sampleRate) * shrink
+        var turnCos = cos(2 * PI * overtoneHz / sampleRate) * shrink
+        var turnSin = sin(2 * PI * overtoneHz / sampleRate) * shrink
         var across = level
         var up = 0.0
         val audibleSamples = (ln(abs(level).coerceAtLeast(INAUDIBLE) / INAUDIBLE) / fadePerSecond * sampleRate).toInt()
         for (index in 0 until minOf(string.size, audibleSamples)) {
+            if (bends.isNotEmpty() && index % BEND_STEP_SAMPLES == 0) {
+                val turn = 2 * PI * overtoneHz * ratioAt(index, bends) / sampleRate
+                turnCos = cos(turn) * shrink
+                turnSin = sin(turn) * shrink
+            }
             string[index] += up
             val nextAcross = across * turnCos - up * turnSin
             up = across * turnSin + up * turnCos
             across = nextAcross
         }
+    }
+
+    /**
+     * @param index A moment, in samples. Type: Int
+     * @param bends How the string changes pitch, in order. Type: List<Bend>
+     * @return Its pitch then, as a multiple of the plucked one. Type: Double
+     */
+    private fun ratioAt(index: Int, bends: List<Bend>): Double = bends.fold(1.0) { ratio, bend ->
+        val share = if (index >= bend.atSample) 1.0 else ((index - bend.atSample + bend.glideSamples).toDouble() / bend.glideSamples.coerceAtLeast(1)).coerceAtLeast(0.0)
+        ratio + (bend.toRatio - ratio) * share
     }
 
     /**
@@ -179,6 +209,8 @@ class PluckedStringSynthesizer(private val seed: Long = DEFAULT_SEED) {
     }
 
     private companion object {
+        /** The pitch of a slide is followed this often. */
+        const val BEND_STEP_SAMPLES = 32
         const val DEFAULT_SEED = 7L
         const val HZ_PER_KILOHERTZ = 1_000.0
         const val HIGHEST_OVERTONE_HZ = 4_000.0
