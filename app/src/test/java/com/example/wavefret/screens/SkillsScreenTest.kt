@@ -17,6 +17,7 @@ import com.example.wavefret.common.audio.ChimePlayer
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.accompany.FollowActivity
@@ -181,6 +182,30 @@ class SkillsScreenTest {
         assertEquals("A", activity.text(R.id.nameChordNameTextView))
         assertEquals("That's one note. Pluck two or more strings to make a chord.", activity.text(R.id.nameChordNotesTextView))
         assertTrue("naming is not answering", chimes.isEmpty())
+        activity.showChord(emptyList())
+        assertEquals("?", activity.text(R.id.nameChordNameTextView))
+        assertEquals("I couldn't tell that one. Let it ring, or play it somewhere quieter.", activity.text(R.id.nameChordNotesTextView))
+    }
+
+    @Test
+    fun namedChordsCountForTheDay() = on<NameChordActivity> { activity ->
+        val today = LocalDay.of(System.currentTimeMillis())
+        fun played() = AppContainer(application).playedNotes.notesOn(today)
+        val before = played()
+        activity.showChord(listOf(31, 38))
+        assertEquals(before + PlayedNotes.PER_ANSWER, played())
+        activity.showChord(listOf(31, 38))
+        activity.showChord(listOf(33))
+        activity.showChord(emptyList())
+        assertEquals("the same one again, one note or nothing clear adds nothing", before + PlayedNotes.PER_ANSWER, played())
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-notnight-xxhdpi", fontScale = 1.5f)
+    fun namingAChordFitsInLargeSpanish() = on<NameChordActivity> { activity ->
+        activity.showChord(listOf(31, 37, 44))
+        settle()
+        saveScreenshot(activity.window.decorView, "name_chord_es_large")
     }
 
     @Test
