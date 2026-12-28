@@ -998,7 +998,7 @@ class PracticeActivity : WaveFretActivity() {
         // A chord takes two lines; the tab below must not jump between a note and a chord
         pluckTextView.minLines = if (exercise.notes.any { it.isChord }) 2 else 1
         pluckTextView.isInvisible = note == null || isHidden
-        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.pluckedStringsOf(resources, note, exercise.tuning)
+        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
     }
 

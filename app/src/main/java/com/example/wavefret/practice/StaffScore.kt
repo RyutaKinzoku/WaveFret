@@ -59,6 +59,8 @@ class StaffScore(lesson: Exercise) {
     /** Whether a bar line comes before each slot. Type: List<Boolean> */
     val startsBar: List<Boolean> get() = pieces.map { it.first().startsBar }
 
+    private val piecesOfNotes: List<List<Piece>>
+
     /** Lowest step that needs room. Type: Int */
     val lowestStep: Int
 
@@ -80,8 +82,24 @@ class StaffScore(lesson: Exercise) {
         pieces = LessonTimeline(lesson).events.map { event ->
             if (hasRhythm) piecesOf(event.startBeat, event.beats, pickupBeats) else listOf(Piece(NoteSymbol(NoteValue.QUARTER), startsBar = false))
         }
+        piecesOfNotes = LessonTimeline(lesson).events.filterIsInstance<LessonTimeline.NoteEvent>().map { pieces[it.slot] }
         lowestStep = minOf(LOWEST_STEP_SHOWN, heads.minOf { it.first().step } - 1)
         highestStep = maxOf(HIGHEST_STEP_SHOWN, heads.maxOf { it.last().step } + 1)
+    }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return Its symbols. Type: List<Piece>
+     */
+    fun piecesOfNote(noteIndex: Int): List<Piece> = piecesOfNotes[noteIndex]
+
+    /**
+     * @param noteIndex A note after the first. Type: Int
+     * @return Whether it sounds higher than the one before. Type: Boolean
+     */
+    fun isHigherThanBefore(noteIndex: Int): Boolean {
+        val (before, here) = listOf(heads[noteIndex - 1], heads[noteIndex]).map { chord -> chord.first().let { StaffPitch.midiAt(it.step, it.accidental) } }
+        return here > before
     }
 
     /**

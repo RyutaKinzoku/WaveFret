@@ -939,4 +939,25 @@
     <string name="write_help_first_rest">The song starts with this rest. Choose how long it lasts, then tap the first note to go on.</string>
     <string name="write_length_is">%1$s: %2$s</string>
     <string name="write_string">Which string plays it</string>
+    <string name="write_first_note">Add a note before</string>
+    <string name="write_copy_bar">Repeat this bar</string>
+    <string name="write_bar_copied">Copied to the end as bar %1$d.</string>
+    <string name="write_slide">Slide</string>
+    <string name="write_slide_description">Slide here from the note before, without plucking</string>
+    <string name="write_hammer">Hammer-on or pull-off</string>
+    <string name="write_hammer_description">Hammer on or pull off from the note before, without plucking</string>
+    <string name="write_slide_impossible">To slide, the note before must be on the same strings and other frets, with no open string and no rest between.</string>
+    <string name="write_hammer_impossible">The note before must be a single note on the same string, on another fret, with no rest between.</string>
+    <string name="write_triplet">Triplet</string>
+    <string name="write_triplet_description">Triplet: three in the time of two</string>
+    <string name="write_key">Key signature (sharps or flats beside the clef)</string>
+    <string name="write_key_none">None</string>
+    <string name="write_key_signs">%1$d %2$s</string>
+    <string name="write_tempo">%1$d BPM</string>
+    <string name="write_settings_description">Song settings: %1$s</string>
+    <string name="play_slide">Slide to fret %1$d without plucking again.</string>
+    <string name="play_slide_chord">Slide to %1$s without plucking again.</string>
+    <string name="play_hammer">Hammer a finger down on fret %1$d without plucking.</string>
+    <string name="play_pull_off">Pull the finger off without plucking, so that fret %1$d sounds.</string>
+    <string name="play_pull_off_open">Pull the finger off without plucking, so that the open string sounds.</string>
 </resources>

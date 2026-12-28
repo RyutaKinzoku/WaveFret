@@ -2,6 +2,7 @@ package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
+import kotlin.math.abs
 
 /**
  * Writes a song by tapping where its notes go, on a tab or on a staff. A
@@ -151,7 +152,7 @@ data class LessonWriter(
         edited(selectedRest?.let { editor.setRestsAfter(it - 1, restsAt(it).replaced(selectedRestPart, beats)) } ?: editor.setNoteLength(selectedIndex, beats)).copy(noteBeats = beats)
 
     /** The chosen length when one symbol writes it, or null. Type: NoteSymbol? */
-    private val chosenSymbol: NoteSymbol? get() = NoteSymbol.spelling(noteBeats).singleOrNull()
+    val chosenSymbol: NoteSymbol? get() = NoteSymbol.spelling(noteBeats).singleOrNull()?.takeIf { abs(it.beats - noteBeats) < ROUNDING_BEATS }
 
     /** Whether the chosen length is one of three in the time of two. Type: Boolean */
     val isTriplet: Boolean get() = chosenSymbol?.isTriplet ?: false
@@ -360,6 +361,7 @@ data class LessonWriter(
     }
 
     companion object {
+        private const val ROUNDING_BEATS = 1e-3
         private const val USUAL_TEMPO_BPM = 80
         private const val USUAL_BEATS_PER_BAR = 4
 

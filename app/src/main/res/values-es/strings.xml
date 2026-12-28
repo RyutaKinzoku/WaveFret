@@ -893,4 +893,25 @@
     <string name="write_help_first_rest">La canción empieza con este silencio. Elige cuánto dura y luego toca la primera nota para seguir.</string>
     <string name="write_length_is">%1$s: %2$s</string>
     <string name="write_string">En qué cuerda se toca</string>
+    <string name="write_first_note">Añadir nota antes</string>
+    <string name="write_copy_bar">Repetir este compás</string>
+    <string name="write_bar_copied">Copiado al final como compás %1$d.</string>
+    <string name="write_slide">Deslizar</string>
+    <string name="write_slide_description">Deslizar hasta aquí desde la nota anterior, sin volver a tocar</string>
+    <string name="write_hammer">Ligado (h o p)</string>
+    <string name="write_hammer_description">Ligar con la mano izquierda desde la nota anterior, sin volver a tocar</string>
+    <string name="write_slide_impossible">Para deslizar, la nota anterior debe estar en las mismas cuerdas y otros trastes, sin cuerdas al aire ni silencio en medio.</string>
+    <string name="write_hammer_impossible">La nota anterior debe ser una sola nota en la misma cuerda y otro traste, sin silencio en medio.</string>
+    <string name="write_triplet">Tresillo</string>
+    <string name="write_triplet_description">Tresillo: tres en el tiempo de dos</string>
+    <string name="write_key">Armadura (sostenidos o bemoles junto a la clave)</string>
+    <string name="write_key_none">Ninguna</string>
+    <string name="write_key_signs">%1$d %2$s</string>
+    <string name="write_tempo">%1$d BPM</string>
+    <string name="write_settings_description">Ajustes de la canción: %1$s</string>
+    <string name="play_slide">Desliza hasta el traste %1$d sin volver a tocar.</string>
+    <string name="play_slide_chord">Desliza hasta %1$s sin volver a tocar.</string>
+    <string name="play_hammer">Golpea el traste %1$d con otro dedo, sin volver a tocar.</string>
+    <string name="play_pull_off">Quita el dedo sin volver a tocar, para que suene el traste %1$d.</string>
+    <string name="play_pull_off_open">Quita el dedo sin volver a tocar, para que suene la cuerda al aire.</string>
 </resources>

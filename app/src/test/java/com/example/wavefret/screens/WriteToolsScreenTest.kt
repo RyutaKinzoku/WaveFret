@@ -39,11 +39,13 @@ class WriteToolsScreenTest {
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val parser = TabTextParser(BassTunings.STANDARD)
 
-    private fun onNewSong(check: (LessonEditorActivity) -> Unit) =
+    private fun onNewSong(check: (LessonEditorActivity) -> Unit) {
         ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentForNewSong(application)).use { it.onActivity(check) }
+    }
 
-    private fun onSong(tab: String, check: (LessonEditorActivity) -> Unit) =
+    private fun onSong(tab: String, check: (LessonEditorActivity) -> Unit) {
         ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(application, parser.parse(tab), null)).use { it.onActivity(check) }
+    }
 
     private fun LessonEditorActivity.click(id: Int) {
         findViewById<View>(id).performClick()

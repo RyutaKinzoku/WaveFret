@@ -38,6 +38,39 @@
             app:icon="@drawable/ic_add" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeFirstRestButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_first_rest"
+            app:icon="@drawable/ic_add" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeFirstNoteButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_first_note"
+            app:icon="@drawable/ic_add" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/writeCopyBarButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/write_copy_bar"
+            app:icon="@drawable/ic_content_paste" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <!-- How the selected note follows the one before it. -->
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/writeTieButton"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
@@ -47,14 +80,21 @@
             android:text="@string/write_tie"
             app:icon="@drawable/ic_tie" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/writeFirstRestButton"
-            style="@style/Widget.Material3.Button.TonalButton"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/writeSlideChip"
+            style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="@dimen/touch_target"
-            android:text="@string/write_first_rest"
-            app:icon="@drawable/ic_add" />
+            android:contentDescription="@string/write_slide_description"
+            android:text="@string/write_slide" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/writeHammerChip"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/write_hammer_description"
+            android:text="@string/write_hammer" />
     </com.google.android.material.chip.ChipGroup>
 
     <TextView
@@ -102,13 +142,28 @@
         app:selectionRequired="true"
         app:singleSelection="true" />
 
-    <TextView
-        android:id="@+id/writeLengthHeading"
-        style="@style/Widget.WaveFret.SecondaryText"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_s"
-        android:text="@string/write_note_length" />
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/writeLengthHeading"
+            style="@style/Widget.WaveFret.SecondaryText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/write_note_length" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/writeTripletChip"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/write_triplet_description"
+            android:text="@string/write_triplet" />
+    </LinearLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -153,58 +208,96 @@
             android:text="@string/write_chord" />
     </com.google.android.material.chip.ChipGroup>
 
-    <TextView
-        android:id="@+id/writeMeterHeading"
-        style="@style/Widget.WaveFret.SecondaryText"
+    <!-- Chosen once for the whole song, so folded away while writing. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/writeSettingsButton"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_s"
-        android:text="@string/write_meter" />
+        android:minHeight="@dimen/touch_target"
+        app:icon="@drawable/ic_settings" />
 
-    <HorizontalScrollView
+    <LinearLayout
+        android:id="@+id/writeSettingsPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:orientation="vertical">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/writeBarChipGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:singleLine="true"
-            app:singleSelection="true"
-            app:selectionRequired="true" />
-    </HorizontalScrollView>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/lessonEditorTitleLayout"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_m"
-        android:hint="@string/import_song_title_hint">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/lessonEditorTitleEditText"
+        <TextView
+            android:id="@+id/writeMeterHeading"
+            style="@style/Widget.WaveFret.SecondaryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapSentences" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/write_meter" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/lessonEditorTempoLayout"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_s"
-        android:hint="@string/lesson_editor_tempo_hint">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/lessonEditorTempoEditText"
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="number"
-            android:maxLength="3" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/writeBarChipGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:singleSelection="true"
+                app:selectionRequired="true" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/Widget.WaveFret.SecondaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/write_key" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/writeKeyChipGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:singleSelection="true"
+                app:selectionRequired="true" />
+        </HorizontalScrollView>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/lessonEditorTitleLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:hint="@string/import_song_title_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/lessonEditorTitleEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/lessonEditorTempoLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:hint="@string/lesson_editor_tempo_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/lessonEditorTempoEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/lessonEditorRhythmTextView"

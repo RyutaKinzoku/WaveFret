@@ -34,6 +34,7 @@ import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -105,18 +106,20 @@ class LessonEditorActivity : WaveFretActivity() {
         for (id in listOf(R.id.lessonEditorTapRhythmButton, R.id.lessonEditorTapRhythmHelpTextView, R.id.lessonEditorRhythmTextView)) {
             headerView.findViewById<View>(id).isVisible = !isNewSong
         }
+        // An imported lesson is opened to check them
+        headerView.findViewById<View>(R.id.writeSettingsPanel).isVisible = !isNewSong
         val pinnedView = findViewById<View>(R.id.lessonEditorPinned)
         tabStaffView = pinnedView.findViewById(R.id.lessonEditorTabStaffView)
         hearButton = pinnedView.findViewById(R.id.lessonEditorHearButton)
         hearFromButton = pinnedView.findViewById(R.id.lessonEditorHearFromButton)
+        titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
+        tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         val notationButton = pinnedView.findViewById<MaterialButton>(R.id.lessonEditorNotationButton)
         // Without it the three buttons share one row
         notationButton.icon = null
         NotationPreference.bindSwitch(notationButton, tabStaffView, ::renderWritingPanel)
         tabStaffView.onPlaceTapped = { place -> write { it.tap(place) } }
         bindWritingPanel()
-        titleEditText = headerView.findViewById(R.id.lessonEditorTitleEditText)
-        tempoEditText = headerView.findViewById(R.id.lessonEditorTempoEditText)
         hearButton.setOnClickListener { if (hearingJob == null) hearFrom(0) else stopHearing(goesBack = false) }
         hearFromButton.setOnClickListener { hearFrom(selectedNoteIndex) }
         if (resources.configuration.run { screenHeightDp / fontScale } < LEAST_HEIGHT_TO_PIN_DP) {
@@ -279,8 +282,9 @@ class LessonEditorActivity : WaveFretActivity() {
      */
     private fun bindWritingPanel() {
         addWritingChips(R.id.writeLengthChipGroup, NoteSymbol.choices.map { symbol -> nameOf(symbol) to symbol }) { writer, symbol ->
-            writer.chooseLength(symbol.beats)
+            writer.chooseSymbol(symbol)
         }
+        addWritingChips(R.id.writeKeyChipGroup, KEYS_IN_ORDER.map { keyLabel(it) to it }, LessonWriter::chooseKey)
         addWritingChips(R.id.writeBarChipGroup, METERS.map { getString(R.string.write_beats_per_bar, it.first, it.second) to it }) { writer, (beats, unit) ->
             writer.chooseMeter(beats, unit)
         }
@@ -300,6 +304,18 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeAddNoteButton).setOnClickListener { write(LessonWriter::addNote) }
         headerView.findViewById<View>(R.id.writeRestButton).setOnClickListener { write(LessonWriter::addRest) }
         headerView.findViewById<View>(R.id.writeFirstRestButton).setOnClickListener { write(LessonWriter::addFirstRest) }
+        headerView.findViewById<View>(R.id.writeFirstNoteButton).setOnClickListener { write(LessonWriter::addFirstNote) }
+        headerView.findViewById<View>(R.id.writeTripletChip).setOnClickListener { write(LessonWriter::toggleTriplet) }
+        headerView.findViewById<View>(R.id.writeCopyBarButton).setOnClickListener {
+            write(LessonWriter::copyBar)
+            val lastBar = StaffScore(lessonWriter.lesson).pieces.flatten().mapNotNull { it.barNumber }.max()
+            Toast.makeText(this, getString(R.string.write_bar_copied, lastBar), Toast.LENGTH_SHORT).show()
+        }
+        for ((id, arrival) in listOf(R.id.writeSlideChip to Arrival.SLIDE, R.id.writeHammerChip to Arrival.HAMMER)) {
+            headerView.findViewById<View>(id).setOnClickListener { toggleArrival(arrival) }
+        }
+        val settingsPanel = headerView.findViewById<View>(R.id.writeSettingsPanel)
+        headerView.findViewById<View>(R.id.writeSettingsButton).setOnClickListener { settingsPanel.isVisible = !settingsPanel.isVisible }
         headerView.findViewById<View>(R.id.writeTieButton).setOnClickListener {
             // First, so that the note tied is the one being written and not the one that sounds
             stopHearing()
@@ -311,6 +327,37 @@ class LessonEditorActivity : WaveFretActivity() {
             stopHearing()
             lessonWriter = lessonWriter.copy(addsToChord = isChecked)
         }
+    }
+
+    /**
+     * @param arrival How the selected note is to be reached, or to be plucked again if it already is. Type: Arrival
+     * @return Unit
+     */
+    private fun toggleArrival(arrival: Arrival) {
+        // First, so that the note changed is the one being written and not the one that sounds
+        stopHearing()
+        if (!lessonWriter.canArrive(arrival)) {
+            Toast.makeText(this, if (arrival == Arrival.SLIDE) R.string.write_slide_impossible else R.string.write_hammer_impossible, Toast.LENGTH_LONG).show()
+        }
+        write { it.toggleArrival(arrival) }
+    }
+
+    /**
+     * @param fifths Sharps of a key signature, or flats when negative. Type: Int
+     * @return It as a chip says it, such as "2 ♭". Type: String
+     */
+    private fun keyLabel(fifths: Int): String {
+        val sign = KeySignature(fifths).accidental ?: return getString(R.string.write_key_none)
+        return getString(R.string.write_key_signs, abs(fifths), sign.symbol)
+    }
+
+    /** Sums up what is folded away: title, time signature and tempo. */
+    private fun renderSettingsButton() {
+        val meter = lessonWriter.lesson.rhythm?.let { rhythm -> rhythm.beatsPerBar?.let { getString(R.string.write_beats_per_bar, it, rhythm.beatUnit) } }
+        val summary = listOfNotNull(titleEditText.text?.toString()?.ifBlank { null }, meter, getString(R.string.write_tempo, tempoToPlay())).joinToString(SUMMARY_SEPARATOR)
+        val button = headerView.findViewById<MaterialButton>(R.id.writeSettingsButton)
+        button.text = summary
+        button.contentDescription = getString(R.string.write_settings_description, summary)
     }
 
     /**
@@ -363,7 +410,20 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeChordChip).isVisible = !isRest
-        headerView.findViewById<View>(R.id.writeTieButton).isVisible = !isRest && lessonWriter.selectedIndex > 0 && lessonWriter.lesson.rhythm != null
+        val followsANote = !isRest && lessonWriter.selectedIndex > 0
+        headerView.findViewById<View>(R.id.writeTieButton).isVisible = followsANote && lessonWriter.lesson.rhythm != null
+        for ((id, arrival) in listOf(R.id.writeSlideChip to Arrival.SLIDE, R.id.writeHammerChip to Arrival.HAMMER)) {
+            val chip = headerView.findViewById<Chip>(id)
+            chip.isVisible = followsANote
+            chip.isChecked = followsANote && lessonWriter.lesson.arrivalAt(lessonWriter.selectedIndex) == arrival
+        }
+        headerView.findViewById<View>(R.id.writeCopyBarButton).isVisible = lessonWriter.canCopyBar
+        headerView.findViewById<View>(R.id.writeFirstNoteButton).isVisible =
+            lessonWriter.lesson.noteOnsetsMillis == null && if (isRest) lessonWriter.selectedRest == 0 else lessonWriter.selectedIndex == 0
+        val tripletChip = headerView.findViewById<Chip>(R.id.writeTripletChip)
+        tripletChip.isEnabled = lessonWriter.chosenSymbol?.fitsInTriplet == true
+        tripletChip.isChecked = lessonWriter.isTriplet
+        renderSettingsButton()
         val startsWithRest = lessonWriter.lesson.rhythm?.let { it.restBeatsBefore.first() > 0.0 } ?: false
         headerView.findViewById<View>(R.id.writeFirstRestButton).isVisible = !isRest && lessonWriter.selectedIndex == 0 && !startsWithRest
         headerView.findViewById<TextView>(R.id.writeLengthHeading).text = lengthHeading(isRest)
@@ -371,8 +431,9 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<ChipGroup>(R.id.writeLengthChipGroup).children.forEach { showLength(it as Chip, showsStaff, isRest) }
         val written = lessonWriter.writtenPitch().accidental ?: StaffPitch.Accidental.NATURAL
         val shownNow = mapOf(
-            R.id.writeLengthChipGroup to NoteSymbol.choices.find { it.beats == lessonWriter.noteBeats },
+            R.id.writeLengthChipGroup to lessonWriter.chosenSymbol?.copy(isTriplet = false),
             R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.let { it.beatsPerBar to it.beatUnit },
+            R.id.writeKeyChipGroup to lessonWriter.lesson.keyFifths,
             R.id.writeFretChipGroup to lessonWriter.selectedTone.fret,
             R.id.writeSignChipGroup to written,
             R.id.writeStringChipGroup to lessonWriter.selectedTone.stringIndex
@@ -597,6 +658,7 @@ class LessonEditorActivity : WaveFretActivity() {
         titleLayout.error = if (title.isBlank()) getString(R.string.lesson_editor_title_required) else null
         tempoLayout.error = if (tempoBpm == null || tempoBpm !in TEMPO_RANGE_BPM) getString(R.string.lesson_editor_tempo_invalid) else null
         if (title.isBlank() || tempoBpm == null || tempoBpm !in TEMPO_RANGE_BPM) {
+            headerView.findViewById<View>(R.id.writeSettingsPanel).isVisible = true
             notesRecyclerView.scrollToPosition(0)
             val wrongField = if (title.isBlank()) titleEditText else tempoEditText
             // Once the details are back on screen
@@ -639,6 +701,7 @@ class LessonEditorActivity : WaveFretActivity() {
         override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
         override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
             hasUnsavedChanges = true
+            renderSettingsButton()
         }
         override fun afterTextChanged(editable: android.text.Editable?) = Unit
     }
@@ -707,6 +770,10 @@ class LessonEditorActivity : WaveFretActivity() {
         private val METERS = listOf(
                 2 to 4, 3 to 4, 4 to 4, 5 to 4, 6 to 4, 7 to 4, 2 to 2, 3 to 2, 3 to 8, 5 to 8, 6 to 8, 7 to 8, 9 to 8, 12 to 8
             )
+        private const val SUMMARY_SEPARATOR = " · "
+
+        /** None, then sharps and flats, fewest first. */
+        private val KEYS_IN_ORDER = listOf(0) + (1..7) + (1..7).map { -it }
         private val WRITABLE_FRETS = 0..20
 
         /**

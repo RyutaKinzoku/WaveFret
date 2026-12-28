@@ -5,7 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.PointF
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -58,6 +58,12 @@ class TabStaffView @JvmOverloads constructor(
     private var playheadX = 0f
 
     private val restPainter = RestPainter(context)
+    private val arrivalPainter = ArrivalPainter()
+    private val barNumberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MaterialColors.getColor(this@TabStaffView, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        textAlign = Paint.Align.CENTER
+        textSize = BAR_NUMBER_TEXT_SIZE_DP * density
+    }
 
     /** Draws every note at once, without a playhead, instead of scrolling; for a few notes to read. Type: Boolean */
     var showsWholeLesson = false
@@ -205,7 +211,9 @@ class TabStaffView @JvmOverloads constructor(
             return
         }
 
-        val noteNow = if (isWriting) null else shownExercise.notes.getOrNull(shownState.noteStatuses.indexOf(TabNoteStatus.CURRENT))
+        val noteNow = if (isWriting) null else shownState.noteStatuses.indexOf(TabNoteStatus.CURRENT)
+            // Nothing is plucked to reach a note by sliding
+            .takeIf { it >= 0 && shownExercise.arrivalAt(it) == null }?.let(shownExercise.notes::get)
         for (stringIndex in 0 until stringCount) {
             val stringLineY = tabStaffLayout.stringLineYPx(stringIndex, stringCount)
             canvas.drawLine(namesWidth, stringLineY, width.toFloat(), stringLineY, stringLinePaint)
@@ -227,8 +235,10 @@ class TabStaffView @JvmOverloads constructor(
                 if (!tabStaffLayout.isSlotVisible(rest.slot.toDouble(), playheadSlot, staffWidth)) continue
                 drawRest(canvas, tabStaffLayout.slotCenterXPx(rest.slot.toDouble(), playheadSlot), staffMiddleY, stringSpacing, rest.spelling)
             }
+            if (isWriting) drawBarLines(canvas, tabStaffLayout, playheadSlot, stringCount)
             for (noteIndex in 0 until shownExercise.noteCount) {
                 val noteSlot = timeline.slotOfNote(noteIndex)
+                drawArrival(canvas, shownExercise, noteIndex, tabStaffLayout.slotCenterXPx(noteSlot, playheadSlot), tabStaffLayout, shownState.noteStatuses)
                 if (!tabStaffLayout.isSlotVisible(noteSlot, playheadSlot, staffWidth)) continue
                 val tabNote = shownExercise.notes[noteIndex]
                 for (tone in tabNote.allTones) drawNote(
@@ -241,6 +251,62 @@ class TabStaffView @JvmOverloads constructor(
             }
         }
         if (playheadPositionProvider != null) postInvalidateOnAnimation()
+    }
+
+    /**
+     * Marks a note reached from the one before without a pluck.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param lesson The lesson. Type: Exercise
+     * @param noteIndex The note reached. Type: Int
+     * @param centerX Middle of its slot, in px. Type: Float
+     * @param layout Where each string is. Type: TabStaffLayout
+     * @param statuses Status of each note, which decides its size. Type: List<TabNoteStatus>
+     * @return Unit
+     */
+    private fun drawArrival(canvas: Canvas, lesson: Exercise, noteIndex: Int, centerX: Float, layout: TabStaffLayout, statuses: List<TabNoteStatus>) {
+        val arrival = lesson.arrivalAt(noteIndex) ?: return
+        if (centerX < 0 || centerX - slotWidth() > width) return
+        val radius = radiusOf(TabNoteStatus.UPCOMING)
+        val from = lesson.notes[noteIndex - 1].allTones
+        val to = lesson.notes[noteIndex].allTones
+        val color = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
+        val unit = ARRIVAL_UNIT_DP * density
+        from.zip(to).forEachIndexed { index, (before, here) ->
+            val y = layout.stringLineYPx(here.stringIndex, lesson.tuning.strings.size)
+            val isUp = here.fret > before.fret
+            val isSlide = arrival == Arrival.SLIDE
+            val fromBeside = if (isSlide) radiusOf(statuses[noteIndex - 1]) + unit / 2 else radius * 0.7f
+            val toBeside = if (isSlide) radiusOf(statuses[noteIndex]) + unit / 2 else radius * 0.7f
+            // It leans the way the pitch goes
+            val lean = if (isSlide) unit * (if (isUp) -1 else 1) else 0f
+            val lift = if (isSlide) 0f else radius * 0.7f
+            val span = ArrivalPainter.Span(centerX - slotWidth() + fromBeside, y - lean - lift, centerX - toBeside, y + lean - lift)
+            // Below a slide, because the bar's number is above it
+            arrivalPainter.draw(canvas, arrival, isUp, span, unit, color, PointF(centerX - slotWidth() / 2, if (isSlide) y + 3 * unit else y - unit / 2).takeIf { index == from.lastIndex })
+        }
+    }
+
+    /**
+     * While writing, shows where each bar begins and which one it is.
+     *
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param layout Where slots and strings are. Type: TabStaffLayout
+     * @param playheadSlot Slot at the playhead. Type: Double
+     * @param stringCount Strings of the bass. Type: Int
+     * @return Unit
+     */
+    private fun drawBarLines(canvas: Canvas, layout: TabStaffLayout, playheadSlot: Double, stringCount: Int) {
+        val top = layout.stringLineYPx(stringCount - 1, stringCount)
+        val bottom = layout.stringLineYPx(0, stringCount)
+        staffScore?.pieces?.forEachIndexed { slot, pieces ->
+            // A long note can go on into several bars, which begin while it sounds
+            pieces.withIndex().filter { it.value.startsBar }.forEach { (index, piece) ->
+                val x = layout.slotCenterXPx(slot.toDouble(), playheadSlot) + if (index == 0) -slotWidth() / 2 else slotWidth() * BAR_IN_NOTE_SHIFT
+                canvas.drawLine(x, minOf(top, bottom), x, maxOf(top, bottom), stringLinePaint)
+                canvas.drawText(piece.barNumber.toString(), x, minOf(top, bottom) - BAR_NUMBER_GAP_DP * density, barNumberPaint)
+            }
+        }
     }
 
     /**
@@ -267,13 +333,18 @@ class TabStaffView @JvmOverloads constructor(
                 if (!layout.isSlotVisible(event.slot.toDouble(), playheadSlot, staffWidth)) continue
                 val centerX = layout.slotCenterXPx(event.slot.toDouble(), playheadSlot)
                 val pieces = score.pieces[event.slot]
-                if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2)
+                if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2, pieces.first().barNumber)
                 when (event) {
                     is LessonTimeline.NoteEvent -> staffPainter.drawNote(
                         canvas, centerX, slotWidth, score.shownHeads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex]
                     )
                     is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, centerX, slotWidth, pieces)
                 }
+            }
+            for (noteIndex in state.noteStatuses.indices) {
+                val centerX = layout.slotCenterXPx(timeline.slotOfNote(noteIndex), playheadSlot)
+                if (centerX < 0 || centerX - slotWidth > staffWidth) continue
+                exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawArrival(canvas, score, noteIndex, centerX, slotWidth, it) }
             }
         }
     }
@@ -395,12 +466,18 @@ class TabStaffView @JvmOverloads constructor(
      */
     private fun drawNote(canvas: Canvas, centerX: Float, centerY: Float, fret: Int, tabNoteStatus: TabNoteStatus) {
         noteBackgroundPaint.color = MaterialColors.getColor(this, backgroundColorAttributeFor(tabNoteStatus))
-        val radius = (if (tabNoteStatus == TabNoteStatus.CURRENT) CURRENT_NOTE_RADIUS_DP else NOTE_RADIUS_DP) * density * noteScale
+        val radius = radiusOf(tabNoteStatus)
         canvas.drawCircle(centerX, centerY, radius, noteBackgroundPaint)
         fretNumberPaint.color = MaterialColors.getColor(this, textColorAttributeFor(tabNoteStatus))
         val baselineY = centerY - (fretNumberPaint.descent() + fretNumberPaint.ascent()) / 2
         canvas.drawText(fret.toString(), centerX, baselineY, fretNumberPaint)
     }
+
+    /**
+     * @param status Status of a note. Type: TabNoteStatus
+     * @return Radius of its circle, in px. Type: Float
+     */
+    private fun radiusOf(status: TabNoteStatus): Float = (if (status == TabNoteStatus.CURRENT) CURRENT_NOTE_RADIUS_DP else NOTE_RADIUS_DP) * density * noteScale
 
     /**
      * Draws a rest as its standard symbols side by side, centred on the staff.
@@ -463,6 +540,10 @@ class TabStaffView @JvmOverloads constructor(
         const val WRITING_MARK_RADIUS_DP = 12f
         const val WRITING_PLUS_DP = 8f
         const val LARGEST_HALF_SPACE_DP = 9f
+        const val ARRIVAL_UNIT_DP = 4f
+        const val BAR_NUMBER_TEXT_SIZE_DP = 11f
+        const val BAR_NUMBER_GAP_DP = 9f
+        const val BAR_IN_NOTE_SHIFT = 0.36f
         const val NOTE_RADIUS_DP = 16f
         const val CURRENT_NOTE_RADIUS_DP = 20f
         const val VERTICAL_PADDING_DP = 24f

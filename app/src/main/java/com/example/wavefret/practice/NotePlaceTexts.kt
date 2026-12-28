@@ -26,6 +26,24 @@ object NotePlaceTexts {
 
     /**
      * @param resources The app's resources. Type: Resources
+     * @param lesson Lesson being played. Type: Exercise
+     * @param noteIndex Note to play now. Type: Int
+     * @return Which strings to pluck, or what to do instead of plucking. Type: String
+     */
+    fun howToPlay(resources: Resources, lesson: Exercise, noteIndex: Int): String {
+        val note = lesson.notes[noteIndex]
+        val arrival = lesson.arrivalAt(noteIndex) ?: return pluckedStringsOf(resources, note, lesson.tuning)
+        return when {
+            arrival == Arrival.SLIDE && note.isChord -> resources.getString(R.string.play_slide_chord, shortNameOf(resources, note, lesson.tuning))
+            arrival == Arrival.SLIDE -> resources.getString(R.string.play_slide, note.fret)
+            note.fret > lesson.notes[noteIndex - 1].fret -> resources.getString(R.string.play_hammer, note.fret)
+            note.fret == 0 -> resources.getString(R.string.play_pull_off_open)
+            else -> resources.getString(R.string.play_pull_off, note.fret)
+        }
+    }
+
+    /**
+     * @param resources The app's resources. Type: Resources
      * @param note Note or chord. Type: TabNote
      * @param tuning Tuning it is played in. Type: BassTuning
      * @return Which strings to pluck and, for a chord, which to keep quiet. Type: String
