@@ -138,7 +138,7 @@ class ExperiencedPlayerScreenTest {
         saveScreenshot(activity.window.decorView, "loop_playing_dark")
 
         activity.onLoopCompleted(cleanProgress(40, emptyMap()).copy(missedNoteIndices = setOf(3, 4)))
-        assertEquals("2 of 40 notes missed. Here it comes again.", activity.text(R.id.practiceFeedbackTextView))
+        assertEquals("Missed 2 of 40. Here it comes again.", activity.text(R.id.practiceFeedbackTextView))
         assertTrue("a loop is not a run at the lesson", container.practiceResultsRepository.listResults().isEmpty())
 
         activity.findViewById<View>(R.id.practiceStartButton).performClick()

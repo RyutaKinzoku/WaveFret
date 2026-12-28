@@ -70,12 +70,6 @@ class LessonPassTest {
         assertFalse("yesterday's don't count", progress(*Array(4) { run(misses = 9, day = TODAY - 1) }).isDoneForToday)
     }
 
-    private companion object {
-        const val TODAY = 20_000L
-        const val MILLIS_PER_DAY = 86_400_000L
-        const val NOON = 43_200_000L
-    }
-
     /** Recorded with the run, so changing the setting later takes nothing back. */
     @Test
     fun anExperiencedPlayersCleanRunAtFullSpeedPassesByItself() {
@@ -86,5 +80,11 @@ class LessonPassTest {
         assertTrue(progress(clean.copy(completedAtMillis = clean.completedAtMillis - MILLIS_PER_DAY)).wasPassedBeforeToday)
         assertFalse("uneven", progress(clean.copy(isSteady = false)).isPassed)
         assertFalse("not at full speed", progress(run(speed = PracticeSpeed.MEDIUM).copy(passesAlone = true)).isPassed)
+    }
+
+    private companion object {
+        const val TODAY = 20_000L
+        const val MILLIS_PER_DAY = 86_400_000L
+        const val NOON = 43_200_000L
     }
 }

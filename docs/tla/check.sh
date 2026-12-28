@@ -72,7 +72,9 @@ HearLesson cleansUpLate APlayingLessonCanBeStopped
 HearLesson cleansUpLate TheLessonIsNotTakenForThePlayer
 HearLesson neverEnds TheMicrophoneComesBack
 JamThreads none -
-JamThreads notFixed TheRecapIsNotSkipped
+JamThreads listensWhileAsking NothingListensBeforeTheAnswer
+JamThreads answerTakesTheRinging NoRingingStringStartsASet
+JamThreads notFixed NoRingingStringStartsASet
 JamThreads notFixed OnlyHeardTurnsCount
 JamThreads notFixed NoSharedCheck
 RUNS

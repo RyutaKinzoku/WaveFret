@@ -1193,3 +1193,26 @@
 - No first and second endings.
 - Marks are not read from Guitar Pro, MusicXML or pasted tabs.
 - WaveFret 0.42 and older can't open a shared song that has marks.
+
+## [0.44.0] - 2026-12-27
+
+### Added
+- **Where should the band start?** The first jam asks once: new to the bass,
+  knows some songs, or has played for years. For the last two, the first set
+  finds the level, climbing or easing two levels at a time.
+- **Too easy / Too hard** after a set moves the next one a whole level.
+- **Tap any mineral** to start the jam there. Minerals skipped that way say
+  "Not played yet", and one left halfway keeps its percentage.
+- **How long have you played?** in Settings. After years, lessons open with
+  the metronome at full speed, and one clean, steady run passes them.
+- **Loop a few bars** in the practice menu, at 30 to 300 BPM, until stopped.
+
+### Changed
+- A mineral is earned only by playing its level. Everyone keeps the ones they
+  have, and nobody who has jammed before is asked the question.
+- A set in which no string is heard no longer lowers the level.
+
+### Known limits
+- A bar loop counts in again after every eight rounds, and isn't recorded.
+- A song whose bars aren't known is looped by its notes, once each time.
+- The levels were tried with a simulated bassist, not an experienced one.

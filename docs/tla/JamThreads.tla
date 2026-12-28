@@ -7,15 +7,19 @@
 (*           leaving and coming back an old one can still be finishing.    *)
 (*                                                                         *)
 (* Fixed = FALSE is JamActivity up to 0.28.0, Fixed = TRUE is 0.28.1.      *)
+(* The first jam ever opens with a question (0.44): nothing listens until   *)
+(* it is answered, and a string still ringing then must fall silent first. *)
 (* Assumption: a set that is heard to its end outlasts any single          *)
 (* microphone reading (minutes against 23 ms).                             *)
 (***************************************************************************)
-CONSTANTS Fixed
+CONSTANTS
+  Fixed,
+  Bug  \* "none", or a mistake to put back: "listensWhileAsking", "answerTakesTheRinging"
 
 VARIABLES
   mainPc,       \* "idle", or halfway through stopping: "toRecap", "toStart"
   resumed,      \* the screen is in front
-  screen,       \* "start", "play", "recap"
+  screen,       \* "ask", "answered" (start, just after the answer), "start", "play", "recap"
   band,         \* "none", "loading", "playing", "ended", "failed"
   stream,       \* "none", "ok", "broken"
   session,      \* what the microphones see: is there a set to play in?
@@ -24,7 +28,7 @@ VARIABLES
   ringing,      \* a string is sounding
   quietSince,   \* the strings have been silent since the last set ended
   unheard,      \* a turn was scored although nobody could hear it
-  badRestart,   \* a string left ringing started a new set over the recap
+  badRestart,   \* a string left ringing started a set over the recap, or right after the answer
   unheardSaved  \* such a score reached the player's saved level
 
 vars == <<mainPc, resumed, screen, band, stream, session, sharedCheck, mic,
@@ -34,7 +38,7 @@ Mics == {1, 2}
 Off == [pc |-> "off", cancelled |-> FALSE, check |-> "open", isStale |-> FALSE]
 
 Init ==
-  /\ mainPc = "idle" /\ resumed = FALSE /\ screen = "start"
+  /\ mainPc = "idle" /\ resumed = FALSE /\ screen \in {"ask", "start"}
   /\ band = "none" /\ stream = "none" /\ session = FALSE
   /\ sharedCheck = "open" /\ mic = [m \in Mics |-> Off]
   /\ ringing = FALSE /\ quietSince = TRUE
@@ -58,16 +62,25 @@ Started(micAfter) ==
   /\ mic' = micAfter
 
 TapStart ==
-  /\ mainPc = "idle" /\ resumed /\ band = "none"
+  /\ mainPc = "idle" /\ resumed /\ band = "none" /\ screen # "ask"
   /\ Started(mic)
   /\ UNCHANGED <<mainPc, resumed, session, sharedCheck, ringing, quietSince, badRestart, unheardSaved>>
+
+\* The answer opens the start screen and only then the microphone.
+Answer ==
+  /\ mainPc = "idle" /\ resumed /\ screen = "ask" /\ screen' = "answered"
+  /\ quietSince' = ~ringing
+  /\ \E m \in Mics :
+       /\ mic[m].pc = "off"
+       /\ mic' = [mic EXCEPT ![m] = [Off EXCEPT !.pc = "top", !.check = IF Bug = "answerTakesTheRinging" THEN "open" ELSE "needsQuiet"]]
+  /\ UNCHANGED <<mainPc, resumed, band, stream, session, sharedCheck, ringing, unheard, badRestart, unheardSaved>>
 
 HandleReady(m) ==
   /\ mainPc = "idle" /\ mic[m].pc = "post" /\ ~mic[m].cancelled
   /\ LET back == [mic EXCEPT ![m].pc = "top"] IN
-     IF band = "none"
+     IF band = "none" /\ (screen # "ask" \/ Bug = "listensWhileAsking")
      THEN /\ Started(back)
-          /\ badRestart' = (badRestart \/ (screen = "recap" /\ ~quietSince))
+          /\ badRestart' = (badRestart \/ (screen \in {"recap", "answered"} /\ ~quietSince))
      ELSE /\ mic' = back /\ UNCHANGED <<band, stream, screen, unheard, badRestart>>
   /\ UNCHANGED <<mainPc, resumed, session, sharedCheck, ringing, quietSince, unheardSaved>>
 
@@ -110,7 +123,8 @@ ComeBack(m) ==
   /\ mainPc = "idle" /\ ~resumed /\ mic[m].pc = "off"
   /\ resumed' = TRUE /\ sharedCheck' = "open" /\ quietSince' = TRUE
   /\ \E first \in {"open", "needsQuiet"} : \* opened normally, or after another part of the day
-       mic' = [mic EXCEPT ![m] = [Off EXCEPT !.pc = "top", !.check = first]]
+       mic' = IF screen = "ask" /\ Bug # "listensWhileAsking" THEN mic
+              ELSE [mic EXCEPT ![m] = [Off EXCEPT !.pc = "top", !.check = first]]
   /\ UNCHANGED <<mainPc, screen, band, stream, session, ringing, unheard, badRestart, unheardSaved>>
 
 -----------------------------------------------------------------------------
@@ -161,7 +175,7 @@ LastChord ==
 MicStep(m) == Look(m) \/ Feed(m) \/ HandleReady(m) \/ DropReady(m)
 Next ==
   \/ StringPlucked \/ StringStops
-  \/ TapStart \/ Loaded \/ FinishSet \/ Stopped \/ Leave
+  \/ TapStart \/ Answer \/ Loaded \/ FinishSet \/ Stopped \/ Leave
   \/ StreamBreaks \/ TurnNobodyHears \/ GiveUp \/ LastChord
   \/ \E m \in Mics : ComeBack(m) \/ MicStep(m)
 
@@ -171,7 +185,9 @@ Spec == Init /\ [][Next]_vars
         /\ \A m \in Mics : WF_vars(MicStep(m))
 
 (* What must always hold *)
-TheRecapIsNotSkipped == ~badRestart
+NoRingingStringStartsASet == ~badRestart
+\* Only the answer leaves the question, so no set starts at a level nobody chose.
+NothingListensBeforeTheAnswer == screen = "ask" => \A m \in Mics : mic[m].pc = "off"
 OnlyHeardTurnsCount == ~unheardSaved
 \* Two readings never work on the same tune-up check at once.
 NoSharedCheck == Fixed \/ ~(\A m \in Mics : mic[m].pc = "feed")

@@ -48,9 +48,11 @@ and `NewestTakeTest`. CameraX itself cannot run in those tests, so
 camera still changing (`staysReadyWhileChanging`) only in the model.
 
 `JamThreads` is older and calls its mistakes `Fixed = FALSE`: that is the
-app up to 0.28.0 and breaks `TheRecapIsNotSkipped`, `OnlyHeardTurnsCount` and
-`NoSharedCheck`; `Fixed = TRUE` is 0.28.1 and later, and everything holds. What
-one set can contain is checked on the real code instead, by
+app up to 0.28.0 and breaks `NoRingingStringStartsASet`, `OnlyHeardTurnsCount` and
+`NoSharedCheck`; `Fixed = TRUE` is 0.28.1 and later, and everything holds. The first
+jam's question (0.44) adds two mistakes the app never had: `listensWhileAsking`
+breaks `NothingListensBeforeTheAnswer`, and `answerTakesTheRinging` breaks
+`NoRingingStringStartsASet`. What one set can contain is checked on the real code instead, by
 `JamConductorTest.everyPossibleSetKeepsItsPromises`.
 
 ## Audit of the whole app (0.32.1)
@@ -86,6 +88,9 @@ harm. The first "no" ends it.
 | `ChordsActivity.startListening` (0.40) | player, listener on a background thread | the chord being checked | heard → shown | another chord's notes shown | no (4): a result is shown only if its check is still the one on screen, and stopping cancels it on the main thread |
 | `ChordsActivity.hearChord` (0.38) | player, a stopped chord ending | the speaker | stopped → silent | none: two sounds overlap for a moment, and nothing is scored | no (4) |
 | `PracticeActivity.askHowToShare` (0.42) | player, the file being written | the file in the cache | written → sent | none: the dialog closes on the choice, and the same song gives the same file | no (4) |
+| `JamActivity.placePlayer` (0.44) | player, microphone | whether the question is open, the string still ringing | answered → listening | a set starts unasked, at a level nobody chose | modelled: `JamThreads` |
+| `JamActivity.adjustLevel`, `MineralsActivity.askToStartAt` (0.44) | player, a set being saved | the saved profile | none: every save is on the main thread, and the set is over before its recap shows |  | no (3) |
+| `PracticeActivity.startLoop` (0.44) | player, timer between rounds | `barLoop` | none: `stopPractice` cancels the timer on the same thread |  | no (3) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import com.example.wavefret.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
+import java.util.Locale
 
 /**
  * Asks which bars go round and at what tempo. It stays open, saying what to
@@ -34,7 +35,7 @@ class LoopDialog(private val activity: Activity) {
         /** Labels a field and fills it in. */
         fun prepare(layoutId: Int, @StringRes hint: Int, value: Int): EditText {
             val layout = view.findViewById<TextInputLayout>(layoutId).apply { this.hint = activity.getString(hint) }
-            return requireNotNull(layout.editText).apply { setText(value.toString()) }
+            return requireNotNull(layout.editText).apply { setText(String.format(Locale.getDefault(), "%d", value)) }
         }
         val firstEditText = prepare(R.id.loopFirstLayout, if (countsBars) R.string.loop_first_bar else R.string.loop_first_note, 1)
         val lastEditText = prepare(R.id.loopLastLayout, if (countsBars) R.string.loop_last_bar else R.string.loop_last_note, minOf(units, if (countsBars) USUAL_BARS else USUAL_NOTES))
