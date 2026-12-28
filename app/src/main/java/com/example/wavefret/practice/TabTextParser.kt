@@ -65,7 +65,8 @@ class TabTextParser(private val tuning: BassTuning) {
             when {
                 line.isEmpty() -> Unit
                 line.startsWith(TITLE_HEADER, ignoreCase = true) ->
-                    title = line.substring(TITLE_HEADER.length).trim()
+                    // A name may have a sharp in it
+                    title = rawLine.trim().substring(TITLE_HEADER.length).trim()
                 line.startsWith(TIMING_HEADER, ignoreCase = true) -> {
                     noteOnsetsMillis = parseTimings(line.substring(TIMING_HEADER.length).trim(), lineNumber)
                     timingLineNumber = lineNumber

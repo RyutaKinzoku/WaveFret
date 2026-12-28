@@ -65,7 +65,7 @@ class SongFileImporterTest {
     fun aTextFarLongerThanAnySongIsRefused() {
         val outcome = songFileImporter.import("x.txt", "text/plain", "E0 ".repeat(200_000).toByteArray(), "")
 
-        assertEquals(SongImportOutcome.Failed(com.example.wavefret.practice.LessonProblem.UNSUPPORTED_FILE), outcome)
+        assertEquals(SongImportOutcome.Failed(LessonProblem.UNSUPPORTED_FILE), outcome)
     }
 
     @Test

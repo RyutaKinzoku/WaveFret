@@ -157,6 +157,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
+                <data android:mimeType="text/plain" />
                 <data android:mimeType="application/vnd.recordare.musicxml" />
                 <data android:mimeType="application/vnd.recordare.musicxml+xml" />
                 <data android:mimeType="audio/midi" />

@@ -24,6 +24,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.playalong.PlayAlongActivity
+import com.example.wavefret.practice.share.SharedSong
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -766,7 +767,7 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val HEADER_VIEW_TYPE = 0
         private const val LEAST_HEIGHT_TO_PIN_DP = 600
         private const val NOTE_VIEW_TYPE = 1
-        private val TEMPO_RANGE_BPM = 20..300
+        private val TEMPO_RANGE_BPM = SharedSong.TEMPO_RANGE_BPM
         private val METERS = listOf(
                 2 to 4, 3 to 4, 4 to 4, 5 to 4, 6 to 4, 7 to 4, 2 to 2, 3 to 2, 3 to 8, 5 to 8, 6 to 8, 7 to 8, 9 to 8, 12 to 8
             )
