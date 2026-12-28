@@ -26,7 +26,10 @@ object MarkTexts {
      * @param mark A mark. Type: NoteMark
      * @return Its symbol and name. Type: String
      */
-    fun nameOf(resources: Resources, mark: NoteMark): String = "${mark.symbol}  ${resources.getString(textIds.getValue(mark).first)}"
+    fun nameOf(resources: Resources, mark: NoteMark): String {
+        val name = resources.getString(textIds.getValue(mark).first)
+        return if (name.equals(mark.symbol, ignoreCase = true)) name else "${mark.symbol}  $name"
+    }
 
     /**
      * @param resources The app's resources. Type: Resources

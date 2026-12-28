@@ -64,7 +64,7 @@ harm. The first "no" ends it.
 | JamActivity.kt:190, `JamSession`, `TuneUpWatch` | screen, band, microphone | the set and its end | the microphone sees the set gone before it knows it ended | results skipped | modelled: `JamThreads` |
 | PracticeActivity.kt:1133 going on to the jam (0.37) | player, the next screen's microphone | the string still ringing | plucked → next screen listening | the band starts unasked | modelled: `JamThreads`, whose microphone may now start by waiting for quiet |
 | AudioRecordPcmSource.kt:44, PracticeActivity.kt:586, PracticeActivity.kt:692 | new listener, one still closing | the microphone | told to stop → closed | two listeners at once | modelled: `MicrophoneHandover` |
-| PracticeActivity.kt:656, `LessonEditorActivity.hearFrom` | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson` |
+| PracticeActivity.kt:656, `LessonEditorActivity.hearFrom` | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson`; a repeat (0.43) only changes which note is shown, not the order of events |
 | CameraXVideoRecorder.kt:51, RecorderActivity.kt:255 | player, CameraX | camera, newest take, what the screen says | asked → answered; stopped → saved | recording that cannot be stopped | modelled: `CameraTakes` |
 | ListenActivity.kt:239, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | approved → listening | listening after leaving | modelled: `ListenStart` |
 | YouTubePlayAlongPlayer.kt:143 | player, web page | player state, poller | posted → handled | loading forever, polling forever | modelled: `VideoPlayer` |

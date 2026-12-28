@@ -606,7 +606,7 @@ class TabStaffView @JvmOverloads constructor(
         const val NOTE_SPACING_DP = 72f
         const val SIGN_TEXT_SIZE_SP = 12f
         const val SIGN_EDGE_DP = 2f
-        const val REPEAT_UNIT_DP = 4f
+        const val REPEAT_UNIT_DP = 3f
         const val SLOTS_OF_WORDS = 4
         const val WRITING_SPACING_DP = 56f
         const val WRITING_STROKE_DP = 1.5f

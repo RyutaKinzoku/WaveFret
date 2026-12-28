@@ -62,10 +62,11 @@ internal class SignPainter(private val textSize: Float, private val color: Int, 
 
     /**
      * @param noteIndex A note. Type: Int
-     * @return Room its words and names need to the next note, in px. Type: Float
+     * @return Room what is written on it needs to the next note, in px. Type: Float
      */
-    fun widthOf(noteIndex: Int): Float = listOf(Row.NAMES, Row.WORDS).maxOf { row ->
+    fun widthOf(noteIndex: Int): Float = Row.entries.maxOf { row ->
         text.textSize = textSize
+        text.isFakeBoldText = row != Row.WORDS
         textsByRow[row]?.get(noteIndex)?.let { text.measureText(it) + textSize * GAP } ?: 0f
     }
 
