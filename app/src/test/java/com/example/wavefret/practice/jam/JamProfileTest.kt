@@ -107,6 +107,37 @@ class JamProfileTest {
         assertNull("nothing is easier than the first level", JamProfile(level = 1.6).adjusted(isTooEasy = false))
     }
 
+    /** They began at 10 or 14: slipping just under it and coming back is not playing the level before. */
+    @Test
+    fun recoveringFromAHardSetEarnsNoMineralThatWasNotPlayed() {
+        val placed = JamProfile.startingFor(PlayerExperience.PLAYED_FOR_YEARS).after(10.0, isFinished = true)
+        assertEquals(emptyList<Mineral>(), placed.after(9.8, isFinished = true).after(10.3, isFinished = true).minerals.collected)
+
+        val moved = JamProfile(level = 4.4).startingAt(Mineral.RUBY)
+        assertEquals(moved.minerals.collected, moved.after(13.8, isFinished = true).after(14.1, isFinished = true).minerals.collected)
+    }
+
+    @Test
+    fun tooHardCanStillEarnTheEasierMineral() {
+        val placed = JamProfile.startingFor(PlayerExperience.PLAYED_FOR_YEARS).after(10.3, isFinished = true)
+
+        val down = requireNotNull(placed.adjusted(isTooEasy = false))
+        assertEquals(9.0, down.level, 0.0)
+        assertEquals(Mineral.GARNET, down.minerals.current)
+
+        assertEquals(listOf(Mineral.GARNET), down.after(10.1, isFinished = true).minerals.collected)
+    }
+
+    @Test
+    fun climbingBackToAMineralGoesOnWhereItWasLeft() {
+        val easier = JamProfile(level = 4.4).startingAt(Mineral.entries[2])
+
+        val back = easier.after(newLevel = 4.1, isFinished = true)
+
+        assertEquals(4.4, back.level, 1e-9)
+        assertEquals(40, back.minerals.percent)
+    }
+
     /** An expert can finish the last level with most minerals still to play. */
     @Test
     fun theTopOfTheLadderIsNotTheWholeCollection() {
