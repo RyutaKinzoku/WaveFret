@@ -1222,7 +1222,7 @@
 
 ### Added
 - **Every kind of playing counts for the day**: notes read, chords checked,
-  answers by ear, chords followed, and runs or jams stopped early. About 20
+  answers by ear, chords followed, and runs, jams or play-alongs stopped early. About 20
   right notes make the day count, and the app says so.
 - **A home screen widget** with the streak, whether today counts and what is
   next. One touch opens it, with the tuner first if the day's check is due.

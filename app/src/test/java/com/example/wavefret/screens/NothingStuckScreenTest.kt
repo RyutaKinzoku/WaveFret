@@ -187,7 +187,7 @@ class NothingStuckScreenTest {
     fun aPlayAlongStoppedEarlyCountsForTheDay() {
         val container = AppContainer(context)
         val lesson = Exercise(
-            "Along", 60, listOf(TabNote(3, 0), TabNote(3, 3)),
+            title = "Along", tuning = BassTunings.STANDARD, tempoBpm = 60, notes = listOf(TabNote(1, 0), TabNote(1, 3)),
             noteOnsetsMillis = listOf(1_000L, 1_300L), mediaSource = LessonMediaSource.YouTubeVideo("rY0WxgSXdEE")
         )
         container.importedExercisesRepository.save(lesson)

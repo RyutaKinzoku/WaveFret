@@ -8,6 +8,7 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
@@ -71,6 +72,9 @@ class PlayAlongActivity : WaveFretActivity() {
     private var listeningJob: Job? = null
     private var syncJob: Job? = null
     private var hasRecordedCompletion = false
+
+    /** Right notes of this time through the song that already count for the day. */
+    private var countedHits = 0
 
     private val requestMicrophonePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -228,6 +232,7 @@ class PlayAlongActivity : WaveFretActivity() {
 
     /** @return Unit */
     private fun stopPlaying() {
+        if (listeningJob != null) countHits(playAlongSession.currentProgress().hitCount)
         listeningJob?.cancel()
         listeningJob = null
         syncJob?.cancel()
@@ -238,11 +243,25 @@ class PlayAlongActivity : WaveFretActivity() {
         startPauseButton.setIconResource(R.drawable.ic_play)
     }
 
+    /**
+     * Adds the right notes since the last count to the day.
+     *
+     * @param hitCount Right notes so far this time through; fewer than before once the song starts again. Type: Int
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun countHits(hitCount: Int) {
+        countPlayed(if (hitCount < countedHits) hitCount else hitCount - countedHits)
+        countedHits = hitCount
+    }
+
     /** @return Unit */
     private fun restartSong() {
         if (!::playAlongSession.isInitialized) return
+        if (listeningJob != null) countHits(playAlongSession.currentProgress().hitCount)
         mediaPlayer?.seekTo(0)
         playAlongSession.restart()
+        countedHits = 0
         hasRecordedCompletion = false
         renderProgress(playAlongSession.currentProgress())
     }
@@ -292,6 +311,8 @@ class PlayAlongActivity : WaveFretActivity() {
      */
     private fun recordCompletion(progress: PracticeProgress) {
         hasRecordedCompletion = true
+        // The finished song itself makes the day count
+        countedHits = progress.hitCount
         appContainer.practiceResultsRepository.record(
             PracticeResult(
                 exerciseTitle = lesson.title,

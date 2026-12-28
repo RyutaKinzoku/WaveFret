@@ -5,34 +5,34 @@ import androidx.core.os.ConfigurationCompat
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.storage.AppStorageDirectoryProvider
 import com.example.wavefret.common.storage.ExternalAppStorageDirectoryProvider
 import com.example.wavefret.common.time.Clock
 import com.example.wavefret.common.time.DateFormatter
 import com.example.wavefret.common.time.DurationFormatter
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.time.SystemClock
 import com.example.wavefret.common.time.SystemDateFormatter
-import com.example.wavefret.practice.PlayedOrder
-import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.PlayedOrder
 import com.example.wavefret.practice.TabTextParser
 import com.example.wavefret.practice.TabTextWriter
+import com.example.wavefret.practice.daily.DailySet
+import com.example.wavefret.practice.daily.DailySetPlanner
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.GigRepository
+import com.example.wavefret.practice.daily.Today
+import com.example.wavefret.practice.jam.JamProfileRepository
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.PracticeResultsRepository
+import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.showpiece.SetlistRepository
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 import java.util.Locale
-import com.example.wavefret.common.time.LocalDay
-import com.example.wavefret.common.player.PlayedNotes
-import com.example.wavefret.practice.daily.Today
-import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import java.util.TimeZone
-import com.example.wavefret.practice.daily.DailySet
-import com.example.wavefret.practice.daily.DailyStep
-import com.example.wavefret.practice.daily.DailySetPlanner
-import com.example.wavefret.practice.daily.GigRepository
 
 /**
  * Composition root: builds the app's shared dependencies exactly once per
