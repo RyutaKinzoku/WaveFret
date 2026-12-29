@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
@@ -146,6 +147,7 @@ class MainActivity : WaveFretActivity() {
         renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
         offerReminderOnce(today)
+        findViewById<View>(R.id.homeSoreHandsTextView).isVisible = SoreHandsNote(this).isShownOn(LocalDay.of(nowMillis))
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
         recommendedExerciseTitle = recommendedExercise?.title

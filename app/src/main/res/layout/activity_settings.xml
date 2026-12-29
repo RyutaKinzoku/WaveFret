@@ -248,6 +248,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xl"
                 android:accessibilityHeading="true"
+                android:text="@string/sore_hands_title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/settingsSoreHandsTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+            <TextView
+                style="@style/Widget.WaveFret.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_about_heading"
                 tools:targetApi="28" />
 
