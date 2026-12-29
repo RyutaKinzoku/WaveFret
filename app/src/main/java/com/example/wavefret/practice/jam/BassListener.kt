@@ -2,6 +2,7 @@ package com.example.wavefret.practice.jam
 
 import com.example.wavefret.common.audio.BiquadFilter
 import com.example.wavefret.common.audio.PluckGate
+import com.example.wavefret.common.audio.RingingNoteRemover
 import com.example.wavefret.common.audio.TargetedPitchDetector
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.NoteMapper
@@ -23,6 +24,7 @@ class BassListener(sampleRate: Int) : Hearing {
     private val lowRate = sampleRate / DECIMATION
     private val recent = FloatArray((REMEMBERED_SECONDS * lowRate).toInt())
     private val noteCheck = TargetedPitchDetector(confidenceThreshold = MOST_APERIODIC)
+    private val ringingNoteRemover = RingingNoteRemover()
     private val pitchDetector = YinPitchDetector()
     private val pluckGate = PluckGate(minimumRms = FAINTEST_LEVEL)
     private var isEvenReading = false
@@ -56,12 +58,24 @@ class BassListener(sampleRate: Int) : Hearing {
         if (isEvenReading) isPluckRinging = pluckGate.hasSignal(latestWindow())
     }
 
-    override fun isSounding(midiNumber: Int): Boolean {
+    override fun isSounding(midiNumber: Int, ringingMidiNumber: Int?): Boolean {
         if (!isPlayerAudible) return false
         val expectedHz = NoteMapper.frequencyOf(midiNumber)
-        val heardHz = noteCheck.detectNear(latestWindow(), lowRate, expectedHz) ?: return false
-        return abs(centsBetween(expectedHz, heardHz)) <= CENTS_TOLERANCE
+        val window = latestWindow()
+        if (isNear(expectedHz, window, lowRate)) return true
+        if (ringingMidiNumber == null) return false
+        val withoutRinging = ringingNoteRemover.without(window, lowRate, NoteMapper.frequencyOf(ringingMidiNumber)) ?: return false
+        return isNear(expectedHz, withoutRinging, lowRate / 2)
     }
+
+    /**
+     * @param expectedHz Pitch of a note. Type: Double
+     * @param sound Sound to look for it in. Type: FloatArray
+     * @param soundRate Samples per second of it. Type: Int
+     * @return True if the note sounds in it, in tune enough. Type: Boolean
+     */
+    private fun isNear(expectedHz: Double, sound: FloatArray, soundRate: Int): Boolean =
+        noteCheck.detectNear(sound, soundRate, expectedHz)?.let { abs(centsBetween(expectedHz, it)) <= CENTS_TOLERANCE } ?: false
 
     override fun pluckBetween(fromSeconds: Double, toSeconds: Double): Pluck? {
         val first = maxOf(LOOK_BACK_FRAMES, frameAt(fromSeconds))

@@ -444,6 +444,10 @@
     <string name="settings_text_size_extra_large">Muy grande</string>
     <string name="settings_text_size_preview">Toca la cuerda E al aire y luego pisa el traste 3 para tocar G.</string>
     <string name="settings_text_size_hint">Se suma al tamaño de letra de tu teléfono.</string>
+    <string name="sore_hands_title">Dolor en las manos</string>
+    <string name="sore_hands">Al principio es normal que te duelan las yemas de los dedos. Las ampollas, la falta de sensibilidad o el dolor en la mano, la muñeca o el brazo no lo son: descansa hasta que se te pasen.</string>
+    <string name="sore_hands_after">%1$s\n\n%2$s</string>
+    <string name="sore_hands_settings">%1$s Si no se te quita, ve al médico.</string>
     <string name="settings_about_heading">Acerca de</string>
     <string name="settings_version">WaveFret %1$s (compilación %2$d)</string>
     <string name="song_finder_subtitle">Buscar una canción</string>

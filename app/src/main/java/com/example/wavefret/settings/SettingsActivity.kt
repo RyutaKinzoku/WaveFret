@@ -59,6 +59,7 @@ class SettingsActivity : WaveFretActivity() {
             setOnCheckedChangeListener { _, isChecked -> tuningCheck.isOn = isChecked }
         }
         findViewById<View>(R.id.settingsReminderButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
+        findViewById<TextView>(R.id.settingsSoreHandsTextView).text = getString(R.string.sore_hands_settings, getString(R.string.sore_hands))
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
     }
 

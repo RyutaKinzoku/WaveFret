@@ -15,6 +15,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.PluckedStringSynthesizer
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.PitchReading
@@ -39,6 +40,12 @@ import org.robolectric.shadows.ShadowToast
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class DayCountsScreenTest {
+
+    /** The note about sore hands is only said on the first day. */
+    @Before
+    fun afterTheFirstDay() {
+        SoreHandsNote(ApplicationProvider.getApplicationContext()).isShownOn(0L)
+    }
 
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val container = AppContainer(application)

@@ -471,6 +471,10 @@
     <string name="settings_text_size_extra_large">Extra large</string>
     <string name="settings_text_size_preview">Play the open E string, then fret the 3rd fret for G.</string>
     <string name="settings_text_size_hint">Text size adds to your phone\'s own font size.</string>
+    <string name="sore_hands_title">Sore hands</string>
+    <string name="sore_hands">Sore fingertips are normal at first. Blisters, numbness, or pain in your hand, wrist or arm are not: rest until they\'re gone.</string>
+    <string name="sore_hands_after">%1$s\n\n%2$s</string>
+    <string name="sore_hands_settings">%1$s If it doesn\'t go away, see a doctor.</string>
     <string name="settings_about_heading">About</string>
     <string name="settings_version">WaveFret %1$s (build %2$d)</string>
 

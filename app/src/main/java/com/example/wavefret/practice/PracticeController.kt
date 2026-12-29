@@ -86,7 +86,12 @@ class PracticeController(
         val isFrettedWhileRinging = noteIndex > 0 && notes[noteIndex - 1].let {
             it.stringIndex == notes[noteIndex].stringIndex && it.fret != notes[noteIndex].fret
         }
-        return notePluckDetector.startsPluck(audioBuffer, audioSource.sampleRateHz, expectedFrequencyHz, isFrettedWhileRinging)
+        val hzBefore = notes.getOrNull(noteIndex - 1)?.expectedFrequencyHz(practiceSession.exercise.tuning)
+        return notePluckDetector.startsPluck(
+            audioBuffer, audioSource.sampleRateHz, expectedFrequencyHz, isFrettedWhileRinging,
+            isRepeated = hzBefore != null && abs(centsBetween(hzBefore, expectedFrequencyHz)) < SAME_NOTE_CENTS,
+            lowerHz = hzBefore?.takeIf { ChordDetector.isOvertone(expectedFrequencyHz, it) }
+        )
     }
 
     /**
