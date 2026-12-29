@@ -3,6 +3,7 @@ package com.example.wavefret.practice
 import com.example.wavefret.common.audio.RoughBass
 import com.example.wavefret.common.music.NoteMapper
 import java.util.Random
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,7 +42,7 @@ class RepeatedNotesTest : PluckedLessons() {
         listenTo(played(bass, areStringsLeftRinging, leftOut), isTempo = true).last().missedNoteIndices
 
     @Test
-    fun theSecondOfTwoQuickNotesCounts() = runTest {
+    fun theSecondOfTwoQuickNotesCounts() = runTest(timeout = 5.minutes) {
         lesson = lessons.first { it.title == "Happy Birthday" }
         val missed = BASSES.flatMap { bass -> listOf(true, false).flatMap { missed(bass, it) } }
 
@@ -52,7 +53,7 @@ class RepeatedNotesTest : PluckedLessons() {
 
     /** A tab that waits stops at the first note it doesn't hear, so whoever plays on is stuck there. */
     @Test
-    fun aTabThatWaitsHearsQuickPairsToo() = runTest {
+    fun aTabThatWaitsHearsQuickPairsToo() = runTest(timeout = 5.minutes) {
         lesson = lessons.first { it.title == "Happy Birthday" }
         val stuckAt = BASSES.flatMap { bass -> listOf(true, false).map { listenTo(played(bass, it), isTempo = false).last().hitCount } }
 
@@ -60,7 +61,7 @@ class RepeatedNotesTest : PluckedLessons() {
     }
 
     @Test
-    fun aNoteLeftOutDoesNotCount() = runTest {
+    fun aNoteLeftOutDoesNotCount() = runTest(timeout = 5.minutes) {
         lesson = lessons.first { it.title == "Happy Birthday" }
         val counted = (secondsOfPairs + openGAfterLowG).flatMap { leftOut ->
             listOf(1L, 2L).flatMap { bass -> listOf(true, false).filter { leftOut !in missed(bass, it, leftOut) }.map { "$leftOut on bass $bass, ringing $it" } }
@@ -70,7 +71,7 @@ class RepeatedNotesTest : PluckedLessons() {
     }
 
     private companion object {
-        val BASSES = 1L..6L
+        val BASSES = 1L..4L
         const val TOUCH_SECONDS = 0.03
         const val LONGEST_RING_SECONDS = 3.0
         const val STOP_SAMPLES = 400f

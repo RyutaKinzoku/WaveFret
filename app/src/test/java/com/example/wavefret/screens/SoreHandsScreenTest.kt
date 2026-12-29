@@ -1,7 +1,6 @@
 package com.example.wavefret.screens
 
 import android.widget.TextView
-import androidx.core.view.isVisible
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.MainActivity
@@ -31,7 +30,7 @@ class SoreHandsScreenTest {
         var isShown = false
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity {
-                isShown = it.findViewById<TextView>(R.id.homeSoreHandsTextView).isVisible
+                isShown = it.getString(R.string.sore_hands) in it.findViewById<TextView>(R.id.homeDailyDetailTextView).text
                 saveScreenshot(it.window.decorView, screenshot)
             }
         }

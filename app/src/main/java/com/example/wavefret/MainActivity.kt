@@ -147,7 +147,9 @@ class MainActivity : WaveFretActivity() {
         renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
         offerReminderOnce(today)
-        findViewById<View>(R.id.homeSoreHandsTextView).isVisible = SoreHandsNote(this).isShownOn(LocalDay.of(nowMillis))
+        if (SoreHandsNote(this).isShownOn(LocalDay.of(nowMillis))) {
+            findViewById<TextView>(R.id.homeDailyDetailTextView).apply { text = getString(R.string.sore_hands_after, text, getString(R.string.sore_hands)) }
+        }
 
         val recommendedExercise = appContainer.exerciseProgression.recommendNext(exercises, results, LocalDay.of(nowMillis))
         recommendedExerciseTitle = recommendedExercise?.title

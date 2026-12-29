@@ -693,15 +693,6 @@
             android:gravity="center"
             tools:text="About 10 minutes. First: Habanera." />
 
-        <TextView
-            android:id="@+id/homeSoreHandsTextView"
-            style="@style/Widget.WaveFret.SecondaryText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_s"
-            android:gravity="center"
-            android:text="@string/sore_hands" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/homeDailyButton"
             style="@style/Widget.WaveFret.PrimaryAction"

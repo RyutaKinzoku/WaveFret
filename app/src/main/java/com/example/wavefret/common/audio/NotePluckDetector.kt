@@ -38,16 +38,17 @@ class NotePluckDetector {
      * @param noteHz Pitch of the note waited for, in Hz. Type: Double
      * @param isStringRinging True if the note before it was on the same string, so just pressing that
      *   string gives the new note: then the whole sound must get louder too. Type: Boolean
+     * @param isRepeated True if the note before it was the same one. Type: Boolean
      * @param lowerHz Pitch of the note before it if this one is among its overtones, or null. Then the lower
      *   note already held every overtone of this one, so taking its place must count too. Type: Double?
      * @return True if this window starts a new pluck of that note. Type: Boolean
      */
-    fun startsPluck(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean = false, lowerHz: Double? = null): Boolean {
+    fun startsPluck(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean = false, isRepeated: Boolean = false, lowerHz: Double? = null): Boolean {
         if (windowsSinceNoteCounted < Int.MAX_VALUE) windowsSinceNoteCounted++
         // The window the counted pluck was still filling is too quiet to compare with
         if (windowsSinceNoteCounted == WINDOWS_STILL_FILLING + 1) earlierWindows.removeFirstOrNull()
         val wasRising = isRising
-        isRising = isLouder(samples, sampleRate, noteHz, isStringRinging) || (lowerHz != null && takesThePlaceOf(lowerHz, samples, sampleRate, noteHz))
+        isRising = isLouder(samples, sampleRate, noteHz, isStringRinging, holdsItsOvertones = isRepeated || lowerHz != null) || (lowerHz != null && takesThePlaceOf(lowerHz, samples, sampleRate, noteHz))
         earlierWindows.addLast(samples)
         if (earlierWindows.size > WINDOWS_COMPARED) earlierWindows.removeFirst()
         return isRising && !wasRising
@@ -58,9 +59,10 @@ class NotePluckDetector {
      * @param sampleRate Samples per second. Type: Int
      * @param noteHz Pitch of the note waited for, in Hz. Type: Double
      * @param isStringRinging True if the note before it was on the same string. Type: Boolean
+     * @param holdsItsOvertones True if the note before it already holds all of this one's overtones. Type: Boolean
      * @return True if the note is clearly louder than in the quietest window just before. Type: Boolean
      */
-    private fun isLouder(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean): Boolean {
+    private fun isLouder(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean, holdsItsOvertones: Boolean): Boolean {
         val loudness = rootMeanSquare(samples)
         if (loudness < MINIMUM_RMS) return false
         // Nothing to compare with: a first sound is a pluck, but what follows a counted note is still that note.
@@ -68,7 +70,9 @@ class NotePluckDetector {
         val wholeRise = loudness / earlierWindows.minOf(::rootMeanSquare)
         if (isStringRinging && wholeRise < RISE_OVER_A_PRESSED_STRING) return false
         val rise = if (windowsSinceNoteCounted <= WINDOWS_STILL_FILLING) RISE_WHILE_FILLING else RISE
-        val turns = List(maxOf(OVERTONES, (HIGHEST_OVERTONE_HZ / noteHz).toInt())) { 2 * PI * noteHz * (it + 1) / sampleRate }
+        // Pressing a ringing string brightens it, which mustn't pass for a pluck
+        val overtoneCount = if (!holdsItsOvertones) OVERTONES else maxOf(OVERTONES, (HIGHEST_OVERTONE_HZ / noteHz).toInt())
+        val turns = List(overtoneCount) { 2 * PI * noteHz * (it + 1) / sampleRate }
         val overtonesNeeded = if (wholeRise < WHOLE_RISE) OVERTONES_IF_NO_LOUDER else OVERTONES_THAT_RISE
         val levels = turns.map { levelAt(samples, it) }
         val leastGain = maxOf(FAINTEST_OVERTONE, levels.max() * SHARE_OF_STRONGEST)
