@@ -4,10 +4,11 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.46.0 — hear and share
+## Status: 0.47.0 — change key
 
 The current build lets you:
 
+- change key at any bar of a song you write (0.47), on the staff and the PDF;
 - play any chord and see its name (0.46), one after another, without touching the
   phone;
 - share a song as audio (0.46), repeats included, for WhatsApp or any other app;
@@ -269,6 +270,8 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   their notes.
 - **Hear and share (0.46)**: chords named by listening to the bass, and songs
   shared as audio.
+- **Change key (0.47)**: a new key signature from any bar on, in Write a song,
+  the staff and the PDF.
 
 ### Next for Write a song
 
@@ -278,6 +281,7 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 ### Ideas, not decided
 
 - Beams on the staff.
+- A new key announced at the end of the line before, as printed music does.
 - Slides from nowhere and off a note.
 - Chords kept from Guitar Pro, MusicXML and MIDI files, which now bring only
   the lowest note of each. Text tabs already keep them.
