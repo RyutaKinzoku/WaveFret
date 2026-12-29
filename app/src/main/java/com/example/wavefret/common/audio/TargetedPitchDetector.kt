@@ -9,12 +9,13 @@ import kotlin.math.pow
  * asking "which note is this?" from scratch. Because the period to look
  * for is known, a much weaker, noisier periodicity is accepted, so softly
  * plucked notes are heard. Only periods within a narrow band around the
- * expected note are considered, and a signal whose real fundamental is an
- * octave higher is refused, so other notes aren't mistaken for the expected one.
+ * expected note are considered, and a signal whose real fundamental is two or
+ * three times higher is refused, so other notes, or a man's voice over the
+ * lowest ones, aren't mistaken for the expected one.
  *
  * @property lookAroundCents How far from the expected pitch a note may be. Type: Double
  * @property confidenceThreshold Highest YIN aperiodicity accepted (YIN's own default is 0.15). Type: Double
- * @property octaveRejectionRatio The note counts as an octave up when half its period is nearly as
+ * @property octaveRejectionRatio The note counts as a higher one when half or a third of its period is nearly as
  *   periodic as the full period: within this ratio (plus a small margin). Type: Double
  */
 class TargetedPitchDetector(
@@ -41,11 +42,13 @@ class TargetedPitchDetector(
         val bestLag = (shortestLag..longestLag).minBy { aperiodicity[it] }
         if (aperiodicity[bestLag] > confidenceThreshold) return null
 
-        val halfLagRange = (bestLag / 2 - 1)..(bestLag / 2 + 1)
         // A real octave-up note repeats just as well at half the period; a real bass note with a strong
         // second harmonic repeats clearly better at its full period.
         val octaveRejectionLimit = aperiodicity[bestLag] * octaveRejectionRatio + OCTAVE_REJECTION_MARGIN
-        if (halfLagRange.first >= 1 && halfLagRange.minOf { aperiodicity[it] } < octaveRejectionLimit) return null
+        for (timesHigher in TIMES_HIGHER) {
+            val higherNoteLag = bestLag / timesHigher
+            if (higherNoteLag >= 2 && (higherNoteLag - 1..higherNoteLag + 1).minOf { aperiodicity[it] } < octaveRejectionLimit) return null
+        }
 
         return sampleRate / refinedLag(aperiodicity, bestLag)
     }
@@ -95,6 +98,7 @@ class TargetedPitchDetector(
         const val DEFAULT_CONFIDENCE_THRESHOLD = 0.4
         const val DEFAULT_OCTAVE_REJECTION_RATIO = 1.5
         const val OCTAVE_REJECTION_MARGIN = 0.02
+        val TIMES_HIGHER = 2..3
         const val BASS_CUTOFF_HZ = 1000.0
         const val CENTS_PER_OCTAVE = 1200.0
     }

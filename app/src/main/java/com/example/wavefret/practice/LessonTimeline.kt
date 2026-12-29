@@ -110,15 +110,23 @@ class LessonTimeline(exercise: Exercise) {
 
     /**
      * @param notePosition Position on the staff, in note positions. Type: Double
-     * @return The matching slot, with rests between notes taking their own slots. Type: Double
+     * @return The matching slot; rests between notes take their own slots, each for as long as it lasts. Type: Double
      */
     fun slotAtNotePosition(notePosition: Double): Double {
         val lastIndex = noteEvents.lastIndex
-        if (notePosition <= 0.0) return noteEvents.first().slot + notePosition
-        if (notePosition >= lastIndex) return noteEvents.last().slot + (notePosition - lastIndex)
+        if (notePosition <= 0.0) return slotAtBeat(noteEvents.first().startBeat + notePosition)
+        if (notePosition >= lastIndex) return slotAtBeat(noteEvents.last().let { it.startBeat + (notePosition - lastIndex) * it.beats })
         val noteIndex = floor(notePosition).toInt()
-        val fromSlot = noteEvents[noteIndex].slot
-        val toSlot = noteEvents[noteIndex + 1].slot
-        return fromSlot + (notePosition - noteIndex) * (toSlot - fromSlot)
+        val fromBeat = noteEvents[noteIndex].startBeat
+        return slotAtBeat(fromBeat + (notePosition - noteIndex) * (noteEvents[noteIndex + 1].startBeat - fromBeat))
+    }
+
+    /**
+     * @param beat Time in beats from the start of the lesson. Type: Double
+     * @return The slot sounding then and how much of it is over; before the start, one slot per beat. Type: Double
+     */
+    private fun slotAtBeat(beat: Double): Double {
+        val event = events.lastOrNull { it.startBeat <= beat } ?: return beat
+        return if (event.beats > 0) event.slot + (beat - event.startBeat) / event.beats else event.slot.toDouble()
     }
 }

@@ -85,6 +85,18 @@ class PluckCountingTest : PluckedLessons() {
         assertEquals("", wrong.joinToString("\n"))
     }
 
+    /** Its lowest notes reach a phone mostly as overtones, which must not be taken for a higher note or a voice. */
+    @Test
+    fun aWholeSongOfLowNotesIsHeardThroughAPhoneMicrophone() = runTest {
+        lesson = lessons.first { it.title == "Happy Birthday" }
+        for (lowCutHz in listOf(100.0, 200.0)) for (cents in listOf(-20.0, 20.0)) {
+            microphoneLowCutHz = lowCutHz
+            centsOff = cents
+            val progress = play(wholeLesson(), isTempo = true).last()
+            assertTrue("$cents cents off, no lows under $lowCutHz: missed ${progress.missedNoteIndices}", progress.missCount <= 1)
+        }
+    }
+
     @Test
     fun aWrongNoteDoesNotLetTheRightOneStillRingingCount() = runTest {
         val dAF = listOf(Pluck(0.5, 0, 9.0), Pluck(1.5, 1, 9.0), Pluck(2.5, 2, 9.0))

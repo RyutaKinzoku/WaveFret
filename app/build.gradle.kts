@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.wavefret"
         minSdk = 24
         targetSdk = 37
-        versionCode = 56
-        versionName = "0.47.0"
+        versionCode = 57
+        versionName = "0.47.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -96,15 +96,16 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
      * @param scorePercent How the run went. Type: Int
      * @param today Local day number. Type: Long
      * @param isSteady Whether the notes came evenly. Type: Boolean
+     * @param hasRightNotes Whether so few were missed that the microphone may have missed them. Type: Boolean
      * @return The piece after it, and what changed. Type: ShowpieceResult
      */
-    fun finish(scorePercent: Int, today: Long, isSteady: Boolean = true): ShowpieceResult {
+    fun finish(scorePercent: Int, today: Long, isSteady: Boolean = true, hasRightNotes: Boolean = true): ShowpieceResult {
         val measured = if (step.practiceMode != PracticeMode.TEMPO) piece else piece.copy(
             firstPercent = piece.firstPercent ?: scorePercent,
             bestPercent = maxOf(piece.bestPercent ?: 0, scorePercent)
         )
         val isPassed = scorePercent >= step.passPercent
-        return when {
+        val result = when {
             piece.isReady -> ShowpieceResult((if (isPassed) playedFromMemory(measured, today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
             // Neither good nor rough: the speed stays until the notes come evenly
             isPassed && !isSteady -> ShowpieceResult(measured, ShowpieceOutcome.UNEVEN)
@@ -123,6 +124,8 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
                 ShowpieceResult(rough, if (rough.isStuck) ShowpieceOutcome.STUCK else ShowpieceOutcome.NOT_YET)
             }
         }
+        val isFasterNext = result.piece.attempt().tempoBpm(ANY_TEMPO_BPM) > tempoBpm(ANY_TEMPO_BPM)
+        return if (isFasterNext && !hasRightNotes) ShowpieceResult(measured, ShowpieceOutcome.MISSED_SOME) else result
     }
 
     /**
@@ -136,6 +139,9 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
 
     private companion object {
         const val FELL_APART_PERCENT = 60
+
+        /** To compare speeds, which are shares of it. */
+        const val ANY_TEMPO_BPM = 100
 
         /** Share of a step's tempo when it needs another way in. Type: Double */
         const val EASED_SHARE = 0.8
@@ -158,6 +164,9 @@ enum class ShowpieceOutcome {
 
     /** The right notes, but too unevenly to go faster. */
     UNEVEN,
+
+    /** Good enough to go on, but not to go faster. */
+    MISSED_SOME,
 
     /** The step needs another go. */
     NOT_YET,

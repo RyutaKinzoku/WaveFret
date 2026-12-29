@@ -218,8 +218,14 @@ class TrickyBitScreenTest {
     fun aRunThatPassedOrMissedHereAndThereOffersNothing() = onRiff(stepsDone = 1) { activity ->
         activity.finishRun(RIFF, setOf(0, 4, 8, 12))
         assertFalse("scattered", summary.view(R.id.practiceSummaryTrickyGroup).isVisible)
-        activity.finishRun(RIFF, setOf(7, 8))
+        activity.finishRun(RIFF, setOf(8))
         assertFalse("passed", summary.view(R.id.practiceSummaryTrickyGroup).isVisible)
+    }
+
+    @Test
+    fun aRunHeldBackByTwoMissedNotesTogetherOffersThem() = onRiff(stepsDone = 1) { activity ->
+        activity.finishRun(RIFF, setOf(7, 8))
+        assertTrue(summary.view(R.id.practiceSummaryTrickyGroup).isVisible)
     }
 
     @Test

@@ -80,11 +80,14 @@ abstract class PluckedLessons {
     protected fun noteOf(pluck: Pluck) = pluck.playedInstead ?: lesson.notes[pluck.noteIndex]
 
     /** What the session knew after each reading. */
-    protected suspend fun play(plucks: List<Pluck>, isTempo: Boolean): List<PracticeProgress> {
+    protected suspend fun play(plucks: List<Pluck>, isTempo: Boolean): List<PracticeProgress> = listenTo(recordingOf(plucks), isTempo)
+
+    /** What the session knew after each reading of any recording, in pieces of 1024 samples. */
+    protected suspend fun listenTo(recording: List<FloatArray>, isTempo: Boolean): List<PracticeProgress> {
         var reading = 0
         fun seconds() = (4096 + (reading - 1) * 2048) / SAMPLE_RATE.toDouble()
         val controller = PracticeController(
-            audioSource = SlidingWindowAudioSource(FakePcmAudioSource(recordingOf(plucks), SAMPLE_RATE), 4096, 2048),
+            audioSource = SlidingWindowAudioSource(FakePcmAudioSource(recording, SAMPLE_RATE), 4096, 2048),
             samplesBetweenBuffers = 2048,
             signalGate = PluckGate(),
             pitchDetector = LowPassFilteredPitchDetector(LowPassFilter(cutoffHz = 1000.0), DecimatingPitchDetector(YinPitchDetector())),

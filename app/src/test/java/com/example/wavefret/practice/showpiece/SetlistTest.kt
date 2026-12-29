@@ -278,4 +278,22 @@ class SetlistTest {
         assertEquals(ShowpieceOutcome.NOT_YET, Showpiece("Riff", stepsDone = 2).attempt().finish(70, MONDAY, isSteady = false).outcome)
         assertEquals(ShowpieceOutcome.STILL_READY, Showpiece("Riff", stepsDone = 4).attempt().finish(100, MONDAY, isSteady = false).outcome)
     }
+
+    @Test
+    fun aRunWithMissedNotesIsNeverFollowedByAFasterOne() {
+        for (stepsDone in 1..3) for (goodRuns in 0..2) for (roughRuns in listOf(0, Showpiece.ROUGH_RUNS_UNTIL_STUCK)) {
+            val attempt = Showpiece("Riff", stepsDone = stepsDone, goodRuns = goodRuns, roughRuns = roughRuns).attempt()
+            val after = attempt.finish(88, MONDAY, hasRightNotes = false).piece.attempt()
+
+            assertTrue("$attempt, then $after", after.tempoBpm(100) <= attempt.tempoBpm(100))
+        }
+    }
+
+    @Test
+    fun aRunWithMissedNotesSaysTheSpeedStays() {
+        val piece = Showpiece("Riff", stepsDone = 1)
+
+        assertEquals(ShowpieceResult(piece.copy(firstPercent = 88, bestPercent = 88), ShowpieceOutcome.MISSED_SOME), piece.attempt().finish(88, MONDAY, hasRightNotes = false))
+        assertEquals("the same speed comes next anyway", ShowpieceOutcome.GOOD_RUN, piece.copy(goodRuns = 1).attempt().finish(88, MONDAY, hasRightNotes = false).outcome)
+    }
 }

@@ -318,6 +318,27 @@ class RiffPathScreenTest {
         assertEquals(0, setlistRepository.load().next!!.goodRuns)
     }
 
+    @Test
+    fun aRunWithMissedNotesStaysAtTheSameSpeedAndSaysWhy() {
+        setlistRepository.save(Setlist().update(Showpiece("Happy Birthday", stepsDone = 1)))
+        onRiff("Happy Birthday") { activity ->
+            val detailBefore = activity.findViewById<TextView>(R.id.practiceExerciseDetailTextView).text.toString()
+            val riff = AppContainer(activity).allExercises().first { it.title == "Happy Birthday" }
+            val missed = setOf(3, 9, 17)
+            activity.onPracticeCompleted(riff, PracticeMode.TEMPO, PracticeProgress(
+                riff.noteCount, riff.noteCount, riff.noteCount - missed.size, missed.size, PitchReading.SILENT,
+                missedNoteIndices = missed, hitOffsetsMillis = (0 until riff.noteCount).minus(missed).associateWith { 0L }
+            ))
+            shadowOf(Looper.getMainLooper()).idle()
+            saveScreenshot(ShadowDialog.getLatestDialog().window!!.decorView, "riff_missed_some_dark")
+
+            assertEquals(activity.getString(R.string.show_headline_missed_some), textOf(R.id.practiceSummaryRatingTextView))
+            assertEquals(activity.getString(R.string.show_play_again), textOf(R.id.practiceSummaryNextButton))
+            assertEquals(detailBefore, activity.findViewById<TextView>(R.id.practiceExerciseDetailTextView).text.toString())
+        }
+        assertEquals(0, setlistRepository.load().next!!.goodRuns)
+    }
+
     /** Plays a lesson at medium speed and leaves its card open. */
     private fun PracticeActivity.playLesson(offsetsMillis: List<Long> = listOf(0L), mode: PracticeMode = PracticeMode.TEMPO, missed: Set<Int> = emptySet(),
         speed: PracticeSpeed = PracticeSpeed.MEDIUM) {
