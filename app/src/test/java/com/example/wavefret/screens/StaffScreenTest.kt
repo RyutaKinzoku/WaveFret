@@ -10,13 +10,19 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.Arrival
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.HitConfirmer
 import com.example.wavefret.practice.LessonRhythm
+import com.example.wavefret.practice.Notation
 import com.example.wavefret.practice.NotationPreference
+import com.example.wavefret.practice.NoteMatcher
 import com.example.wavefret.practice.PracticeActivity
+import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.TabStaffView
 import com.example.wavefret.practice.TabTextParser
+import com.example.wavefret.practice.WaitModePracticeSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -51,6 +57,23 @@ class StaffScreenTest {
                 staff.playheadPositionProvider = { 5.0 }
                 saveScreenshot(activity.window.decorView, "in_time_$view")
                 activity.findViewById<TextView>(R.id.practiceNotationButton).performClick()
+            }
+        }
+    }
+
+    /** To look at: signs, words and slides on short notes. */
+    @Test
+    fun shortNotesWithSignsDoNotTouch() {
+        val notes = List(8) { TabNote(2, it, notation = Notation(chordName = "Em".takeIf { _ -> it == 1 }, lyric = "la".takeIf { _ -> it in 2..4 }), arrival = Arrival.SLIDE.takeIf { _ -> it == 6 }) }
+        val lesson = Exercise("Busy", BassTunings.STANDARD, 90, notes, rhythm = LessonRhythm(List(8) { if (it == 0) 4.0 else 0.5 }, List(8) { 0.0 }))
+        onLesson("Happy Birthday") { activity ->
+            val staff = activity.findViewById<TabStaffView>(R.id.practiceTabStaffView)
+            val state = PracticeDisplayFormatter().format(lesson, WaitModePracticeSession(lesson, NoteMatcher(), HitConfirmer()).currentProgress())
+            for (inTime in listOf(true, false)) for (view in listOf("tab", "staff")) {
+                staff.render(lesson, state)
+                staff.playheadPositionProvider = if (inTime) ({ 1.0 }) else null
+                saveScreenshot(staff, "busy_${view}_$inTime")
+                staff.showsStaff = !staff.showsStaff
             }
         }
     }

@@ -126,6 +126,8 @@ class TabStaffView @JvmOverloads constructor(
     /** When set, supplies the live scroll position each frame instead of the last state. Type: (() -> Double)? */
     var playheadPositionProvider: (() -> Double)? = null
         set(value) {
+            // Notes are only as far apart as they last while time runs
+            if ((field == null) != (value == null)) tabStaffLayout = null
             field = value
             invalidate()
         }
@@ -199,10 +201,10 @@ class TabStaffView @JvmOverloads constructor(
         val roomBeforeSlotPx = if (score == null) emptyMap() else (0 until slotCount).associateWith { staffPainter.keyChangeWidth(score, it) }.filterValues { it > 0f }
         val noteSpacingPx = when {
             showsWholeLesson -> minOf(widestSpacingPx, (width - namesWidth - roomBeforeSlotPx.values.sum()) / slotCount)
-            isWriting -> widestSpacingPx
+            !goesByInTime -> widestSpacingPx
             else -> (0 until slotCount).maxOf { neededWidth(timeline, it) }
         }
-        val beats = if (hasPlayhead) timeline.events.map { it.beats } else emptyList()
+        val beats = if (goesByInTime) timeline.events.map { it.beats } else emptyList()
         val neededBetween = { slot: Int -> (neededWidth(timeline, slot) + neededWidth(timeline, minOf(slot + 1, slotCount - 1))) / 2 }
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - signPainter.above - signPainter.below - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
@@ -215,7 +217,7 @@ class TabStaffView @JvmOverloads constructor(
             stringSpacingPx = stringSpacingPx,
             roomBeforeSlotPx = roomBeforeSlotPx,
             slotWidthsPx = TabStaffLayout.slotWidthsInTime(beats, usualSpacingPx, neededBetween),
-            beforeStartPx = if (hasPlayhead) TabStaffLayout.beatWidth(beats, usualSpacingPx, neededBetween) else noteSpacingPx
+            beforeStartPx = if (goesByInTime) TabStaffLayout.beatWidth(beats, usualSpacingPx, neededBetween) else noteSpacingPx
         )
     }
 
@@ -225,13 +227,15 @@ class TabStaffView @JvmOverloads constructor(
      * @return Room it takes on a tab or staff that goes by, in px; long ones get more. Type: Float
      */
     private fun neededWidth(timeline: LessonTimeline, slot: Int): Float {
-        staffScore?.takeIf { showsStaff }?.let { return staffPainter.slotWidth(it.pieces[slot].size) }
-        val noteIndex = (timeline.events[slot] as? LessonTimeline.NoteEvent)?.noteIndex ?: return NARROWEST_SPACING_DP * density
-        val lesson = exercise ?: return NARROWEST_SPACING_DP * density
+        val score = staffScore?.takeIf { showsStaff }
+        val narrowest = score?.let { staffPainter.slotWidth(it.pieces[slot].size) } ?: (NARROWEST_SPACING_DP * density)
+        val noteIndex = (timeline.events[slot] as? LessonTimeline.NoteEvent)?.noteIndex ?: return narrowest
+        val lesson = exercise ?: return narrowest
         val notation = lesson.notes[noteIndex].notation
         val hasMore = lesson.arrivalAt(noteIndex) != null || (noteIndex + 1 < lesson.noteCount && lesson.arrivalAt(noteIndex + 1) != null) ||
             notation.lyric != null || notation.chordName != null
-        return (if (hasMore) WRITING_SPACING_DP else NARROWEST_SPACING_DP) * density
+        val signs = if (score != null && score.shownHeads[noteIndex].any { it.accidental != null }) 2 * staffPainter.roomForAccidental else 0f
+        return maxOf(narrowest, signs, if (hasMore) WRITING_SPACING_DP * density else 0f)
     }
 
     /**
@@ -240,7 +244,7 @@ class TabStaffView @JvmOverloads constructor(
      */
     private fun widthDrawnAt(slot: Int): Float {
         val timeline = lessonTimeline
-        return if (hasPlayhead && timeline != null && slot in timeline.events.indices) neededWidth(timeline, slot) else slotWidth()
+        return if (goesByInTime && timeline != null && slot in timeline.events.indices) neededWidth(timeline, slot) else slotWidth()
     }
 
     /**
@@ -535,6 +539,9 @@ class TabStaffView @JvmOverloads constructor(
 
     /** True if the lesson moves past a line that shows what to play now. Type: Boolean */
     private val hasPlayhead get() = !showsWholeLesson && !isWriting
+
+    /** True if it moves with the click. A tab that waits keeps the next note in sight instead, however long this one lasts. Type: Boolean */
+    private val goesByInTime get() = hasPlayhead && playheadPositionProvider != null
 
     /**
      * @param timeline Slot of each note and rest. Type: LessonTimeline

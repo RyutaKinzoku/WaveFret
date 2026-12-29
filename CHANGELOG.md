@@ -1293,7 +1293,8 @@
 ### Fixed
 - The tab rushed through short notes and crawled through long ones, as if the
   song changed speed. Notes are now as far apart as they last, so it moves as
-  evenly as the click.
+  evenly as the click. A tab that waits for you keeps even spacing, so the next
+  note stays in sight.
 - A riff no longer gets faster after a run with missed notes, beyond the one in
   15 the microphone may miss itself: it says "Almost" and keeps the speed. A
   tricky bit gets faster only after a pass without any mistake.
