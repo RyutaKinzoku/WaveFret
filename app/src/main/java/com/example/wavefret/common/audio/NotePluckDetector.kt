@@ -2,6 +2,7 @@ package com.example.wavefret.common.audio
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -37,14 +38,16 @@ class NotePluckDetector {
      * @param noteHz Pitch of the note waited for, in Hz. Type: Double
      * @param isStringRinging True if the note before it was on the same string, so just pressing that
      *   string gives the new note: then the whole sound must get louder too. Type: Boolean
+     * @param lowerHz Pitch of the note before it if this one is among its overtones, or null. Then the lower
+     *   note already held every overtone of this one, so taking its place must count too. Type: Double?
      * @return True if this window starts a new pluck of that note. Type: Boolean
      */
-    fun startsPluck(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean = false): Boolean {
+    fun startsPluck(samples: FloatArray, sampleRate: Int, noteHz: Double, isStringRinging: Boolean = false, lowerHz: Double? = null): Boolean {
         if (windowsSinceNoteCounted < Int.MAX_VALUE) windowsSinceNoteCounted++
         // The window the counted pluck was still filling is too quiet to compare with
         if (windowsSinceNoteCounted == WINDOWS_STILL_FILLING + 1) earlierWindows.removeFirstOrNull()
         val wasRising = isRising
-        isRising = isLouder(samples, sampleRate, noteHz, isStringRinging)
+        isRising = isLouder(samples, sampleRate, noteHz, isStringRinging) || (lowerHz != null && takesThePlaceOf(lowerHz, samples, sampleRate, noteHz))
         earlierWindows.addLast(samples)
         if (earlierWindows.size > WINDOWS_COMPARED) earlierWindows.removeFirst()
         return isRising && !wasRising
@@ -64,14 +67,32 @@ class NotePluckDetector {
         if (earlierWindows.isEmpty()) return windowsSinceNoteCounted > WINDOWS_COMPARED
         val wholeRise = loudness / earlierWindows.minOf(::rootMeanSquare)
         if (isStringRinging && wholeRise < RISE_OVER_A_PRESSED_STRING) return false
-        val overtonesNeeded = if (wholeRise < WHOLE_RISE) OVERTONES_IF_NO_LOUDER else OVERTONES_THAT_RISE
         val rise = if (windowsSinceNoteCounted <= WINDOWS_STILL_FILLING) RISE_WHILE_FILLING else RISE
-        val turns = List(OVERTONES) { 2 * PI * noteHz * (it + 1) / sampleRate }
+        val turns = List(maxOf(OVERTONES, (HIGHEST_OVERTONE_HZ / noteHz).toInt())) { 2 * PI * noteHz * (it + 1) / sampleRate }
+        val overtonesNeeded = if (wholeRise < WHOLE_RISE) OVERTONES_IF_NO_LOUDER else OVERTONES_THAT_RISE
         val levels = turns.map { levelAt(samples, it) }
         val leastGain = maxOf(FAINTEST_OVERTONE, levels.max() * SHARE_OF_STRONGEST)
         return turns.indices.count { overtone ->
             levels[overtone] > earlierWindows.minOf { levelAt(it, turns[overtone]) } * rise + leastGain
         } >= overtonesNeeded
+    }
+
+    /**
+     * A string that only rang along with a lower note is much fainter than that note was.
+     *
+     * @param lowerHz Pitch of the note before. Type: Double
+     * @param samples Latest audio window. Type: FloatArray
+     * @param sampleRate Samples per second. Type: Int
+     * @param noteHz Pitch of the note waited for, in Hz. Type: Double
+     * @return True if the lower note stopped and the sound is still about as loud. Type: Boolean
+     */
+    private fun takesThePlaceOf(lowerHz: Double, samples: FloatArray, sampleRate: Int, noteHz: Double): Boolean {
+        val before = earlierWindows.firstOrNull() ?: return false
+        val loudness = rootMeanSquare(samples)
+        if (loudness < maxOf(MINIMUM_RMS, rootMeanSquare(before) * SHARE_OF_A_NEW_NOTE)) return false
+        val timesHigher = (noteHz / lowerHz).roundToInt()
+        val onlyLower = (1..OVERTONES).filter { it % timesHigher != 0 }.map { 2 * PI * lowerHz * it / sampleRate }
+        return onlyLower.sumOf { levelAt(samples, it) } < onlyLower.sumOf { levelAt(before, it) } * SHARE_OF_A_STOPPED_NOTE
     }
 
     /**
@@ -119,6 +140,9 @@ class NotePluckDetector {
 
         /** A pluck raises them all; a clash with another ringing string, or an overtone they share, only a few. */
         const val OVERTONES = 6
+
+        /** A low note's first six fade so slowly that plucking it again soon hardly raises them; those above have faded. */
+        const val HIGHEST_OVERTONE_HZ = 900.0
         const val OVERTONES_THAT_RISE = 3
 
         /** One pluck grows over this many windows. */
@@ -135,5 +159,9 @@ class NotePluckDetector {
         /** Right after a counted note its own pluck may still be filling the window, which at most doubles it. */
         const val WINDOWS_STILL_FILLING = 2
         const val RISE_WHILE_FILLING = 3.0
+
+        /** Measured: a new open G is at least 0.86 as loud as the low one it follows, one that only rings along at most 0.55. */
+        const val SHARE_OF_A_NEW_NOTE = 0.7
+        const val SHARE_OF_A_STOPPED_NOTE = 0.35
     }
 }
