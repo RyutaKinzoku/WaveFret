@@ -69,6 +69,13 @@ class KeyChangesTest {
     }
 
     @Test
+    fun theKeyOfTheSongCanAlwaysBeChosen() {
+        val chosen = LessonWriter(song("mark: 1 key=5\nmark: 5 key=-3")).chooseKey(1).lesson
+
+        assertEquals(listOf(1, -3), listOf(0, 4).map { StaffScore(chosen).keyAtSlot(it).fifths })
+    }
+
+    @Test
     fun aSignIsNotTakenBackInAnotherKey() {
         // F naturals in the key of one sharp, then the same F after moving to one flat, where it is plain
         val moved = parser.parse("tempo: 80\nkey: 1\nD3 D3 D3 D3 D3\nbeats: 1 1 1 1 1\nrests: 0 0 0 0 0 0\nbar: 4\nmark: 5 key=-1")
@@ -107,9 +114,9 @@ class KeyChangesTest {
         val lineOfD = StaffPitch.of(38, prefersFlat = false).step
 
         fun fretAfterTapping(noteIndex: Int): Int = writer.select(noteIndex).tap(StaffPlace(noteIndex, step = lineOfD)).selectedTone.fret
-        assertEquals("a plain D", 5, fretAfterTapping(0))
-        assertEquals("a D sharp", 6, fretAfterTapping(4))
-        assertEquals("the next note is in the last key", 5, writer.tap(StaffPlace(null, step = lineOfD)).selectedTone.fret)
+        assertEquals("a plain D, the open string", 0, fretAfterTapping(0))
+        assertEquals("a D sharp", 1, fretAfterTapping(4))
+        assertEquals("the next note is in the last key", 0, writer.tap(StaffPlace(null, step = lineOfD)).selectedTone.fret)
     }
 
     @Test

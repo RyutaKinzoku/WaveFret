@@ -2,12 +2,14 @@ package com.example.wavefret.practice
 
 /**
  * Builds a song out of stretches of another. What crosses the edge of a
- * stretch is cut there, and a note held into it is plucked.
+ * stretch is cut there, and a note held into it is plucked. Going back to a
+ * stretch in another key also goes back to that key, unless the whole source
+ * is kept: what is added to a song stays in the key it ends in.
  *
  * @param source Song to copy from, with a written rhythm. Type: Exercise
  * @param keepsSource Whether the new song begins with all of the source. Type: Boolean
  */
-internal class BarCopier(private val source: Exercise, keepsSource: Boolean) {
+internal class BarCopier(private val source: Exercise, private val keepsSource: Boolean) {
 
     private val rhythm = requireNotNull(source.rhythm)
     private val events = LessonTimeline(source).events
@@ -15,6 +17,12 @@ internal class BarCopier(private val source: Exercise, keepsSource: Boolean) {
     private val noteBeats = if (keepsSource) rhythm.noteBeats.toMutableList() else mutableListOf()
     private val rests = if (keepsSource) rhythm.rests.toMutableList() else mutableListOf(emptyList())
     private val sourceIndices = if (keepsSource) source.notes.indices.toMutableList() else mutableListOf()
+
+    /** Key of the first stretch. Type: KeySignature? */
+    private var startKey: KeySignature? = null
+
+    /** Key at the end of what was copied so far. Type: KeySignature? */
+    private var latestKey: KeySignature? = null
 
     /** For each note so far, the one it was copied from. Type: List<Int> */
     val copiedFrom: List<Int> get() = sourceIndices
@@ -34,6 +42,7 @@ internal class BarCopier(private val source: Exercise, keepsSource: Boolean) {
      * @return Unit
      */
     fun copy(start: Double, end: Double, notationOf: (Notation, Boolean) -> Notation) {
+        val firstNote = noteCount
         for (event in events) {
             val from = maxOf(event.startBeat, start)
             val isWhole = from == event.startBeat && event.startBeat + event.beats < end + ROUNDING_BEATS
@@ -44,13 +53,31 @@ internal class BarCopier(private val source: Exercise, keepsSource: Boolean) {
                 is LessonTimeline.NoteEvent -> {
                     val isCut = from != event.startBeat
                     val note = source.notes[event.noteIndex]
-                    notes += note.copy(arrival = source.arrivalAt(event.noteIndex).takeUnless { isCut }, notation = notationOf(note.notation, isCut))
+                    notes += note.copy(arrival = source.arrivalAt(event.noteIndex).takeUnless { isCut }, notation = notationOf(if (isCut) note.notation.copy(keyFifths = null) else note.notation, isCut))
                     noteBeats += beats
                     rests += emptyList<Double>()
                     sourceIndices += event.noteIndex
                 }
             }
         }
+        if (!keepsSource) writeKey(firstNote, start, end)
+    }
+
+    /**
+     * @param firstNote First note of the stretch just copied. Type: Int
+     * @param start Where the stretch begins, in beats of the source. Type: Double
+     * @param end Where it ends. Type: Double
+     * @return Unit
+     */
+    private fun writeKey(firstNote: Int, start: Double, end: Double) {
+        val keyHere = source.keyMap.keyAt(start + ROUNDING_BEATS)
+        if (startKey == null) {
+            startKey = keyHere
+            latestKey = keyHere
+        }
+        val first = notes.getOrNull(firstNote) ?: return
+        if (keyHere != latestKey) notes[firstNote] = first.copy(notation = first.notation.copy(keyFifths = first.notation.keyFifths ?: keyHere.fifths))
+        latestKey = source.keyMap.keyAt(end - ROUNDING_BEATS)
     }
 
     /** Notes so far. Type: Int */
@@ -67,7 +94,7 @@ internal class BarCopier(private val source: Exercise, keepsSource: Boolean) {
     }
 
     /** @return The new song. Type: Exercise */
-    fun song(): Exercise = source.copy(notes = notes.toList(), rhythm = rhythm.with(noteBeats.toList(), rests.toList()))
+    fun song(): Exercise = source.copy(keyFifths = startKey?.fifths ?: source.keyFifths, notes = notes.toList(), rhythm = rhythm.with(noteBeats.toList(), rests.toList()))
 
     companion object {
         private const val ROUNDING_BEATS = 1e-3

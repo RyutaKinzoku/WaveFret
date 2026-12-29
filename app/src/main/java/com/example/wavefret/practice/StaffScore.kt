@@ -9,7 +9,8 @@ import kotlin.math.roundToInt
  * slot it has in the tab, so both scroll alike.
  *
  * Every raised or lowered note carries its own sign, which a beginner reads
- * more easily, unless the player wrote a key signature.
+ * more easily, unless the player wrote a key signature,
+ * which any bar can change.
  *
  * @param lesson Lesson to write. Type: Exercise
  */
@@ -47,8 +48,14 @@ class StaffScore(lesson: Exercise) {
     /** What each note looks like: one head, or a stack for a chord, lowest first. Type: List<List<StaffPitch>> */
     val heads: List<List<StaffPitch>>
 
-    /** Signs beside the clef. Type: KeySignature */
-    val key: KeySignature = KeySignature(lesson.keyFifths)
+    private val events = LessonTimeline(lesson).events
+    private val keysOfSlots: List<KeySignature> = events.map { lesson.keyMap.keyAt(it.startBeat + ROUNDING_BEATS) }
+
+    /** Signs beside the first clef. Type: KeySignature */
+    val key: KeySignature = keysOfSlots.first()
+
+    /** The key with the most signs, which the clef needs room for. Type: KeySignature */
+    val widestKey: KeySignature = keysOfSlots.maxBy { it.steps.size }
 
     /** The same, only with the signs to write: none where the key signature already says it. Type: List<List<StaffPitch>> */
     val shownHeads: List<List<StaffPitch>>
@@ -68,23 +75,45 @@ class StaffScore(lesson: Exercise) {
     val highestStep: Int
 
     init {
+        val noteKeys = events.filterIsInstance<LessonTimeline.NoteEvent>().map { keysOfSlots[it.slot] }
         val openStrings = FretboardPositionFinder(lesson.tuning).openStringMidiNumbers()
         val pitches = lesson.notes.map { note -> note.allTones.map { openStrings[it.stringIndex] + it.fret } }
         // A key signature decides; without one the notes do
-        val flats = if (key.fifths == 0) flatPitchClasses(pitches.flatten()) else if (key.fifths < 0) allButLeadingNote(FIFTH * key.fifths) else emptySet()
-        heads = pitches.map { chord ->
+        val flatsByKey = noteKeys.distinct().associateWith { key ->
+            if (key.fifths == 0) flatPitchClasses(pitches.filterIndexed { index, _ -> noteKeys[index] == key }.flatten())
+            else if (key.fifths < 0) allButLeadingNote(FIFTH * key.fifths) else emptySet()
+        }
+        heads = pitches.mapIndexed { index, chord ->
+            val key = noteKeys[index]
+            val flats = flatsByKey.getValue(key)
             chord.sorted().map { midi ->
                 key.pitchOf(midi).takeIf { key.fifths != 0 } ?: StaffPitch.of(midi, prefersFlat = midi.mod(SEMITONES_PER_OCTAVE) in flats)
             }
         }
-        shownHeads = signsToWrite()
+        shownHeads = signsToWrite(noteKeys)
         val pickupBeats = lesson.rhythm?.pickupBeats ?: 0.0
-        pieces = LessonTimeline(lesson).events.map { event ->
+        pieces = events.map { event ->
             if (hasRhythm) piecesOf(event.startBeat, event.beats, pickupBeats) else listOf(Piece(NoteSymbol(NoteValue.QUARTER), startsBar = false))
         }
-        piecesOfNotes = LessonTimeline(lesson).events.filterIsInstance<LessonTimeline.NoteEvent>().map { pieces[it.slot] }
+        piecesOfNotes = events.filterIsInstance<LessonTimeline.NoteEvent>().map { pieces[it.slot] }
         lowestStep = minOf(LOWEST_STEP_SHOWN, heads.minOf { it.first().step } - 1)
         highestStep = maxOf(HIGHEST_STEP_SHOWN, heads.maxOf { it.last().step } + 1)
+    }
+
+    /**
+     * @param slot A note or rest, by [LessonTimeline.Event.slot]. Type: Int
+     * @return The key signature that holds there. Type: KeySignature
+     */
+    fun keyAtSlot(slot: Int): KeySignature = keysOfSlots[slot]
+
+    /**
+     * @param slot A note or rest, by [LessonTimeline.Event.slot]. Type: Int
+     * @return Signs of the new key to write before it, naturals if it takes the old ones away; none where the key stays. Type: List<StaffPitch>
+     */
+    fun keySignsAt(slot: Int): List<StaffPitch> {
+        val key = keysOfSlots.getOrNull(slot) ?: return emptyList()
+        val before = keysOfSlots.getOrNull(slot - 1) ?: return emptyList()
+        return if (key == before) emptyList() else key.signs.ifEmpty { before.steps.map { StaffPitch(it, StaffPitch.Accidental.NATURAL) } }
     }
 
     /**
@@ -129,11 +158,15 @@ class StaffScore(lesson: Exercise) {
     /**
      * A note outside the key carries its sign; the next plain one on its line does too, to be sure.
      *
+     * @param noteKeys Key signature each note is under. Type: List<KeySignature>
      * @return The heads with only the signs a reader needs. Type: List<List<StaffPitch>>
      */
-    private fun signsToWrite(): List<List<StaffPitch>> {
+    private fun signsToWrite(noteKeys: List<KeySignature>): List<List<StaffPitch>> {
         val altered = mutableSetOf<Int>()
-        return heads.map { chord ->
+        return heads.mapIndexed { index, chord ->
+            val key = noteKeys[index]
+            // A new signature starts over
+            if (index > 0 && key != noteKeys[index - 1]) altered.clear()
             chord.map { pitch ->
                 val isInKey = pitch.accidental == key.accidentalAt(pitch.step)
                 when {

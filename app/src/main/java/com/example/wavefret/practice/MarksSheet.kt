@@ -23,7 +23,7 @@ import java.util.Locale
 
 /**
  * Bottom sheet with everything that can be written on a note besides where
- * it is played: how to play it, its bar's repeat signs and tempo, and its
+ * it is played: how to play it, its bar's repeat signs, tempo and key, and its
  * chord name and words.
  *
  * Android framework glue around the tested [Notation].
@@ -80,6 +80,22 @@ class MarksSheet(private val context: Context) {
         // The first bar has the tempo of the song, which is set with its title
         tempoLayout.isVisible = bar != null && bar > 0 || written.tempoBpm != null
         written.tempoBpm?.let { tempo.setText(String.format(Locale.ROOT, "%d", it)) }
+        val keyBefore = editor.keyBefore(noteIndex).fifths
+        val keyChange = view.findViewById<CheckBox>(R.id.marksKeyChange).apply {
+            isVisible = tempoLayout.isVisible || written.keyFifths != null
+            isChecked = written.keyFifths != null
+        }
+        val keys = view.findViewById<ChipGroup>(R.id.marksKeys)
+        for (fifths in KeyTexts.IN_ORDER) {
+            val chip = LayoutInflater.from(context).inflate(R.layout.item_string_chip, keys, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = KeyTexts.nameOf(context.resources, fifths)
+            chip.tag = fifths
+            keys.addView(chip)
+            chip.isChecked = fifths == (written.keyFifths ?: keyBefore)
+        }
+        keys.isVisible = keyChange.isVisible && keyChange.isChecked
+        keyChange.setOnCheckedChangeListener { _, isChecked -> keys.isVisible = isChecked }
         val chordName = view.findViewById<EditText>(R.id.marksChordEditText).apply { setText(written.chordName) }
         val nameFromNotes = ChordNames(editor.lesson).fromNotes(noteIndex)?.takeIf { it.length <= Notation.LONGEST_CHORD_NAME }
         view.findViewById<Chip>(R.id.marksUseChordChip).apply {
@@ -103,6 +119,7 @@ class MarksSheet(private val context: Context) {
                     chordName = chordName.text.toString().trim().ifEmpty { null },
                     lyric = lyric.text.toString().trim().ifEmpty { null },
                     tempoBpm = newTempo,
+                    keyFifths = if (keyChange.isChecked) (keys.children.first { (it as Chip).isChecked }.tag as Int).takeIf { it != keyBefore } else null,
                     startsRepeat = repeatStart.isChecked,
                     repeatTimes = if (repeatEnd.isChecked) times.children.first { (it as Chip).isChecked }.tag as Int else null
                 )

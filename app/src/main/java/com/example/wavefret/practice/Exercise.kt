@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
  *   for exercises without timing. Type: List<Long>?
  * @property mediaSource Recording the timings refer to, for play-along, or null. Type: LessonMediaSource?
  * @property rhythm Written rhythm with rests, or null to play one note per beat. Type: LessonRhythm?
- * @property keyFifths Sharps of its key signature, or flats when negative; 0 when none is written. Type: Int
+ * @property keyFifths Sharps of the key signature it starts with, or flats when negative; 0 when none is written. Type: Int
  */
 data class Exercise(
     val title: String,
@@ -62,6 +62,7 @@ data class Exercise(
         val onsetsMillis = noteOnsetsMillis?.slice(noteRange)
         return copy(
             tempoBpm = tempoMap.bpmAt(LessonTimeline(this).noteStartBeat(noteRange.first) + ROUNDING_BEATS),
+            keyFifths = keyMap.keyAt(LessonTimeline(this).noteStartBeat(noteRange.first) + ROUNDING_BEATS).fifths,
             notes = notes.slice(noteRange),
             noteOnsetsMillis = onsetsMillis?.map { it - onsetsMillis.first() },
             mediaSource = null,
@@ -102,6 +103,15 @@ data class Exercise(
         if (marked.isEmpty() || !bars.areKnown) return@lazy TempoMap(tempoBpm)
         val tempoByBeat = marked.associate { bars.startOf(requireNotNull(bars.barOf(it))) to requireNotNull(notes[it].notation.tempoBpm) }
         TempoMap(tempoByBeat[0.0] ?: tempoBpm, (tempoByBeat - 0.0).map { (beat, bpm) -> TempoChange(beat, bpm) }.sortedBy { it.beat })
+    }
+
+    /** The key signature at the start and wherever a bar has its own. Type: KeyMap */
+    val keyMap: KeyMap by lazy {
+        val marked = notes.indices.filter { notes[it].notation.keyFifths != null }
+        val bars = BarLines(this)
+        if (marked.isEmpty() || !bars.areKnown) return@lazy KeyMap(KeySignature(keyFifths))
+        val keyByBeat = marked.associate { bars.startOf(requireNotNull(bars.barOf(it))) to KeySignature(requireNotNull(notes[it].notation.keyFifths)) }
+        KeyMap(keyByBeat[0.0] ?: KeySignature(keyFifths), (keyByBeat - 0.0).map { (beat, key) -> KeyMap.Change(beat, key) }.sortedBy { it.beat })
     }
 
     /**

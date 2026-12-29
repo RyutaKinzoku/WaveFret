@@ -117,6 +117,8 @@ class MarksScreenTest {
             assertTrue(keys.isVisible)
             assertEquals("the key it is in", 2, keys.children.first { (it as Chip).isChecked }.tag)
             keys.children.first { it.tag == 5 }.performClick()
+            sheet.measure(View.MeasureSpec.makeMeasureSpec(sheet.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(sheet.height, View.MeasureSpec.EXACTLY))
+            sheet.layout(0, 0, sheet.width, sheet.height)
             saveScreenshot(sheet, "marks_key")
             sheet.findViewById<View>(R.id.marksDoneButton).performClick()
             idle()
@@ -128,8 +130,8 @@ class MarksScreenTest {
     }
 
     /** Two sharps, five after a repeated part, and none at the end. */
-    private val moving = "title: Moving\ntempo: 80\nkey: 2\nA2 A5 D4 A2 E2 A2 A4 E2 A2 D1 A4 A2 A3 A5 D5 A3\nbeats: ${List(16) { "1" }.joinToString(" ")}\n" +
-        "rests: ${List(17) { "0" }.joinToString(" ")}\nbar: 4\nmark: 1 repeat-start\nmark: 4 repeat-end=2\nmark: 5 key=5 repeat-start chord=F%23\nmark: 12 repeat-end=2\nmark: 13 key=0"
+    private val moving = "title: Moving\ntempo: 80\nkey: 2\nA2 A5 D4 A2 E2 A2 A4 E2 A2 D1 A4 A2 A3 A5 D5 A3 E2 A2 A4 E2 A2 D1 A4 A2 E2 A2 A4 E2\nbeats: ${List(28) { "1" }.joinToString(" ")}\n" +
+        "rests: ${List(29) { "0" }.joinToString(" ")}\nbar: 4\nmark: 1 repeat-start\nmark: 4 repeat-end=2\nmark: 5 key=5 repeat-start chord=F%23\nmark: 12 repeat-end=2\nmark: 13 key=0\nmark: 17 key=5\nmark: 25 key=-2"
 
     @Test
     fun theSelectedNoteStaysInSightAroundANewKey() {

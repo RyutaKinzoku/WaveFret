@@ -3,7 +3,7 @@ package com.example.wavefret.practice
 import com.example.wavefret.practice.StaffPitch.Accidental
 
 /**
- * The sharps or flats written once beside the clef, that hold for the whole song.
+ * The sharps or flats written once beside the clef, that hold until a bar has others.
  *
  * @property fifths How many sharps, or how many flats when negative; 0 for none. Type: Int
  */
@@ -18,6 +18,9 @@ data class KeySignature(val fifths: Int) {
 
     /** Lines and spaces its signs are written on, in order. Type: List<Int> */
     val steps: List<Int> = if (fifths > 0) SHARP_STEPS.take(fifths) else FLAT_STEPS.take(-fifths)
+
+    /** Its signs, each where it is written. Type: List<StaffPitch> */
+    val signs: List<StaffPitch> get() = steps.map { StaffPitch(it, accidental) }
 
     /**
      * @param step A line or space of the staff. Type: Int

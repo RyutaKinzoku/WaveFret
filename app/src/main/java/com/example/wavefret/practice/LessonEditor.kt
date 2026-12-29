@@ -142,8 +142,19 @@ class LessonEditor(val lesson: Exercise) {
     fun notationAt(noteIndex: Int): Notation {
         val bar = BarLines(lesson).notesBeside(noteIndex).map { lesson.notes[it].notation }
         return lesson.notes[noteIndex].notation.copy(
-            tempoBpm = bar.firstNotNullOfOrNull { it.tempoBpm }, startsRepeat = bar.any { it.startsRepeat }, repeatTimes = bar.mapNotNull { it.repeatTimes }.maxOrNull()
+            tempoBpm = bar.firstNotNullOfOrNull { it.tempoBpm }, keyFifths = bar.firstNotNullOfOrNull { it.keyFifths },
+            startsRepeat = bar.any { it.startsRepeat }, repeatTimes = bar.mapNotNull { it.repeatTimes }.maxOrNull()
         )
+    }
+
+    /**
+     * @param noteIndex A note. Type: Int
+     * @return The key signature that holds just before its bar, or that of the song in the first one. Type: KeySignature
+     */
+    fun keyBefore(noteIndex: Int): KeySignature {
+        val bars = BarLines(lesson)
+        val barStart = bars.barOf(noteIndex)?.let(bars::startOf)?.takeIf { it > 0.0 } ?: return KeySignature(lesson.keyFifths)
+        return lesson.keyMap.keyAt(barStart - KEY_JUST_BEFORE_BEATS)
     }
 
     /**
@@ -158,7 +169,7 @@ class LessonEditor(val lesson: Exercise) {
             val own = (if (index == noteIndex) notation else note.notation).withoutBarSigns
             note.copy(
                 notation = if (index != bar.first) own
-                else own.copy(tempoBpm = notation.tempoBpm, startsRepeat = notation.startsRepeat, repeatTimes = notation.repeatTimes)
+                else own.copy(tempoBpm = notation.tempoBpm, keyFifths = notation.keyFifths, startsRepeat = notation.startsRepeat, repeatTimes = notation.repeatTimes)
             )
         }))
     }
@@ -225,6 +236,7 @@ class LessonEditor(val lesson: Exercise) {
 
     private companion object {
         const val MILLIS_PER_MINUTE = 60_000.0
+        const val KEY_JUST_BEFORE_BEATS = 1e-3
         const val INSERTED_NOTE_BEATS = 1.0
     }
 }
