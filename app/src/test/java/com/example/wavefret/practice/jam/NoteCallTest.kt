@@ -80,7 +80,7 @@ class NoteCallTest {
 
     private class Heard(private val sounding: Set<Int>) : Hearing {
         override val nowSeconds = 10.1
-        override fun isSounding(midiNumber: Int) = midiNumber in sounding
+        override fun isSounding(midiNumber: Int, ringingMidiNumber: Int?) = midiNumber in sounding
         override fun pluckBetween(fromSeconds: Double, toSeconds: Double) = Pluck(10.0, rise = 5.0)
     }
 

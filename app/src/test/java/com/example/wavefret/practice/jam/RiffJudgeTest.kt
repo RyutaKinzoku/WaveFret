@@ -15,7 +15,7 @@ class RiffJudgeTest {
 
     /** What a listener would report at one moment. */
     private class Heard(override val nowSeconds: Double, private val midi: Int?, private val pluck: Pluck? = null) : Hearing {
-        override fun isSounding(midiNumber: Int) = midi == midiNumber
+        override fun isSounding(midiNumber: Int, ringingMidiNumber: Int?) = midi == midiNumber
         override fun pluckBetween(fromSeconds: Double, toSeconds: Double) = pluck?.takeIf { it.seconds in fromSeconds..toSeconds }
     }
 

@@ -16,9 +16,10 @@ interface Hearing {
 
     /**
      * @param midiNumber A note as a MIDI number. Type: Int
+     * @param ringingMidiNumber The note before it, which may ring on under it, or null for none. Type: Int?
      * @return True if that very note is sounding now. Type: Boolean
      */
-    fun isSounding(midiNumber: Int): Boolean
+    fun isSounding(midiNumber: Int, ringingMidiNumber: Int? = null): Boolean
 
     /**
      * @param fromSeconds Start of a stretch of the recent past. Type: Double
