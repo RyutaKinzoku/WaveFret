@@ -42,6 +42,19 @@ class StaffScreenTest {
 
     private fun PracticeActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
 
+    /** To look at: longer notes take more room, and none touch. */
+    @Test
+    fun notesAreAsFarApartAsTheyLast() {
+        onLesson("Happy Birthday") { activity ->
+            val staff = activity.findViewById<TabStaffView>(R.id.practiceTabStaffView)
+            for (view in listOf("tab", "staff")) {
+                staff.playheadPositionProvider = { 5.0 }
+                saveScreenshot(activity.window.decorView, "in_time_$view")
+                activity.findViewById<TextView>(R.id.practiceNotationButton).performClick()
+            }
+        }
+    }
+
     @Test
     fun theButtonSwitchesAndIsRemembered() {
         onLesson("Happy Birthday") { activity ->
