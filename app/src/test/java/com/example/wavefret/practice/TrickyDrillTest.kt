@@ -48,10 +48,11 @@ class TrickyDrillTest {
     }
 
     @Test
-    fun aLongerPassageForgivesOneMiss() {
-        assertEquals(0, drill(noteCount = 5).play(1).cleanPasses)
-        assertEquals(1, drill(noteCount = 6).play(1).cleanPasses)
-        assertEquals(0, drill(noteCount = 8).play(2).cleanPasses)
+    fun aMistakeNeverMakesTheNextPassFaster() {
+        for (noteCount in 4..8) {
+            assertEquals(60, drill(noteCount).play(1).lesson.tempoBpm)
+            assertEquals(80, drill(noteCount).play(0, 1).lesson.tempoBpm)
+        }
     }
 
     @Test
