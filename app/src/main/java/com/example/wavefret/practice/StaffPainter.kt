@@ -155,7 +155,13 @@ internal class StaffPainter(context: Context) {
      * @param score What will be written. Type: StaffScore
      * @return Room each slot needs so that tied symbols don't touch, in px. Type: Float
      */
-    fun slotWidth(score: StaffScore): Float = halfSpace * PIECE_SPACING / PIECES_SHARE * score.pieces.maxOf { it.size }.coerceAtMost(MOST_PIECES_WITH_ROOM)
+    fun slotWidth(score: StaffScore): Float = slotWidth(score.pieces.maxOf { it.size })
+
+    /**
+     * @param pieceCount Tied symbols in a slot. Type: Int
+     * @return Room it needs so that they don't touch, in px. Type: Float
+     */
+    fun slotWidth(pieceCount: Int): Float = halfSpace * PIECE_SPACING / PIECES_SHARE * pieceCount.coerceAtMost(MOST_PIECES_WITH_ROOM)
 
     /**
      * Draws the five lines, the clef, the key signature and the time signature.

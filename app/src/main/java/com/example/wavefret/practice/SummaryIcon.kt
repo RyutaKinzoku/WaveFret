@@ -29,7 +29,7 @@ object SummaryIcon {
     fun forRiff(outcome: ShowpieceOutcome): Int = when (outcome) {
         ShowpieceOutcome.READY -> R.drawable.ic_trophy
         ShowpieceOutcome.GOOD_RUN, ShowpieceOutcome.STEP_DONE, ShowpieceOutcome.UNSTUCK, ShowpieceOutcome.STILL_READY -> R.drawable.ic_check_circle
-        ShowpieceOutcome.UNEVEN, ShowpieceOutcome.NOT_YET, ShowpieceOutcome.STUCK -> R.drawable.ic_replay
+        ShowpieceOutcome.UNEVEN, ShowpieceOutcome.MISSED_SOME, ShowpieceOutcome.NOT_YET, ShowpieceOutcome.STUCK -> R.drawable.ic_replay
     }
 
     /**

@@ -11,7 +11,8 @@ class EvenScrollTest {
 
     private fun layoutOf(timeline: LessonTimeline, roomBefore: Map<Int, Float> = emptyMap()) = TabStaffLayout(
         noteSpacingPx = NARROWEST, playheadXPx = 100f, topPaddingPx = 0f, stringSpacingPx = 10f, roomBeforeSlotPx = roomBefore,
-        slotWidthsPx = TabStaffLayout.slotWidthsInTime(timeline.events.map { it.beats }, USUAL) { NARROWEST }
+        slotWidthsPx = TabStaffLayout.slotWidthsInTime(timeline.events.map { it.beats }, USUAL) { NARROWEST },
+        beforeStartPx = TabStaffLayout.beatWidth(timeline.events.map { it.beats }, USUAL) { NARROWEST }
     )
 
     @Test
@@ -51,12 +52,12 @@ class EvenScrollTest {
 
     @Test
     fun aNewKeyTakesTheRoomALongNoteLeaves() {
-        val timeline = LessonTimeline(Exercise("Song", BassTunings.STANDARD, 90, List(3) { TabNote(0, it) }, rhythm = LessonRhythm(listOf(2.0, 0.5, 0.5), List(4) { 0.0 })))
+        val timeline = LessonTimeline(Exercise("Song", BassTunings.STANDARD, 90, List(3) { TabNote(0, it) }, rhythm = LessonRhythm(listOf(2.0, 0.5, 0.5), List(3) { 0.0 })))
         val without = layoutOf(timeline)
         val withKey = layoutOf(timeline, mapOf(1 to 60f))
 
         assertEquals(without.slotCenterXPx(1.0, 0.0), withKey.slotCenterXPx(1.0, 0.0), 0.01f)
-        assertTrue("but gets more where there is too little", abs(layoutOf(timeline, mapOf(2 to 60f)).slotCenterXPx(2.0, 1.0) - without.slotCenterXPx(2.0, 1.0) - 60f) < 0.01f)
+        assertTrue("but gets more where there is too little", abs(layoutOf(timeline, mapOf(2 to 60f)).slotCenterXPx(2.0, 1.0) - 100f - NARROWEST - 60f) < 0.01f)
     }
 
     private companion object {

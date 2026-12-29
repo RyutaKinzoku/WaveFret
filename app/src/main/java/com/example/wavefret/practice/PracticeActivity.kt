@@ -1272,10 +1272,10 @@ class PracticeActivity : WaveFretActivity() {
             )
             return
         }
-        val showpieceResult = attempt.finish(finishedResult.scorePercent, LocalDay.of(finishedResult.completedAtMillis), finishedResult.isSteady)
+        val showpieceResult = attempt.finish(finishedResult.scorePercent, LocalDay.of(finishedResult.completedAtMillis), finishedResult.isSteady, LessonPass.hasRightNotes(finishedResult))
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
-        val hasFailed = finishedResult.scorePercent < attempt.step.passPercent
+        val hasFailed = finishedResult.scorePercent < attempt.step.passPercent || showpieceResult.outcome == ShowpieceOutcome.MISSED_SOME
         showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
     }
 

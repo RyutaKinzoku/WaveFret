@@ -57,9 +57,9 @@ data class TrickyDrill(
 
     /**
      * @param missCount Notes missed in a pass. Type: Int
-     * @return Whether that few still make it a clean one. Type: Boolean
+     * @return Whether it had every note; going faster after a mistake only teaches it. Type: Boolean
      */
-    fun hasRightNotes(missCount: Int): Boolean = missCount <= if (passage.noteCount >= NOTES_TO_FORGIVE_A_MISS) 1 else 0
+    fun hasRightNotes(missCount: Int): Boolean = missCount == 0
 
     /**
      * @param cleanPassCount Clean passes before the pass. Type: Int
@@ -73,7 +73,6 @@ data class TrickyDrill(
         private val SPEED_SHARES = listOf(0.6, 0.8, 1.0, 1.0, 1.0)
         private const val SLOWEST_BPM = 40
         private const val MOST_TIMED_PASSES = 9
-        private const val NOTES_TO_FORGIVE_A_MISS = 6
 
         /** Type: Int */
         val CLEAN_PASSES_NEEDED = SPEED_SHARES.size

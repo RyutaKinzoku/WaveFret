@@ -338,6 +338,8 @@
     <string name="show_starts_on">Starts on %1$s string, fret %2$d</string>
     <string name="show_starts_open">Starts on open %1$s</string>
     <string name="show_headline_step_done">Done: step %1$d of %2$d</string>
+    <string name="show_headline_missed_some">Almost</string>
+    <string name="show_message_missed_some">Same speed again until you get the notes you missed.</string>
     <string name="show_headline_not_yet">Not yet</string>
     <string name="show_headline_stuck">This is the hard part</string>
     <string name="show_headline_unstuck">That was it</string>

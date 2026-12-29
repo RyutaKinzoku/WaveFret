@@ -321,6 +321,8 @@
     <string name="show_starts_on">Empieza en la cuerda %1$s, traste %2$d</string>
     <string name="show_starts_open">Empieza con la cuerda %1$s al aire</string>
     <string name="show_headline_step_done">Listo: paso %1$d de %2$d</string>
+    <string name="show_headline_missed_some">Casi</string>
+    <string name="show_message_missed_some">La misma velocidad hasta que salgan las notas que faltaron.</string>
     <string name="show_headline_not_yet">Todavía no</string>
     <string name="show_headline_stuck">Esta es la parte difícil</string>
     <string name="show_headline_unstuck">¡Eso era!</string>

@@ -36,7 +36,8 @@ class ExpectedNoteJudge(
      * Prepares for the next note after leaving one (hit or missed). When an
      * earlier note had the same pitch or string, however long ago, it must be
      * plucked again: that string may still be ringing, and that doesn't count.
-     * A note to slide to or hammer on is just that ringing string, so it isn't.
+     * So must an open string that rings along with a lower note played before
+     * it, without being touched. A note to slide to or hammer on is just a ringing string, so it needs no pluck.
      *
      * @param leftNoteIndex Index of the note just left behind. Type: Int
      * @return The next note to listen for, one past the last if there is none. Type: Int
@@ -45,7 +46,7 @@ class ExpectedNoteJudge(
         val nextNoteIndex = nextJudged(leftNoteIndex + 1)
         if (nextNoteIndex >= exercise.noteCount) return nextNoteIndex
         hitConfirmer.reset()
-        if (exercise.arrivalAt(nextNoteIndex) == null && mayStillBeRinging(nextNoteIndex)) hitConfirmer.requireFreshAttack()
+        if (exercise.arrivalAt(nextNoteIndex) == null && mayRingUnplucked(nextNoteIndex)) hitConfirmer.requireFreshAttack()
         return nextNoteIndex
     }
 
@@ -64,13 +65,14 @@ class ExpectedNoteJudge(
     fun previousJudged(noteIndex: Int): Int? = (noteIndex - 1 downTo 0).firstOrNull { !exercise.notes[it].isDead }
 
     /**
-     * @param noteIndex Index of a note in the exercise. Type: Int
-     * @return True if its pitch or its string was already played earlier in the exercise, or a chord was: its notes together can sound like a lower one. Type: Boolean
+     * @param noteIndex Index of a note after the first. Type: Int
+     * @return True if its pitch or its string was already played earlier in the exercise, or a chord was: its notes together can sound like a lower one; or if it is an open string that an earlier note sets ringing. Type: Boolean
      */
-    private fun mayStillBeRinging(noteIndex: Int): Boolean = (0 until noteIndex).any { earlierIndex ->
+    private fun mayRingUnplucked(noteIndex: Int): Boolean = (0 until noteIndex).any { earlierIndex ->
         exercise.notes[earlierIndex].isChord ||
-        exercise.notes[earlierIndex].stringIndex == exercise.notes[noteIndex].stringIndex ||
-            noteMatcher.matches(expectedFrequencyHzOf(earlierIndex), expectedFrequencyHzOf(noteIndex))
+            exercise.notes[earlierIndex].stringIndex == exercise.notes[noteIndex].stringIndex ||
+            noteMatcher.matches(expectedFrequencyHzOf(earlierIndex), expectedFrequencyHzOf(noteIndex)) ||
+            (exercise.notes[noteIndex].fret == 0 && OVERTONES_THAT_RING.any { noteMatcher.matches(it * expectedFrequencyHzOf(earlierIndex), expectedFrequencyHzOf(noteIndex)) })
     }
 
     /**
@@ -93,5 +95,10 @@ class ExpectedNoteJudge(
      */
     private fun expectedFrequencyHzOf(noteIndex: Int): Double {
         return exercise.notes[noteIndex].expectedFrequencyHz(exercise.tuning)
+    }
+
+    private companion object {
+        /** Overtones of a plucked string strong enough to set an open string at that pitch ringing. */
+        val OVERTONES_THAT_RING = 2..4
     }
 }

@@ -44,6 +44,7 @@ object ShowpieceTexts {
         ShowpieceOutcome.GOOD_RUN -> resources.getString(R.string.show_headline_good_run, piece.goodRuns, piece.attempt().step.goodRunsNeeded)
         ShowpieceOutcome.STEP_DONE -> resources.getString(R.string.show_headline_step_done, piece.stepsDone, ShowStep.entries.size)
         ShowpieceOutcome.UNEVEN -> resources.getString(R.string.show_headline_uneven)
+        ShowpieceOutcome.MISSED_SOME -> resources.getString(R.string.show_headline_missed_some)
         ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_headline_not_yet)
         ShowpieceOutcome.STUCK -> resources.getString(R.string.show_headline_stuck)
         ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_headline_unstuck)
@@ -65,6 +66,7 @@ object ShowpieceTexts {
             ShowpieceOutcome.GOOD_RUN -> resources.getString(messageAfterGoodRun(piece))
             ShowpieceOutcome.STEP_DONE -> piece.nextStep?.let { resources.getString(R.string.show_message_step_done, resources.getString(nameOf(it))) }
             ShowpieceOutcome.UNEVEN -> resources.getString(R.string.show_message_uneven)
+            ShowpieceOutcome.MISSED_SOME -> resources.getString(R.string.show_message_missed_some)
             ShowpieceOutcome.NOT_YET -> resources.getString(R.string.show_message_not_yet)
             ShowpieceOutcome.STUCK -> resources.getString(R.string.show_message_stuck)
             ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_message_unstuck)
