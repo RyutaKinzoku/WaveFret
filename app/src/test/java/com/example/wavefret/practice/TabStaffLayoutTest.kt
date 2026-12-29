@@ -28,6 +28,22 @@ class TabStaffLayoutTest {
     }
 
     @Test
+    fun roomBeforeASlotMovesOnlyWhatComesAfterIt() {
+        val withRoom = TabStaffLayout(100f, 200f, 20f, 50f, roomBeforeSlotPx = mapOf(2 to 60f))
+
+        assertEquals(listOf(200f, 300f, 460f, 560f), (0..3).map { withRoom.slotCenterXPx(it.toDouble(), 0.0) })
+        assertEquals("it scrolls past without a jump", 380f, withRoom.slotCenterXPx(1.5, 0.0), 1e-3f)
+        assertEquals("and to the left", listOf(-60f, 40f, 200f), (0..2).map { withRoom.slotCenterXPx(it.toDouble(), 2.0) })
+    }
+
+    @Test
+    fun aTapFindsTheSlotDrawnThere() {
+        val withRoom = TabStaffLayout(100f, 200f, 20f, 50f, roomBeforeSlotPx = mapOf(2 to 60f, 5 to 80f))
+
+        for (first in listOf(0.0, 1.5, 4.0)) for (slot in 0..8) assertEquals(slot, withRoom.slotAtXPx(withRoom.slotCenterXPx(slot.toDouble(), first), first))
+    }
+
+    @Test
     fun highestStringIsDrawnOnTopLikeStandardTab() {
         assertEquals(20f, tabStaffLayout.stringLineYPx(stringIndex = 3, stringCount = 4), 1e-4f)
     }

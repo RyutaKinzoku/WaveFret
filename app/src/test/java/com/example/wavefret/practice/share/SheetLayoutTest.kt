@@ -3,12 +3,34 @@ package com.example.wavefret.practice.share
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonRhythm
+import com.example.wavefret.practice.Notation
 import com.example.wavefret.practice.TabNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SheetLayoutTest {
+
+    /** Two bars of quarters, the second in another key. */
+    private val moved = song(List(8) { 1.0 }).let { song ->
+        song.copy(notes = song.notes.mapIndexed { index, note -> if (index == 4) note.copy(notation = Notation(keyFifths = 5)) else note })
+    }
+
+    @Test
+    fun aNewKeyInTheMiddleOfALineHasRoomForItsSigns() {
+        val line = SheetLayout(moved, firstLineWidth = 200f, lineWidth = 200f).lines.single()
+        val usual = line[1].let { it.x - it.left }
+
+        assertTrue(line[4].x - line[4].left > usual + 5 * 1.9f)
+    }
+
+    @Test
+    fun atTheStartOfALineTheClefShowsItInstead() {
+        val lines = SheetLayout(moved, firstLineWidth = 40f, lineWidth = 40f).lines
+
+        assertEquals(listOf(4, 4), lines.map { it.size })
+        assertEquals("no empty room", lines[0][0].x, lines[1][0].x, 0.5f)
+    }
 
     private fun song(beats: List<Double>, beatsPerBar: Int = 4) = Exercise(
         "x", BassTunings.STANDARD, 80, beats.indices.map { TabNote(it % 4, it % 5) },
