@@ -179,9 +179,17 @@ data class LessonWriter(
 
     /**
      * @param fifths Sharps of the key signature, or flats when negative. Type: Int
-     * @return A writer with it beside the clef; no note changes. Type: LessonWriter
+     * @return A writer with it beside the first clef, until a bar has its own; no note changes. Type: LessonWriter
      */
-    fun chooseKey(fifths: Int): LessonWriter = edited(LessonEditor(lesson.copy(keyFifths = fifths)))
+    fun chooseKey(fifths: Int): LessonWriter {
+        val bars = BarLines(lesson)
+        // One written on the first bar, as when the meter changes, would win over it
+        val notes = lesson.notes.mapIndexed { index, note ->
+            val opensTheSong = note.notation.keyFifths != null && bars.barOf(index)?.let(bars::startOf) == 0.0
+            if (opensTheSong) note.copy(notation = note.notation.copy(keyFifths = null)) else note
+        }
+        return edited(LessonEditor(lesson.copy(keyFifths = fifths, notes = notes)))
+    }
 
     /** @return A writer with a new note before everything else, selected. Type: LessonWriter */
     fun addFirstNote(): LessonWriter {
@@ -346,7 +354,16 @@ data class LessonWriter(
      */
     private fun positionOf(place: StaffPlace): TabNote? {
         place.stringIndex?.let { return TabNote(it, if (it == selectedTone.stringIndex) selectedTone.fret else 0) }
-        return place.step?.let { positionOf(StaffPitch.midiAt(it, KeySignature(lesson.keyFifths).accidentalAt(it))) }
+        return place.step?.let { positionOf(StaffPitch.midiAt(it, keyAt(place.noteIndex).accidentalAt(it))) }
+    }
+
+    /**
+     * @param noteIndex A note, or null for one after the last. Type: Int?
+     * @return The key signature it is under. Type: KeySignature
+     */
+    private fun keyAt(noteIndex: Int?): KeySignature {
+        val timeline = LessonTimeline(lesson)
+        return lesson.keyMap.keyAt((noteIndex?.let(timeline::noteStartBeat) ?: timeline.totalBeats) + ROUNDING_BEATS)
     }
 
     /**

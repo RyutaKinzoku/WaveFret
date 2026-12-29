@@ -1004,7 +1004,7 @@
     <string name="write_triplet">Triplet</string>
     <string name="write_triplet_description">Triplet: three in the time of two</string>
     <string name="write_key">Key signature (sharps or flats beside the clef)</string>
-    <string name="write_key_none">None</string>
+    <string name="write_key_none">No ♯ or ♭</string>
     <string name="write_key_signs">%1$d %2$s</string>
     <string name="write_tempo">%1$d BPM</string>
     <string name="write_settings_description">Song settings: %1$s</string>
@@ -1040,7 +1040,7 @@
     <string name="sheet_explains_slide">sl. = slide to it without plucking again</string>
     <string name="sheet_explains_hammer">h = hammer on, p = pull off, both without plucking again</string>
     <string name="practice_only_dead_notes">This song only has dead notes, which can’t be heard. Tap Hear how it sounds instead.</string>
-    <string name="write_marks">Marks, chord, words, repeats</string>
+    <string name="write_marks">Marks, chord, words, repeats, key</string>
     <string name="marks_words">Words and chord</string>
     <string name="marks_use_chord">Use %1$s</string>
     <string name="marks_chord_hint">Chord name, such as Am7</string>
@@ -1048,6 +1048,7 @@
     <string name="marks_bar">This bar</string>
     <string name="marks_repeat_start">A repeated part starts here</string>
     <string name="marks_repeat_end">A repeated part ends here</string>
+    <string name="marks_key_change">A new key starts here (the sharps or flats on the staff)</string>
     <string name="marks_tempo_hint">New tempo from this bar on (BPM)</string>
     <string name="marks_tempo_error">Choose %1$d to %2$d, or leave it empty</string>
     <string name="marks_how">How it’s played</string>

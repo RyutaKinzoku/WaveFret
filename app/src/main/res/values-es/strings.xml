@@ -958,7 +958,7 @@
     <string name="write_triplet">Tresillo</string>
     <string name="write_triplet_description">Tresillo: tres en el tiempo de dos</string>
     <string name="write_key">Armadura (sostenidos o bemoles junto a la clave)</string>
-    <string name="write_key_none">Ninguna</string>
+    <string name="write_key_none">Sin ♯ ni ♭</string>
     <string name="write_key_signs">%1$d %2$s</string>
     <string name="write_tempo">%1$d BPM</string>
     <string name="write_settings_description">Ajustes de la canción: %1$s</string>
@@ -995,7 +995,7 @@
     <string name="sheet_explains_slide">sl. = deslizar hasta ella sin volver a pulsar</string>
     <string name="sheet_explains_hammer">h = ligado ascendente, p = ligado descendente, ambos sin volver a pulsar</string>
     <string name="practice_only_dead_notes">Esta canción solo tiene notas muertas, que no se pueden oír. Toca Escuchar cómo suena.</string>
-    <string name="write_marks">Marcas, acorde, letra, repeticiones</string>
+    <string name="write_marks">Marcas, acorde, letra, repeticiones, tonalidad</string>
     <string name="marks_words">Letra y acorde</string>
     <string name="marks_use_chord">Usar %1$s</string>
     <string name="marks_chord_hint">Nombre del acorde, como Am7</string>
@@ -1003,6 +1003,7 @@
     <string name="marks_bar">Este compás</string>
     <string name="marks_repeat_start">Aquí empieza una parte que se repite</string>
     <string name="marks_repeat_end">Aquí termina una parte que se repite</string>
+    <string name="marks_key_change">Aquí empieza otra tonalidad (los sostenidos o bemoles del pentagrama)</string>
     <string name="marks_tempo_hint">Nuevo tempo desde este compás (BPM)</string>
     <string name="marks_tempo_error">Elige de %1$d a %2$d, o déjalo vacío</string>
     <string name="marks_how">Cómo se toca</string>

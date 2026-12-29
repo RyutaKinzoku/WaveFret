@@ -67,8 +67,9 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         staffPainter.fit(score, staffHeight, HALF_SPACE)
         layout = SheetLayout(
             song,
-            firstLineWidth = (WIDTH - staffPainter.headerWidth(score)) / HALF_SPACE,
+            firstLineWidth = (WIDTH - staffPainter.headerWidth(score, key = score.key)) / HALF_SPACE,
             lineWidth = (WIDTH - staffPainter.headerWidth(score, showsMeter = false)) / HALF_SPACE,
+            roomForKey = { written, slot -> staffPainter.keyChangeWidth(written, slot) / HALF_SPACE },
             roomForWords = { signPainter.widthOf(it) / HALF_SPACE }
         )
         lineHeight = signPainter.above + signPainter.below + staffHeight + STAFF_TO_TAB + STRING_SPACING * (song.tuning.strings.size - 1) + LINE_GAP
@@ -146,11 +147,11 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
     private fun drawLine(canvas: Canvas, lineIndex: Int) {
         val score = layout.score
         val showsMeter = lineIndex == 0
-        val header = staffPainter.headerWidth(score, showsMeter)
+        val header = staffPainter.headerWidth(score, showsMeter, if (lineIndex == 0) score.key else score.widestKey)
         val line = layout.lines[lineIndex]
         val isLast = lineIndex == layout.lines.lastIndex
         val end = if (isLast) header + line.last().right * HALF_SPACE else WIDTH
-        staffPainter.drawStaff(canvas, score, end, showsMeter)
+        staffPainter.drawStaff(canvas, score, end, showsMeter, score.keyAtSlot(line.first().event.slot))
         song.tuning.strings.forEachIndexed { index, string ->
             canvas.drawLine(STRING_NAME_WIDTH, stringY(index), end, stringY(index), thinLine)
             write(canvas, string.name, 0f, stringY(index) + SMALL_TEXT * CENTERED, SMALL_TEXT, Paint.Align.LEFT)
@@ -160,6 +161,7 @@ internal class SheetPainter(context: Context, private val song: Exercise) {
         line.forEachIndexed { index, symbol ->
             val x = header + symbol.x * HALF_SPACE
             if (symbol.piece.startsBar && index > 0) drawBarLine(canvas, header + symbol.left * HALF_SPACE)
+            if (symbol.keyRoom > 0f) staffPainter.drawKeyChange(canvas, score, symbol.event.slot, header + symbol.left * HALF_SPACE)
             when (val event = symbol.event) {
                 is LessonTimeline.RestEvent -> staffPainter.drawRest(canvas, x, 0f, listOf(symbol.piece))
                 is LessonTimeline.NoteEvent -> {

@@ -36,7 +36,6 @@ import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.util.Locale
-import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -292,7 +291,7 @@ class LessonEditorActivity : WaveFretActivity() {
         addWritingChips(R.id.writeLengthChipGroup, NoteSymbol.choices.map { symbol -> nameOf(symbol) to symbol }) { writer, symbol ->
             writer.chooseSymbol(symbol)
         }
-        addWritingChips(R.id.writeKeyChipGroup, KEYS_IN_ORDER.map { keyLabel(it) to it }, LessonWriter::chooseKey)
+        addWritingChips(R.id.writeKeyChipGroup, KeyTexts.IN_ORDER.map { KeyTexts.nameOf(resources, it) to it }, LessonWriter::chooseKey)
         addWritingChips(R.id.writeBarChipGroup, METERS.map { getString(R.string.write_beats_per_bar, it.first, it.second) to it }) { writer, (beats, unit) ->
             writer.chooseMeter(beats, unit)
         }
@@ -352,15 +351,6 @@ class LessonEditorActivity : WaveFretActivity() {
             Toast.makeText(this, if (arrival == Arrival.SLIDE) R.string.write_slide_impossible else R.string.write_hammer_impossible, Toast.LENGTH_LONG).show()
         }
         write { it.toggleArrival(arrival) }
-    }
-
-    /**
-     * @param fifths Sharps of a key signature, or flats when negative. Type: Int
-     * @return It as a chip says it, such as "2 ♭". Type: String
-     */
-    private fun keyLabel(fifths: Int): String {
-        val sign = KeySignature(fifths).accidental ?: return getString(R.string.write_key_none)
-        return getString(R.string.write_key_signs, abs(fifths), sign.symbol)
     }
 
     /** Sums up what is folded away: title, time signature and tempo. */
@@ -451,7 +441,7 @@ class LessonEditorActivity : WaveFretActivity() {
         val shownNow = mapOf(
             R.id.writeLengthChipGroup to lessonWriter.chosenSymbol?.copy(isTriplet = false),
             R.id.writeBarChipGroup to lessonWriter.lesson.rhythm?.let { it.beatsPerBar to it.beatUnit },
-            R.id.writeKeyChipGroup to lessonWriter.lesson.keyFifths,
+            R.id.writeKeyChipGroup to lessonWriter.lesson.keyMap.start.fifths,
             R.id.writeFretChipGroup to lessonWriter.selectedTone.fret,
             R.id.writeSignChipGroup to written,
             R.id.writeStringChipGroup to lessonWriter.selectedTone.stringIndex
@@ -792,7 +782,6 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val SUMMARY_SEPARATOR = " · "
 
         /** None, then sharps and flats, fewest first. */
-        private val KEYS_IN_ORDER = listOf(0) + (1..7) + (1..7).map { -it }
         private val WRITABLE_FRETS = 0..20
 
         /**

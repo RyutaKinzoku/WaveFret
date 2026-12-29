@@ -21,6 +21,7 @@ import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.NotationPreference
 import com.example.wavefret.practice.NoteMark
+import com.example.wavefret.practice.TabStaffView
 import com.example.wavefret.practice.TabTextParser
 import com.example.wavefret.practice.share.SheetPainter
 import com.google.android.material.chip.Chip
@@ -99,6 +100,73 @@ class MarksScreenTest {
         assertEquals(3, note.repeatTimes)
         activity.findViewById<View>(R.id.writeUndoButton).performClick()
         assertEquals("one step back", TabTextParser(BassTunings.STANDARD).parse(plain).notes, activity.lessonToHear().notes)
+    }
+
+    @Test
+    fun aBarCanStartANewKey() {
+        NotationPreference(application).showsStaff = true
+        onSong(plain.replace("bar: 4", "bar: 4\nkey: 2")) { activity ->
+            activity.selectNote(4)
+            idle()
+            activity.findViewById<View>(R.id.writeMarksButton).performClick()
+            idle()
+            val sheet = requireNotNull(ShadowDialog.getLatestDialog().window).decorView
+            val keys = sheet.findViewById<ChipGroup>(R.id.marksKeys)
+            assertFalse(keys.isVisible)
+            sheet.findViewById<View>(R.id.marksKeyChange).performClick()
+            assertTrue(keys.isVisible)
+            assertEquals("the key it is in", 2, keys.children.first { (it as Chip).isChecked }.tag)
+            keys.children.first { it.tag == 5 }.performClick()
+            sheet.measure(View.MeasureSpec.makeMeasureSpec(sheet.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(sheet.height, View.MeasureSpec.EXACTLY))
+            sheet.layout(0, 0, sheet.width, sheet.height)
+            saveScreenshot(sheet, "marks_key")
+            sheet.findViewById<View>(R.id.marksDoneButton).performClick()
+            idle()
+
+            assertEquals(5, activity.lessonToHear().notes[4].notation.keyFifths)
+            saveScreenshot(activity.window.decorView, "write_key_change")
+        }
+        NotationPreference(application).showsStaff = false
+    }
+
+    /** Two sharps, five after a repeated part, and none at the end. */
+    private val moving = "title: Moving\ntempo: 80\nkey: 2\nA2 A5 D4 A2 E2 A2 A4 E2 A2 D1 A4 A2 A3 A5 D5 A3 E2 A2 A4 E2 A2 D1 A4 A2 E2 A2 A4 E2\nbeats: ${List(28) { "1" }.joinToString(" ")}\n" +
+        "rests: ${List(29) { "0" }.joinToString(" ")}\nbar: 4\nmark: 1 repeat-start\nmark: 4 repeat-end=2\nmark: 5 key=5 repeat-start chord=F%23\nmark: 12 repeat-end=2\nmark: 13 key=0\nmark: 17 key=5\nmark: 25 key=-2"
+
+    @Test
+    fun theSelectedNoteStaysInSightAroundANewKey() {
+        NotationPreference(application).showsStaff = true
+        for (size in listOf(TextSize.DEFAULT, TextSize.entries.last())) {
+            AppearancePreferencesStore(application).textSize = size
+            onSong(moving) { activity ->
+                val view = activity.findViewById<TabStaffView>(R.id.lessonEditorTabStaffView)
+                for (index in (0..15) + (15 downTo 0)) {
+                    activity.selectNote(index)
+                    idle()
+                    saveScreenshot(activity.window.decorView, "key_${size.name.lowercase()}_$index")
+                    assertTrue("note $index", view.xOfSlot(index) > view.firstNoteX() && view.xOfSlot(index) < view.width)
+                }
+            }
+        }
+        NotationPreference(application).showsStaff = false
+    }
+
+    /** Nothing here fails if a sign is misplaced: the picture is for looking at. */
+    @Test
+    fun theSheetShowsEveryKey() {
+        val painter = SheetPainter(application, TabTextParser(BassTunings.STANDARD).parse(moving))
+        val picture = Bitmap.createBitmap(SheetPainter.PAGE_WIDTH * 2, SheetPainter.PAGE_HEIGHT * 2, Bitmap.Config.ARGB_8888)
+        picture.eraseColor(Color.WHITE)
+        painter.drawPage(Canvas(picture).apply { scale(2f, 2f) }, 0)
+        File("build/screenshots").apply { mkdirs() }.resolve("key_pdf.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertEquals(1, painter.pageCount)
+    }
+
+    @Test
+    fun theFirstBarHasTheKeyOfTheSong() = onSong(plain) { activity ->
+        activity.findViewById<View>(R.id.writeMarksButton).performClick()
+        idle()
+        assertFalse(requireNotNull(ShadowDialog.getLatestDialog().window).decorView.findViewById<View>(R.id.marksKeyChange).isVisible)
     }
 
     @Test

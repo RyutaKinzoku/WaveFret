@@ -1270,3 +1270,20 @@
   one note to it, close chords high on the neck are harder, and beside traffic
   many chords stay unnamed and some get a wrong name.
 - The audio file has not been tried on a phone yet.
+
+## [0.47.0] - 2026-12-28
+
+### Added
+- A song can change key at any bar: touch a note in that bar, then "Marks,
+  chord, words, repeats, key". The new sharps or flats show on the staff, in
+  practice and on the PDF, and a tap on a line gives the note of that key.
+
+### Changed
+- While a song goes by on the staff, the clef shows the key of the notes beside
+  it.
+- A sign on the first note shown while writing is no longer cut off.
+
+### Known limits
+- A shared song that changes key needs this version or a later one to open.
+- A tab doesn't show the key, because its frets already include it.
+- Key changes in imported Guitar Pro, MusicXML and scanned files are not kept.

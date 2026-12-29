@@ -104,16 +104,52 @@ internal class StaffPainter(context: Context) {
     /**
      * @param score What will be written. Type: StaffScore
      * @param showsMeter Whether the time signature is one of them. Type: Boolean
+     * @param key Signs beside the clef; unless told, the most the song has. Type: KeySignature
      * @return Room the clef and the signatures take on the left, in px. Type: Float
      */
-    fun headerWidth(score: StaffScore, showsMeter: Boolean = true): Float =
-        halfSpace * (CLEF_WIDTH + keyWidth(score.key) + if (showsMeter && score.beatsPerBar != null) METER_WIDTH else 0f)
+    fun headerWidth(score: StaffScore, showsMeter: Boolean = true, key: KeySignature = score.widestKey): Float =
+        halfSpace * (CLEF_WIDTH + keyWidth(key) + if (showsMeter && score.beatsPerBar != null) METER_WIDTH else 0f)
 
     /**
      * @param key Signs beside the clef. Type: KeySignature
      * @return Room they take, in half spaces. Type: Float
      */
     private fun keyWidth(key: KeySignature): Float = if (key.steps.isEmpty()) 0f else key.steps.size * KEY_SIGN_WIDTH + KEY_GAP
+
+    /** Room to the left of a note's middle for its sign, in px. Type: Float */
+    val roomForAccidental: Float get() = halfSpace * (ACCIDENTAL_OFFSET + 1)
+
+    /**
+     * @param score What will be written. Type: StaffScore
+     * @param slot A note or rest. Type: Int
+     * @return Room the signs of a new key take before it, in px; 0 where the key stays. Type: Float
+     */
+    fun keyChangeWidth(score: StaffScore, slot: Int): Float =
+        score.keySignsAt(slot).size.let { if (it == 0) 0f else halfSpace * (KEY_CHANGE_MARGIN + it * KEY_SIGN_WIDTH) }
+
+    /**
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param score What is written. Type: StaffScore
+     * @param slot Note or rest the new key begins with. Type: Int
+     * @param left Where its room begins, at the bar line, in px. Type: Float
+     * @return Unit
+     */
+    fun drawKeyChange(canvas: Canvas, score: StaffScore, slot: Int, left: Float) = drawKey(canvas, score.keySignsAt(slot), left + halfSpace * KEY_CHANGE_MARGIN)
+
+    /**
+     * @param canvas Canvas to draw on. Type: Canvas
+     * @param signs Sharps, flats or naturals, in order. Type: List<StaffPitch>
+     * @param left Where the first one goes, in px. Type: Float
+     * @return Unit
+     */
+    private fun drawKey(canvas: Canvas, signs: List<StaffPitch>, left: Float) {
+        text.color = inkColor
+        text.textSize = halfSpace * ACCIDENTAL_TEXT_SIZE
+        signs.forEachIndexed { index, sign ->
+            val signX = left + halfSpace * (index + 0.3f) * KEY_SIGN_WIDTH
+            canvas.drawText(requireNotNull(sign.accidental).symbol, signX, yOf(sign.step.toFloat()) - (text.ascent() + text.descent()) / 2, text)
+        }
+    }
 
     /**
      * @param score What will be written. Type: StaffScore
@@ -128,9 +164,10 @@ internal class StaffPainter(context: Context) {
      * @param score What is written. Type: StaffScore
      * @param width Width of the view, in px. Type: Float
      * @param showsMeter Whether to write the time signature. Type: Boolean
+     * @param key Signs beside the clef: those that hold where the staff begins. Type: KeySignature
      * @return Unit
      */
-    fun drawStaff(canvas: Canvas, score: StaffScore, width: Float, showsMeter: Boolean = true) {
+    fun drawStaff(canvas: Canvas, score: StaffScore, width: Float, showsMeter: Boolean = true, key: KeySignature = score.key) {
         stroke.color = lineColor
         stroke.strokeWidth = halfSpace * LINE_WIDTH
         for (line in 0..TOP_LINE_STEP step 2) canvas.drawLine(0f, yOf(line.toFloat()), width, yOf(line.toFloat()), stroke)
@@ -148,15 +185,11 @@ internal class StaffPainter(context: Context) {
         canvas.drawPath(path, stroke)
         for (step in listOf(F_LINE_STEP + 1, F_LINE_STEP - 1)) canvas.drawCircle(right + halfSpace * 1.1f, yOf(step), halfSpace * DOT_RADIUS, fill)
 
+        drawKey(canvas, key.signs, halfSpace * CLEF_WIDTH)
         text.color = inkColor
-        text.textSize = halfSpace * ACCIDENTAL_TEXT_SIZE
-        score.key.steps.forEachIndexed { index, step ->
-            val signX = halfSpace * (CLEF_WIDTH + (index + 0.3f) * KEY_SIGN_WIDTH)
-            canvas.drawText(requireNotNull(score.key.accidental).symbol, signX, yOf(step.toFloat()) - (text.ascent() + text.descent()) / 2, text)
-        }
         val beatsPerBar = score.beatsPerBar?.takeIf { showsMeter } ?: return
         text.textSize = halfSpace * METER_TEXT_SIZE
-        val x = headerWidth(score) - halfSpace * (METER_WIDTH / 2 + 1)
+        val x = halfSpace * (CLEF_WIDTH + keyWidth(key) + METER_WIDTH / 2 - 1)
         for ((number, step) in listOf(beatsPerBar to 6f, score.beatUnit to 2f)) {
             canvas.drawText(number.toString(), x, yOf(step) - (text.ascent() + text.descent()) / 2, text)
         }
@@ -226,15 +259,16 @@ internal class StaffPainter(context: Context) {
      * @param canvas Canvas to draw on. Type: Canvas
      * @param score What is written. Type: StaffScore
      * @param noteIndex The note reached. Type: Int
+     * @param slotBeforeX Middle of the slot before, in px. Type: Float
      * @param centerX Middle of its slot, in px. Type: Float
      * @param slotWidth Distance between two slots, in px. Type: Float
      * @param arrival How it is reached. Type: Arrival
      * @return Unit
      */
-    fun drawSlotArrival(canvas: Canvas, score: StaffScore, noteIndex: Int, centerX: Float, slotWidth: Float, arrival: Arrival) {
+    fun drawSlotArrival(canvas: Canvas, score: StaffScore, noteIndex: Int, slotBeforeX: Float, centerX: Float, slotWidth: Float, arrival: Arrival) {
         val piecesBefore = score.piecesOfNote(noteIndex - 1).size
         val piecesHere = score.piecesOfNote(noteIndex).size
-        val beforeX = centerX - slotWidth + spacingOf(piecesBefore, slotWidth) * (piecesBefore - 1) / 2
+        val beforeX = slotBeforeX + spacingOf(piecesBefore, slotWidth) * (piecesBefore - 1) / 2
         drawArrival(canvas, score, noteIndex, beforeX, centerX - spacingOf(piecesHere, slotWidth) * (piecesHere - 1) / 2, arrival)
     }
 
@@ -438,6 +472,7 @@ internal class StaffPainter(context: Context) {
         const val CLEF_WIDTH = 7f
         const val METER_WIDTH = 4f
         const val KEY_SIGN_WIDTH = 1.9f
+        const val KEY_CHANGE_MARGIN = 3f
         const val KEY_GAP = 1.2f
         const val BAR_NUMBER_TEXT_SIZE = 2.2f
         const val BAR_NUMBER_STEP = 9.4f

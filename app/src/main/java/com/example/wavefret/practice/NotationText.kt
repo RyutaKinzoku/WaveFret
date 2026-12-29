@@ -15,6 +15,7 @@ internal object NotationText {
     private const val CHORD = "chord"
     private const val LYRIC = "lyric"
     private const val TEMPO = "tempo"
+    private const val KEY = "key"
     private const val REPEAT_START = "repeat-start"
     private const val REPEAT_END = "repeat-end"
     private val WHITESPACE = Regex("\\s+")
@@ -28,6 +29,7 @@ internal object NotationText {
         if (notation.startsRepeat) add(REPEAT_START)
         notation.repeatTimes?.let { add("$REPEAT_END$VALUE_SIGN$it") }
         notation.tempoBpm?.let { add("$TEMPO$VALUE_SIGN$it") }
+        notation.keyFifths?.let { add("$KEY$VALUE_SIGN$it") }
         notation.chordName?.let { add("$CHORD$VALUE_SIGN${URLEncoder.encode(it, CHARSET)}") }
         notation.lyric?.let { add("$LYRIC$VALUE_SIGN${URLEncoder.encode(it, CHARSET)}") }
     }.joinToString(" ")
@@ -43,6 +45,7 @@ internal object NotationText {
             REPEAT_START -> notation.copy(startsRepeat = true)
             REPEAT_END -> notation.copy(repeatTimes = numberIn(value, Notation.REPEAT_TIMES))
             TEMPO -> notation.copy(tempoBpm = numberIn(value, Notation.TEMPO_RANGE_BPM))
+            KEY -> notation.copy(keyFifths = numberIn(value, KeySignature.RANGE))
             CHORD -> notation.copy(chordName = URLDecoder.decode(value, CHARSET))
             LYRIC -> notation.copy(lyric = URLDecoder.decode(value, CHARSET))
             else -> notation.copy(marks = notation.marks + requireNotNull(NoteMark.entries.find { nameOf(it) == word }) { "'$word' is not a mark" })

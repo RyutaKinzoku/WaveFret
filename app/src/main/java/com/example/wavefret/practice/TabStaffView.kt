@@ -194,16 +194,19 @@ class TabStaffView @JvmOverloads constructor(
         val usualSpacingPx = (if (isWriting) WRITING_SPACING_DP else NOTE_SPACING_DP) * density
         val staffSpacingPx = if (showsStaff) staffScore?.let(staffPainter::slotWidth) ?: 0f else 0f
         val widestSpacingPx = maxOf(usualSpacingPx, staffSpacingPx)
-        val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth) / slotCount) else widestSpacingPx
+        val score = staffScore.takeIf { showsStaff }
+        val roomBeforeSlotPx = if (score == null) emptyMap() else (0 until slotCount).associateWith { staffPainter.keyChangeWidth(score, it) }.filterValues { it > 0f }
+        val noteSpacingPx = if (showsWholeLesson) minOf(widestSpacingPx, (width - namesWidth - roomBeforeSlotPx.values.sum()) / slotCount) else widestSpacingPx
         noteScale = minOf(1f, noteSpacingPx / (2 * NOTE_RADIUS_DP * density))
         val stringSpacingPx = (height - signPainter.above - signPainter.below - 2 * VERTICAL_PADDING_DP * density) / (stringCount - 1).coerceAtLeast(1)
         // The clef is wider than the string names, and must not cover the note to play
-        playheadX = if (showsWholeLesson || isWriting) namesWidth + noteSpacingPx / 2 else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
+        playheadX = if (showsWholeLesson || isWriting) namesWidth + maxOf(noteSpacingPx / 2, if (score != null && isWriting) staffPainter.roomForAccidental else 0f) else maxOf(width * PLAYHEAD_FRACTION_OF_WIDTH, namesWidth + noteSpacingPx * ROOM_BEFORE_PLAYHEAD)
         return TabStaffLayout(
             noteSpacingPx = noteSpacingPx,
             playheadXPx = playheadX,
             topPaddingPx = signPainter.above + VERTICAL_PADDING_DP * density,
-            stringSpacingPx = stringSpacingPx
+            stringSpacingPx = stringSpacingPx,
+            roomBeforeSlotPx = roomBeforeSlotPx
         )
     }
 
@@ -365,7 +368,8 @@ class TabStaffView @JvmOverloads constructor(
         val pieces = staffScore?.pieces ?: return
         val edge = SIGN_EDGE_DP * density
         for (sign in repeatSigns) {
-            val x = barLineX(layout.slotCenterXPx(sign.slot.toDouble(), playheadSlot), slotWidth(), pieces.getOrNull(sign.slot)?.size ?: 1, sign.pieceIndex)
+            val x = barLineX(layout.slotCenterXPx(sign.slot.toDouble(), playheadSlot), slotWidth(), pieces.getOrNull(sign.slot)?.size ?: 1, sign.pieceIndex) -
+                if (sign.pieceIndex == 0) layout.roomBefore(sign.slot) else 0f
             signPainter.drawRepeat(canvas, sign, x, topLineY, lowestLineY, REPEAT_UNIT_DP * density)
         }
         for (noteIndex in 0 until (exercise?.noteCount ?: 0)) {
@@ -392,9 +396,11 @@ class TabStaffView @JvmOverloads constructor(
     ) {
         val staffWidth = width.toFloat()
         val staffHeight = height.toFloat()
-        staffPainter.drawStaff(canvas, score, staffWidth)
         val playheadSlot = slotAtPlayhead(timeline, playheadPosition)
-        val slotWidth = layout.slotCenterXPx(1.0, 0.0) - layout.slotCenterXPx(0.0, 0.0)
+        val slotWidth = layout.noteSpacingPx
+        // The clef stays while the notes go by, so it shows the key of those beside it
+        val firstSlotShown = timeline.events.indices.lastOrNull { barLeftOf(layout, it, playheadSlot) < namesWidth } ?: 0
+        staffPainter.drawStaff(canvas, score, staffWidth, key = score.keyAtSlot(firstSlotShown))
         canvas.withClip(namesWidth, 0f, staffWidth, staffHeight) {
             if (hasPlayhead) canvas.drawLine(playheadX, 0f, playheadX, staffHeight, playheadPaint)
             drawWritingMarks(canvas, timeline, layout, playheadSlot)
@@ -402,7 +408,10 @@ class TabStaffView @JvmOverloads constructor(
                 if (!layout.isSlotVisible(event.slot.toDouble(), playheadSlot, staffWidth)) continue
                 val centerX = layout.slotCenterXPx(event.slot.toDouble(), playheadSlot)
                 val pieces = score.pieces[event.slot]
-                if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, centerX - slotWidth / 2, pieces.first().barNumber)
+                if (pieces.first().startsBar) staffPainter.drawBarLine(canvas, barLeftOf(layout, event.slot, playheadSlot), pieces.first().barNumber)
+                // Once the clef shows the new key, half a sign beside it would only confuse whoever writes
+                val left = barLeftOf(layout, event.slot, playheadSlot)
+                if (!isWriting || left >= namesWidth) staffPainter.drawKeyChange(canvas, score, event.slot, left)
                 when (event) {
                     is LessonTimeline.NoteEvent -> staffPainter.drawNote(
                         canvas, centerX, slotWidth, score.shownHeads[event.noteIndex], pieces, score.hasRhythm, state.noteStatuses[event.noteIndex],
@@ -412,13 +421,23 @@ class TabStaffView @JvmOverloads constructor(
                 }
             }
             for (noteIndex in state.noteStatuses.indices) {
-                val centerX = layout.slotCenterXPx(timeline.slotOfNote(noteIndex), playheadSlot)
-                if (centerX < 0 || centerX - slotWidth > staffWidth) continue
-                exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawSlotArrival(canvas, score, noteIndex, centerX, slotWidth, it) }
+                val slot = timeline.slotOfNote(noteIndex)
+                val centerX = layout.slotCenterXPx(slot, playheadSlot)
+                if (centerX < 0 || layout.slotCenterXPx(slot - 1, playheadSlot) > staffWidth) continue
+                exercise?.arrivalAt(noteIndex)?.let { staffPainter.drawSlotArrival(canvas, score, noteIndex, layout.slotCenterXPx(slot - 1, playheadSlot), centerX, slotWidth, it) }
             }
             drawSigns(canvas, timeline, layout, playheadSlot, staffPainter.topLineY, staffPainter.lowestLineY, staffPainter::barLineX)
         }
     }
+
+    /**
+     * @param layout Where slots are. Type: TabStaffLayout
+     * @param slot A note or rest. Type: Int
+     * @param playheadSlot Slot at the playhead. Type: Double
+     * @return Where its room begins, with that of a new key before it, in px. Type: Float
+     */
+    private fun barLeftOf(layout: TabStaffLayout, slot: Int, playheadSlot: Double): Float =
+        layout.slotCenterXPx(slot.toDouble(), playheadSlot) - layout.noteSpacingPx / 2 - layout.roomBefore(slot)
 
     /**
      * While writing, marks the selected rest and the empty place where the next note goes.
@@ -494,10 +513,10 @@ class TabStaffView @JvmOverloads constructor(
     }
 
     /** @return Distance between two slots, in px; 1 before anything is drawn. Type: Float */
-    private fun slotWidth(): Float = tabStaffLayout?.let { it.slotCenterXPx(1.0, 0.0) - it.slotCenterXPx(0.0, 0.0) } ?: 1f
+    private fun slotWidth(): Float = tabStaffLayout?.noteSpacingPx ?: 1f
 
-    /** @return Slots that fit beside the names or the clef. Type: Double */
-    private fun columnsShown(): Double = ((width - namesWidth) / slotWidth()).toDouble()
+    /** @return Slots that fit beside the names or the clef, even with the signs of a new key among them. Type: Double */
+    private fun columnsShown(): Double = ((width - playheadX - (tabStaffLayout?.mostRoomPx ?: 0f)) / slotWidth()).toDouble() + HALF_A_SLOT
 
     /**
      * @param slot Slot of a note or rest while writing. Type: Int
@@ -519,7 +538,7 @@ class TabStaffView @JvmOverloads constructor(
         val layout = tabStaffLayout ?: return null
         val timeline = lessonTimeline ?: return null
         val stringCount = exercise?.tuning?.strings?.size ?: return null
-        val slot = Math.round(writingScroll.firstSlot + (x - layout.slotCenterXPx(0.0, 0.0)) / slotWidth()).toInt()
+        val slot = layout.slotAtXPx(x, writingScroll.firstSlot)
         if (slot < 0) return null
         (timeline.events.getOrNull(slot) as? LessonTimeline.RestEvent)?.let { return StaffPlace(null, restBefore = it.before, restPart = it.part) }
         val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
@@ -603,6 +622,8 @@ class TabStaffView @JvmOverloads constructor(
     }
 
     private companion object {
+        /** The first note stands in the middle of its slot. */
+        const val HALF_A_SLOT = 0.5
         const val NOTE_SPACING_DP = 72f
         const val SIGN_TEXT_SIZE_SP = 12f
         const val SIGN_EDGE_DP = 2f
