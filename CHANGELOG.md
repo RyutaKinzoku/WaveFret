@@ -1323,4 +1323,6 @@
 ### Known limits
 - In the jam, a high A over a ringing open A can still be missed.
 - A very soft bass beside a loud speaker is heard less well.
+- A voice on the very note that is due can still count, such as the open G in
+  Happy Birthday.
 - Tried with simulated basses, not on a phone.
