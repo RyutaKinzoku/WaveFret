@@ -1306,3 +1306,21 @@
 ### Known limits
 - A voice on exactly the note that is due can still count.
 - Tried with simulated voices and basses, not on a phone.
+
+## [0.47.2] - 2026-12-29
+
+### Added
+- For one day, Home says which pain is normal and which means resting. It stays
+  in Settings. There is no limit on playing.
+
+### Fixed
+- The second of two quick notes on the same string, such as 3-3 on the E string,
+  was often missed.
+- An open string an octave above the note before it was missed when that note
+  stopped; 0.47.1 had made this worse.
+- In the jam, a note was missed when the string before it kept ringing.
+
+### Known limits
+- In the jam, a high A over a ringing open A can still be missed.
+- A very soft bass beside a loud speaker is heard less well.
+- Tried with simulated basses, not on a phone.

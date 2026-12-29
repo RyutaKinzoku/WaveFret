@@ -50,6 +50,15 @@ class RepeatedNotesTest : PluckedLessons() {
         assertTrue("of ${BASSES.count() * 2 * lesson.noteCount} notes: $missed", missed.size <= BASSES.count())
     }
 
+    /** A tab that waits stops at the first note it doesn't hear, so whoever plays on is stuck there. */
+    @Test
+    fun aTabThatWaitsHearsQuickPairsToo() = runTest {
+        lesson = lessons.first { it.title == "Happy Birthday" }
+        val stuckAt = BASSES.flatMap { bass -> listOf(true, false).map { listenTo(played(bass, it), isTempo = false).last().hitCount } }
+
+        assertTrue("$stuckAt", stuckAt.none { it in secondsOfPairs || it == openGAfterLowG })
+    }
+
     @Test
     fun aNoteLeftOutDoesNotCount() = runTest {
         lesson = lessons.first { it.title == "Happy Birthday" }
