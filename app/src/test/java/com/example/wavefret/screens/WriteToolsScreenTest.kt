@@ -155,7 +155,8 @@ class WriteToolsScreenTest {
         assertEquals("Hammer a finger down on fret 2 without plucking.", said("A0 ^A2"))
         assertEquals("Pull the finger off without plucking, so that fret 3 sounds.", said("A5 ^A3"))
         assertEquals("Pull the finger off without plucking, so that the open string sounds.", said("A2 ^A0"))
-        assertEquals("Pluck only the A string", said("A5 A7"))
+        assertEquals("Pluck only the A string, fret 7", said("A5 A7"))
+        assertEquals("Pluck only the open D string", said("A5 D0"))
     }
 
     @Test
