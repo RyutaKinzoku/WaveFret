@@ -57,6 +57,8 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
 import com.example.wavefret.practice.showpiece.ShowStep
+import com.example.wavefret.practice.byheart.ByHeartActivity
+import com.example.wavefret.practice.byheart.ByHeartDrill
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
 import com.example.wavefret.practice.showpiece.ShowpieceOutcome
@@ -287,6 +289,8 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun showSongAsItIsNow() {
         val title = selectedExercise?.title ?: return
+        val piece = showpieceAttempt?.piece
+        if (piece != null && piece != (appContainer.setlistRepository.load().pieceNamed(title) ?: Showpiece(title))) return refreshExercises(preferredTitle = title)
         val shown = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise
         if (appContainer.allExercises().lastOrNull { it.title == title } == shown) return
         partIndex = null
@@ -486,6 +490,24 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView.setText(ShowpieceTexts.helpFor(attempt))
         findViewById<View>(R.id.practiceTabCard).isVisible = !attempt.step.hidesTab
         findViewById<View>(R.id.practicePlayAlongButton).isVisible = false
+        showByHeart(piece, piece.lessonFrom(lesson))
+    }
+
+    /**
+     * Offers learning the riff by heart, or says how much of it is.
+     *
+     * @param piece The riff. Type: Showpiece
+     * @param lesson What is learned of it. Type: Exercise
+     * @return Unit
+     */
+    private fun showByHeart(piece: Showpiece, lesson: Exercise) {
+        findViewById<MaterialButton>(R.id.practiceByHeartButton).apply {
+            isVisible = piece.canLearnByHeart
+            val drill = ByHeartDrill(lesson, piece.knownByHeart)
+            text = if (drill.knownPhraseCount == 0) getString(R.string.by_heart_open)
+            else getString(R.string.by_heart_open_known, drill.knownPhraseCount, drill.phraseCount)
+            setOnClickListener { startActivity(ByHeartActivity.intentFor(this@PracticeActivity, piece.title)) }
+        }
     }
 
     /**
@@ -1201,14 +1223,14 @@ class PracticeActivity : WaveFretActivity() {
         val names = noteHeads?.second?.getOrNull(progress.currentNoteIndex).orEmpty().map { it.name }
         currentNoteTextView.text = when {
             isHidden -> getString(R.string.notation_where)
-            note != null -> noteNameText.of(names)
+            note != null -> noteNameText.of(names, alwaysLatin = revealedNoteIndex == progress.currentNoteIndex)
             isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
             else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
             getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
         }
-        currentNoteTextView.isClickable = isHidden
+        currentNoteTextView.isClickable = note != null
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
         val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
@@ -1386,6 +1408,8 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
+        val offersByHeart = showpieceResult?.run { ShowpieceSummary.leadsToByHeart(this) } == true &&
+            dailyStep.partToOffer(selectedExercise?.title) == null && !dailyStep.isDayDone
         showpieceResult?.let {
             ShowpieceSummary.bind(
                 sheetView, it,
@@ -1400,7 +1424,11 @@ class PracticeActivity : WaveFretActivity() {
                 onDone = {
                     summarySheet.dismiss()
                     finish()
-                }
+                },
+                onByHeart = {
+                    summarySheet.dismiss()
+                    startActivity(ByHeartActivity.intentFor(this, it.piece.title))
+                }.takeIf { _ -> offersByHeart }
             )
         }
         val nextPart = dailyStep.partToOffer(selectedExercise?.title)
@@ -1430,7 +1458,7 @@ class PracticeActivity : WaveFretActivity() {
                 startTrickyBit(offered)
             }
         }
-        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone
+        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone && !offersByHeart
         showSummarySheet(summarySheet, sheetView, offered, nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) })
     }
 

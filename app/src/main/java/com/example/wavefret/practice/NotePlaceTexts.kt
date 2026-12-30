@@ -43,7 +43,7 @@ object NotePlaceTexts {
      */
     private fun howToReach(resources: Resources, lesson: Exercise, noteIndex: Int): String {
         val note = lesson.notes[noteIndex]
-        val arrival = lesson.arrivalAt(noteIndex) ?: return pluckedPlacesOf(resources, note, lesson.tuning)
+        val arrival = lesson.arrivalAt(noteIndex) ?: return placeOf(resources, note, lesson.tuning)
         return when {
             arrival == Arrival.SLIDE && note.isChord -> resources.getString(R.string.play_slide_chord, shortNameOf(resources, note, lesson.tuning))
             arrival == Arrival.SLIDE -> resources.getString(R.string.play_slide, note.fret)
@@ -74,7 +74,7 @@ object NotePlaceTexts {
      * @param tuning Tuning it is played in. Type: BassTuning
      * @return Where to pluck, and which strings to keep quiet. Type: String
      */
-    private fun pluckedPlacesOf(resources: Resources, note: TabNote, tuning: BassTuning): String {
+    fun placeOf(resources: Resources, note: TabNote, tuning: BassTuning): String {
         val stringName = note.stringName(tuning)
         if (!note.isChord) {
             return if (note.fret == 0) resources.getString(R.string.pluck_one_open, stringName)

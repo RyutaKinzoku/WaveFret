@@ -326,7 +326,7 @@
     <string name="show_step_full_speed">full speed</string>
     <string name="show_step_from_memory">from memory</string>
     <string name="show_help_notes">Hear it once, then play it. The tab waits for you.</string>
-    <string name="show_help_slowly">Follow the click. Slow and clean beats fast.</string>
+    <string name="show_help_slowly">Follow the click. Slow and clean beats fast. Pluck with two fingers, taking turns.</string>
     <string name="show_help_full_speed">Up to the real speed, a little at a time. If you miss a note, keep going: people notice stops, not slips.</string>
     <string name="show_help_from_memory">No tab this time. Just you, the way you\'d play it for someone.</string>
     <string name="home_riff_learn">Learn %1$s</string>
@@ -1124,4 +1124,35 @@
     <string name="loop_notes">Notes %1$d–%2$d</string>
     <string name="loop_clean">Nothing missed. Here it comes again.</string>
     <string name="loop_missed">Missed %1$d of %2$d. Here it comes again.</string>
+
+    <!-- Learning a song by heart -->
+    <string name="by_heart_title">By heart</string>
+    <string name="by_heart_intro">Hear a phrase, sing it, then play it without the tab. If a note doesn\'t come, you see just that one.</string>
+    <string name="by_heart_open">Learn it by heart</string>
+    <string name="by_heart_open_known">By heart: %1$d of %2$d phrases</string>
+    <string name="by_heart_phrase">Phrase %1$d of %2$d</string>
+    <string name="by_heart_pair">Two phrases together</string>
+    <string name="by_heart_letter">One note first</string>
+    <string name="by_heart_letter_help">Find this note anywhere on the bass and play it.</string>
+    <string name="by_heart_listen">Listen</string>
+    <string name="by_heart_listen_help">This is how the phrase goes.</string>
+    <string name="by_heart_sing">Sing it</string>
+    <string name="by_heart_sing_help">Out loud or in your head. The microphone is off.</string>
+    <string name="by_heart_now_you">Now you</string>
+    <string name="by_heart_now_you_help">No tab, no clock. Take your time.</string>
+    <string name="by_heart_pair_help">Both phrases, one after the other. No tab.</string>
+    <string name="by_heart_look">With the tab</string>
+    <string name="by_heart_look_help">Play it once while you can see it.</string>
+    <string name="by_heart_known">Got it.</string>
+    <string name="by_heart_look_once">Look once, then try again.</string>
+    <string name="by_heart_try_again">Now without the tab.</string>
+    <string name="by_heart_later">It comes back next time.</string>
+    <string name="by_heart_notes">%1$d of %2$d notes</string>
+    <string name="by_heart_known_count">You know %1$d of %2$d by heart.</string>
+    <string name="by_heart_end">%1$d of %2$d by heart</string>
+    <string name="by_heart_all">The whole song is in your head. Now play it in time.</string>
+    <string name="by_heart_some">The rest comes back next time you open this.</string>
+    <string name="by_heart_play_in_time">Play it in time</string>
+    <string name="by_heart_hear">Hear it</string>
+    <string name="by_heart_with_tab">Play with the tab</string>
 </resources>

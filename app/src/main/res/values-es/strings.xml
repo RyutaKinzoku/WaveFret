@@ -309,7 +309,7 @@
     <string name="show_step_full_speed">a velocidad real</string>
     <string name="show_step_from_memory">de memoria</string>
     <string name="show_help_notes">Escúchalo una vez y luego tócalo. La tablatura te espera.</string>
-    <string name="show_help_slowly">Sigue el metrónomo. Lento y limpio vale más que rápido.</string>
+    <string name="show_help_slowly">Sigue el metrónomo. Lento y limpio vale más que rápido. Toca con dos dedos, turnándolos.</string>
     <string name="show_help_full_speed">Poco a poco hasta la velocidad real. Si fallas una nota, sigue: la gente nota las pausas, no los errores.</string>
     <string name="show_help_from_memory">Esta vez sin tablatura. Solo tú, como lo tocarías para alguien.</string>
     <string name="home_riff_learn">Aprender %1$s</string>
@@ -1079,4 +1079,35 @@
     <string name="loop_notes">Notas %1$d–%2$d</string>
     <string name="loop_clean">No fallaste ninguna. Aquí viene otra vez.</string>
     <string name="loop_missed">Fallaste %1$d de %2$d notas. Aquí viene otra vez.</string>
+
+    <!-- Learning a song by heart -->
+    <string name="by_heart_title">De memoria</string>
+    <string name="by_heart_intro">Escucha una frase, cántala y tócala sin la tablatura. Si una nota no te sale, ves solo esa.</string>
+    <string name="by_heart_open">Aprenderla de memoria</string>
+    <string name="by_heart_open_known">De memoria: %1$d de %2$d frases</string>
+    <string name="by_heart_phrase">Frase %1$d de %2$d</string>
+    <string name="by_heart_pair">Dos frases seguidas</string>
+    <string name="by_heart_letter">Primero una nota</string>
+    <string name="by_heart_letter_help">Busca esta nota en cualquier parte del bajo y tócala.</string>
+    <string name="by_heart_listen">Escucha</string>
+    <string name="by_heart_listen_help">Así suena la frase.</string>
+    <string name="by_heart_sing">Cántala</string>
+    <string name="by_heart_sing_help">En voz alta o en tu cabeza. El micrófono está apagado.</string>
+    <string name="by_heart_now_you">Ahora tú</string>
+    <string name="by_heart_now_you_help">Sin tablatura y sin prisa.</string>
+    <string name="by_heart_pair_help">Las dos frases, una tras otra. Sin tablatura.</string>
+    <string name="by_heart_look">Con la tablatura</string>
+    <string name="by_heart_look_help">Tócala una vez mientras la ves.</string>
+    <string name="by_heart_known">La tienes.</string>
+    <string name="by_heart_look_once">Mírala una vez y prueba de nuevo.</string>
+    <string name="by_heart_try_again">Ahora sin la tablatura.</string>
+    <string name="by_heart_later">Volverá la próxima vez.</string>
+    <string name="by_heart_notes">%1$d de %2$d notas</string>
+    <string name="by_heart_known_count">Te sabes %1$d de %2$d de memoria.</string>
+    <string name="by_heart_end">%1$d de %2$d de memoria</string>
+    <string name="by_heart_all">Tienes toda la canción en la cabeza. Ahora tócala a tiempo.</string>
+    <string name="by_heart_some">Lo que falta vuelve la próxima vez que abras esto.</string>
+    <string name="by_heart_play_in_time">Tocarla a tiempo</string>
+    <string name="by_heart_hear">Escucharla</string>
+    <string name="by_heart_with_tab">Tocar con tablatura</string>
 </resources>

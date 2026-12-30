@@ -69,12 +69,20 @@ class ByHeartDrill(song: Exercise, known: Set<Int> = emptySet()) {
     /** What to play now, or null when the drill is over. Type: Passage? */
     val passage: Passage? get() = left.firstOrNull()?.let(passages::get)
 
+    /** Which phrase it is, counting from 1; null for a pair. Type: Int? */
+    val phraseNumber: Int? get() = phrases.indexOf(passage).takeIf { it >= 0 }?.plus(1)
+
     /** Whether there is nothing left to play today. Type: Boolean */
     val isDone: Boolean get() = left.isEmpty()
 
     /** What the player does now. Type: Round */
     var round: Round = firstRound()
         private set
+
+    /** Starts the passage over by hearing it. */
+    fun hearAgain() {
+        round = Round.HEAR
+    }
 
     /** The phrase has been heard; now it is the player's turn. */
     fun onHeard() {

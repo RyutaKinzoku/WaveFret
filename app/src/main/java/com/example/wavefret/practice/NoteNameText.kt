@@ -7,21 +7,24 @@ import android.text.style.RelativeSizeSpan
 
 /**
  * A note's name in big letters: the English one, and Do-Re-Mi small beside
- * it for those it helps. The letter always means the note, never a string.
+ * it for those it helps, until they know the letter. The letter always means the note, never a string.
  *
  * @param context The screen. Type: Context
  */
 class NoteNameText(context: Context) {
 
+    private val letterMemory = LetterMemory(context)
+
     private val showsLatin = LatinNoteNames.helpOn(context)
 
     /**
      * @param names English names of the note, or of a chord's notes from the lowest. Type: List<String>
+     * @param alwaysLatin Whether the player asked for the names they already know too. Type: Boolean
      * @return The text to show. Type: CharSequence
      */
-    fun of(names: List<String>): CharSequence {
+    fun of(names: List<String>, alwaysLatin: Boolean = false): CharSequence {
         val english = names.joinToString(CHORD_SEPARATOR)
-        if (!showsLatin) return english
+        if (!showsLatin || (!alwaysLatin && names.all(letterMemory::isKnown))) return english
         return SpannableStringBuilder(english).append(GAP)
             .append(latinOf(names), RelativeSizeSpan(LATIN_SIZE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
