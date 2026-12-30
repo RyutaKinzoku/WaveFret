@@ -95,6 +95,7 @@ harm. The first "no" ends it.
 | `TodayWidget.draw` (0.45) | a screen left, midnight, restart, clock change | the widget, the next midnight alarm | none: all on the main thread; each draws the whole widget from the saved files and replaces the one alarm |  | no (3) |
 | `PracticeActivity.share` as audio (0.46) | player, the file being made | the file in the cache | making → sent | none: a dialog covers the screen until it is made, and cancelling deletes what was written |  | no (4) |
 | `NameChordActivity.startListening` (0.46) | player, listener on a background thread | the name shown | heard → shown | none: only the listener names chords, and stopping cancels it on the main thread |  | no (4) |
+| `MemorizeActivity.start` (0.48) | player, synth, microphone, the practice screen left behind | the phrase being learned, the microphone, the saved list | none: sound, silence and listening follow each other in one coroutine that leaving or stopping cancels; results are handled on the main thread; leaving the practice screen cancels its listener first, and `MicrophoneTurns` lets one source record at a time |  | no (3) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

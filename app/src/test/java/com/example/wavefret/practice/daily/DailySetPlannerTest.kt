@@ -104,6 +104,13 @@ class DailySetPlannerTest {
     }
 
     @Test
+    fun goingThroughASongMemorizeIsEnoughForOneDay() {
+        val memorize = run("Jingle Bells" + PracticeResult.MEMORIZED_SUFFIX, score = 60, mode = PracticeMode.WAIT)
+        assertEquals(setOf(DailyPart.WARM_UP, DailyPart.NEW), plan(memorize).done)
+        assertEquals("for a song owned for long it is a warm-up", setOf(DailyPart.WARM_UP), plan(run("Habanera" + PracticeResult.MEMORIZED_SUFFIX), setlist = Setlist(listOf(owned))).done)
+    }
+
+    @Test
     fun eightTriesAreEnoughForOneDay() {
         val rough = Array(8) { run(if (it < 3) "Jingle Bells (part)" else "Jingle Bells", score = 30) }
 

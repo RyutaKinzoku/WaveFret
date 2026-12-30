@@ -1326,3 +1326,26 @@
 - A voice on the very note that is due can still count, such as the open G in
   Happy Birthday.
 - Tried with simulated basses, not on a phone.
+
+## [0.48.0] - 2026-12-29
+
+### Added
+- Memorize a song: hear a phrase, sing it, then play it without the tab and
+  without a clock. If a note doesn't come within about four seconds, only that
+  note appears. Neighbouring phrases are then joined.
+  Once you know a phrase, it starts by itself the next time you open it.
+- What you have memorized is kept phrase by phrase. Knowing every phrase replaces
+  the slow runs left in step 2; the full-speed runs stay.
+- Slide the tab or staff with a finger to study a song without playing it.
+- Phones that also use Spanish or another Do-Re-Mi language show "Sol" beside
+  "G". Memorizing starts with one or two letters alone, and "Sol" goes away for a
+  letter played right on two different days. Tapping the letter shows it again.
+
+### Changed
+- The big letter while practising is the note's name. It used to be the string's.
+  The string and fret are on the line below.
+
+### Known limits
+- The microphone can't tell which finger plucks, so technique isn't judged.
+- While memorizing, a missed note may be the microphone's fault; it only costs another go.
+- Tried in simulation, not on a phone or with a bass.

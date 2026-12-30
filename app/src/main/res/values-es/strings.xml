@@ -309,7 +309,7 @@
     <string name="show_step_full_speed">a velocidad real</string>
     <string name="show_step_from_memory">de memoria</string>
     <string name="show_help_notes">Escúchalo una vez y luego tócalo. La tablatura te espera.</string>
-    <string name="show_help_slowly">Sigue el metrónomo. Lento y limpio vale más que rápido.</string>
+    <string name="show_help_slowly">Sigue el metrónomo. Lento y limpio vale más que rápido. Toca con dos dedos, turnándolos.</string>
     <string name="show_help_full_speed">Poco a poco hasta la velocidad real. Si fallas una nota, sigue: la gente nota las pausas, no los errores.</string>
     <string name="show_help_from_memory">Esta vez sin tablatura. Solo tú, como lo tocarías para alguien.</string>
     <string name="home_riff_learn">Aprender %1$s</string>
@@ -940,6 +940,11 @@
     <string name="reading_check_open_string">Suena un poco desafinada. Puede ser la cuerda: toca %1$s al aire, sin pisar ningún traste.</string>
     <string name="reading_open_string_fine">La cuerda %1$s está afinada, así que fue el traste. Prueba la nota otra vez.</string>
     <string name="reading_open_tuner">Abrir el afinador</string>
+    <string name="pluck_one_open">Toca solo la cuerda %1$s al aire</string>
+    <string name="pluck_one_fret">Toca solo la cuerda %1$s, traste %2$d</string>
+    <string name="place_open">%1$s (al aire)</string>
+    <string name="place_fret">%1$s (traste %2$d)</string>
+    <string name="note_in_words">%1$s. %2$s</string>
     <string name="pluck_one">Toca solo la cuerda %1$s</string>
     <string name="pluck_together">Toca %1$s a la vez, con el pulgar en la más grave. Silencia %2$s con un dedo libre.</string>
     <string name="pluck_all">Toca %1$s a la vez.</string>
@@ -1074,4 +1079,33 @@
     <string name="loop_notes">Notas %1$d–%2$d</string>
     <string name="loop_clean">No fallaste ninguna. Aquí viene otra vez.</string>
     <string name="loop_missed">Fallaste %1$d de %2$d notas. Aquí viene otra vez.</string>
+
+    <!-- Memorizing a song -->
+    <string name="memorize_title">Memorizar</string>
+    <string name="memorize_intro">Escucha una frase, cántala y tócala sin la tablatura. Si olvidas una nota, ves solo esa.</string>
+    <string name="memorize_open">Memorizar</string>
+    <string name="memorize_open_known">Memorizadas: %1$d de %2$d</string>
+    <string name="memorize_phrase">Frase %1$d de %2$d</string>
+    <string name="memorize_pair">Dos frases seguidas</string>
+    <string name="memorize_letter">Primero una nota</string>
+    <string name="memorize_letter_help">Busca esta nota en cualquier parte del bajo y tócala.</string>
+    <string name="memorize_listen">Escucha</string>
+    <string name="memorize_listen_help">Así suena la frase.</string>
+    <string name="memorize_sing">Cántala</string>
+    <string name="memorize_sing_help">En voz alta o en tu cabeza. El micrófono está apagado.</string>
+    <string name="memorize_now_you">Ahora tú</string>
+    <string name="memorize_now_you_help">Tócala sin la tablatura, sin prisa.</string>
+    <string name="memorize_pair_help">Toca las dos frases seguidas, sin la tablatura.</string>
+    <string name="memorize_look">Con la tablatura</string>
+    <string name="memorize_look_help">Tócala una vez mientras la ves.</string>
+    <string name="memorize_known">La tienes.</string>
+    <string name="memorize_look_once">Mírala una vez y prueba de nuevo.</string>
+    <string name="memorize_try_again">Ahora sin la tablatura.</string>
+    <string name="memorize_later">La próxima vez la intentas de nuevo.</string>
+    <string name="memorize_notes">Notas: %1$d de %2$d</string>
+    <string name="memorize_all">Ya te sabes toda la canción. Ahora tócala con el metrónomo.</string>
+    <string name="memorize_some">La próxima vez sigues con el resto.</string>
+    <string name="memorize_play_in_time">Tocarla con el metrónomo</string>
+    <string name="memorize_hear">Escucharla</string>
+    <string name="memorize_with_tab">Tocar con tablatura</string>
 </resources>

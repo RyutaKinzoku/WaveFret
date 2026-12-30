@@ -42,6 +42,22 @@ class SetlistRepositoryTest {
     }
 
     @Test
+    fun aListSavedBeforeLearningMemorizeIsKept() {
+        folder.newFile("setlist.tsv").writeText("#0.39\nHappy+Birthday\t2\t72\t100\t0\t-\t-\t2\t0\t-\t-\n")
+
+        assertEquals(Setlist(listOf(Showpiece("Happy Birthday", 2, 72, 100, goodRuns = 2))), repository.load())
+    }
+
+    @Test
+    fun whatIsKnownMemorizeIsKept() {
+        val setlist = Setlist(listOf(Showpiece("A", 2, memorizedPhrases = setOf(0, 3, 11)), Showpiece("B", memorizedPhrases = emptySet())))
+
+        repository.save(setlist)
+
+        assertEquals(setlist, repository.load())
+    }
+
+    @Test
     fun aDamagedLineLosesOnlyThatPiece() {
         repository.save(Setlist(listOf(Showpiece("A"), Showpiece("B"))))
         val file = folder.root.listFiles()!!.single()

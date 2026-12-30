@@ -70,6 +70,7 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
         val piece = setlist.pieceNamed(title)
         // Known already, a riff or lesson is a warm-up however often it is played
         if (piece?.isReady == true) return piece.daysFromMemory == 1 && piece.lastDayFromMemory == today
+        if (runs.any { it.exerciseTitle.endsWith(PracticeResult.MEMORIZED_SUFFIX) }) return true
         val progress = LessonPass.progressOf(title, results, today)
         if (progress.wasPassedBeforeToday && piece == null) return false
         val goodRuns = runs.count { it.practiceMode == PracticeMode.TEMPO && it.isSteady && it.scorePercent >= GOOD_PERCENT }
@@ -122,7 +123,7 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
      * @return Title of the lesson played, whatever the speed or part. Type: String
      */
     private fun titleOf(result: PracticeResult): String =
-        result.exerciseTitle.removeSuffix(PracticeResult.PART_SUFFIX).let { title ->
+        result.exerciseTitle.removeSuffix(PracticeResult.PART_SUFFIX).removeSuffix(PracticeResult.MEMORIZED_SUFFIX).let { title ->
             PracticeSpeed.entries.fold(title) { shorter, speed -> shorter.removeSuffix(speed.resultTitle("")) }
         }
 

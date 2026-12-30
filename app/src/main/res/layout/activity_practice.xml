@@ -180,6 +180,16 @@
                     app:icon="@drawable/ic_hear" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/practiceMemorizeButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:minHeight="@dimen/touch_target"
+                    android:text="@string/memorize_open"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/practicePlayAlongButton"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -211,7 +221,7 @@
                 android:gravity="center"
                 android:textAppearance="@style/TextAppearance.WaveFret.Display"
                 android:textColor="?attr/colorOnSurface"
-                tools:text="A · fret 5" />
+                tools:text="D" />
 
             <TextView
                 android:id="@+id/practicePluckTextView"
@@ -220,7 +230,7 @@
                 android:textAppearance="@style/TextAppearance.WaveFret.Body"
                 android:textColor="?attr/colorOnSurface"
                 android:gravity="center"
-                tools:text="Pluck only the A string" />
+                tools:text="Pluck only the A string, fret 5" />
 
             <TextView
                 android:id="@+id/practiceFeedbackTextView"

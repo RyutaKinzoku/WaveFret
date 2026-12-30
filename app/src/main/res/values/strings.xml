@@ -326,7 +326,7 @@
     <string name="show_step_full_speed">full speed</string>
     <string name="show_step_from_memory">from memory</string>
     <string name="show_help_notes">Hear it once, then play it. The tab waits for you.</string>
-    <string name="show_help_slowly">Follow the click. Slow and clean beats fast.</string>
+    <string name="show_help_slowly">Follow the click. Slow and clean beats fast. Pluck with two fingers, taking turns.</string>
     <string name="show_help_full_speed">Up to the real speed, a little at a time. If you miss a note, keep going: people notice stops, not slips.</string>
     <string name="show_help_from_memory">No tab this time. Just you, the way you\'d play it for someone.</string>
     <string name="home_riff_learn">Learn %1$s</string>
@@ -986,6 +986,11 @@
     <string name="reading_check_open_string">That\'s a bit off. It may be the string: play the %1$s string open, without pressing any fret.</string>
     <string name="reading_open_string_fine">The %1$s string is in tune, so it was the fret. Try the note again.</string>
     <string name="reading_open_tuner">Open the tuner</string>
+    <string name="pluck_one_open">Pluck only the open %1$s string</string>
+    <string name="pluck_one_fret">Pluck only the %1$s string, fret %2$d</string>
+    <string name="place_open">%1$s (open)</string>
+    <string name="place_fret">%1$s (fret %2$d)</string>
+    <string name="note_in_words">%1$s. %2$s</string>
     <string name="pluck_one">Pluck only the %1$s string</string>
     <string name="pluck_together">Pluck %1$s together, thumb on the lowest. Keep %2$s quiet with a spare finger.</string>
     <string name="pluck_all">Pluck %1$s together.</string>
@@ -1119,4 +1124,33 @@
     <string name="loop_notes">Notes %1$d–%2$d</string>
     <string name="loop_clean">Nothing missed. Here it comes again.</string>
     <string name="loop_missed">Missed %1$d of %2$d. Here it comes again.</string>
+
+    <!-- Memorizing a song -->
+    <string name="memorize_title">Memorize</string>
+    <string name="memorize_intro">Hear a phrase, sing it, then play it without the tab. If you forget a note, you see just that one.</string>
+    <string name="memorize_open">Memorize it</string>
+    <string name="memorize_open_known">Memorized: %1$d of %2$d</string>
+    <string name="memorize_phrase">Phrase %1$d of %2$d</string>
+    <string name="memorize_pair">Two phrases together</string>
+    <string name="memorize_letter">One note first</string>
+    <string name="memorize_letter_help">Find this note anywhere on the bass and play it.</string>
+    <string name="memorize_listen">Listen</string>
+    <string name="memorize_listen_help">This is how the phrase goes.</string>
+    <string name="memorize_sing">Sing it</string>
+    <string name="memorize_sing_help">Out loud or in your head. The microphone is off.</string>
+    <string name="memorize_now_you">Now you</string>
+    <string name="memorize_now_you_help">Play it without the tab. Take your time.</string>
+    <string name="memorize_pair_help">Play both phrases, one after the other, without the tab.</string>
+    <string name="memorize_look">With the tab</string>
+    <string name="memorize_look_help">Play it once while you can see it.</string>
+    <string name="memorize_known">Got it.</string>
+    <string name="memorize_look_once">Look once, then try again.</string>
+    <string name="memorize_try_again">Now without the tab.</string>
+    <string name="memorize_later">You get another go at it next time.</string>
+    <string name="memorize_notes">Notes: %1$d of %2$d</string>
+    <string name="memorize_all">You know the whole song. Now play it with the click.</string>
+    <string name="memorize_some">Next time you go on with the rest.</string>
+    <string name="memorize_play_in_time">Play it with the click</string>
+    <string name="memorize_hear">Hear it</string>
+    <string name="memorize_with_tab">Play with the tab</string>
 </resources>

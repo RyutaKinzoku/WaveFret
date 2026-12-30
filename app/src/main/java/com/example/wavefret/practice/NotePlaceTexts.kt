@@ -43,7 +43,7 @@ object NotePlaceTexts {
      */
     private fun howToReach(resources: Resources, lesson: Exercise, noteIndex: Int): String {
         val note = lesson.notes[noteIndex]
-        val arrival = lesson.arrivalAt(noteIndex) ?: return pluckedStringsOf(resources, note, lesson.tuning)
+        val arrival = lesson.arrivalAt(noteIndex) ?: return placeOf(resources, note, lesson.tuning)
         return when {
             arrival == Arrival.SLIDE && note.isChord -> resources.getString(R.string.play_slide_chord, shortNameOf(resources, note, lesson.tuning))
             arrival == Arrival.SLIDE -> resources.getString(R.string.play_slide, note.fret)
@@ -64,6 +64,28 @@ object NotePlaceTexts {
         val plucked = pluckedNamesOf(resources, note, tuning)
         val quiet = quietNamesOf(resources, note, tuning)
         return if (quiet.isEmpty()) resources.getString(R.string.pluck_all, plucked) else resources.getString(R.string.pluck_together, plucked, quiet)
+    }
+
+    /**
+     * The same, saying the frets too.
+     *
+     * @param resources The app's resources. Type: Resources
+     * @param note Note or chord. Type: TabNote
+     * @param tuning Tuning it is played in. Type: BassTuning
+     * @return Where to pluck, and which strings to keep quiet. Type: String
+     */
+    fun placeOf(resources: Resources, note: TabNote, tuning: BassTuning): String {
+        val stringName = note.stringName(tuning)
+        if (!note.isChord) {
+            return if (note.fret == 0) resources.getString(R.string.pluck_one_open, stringName)
+            else resources.getString(R.string.pluck_one_fret, stringName, note.fret)
+        }
+        val places = listed(resources, note.allTones.map {
+            if (it.fret == 0) resources.getString(R.string.place_open, it.stringName(tuning))
+            else resources.getString(R.string.place_fret, it.stringName(tuning), it.fret)
+        })
+        val quiet = quietNamesOf(resources, note, tuning)
+        return if (quiet.isEmpty()) resources.getString(R.string.pluck_all, places) else resources.getString(R.string.pluck_together, places, quiet)
     }
 
     /**

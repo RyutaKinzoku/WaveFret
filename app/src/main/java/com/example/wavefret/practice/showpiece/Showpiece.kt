@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
  * @property daysFromMemory Different days on which it was played well from memory, up to [DAYS_TO_STICK]. Type: Int
  * @property lastDayFromMemory The latest of them, as a local day number, or null before any. Type: Long?
  * @property lastDayPlayedAgain Local day it was last played once ready, well or not, or null. Type: Long?
+ * @property memorizedPhrases Its phrases, and pairs of them, played without the tab; see MemorizeDrill. Type: Set<Int>
  */
 data class Showpiece(
     val title: String,
@@ -29,7 +30,8 @@ data class Showpiece(
     val goodRuns: Int = 0,
     val daysFromMemory: Int = 0,
     val lastDayFromMemory: Long? = null,
-    val lastDayPlayedAgain: Long? = null
+    val lastDayPlayedAgain: Long? = null,
+    val memorizedPhrases: Set<Int> = emptySet()
 ) {
     /** The step to practise now, or null once all are done. Type: ShowStep? */
     val nextStep: ShowStep? get() = ShowStep.entries.getOrNull(stepsDone)
@@ -39,6 +41,23 @@ data class Showpiece(
 
     /** Whether the same step has gone badly often enough to change the approach. Type: Boolean */
     val isStuck: Boolean get() = roughRuns >= ROUGH_RUNS_UNTIL_STUCK
+
+    /** Whether memorizing it would help now: after playing it in time once, and not while a hard part is in the way. Type: Boolean */
+    val canBeMemorized: Boolean get() = !isStuck && (stepsDone > ShowStep.SLOWLY.ordinal || (nextStep == ShowStep.SLOWLY && goodRuns > 0))
+
+    /**
+     * Knowing the whole song replaces the slow runs left. The runs at its
+     * real speed stay, because speed is only learned by playing at it.
+     *
+     * @param known Passages known now. Type: Set<Int>
+     * @param isEveryPhrase Whether that is the whole song. Type: Boolean
+     * @return The riff after memorizing it. Type: Showpiece
+     */
+    fun withMemorized(known: Set<Int>, isEveryPhrase: Boolean): Showpiece {
+        val learned = copy(memorizedPhrases = known)
+        return if (isEveryPhrase && canBeMemorized && nextStep == ShowStep.SLOWLY) learned.copy(stepsDone = stepsDone + 1, goodRuns = 0, roughRuns = 0)
+        else learned
+    }
 
     /**
      * What is learned in one day fades; played again on other days, it stays.

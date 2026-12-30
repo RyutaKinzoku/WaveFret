@@ -57,6 +57,8 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
 import com.example.wavefret.practice.showpiece.ShowStep
+import com.example.wavefret.practice.memorize.MemorizeActivity
+import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
 import com.example.wavefret.practice.showpiece.ShowpieceOutcome
@@ -121,6 +123,8 @@ class PracticeActivity : WaveFretActivity() {
 
     /** Names of the chords in the lesson on screen, kept while it stays there. */
     private var chordNames: Pair<Exercise, ChordNames>? = null
+    private var noteHeads: Pair<Exercise, List<List<StaffPitch>>>? = null
+    private val noteNameText by lazy { NoteNameText(this) }
     private lateinit var pluckTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
@@ -285,6 +289,8 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun showSongAsItIsNow() {
         val title = selectedExercise?.title ?: return
+        val piece = showpieceAttempt?.piece
+        if (piece != null && piece != (appContainer.setlistRepository.load().pieceNamed(title) ?: Showpiece(title))) return refreshExercises(preferredTitle = title)
         val shown = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise
         if (appContainer.allExercises().lastOrNull { it.title == title } == shown) return
         partIndex = null
@@ -362,6 +368,7 @@ class PracticeActivity : WaveFretActivity() {
         listOf(R.id.practiceEditLessonMenuItem, R.id.practiceShareMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
             practiceMenu.findItem(itemId)?.isVisible = pickerItem.isImported
         }
+        findViewById<View>(R.id.practiceMemorizeButton).isVisible = false
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
         selectedExercise?.let(::showPreview)
     }
@@ -484,6 +491,24 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView.setText(ShowpieceTexts.helpFor(attempt))
         findViewById<View>(R.id.practiceTabCard).isVisible = !attempt.step.hidesTab
         findViewById<View>(R.id.practicePlayAlongButton).isVisible = false
+        showMemorizing(piece, piece.lessonFrom(lesson))
+    }
+
+    /**
+     * Offers memorizing the riff, or says how much of it the player knows.
+     *
+     * @param piece The riff. Type: Showpiece
+     * @param lesson What is learned of it. Type: Exercise
+     * @return Unit
+     */
+    private fun showMemorizing(piece: Showpiece, lesson: Exercise) {
+        findViewById<MaterialButton>(R.id.practiceMemorizeButton).apply {
+            isVisible = piece.canBeMemorized
+            val drill = MemorizeDrill(lesson, piece.memorizedPhrases)
+            text = if (drill.knownPhraseCount == 0) getString(R.string.memorize_open)
+            else getString(R.string.memorize_open_known, drill.knownPhraseCount, drill.phraseCount)
+            setOnClickListener { startActivity(MemorizeActivity.intentFor(this@PracticeActivity, piece.title)) }
+        }
     }
 
     /**
@@ -593,7 +618,9 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showPreview(exercise: Exercise) {
-        renderProgress(exercise, buildWaitSession(exercise).currentProgress())
+        val start = buildWaitSession(exercise).currentProgress()
+        renderProgress(exercise, start)
+        tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
         feedbackTextView.setText(
             when {
@@ -731,6 +758,24 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
+     * Shows a note the player slid to, without a verdict on those before it.
+     *
+     * @param exercise The lesson. Type: Exercise
+     * @param start Its progress before playing. Type: PracticeProgress
+     * @param noteIndex Note at the line. Type: Int
+     * @return Unit
+     */
+    private fun showStudied(exercise: Exercise, start: PracticeProgress, noteIndex: Int) {
+        val studied = start.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble())
+        val statuses = List(exercise.noteCount) { if (it == noteIndex) TabNoteStatus.CURRENT else TabNoteStatus.UPCOMING }
+        tabStaffView.render(exercise, practiceDisplayFormatter.format(exercise, studied).copy(noteStatuses = statuses))
+        noteProgressTextView.text = getString(R.string.practice_note_progress, noteIndex + 1, exercise.noteCount)
+        progressIndicator.setProgressCompat(noteIndex, false)
+        shownProgress = exercise to studied
+        renderCurrentNote()
+    }
+
+    /**
      * Starts a run at the selected exercise, in the selected mode and speed.
      *
      * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
@@ -762,6 +807,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun startRun(exercise: Exercise, practiceMode: PracticeMode, countInBeats: Int, isByPluck: Boolean) {
         stopPractice()
         stopListeningForPluck()
+        tabStaffView.onStudied = null
         lastHitCount = 0
         val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
@@ -852,6 +898,7 @@ class PracticeActivity : WaveFretActivity() {
             showPreview(exercise)
         }
         stopListeningForPluck()
+        tabStaffView.onStudied = null
         val hearButton = findViewById<MaterialButton>(R.id.practiceHearButton)
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)
@@ -1173,14 +1220,18 @@ class PracticeActivity : WaveFretActivity() {
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
         val note = exercise.notes.getOrNull(progress.currentNoteIndex).takeUnless { progress.isComplete || isFromMemory }
         val isHidden = note != null && tabStaffView.showsStaff && revealedNoteIndex != progress.currentNoteIndex
+        if (noteHeads?.first !== exercise) noteHeads = exercise to StaffScore(exercise).heads
+        val names = noteHeads?.second?.getOrNull(progress.currentNoteIndex).orEmpty().map { it.name }
         currentNoteTextView.text = when {
             isHidden -> getString(R.string.notation_where)
-            note != null -> NotePlaceTexts.shortNameOf(resources, note, exercise.tuning)
+            note != null -> noteNameText.of(names, alwaysLatin = revealedNoteIndex == progress.currentNoteIndex)
             isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
             else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
         }
-        currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
-        currentNoteTextView.isClickable = isHidden
+        currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
+            getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
+        }
+        currentNoteTextView.isClickable = isHidden || (note != null && noteNameText.leavesLatinOut(names))
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
         val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
@@ -1358,6 +1409,8 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
+        val offersMemorizing = showpieceResult?.run { ShowpieceSummary.leadsToMemorizing(this) } == true &&
+            dailyStep.partToOffer(selectedExercise?.title) == null && !dailyStep.isDayDone
         showpieceResult?.let {
             ShowpieceSummary.bind(
                 sheetView, it,
@@ -1372,7 +1425,11 @@ class PracticeActivity : WaveFretActivity() {
                 onDone = {
                     summarySheet.dismiss()
                     finish()
-                }
+                },
+                onMemorize = {
+                    summarySheet.dismiss()
+                    startActivity(MemorizeActivity.intentFor(this, it.piece.title))
+                }.takeIf { _ -> offersMemorizing }
             )
         }
         val nextPart = dailyStep.partToOffer(selectedExercise?.title)

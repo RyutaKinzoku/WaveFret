@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.LetterMemory
 import com.example.wavefret.practice.Arrival
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.HitConfirmer
@@ -101,9 +102,32 @@ class StaffScreenTest {
             assertFalse("nor which string to pluck", activity.findViewById<View>(R.id.practicePluckTextView).isVisible)
 
             activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
-            assertEquals("E · fret 3", activity.text(R.id.practiceCurrentNoteTextView))
-            assertEquals("Pluck only the E string", activity.text(R.id.practicePluckTextView))
+            assertEquals("G", activity.text(R.id.practiceCurrentNoteTextView))
+            assertEquals("Pluck only the E string, fret 3", activity.text(R.id.practicePluckTextView))
             assertTrue(activity.findViewById<View>(R.id.practicePluckTextView).isVisible)
+        }
+    }
+
+    /** Someone who grew up with Do, Re, Mi sees both names; the English one is the one to learn. */
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aSpanishSpeakerSeesBothNames() {
+        onLesson("Happy Birthday") { activity ->
+            assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
+            assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
+            assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
+            saveScreenshot(activity.window.decorView, "note_names_es")
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aLetterThePlayerKnowsStandsAloneUntilTapped() {
+        LetterMemory(application).apply { onRight("G", today = 1); onRight("G", today = 2) }
+        onLesson("Happy Birthday") { activity ->
+            assertEquals("G", activity.text(R.id.practiceCurrentNoteTextView))
+            activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
+            assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
         }
     }
 
@@ -121,7 +145,7 @@ class StaffScreenTest {
         NotationPreference(application).showsStaff = false
         onLesson("Mine") { activity ->
             assertEquals("G/D", activity.text(R.id.practiceChordNameTextView))
-            assertEquals("A5 + D5 + G4", activity.text(R.id.practiceCurrentNoteTextView))
+            assertEquals("D + G + B", activity.text(R.id.practiceCurrentNoteTextView))
             saveScreenshot(activity.window.decorView, "practice_chord_tab")
         }
         onLesson("Habanera") { assertFalse("no chords, no room kept", it.findViewById<View>(R.id.practiceChordNameTextView).isVisible) }
@@ -153,7 +177,7 @@ class StaffScreenTest {
     @Test
     fun theTabSaysWhichStringsToPluck() {
         onLesson("Two-note chords") { activity ->
-            assertEquals("Pluck E and A together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
+            assertEquals("Pluck E (fret 3) and A (fret 5) together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
             saveScreenshot(activity.window.decorView, "practice_pluck")
         }
     }
