@@ -593,7 +593,9 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showPreview(exercise: Exercise) {
-        renderProgress(exercise, buildWaitSession(exercise).currentProgress())
+        val start = buildWaitSession(exercise).currentProgress()
+        renderProgress(exercise, start)
+        tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
         feedbackTextView.setText(
             when {
@@ -731,6 +733,24 @@ class PracticeActivity : WaveFretActivity() {
     }
 
     /**
+     * Shows a note the player slid to, without a verdict on those before it.
+     *
+     * @param exercise The lesson. Type: Exercise
+     * @param start Its progress before playing. Type: PracticeProgress
+     * @param noteIndex Note at the line. Type: Int
+     * @return Unit
+     */
+    private fun showStudied(exercise: Exercise, start: PracticeProgress, noteIndex: Int) {
+        val studied = start.copy(currentNoteIndex = noteIndex, playheadPosition = noteIndex.toDouble())
+        val statuses = List(exercise.noteCount) { if (it == noteIndex) TabNoteStatus.CURRENT else TabNoteStatus.UPCOMING }
+        tabStaffView.render(exercise, practiceDisplayFormatter.format(exercise, studied).copy(noteStatuses = statuses))
+        noteProgressTextView.text = getString(R.string.practice_note_progress, noteIndex + 1, exercise.noteCount)
+        progressIndicator.setProgressCompat(noteIndex, false)
+        shownProgress = exercise to studied
+        renderCurrentNote()
+    }
+
+    /**
      * Starts a run at the selected exercise, in the selected mode and speed.
      *
      * @param isByPluck True if the open E that started it is still ringing. Type: Boolean
@@ -762,6 +782,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun startRun(exercise: Exercise, practiceMode: PracticeMode, countInBeats: Int, isByPluck: Boolean) {
         stopPractice()
         stopListeningForPluck()
+        tabStaffView.onStudied = null
         lastHitCount = 0
         val hitConfirmer = if (practiceMode == PracticeMode.TEMPO) HitConfirmer(TEMPO_MODE_REQUIRED_MATCHES) else HitConfirmer()
         val run = if (practiceMode == PracticeMode.TEMPO) startTempoSession(exercise, hitConfirmer, countInBeats) else buildWaitSession(exercise, hitConfirmer)
@@ -852,6 +873,7 @@ class PracticeActivity : WaveFretActivity() {
             showPreview(exercise)
         }
         stopListeningForPluck()
+        tabStaffView.onStudied = null
         val hearButton = findViewById<MaterialButton>(R.id.practiceHearButton)
         hearButton.setText(R.string.hear_lesson_stop)
         hearButton.setIconResource(R.drawable.ic_stop)

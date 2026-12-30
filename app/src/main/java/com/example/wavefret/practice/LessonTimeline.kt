@@ -1,5 +1,6 @@
 package com.example.wavefret.practice
 
+import kotlin.math.abs
 import kotlin.math.floor
 
 /**
@@ -94,6 +95,15 @@ class LessonTimeline(exercise: Exercise) {
      * @return Its slot on the staff. Type: Double
      */
     fun slotOfNote(noteIndex: Int): Double = noteEvents[noteIndex].slot.toDouble()
+
+    /**
+     * @param slot A place on the staff. Type: Double
+     * @return The note whose slot is nearest. Type: Int
+     */
+    fun noteNearest(slot: Double): Int = noteEvents.indices.minBy { abs(noteEvents[it].slot - slot) }
+
+    /** The last note's index. Type: Int */
+    val lastNoteIndex: Int get() = noteEvents.lastIndex
 
     /**
      * @param beat Time in beats from the start of the lesson; negative during the count-in. Type: Double

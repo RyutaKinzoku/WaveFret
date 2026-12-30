@@ -6,11 +6,15 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.PointF
+import android.os.Bundle
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.OverScroller
 import androidx.annotation.VisibleForTesting
 import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
@@ -94,6 +98,23 @@ class TabStaffView @JvmOverloads constructor(
     private var touchedX = 0f
     private var isDragging = false
     private val staffPainter = StaffPainter(context)
+
+    /**
+     * Lets the player slide the lesson by hand to study it, and is told which note is at the line; null while it
+     * is played or heard, which puts it back where the state says. Type: ((Int) -> Unit)?
+     */
+    var onStudied: ((Int) -> Unit)? = null
+        set(value) {
+            field = value
+            studiedSlot = null
+            flick.forceFinished(true)
+            invalidate()
+        }
+
+    /** Slot the player slid to the line, or null if they haven't. */
+    private var studiedSlot: Double? = null
+    private val flick = OverScroller(context)
+    private var velocityTracker: VelocityTracker? = null
 
     /** While writing, the slot of the selected rest, or null for none. Type: Int? */
     var selectedRestSlot: Int? = null
@@ -511,7 +532,7 @@ class TabStaffView @JvmOverloads constructor(
      */
     @SuppressLint("ClickableViewAccessibility") // What a tap does here has buttons of its own
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val onTapped = onPlaceTapped ?: return super.onTouchEvent(event)
+        val onTapped = onPlaceTapped ?: return if (onStudied != null) onStudyTouch(event) else super.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchedX = event.x
@@ -524,6 +545,99 @@ class TabStaffView @JvmOverloads constructor(
     }
 
     /**
+     * @param event A touch while the lesson can be studied. Type: MotionEvent
+     * @return True, as the view takes it. Type: Boolean
+     */
+    private fun onStudyTouch(event: MotionEvent): Boolean {
+        val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
+        tracker.addMovement(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                flick.forceFinished(true)
+                touchedX = event.x
+                isDragging = false
+            }
+            MotionEvent.ACTION_MOVE -> dragTo(event.x)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                tracker.computeCurrentVelocity(MILLIS_PER_SECOND)
+                if (isDragging && event.actionMasked == MotionEvent.ACTION_UP) flickOn(-tracker.xVelocity)
+                tracker.recycle()
+                velocityTracker = null
+            }
+        }
+        return true
+    }
+
+    /**
+     * Goes on a little after a quick slide, as lists do.
+     *
+     * @param pxPerSecond Speed towards the end of the lesson. Type: Float
+     * @return Unit
+     */
+    private fun flickOn(pxPerSecond: Float) {
+        if (abs(pxPerSecond) < ViewConfiguration.get(context).scaledMinimumFlingVelocity) return
+        val furthest = ((lessonTimeline ?: return).events.lastIndex * slotWidth()).toInt()
+        flick.fling((slotNow() * slotWidth()).toInt(), 0, pxPerSecond.toInt(), 0, 0, furthest, 0, 0)
+        postInvalidateOnAnimation()
+    }
+
+    /** Moves a flicked lesson on by one frame. */
+    override fun computeScroll() {
+        if (onStudied == null || !flick.computeScrollOffset()) return
+        study((flick.currX / slotWidth()).toDouble())
+        postInvalidateOnAnimation()
+    }
+
+    /** @return Slot at the line, whether the player slid there or not. Type: Double */
+    private fun slotNow(): Double = studiedSlot ?: (lessonTimeline?.slotAtNotePosition(displayState?.playheadPosition ?: 0.0) ?: 0.0)
+
+    /**
+     * @param slot Slot to put at the line; kept inside the lesson. Type: Double
+     * @return Unit
+     */
+    private fun study(slot: Double) {
+        val timeline = lessonTimeline ?: return
+        val onStudied = onStudied ?: return
+        val inside = slot.coerceIn(timeline.slotOfNote(0), timeline.slotOfNote(timeline.lastNoteIndex))
+        studiedSlot = inside
+        onStudied(timeline.noteNearest(inside))
+        invalidate()
+    }
+
+    /**
+     * Lets a screen reader go through the lesson too.
+     *
+     * @param info Told what can be done. Type: AccessibilityNodeInfo
+     * @return Unit
+     */
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (onStudied == null) return
+        info.isScrollable = true
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    /**
+     * @param action What a screen reader asks for. Type: Int
+     * @param arguments Its details. Type: Bundle?
+     * @return Whether it was done. Type: Boolean
+     */
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val step = when (action) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+            else -> 0
+        }
+        val timeline = lessonTimeline
+        if (step == 0 || onStudied == null || timeline == null) return super.performAccessibilityAction(action, arguments)
+        val target = timeline.noteNearest(slotNow()) + step
+        if (target !in 0..timeline.lastNoteIndex) return false
+        study(timeline.slotOfNote(target))
+        return true
+    }
+
+    /**
      * @param x Where the finger is now, in px. Type: Float
      * @return Unit
      */
@@ -531,9 +645,11 @@ class TabStaffView @JvmOverloads constructor(
         if (!isDragging && abs(x - touchedX) < touchSlop) return
         isDragging = true
         parent?.requestDisallowInterceptTouchEvent(true)
-        val slotCount = (lessonTimeline ?: return).events.size + 1
-        writingScroll.dragBy(((touchedX - x) / slotWidth()).toDouble(), columnsShown(), slotCount)
+        val slots = ((touchedX - x) / slotWidth()).toDouble()
         touchedX = x
+        if (!isWriting) return study(slotNow() + slots)
+        val slotCount = (lessonTimeline ?: return).events.size + 1
+        writingScroll.dragBy(slots, columnsShown(), slotCount)
         invalidate()
     }
 
@@ -551,7 +667,7 @@ class TabStaffView @JvmOverloads constructor(
     private fun slotAtPlayhead(timeline: LessonTimeline, playheadPosition: Double): Double = when {
         showsWholeLesson -> 0.0
         isWriting -> writingScroll.firstSlot
-        else -> timeline.slotAtNotePosition(playheadPosition)
+        else -> studiedSlot ?: timeline.slotAtNotePosition(playheadPosition)
     }
 
     /** @return Distance between two slots, in px; 1 before anything is drawn. Type: Float */
@@ -566,6 +682,10 @@ class TabStaffView @JvmOverloads constructor(
      */
     @VisibleForTesting
     internal fun xOfSlot(slot: Int): Float = requireNotNull(tabStaffLayout).slotCenterXPx(slot.toDouble(), writingScroll.firstSlot)
+
+    /** @return Distance between two slots, in px, as last drawn. Type: Float */
+    @VisibleForTesting
+    internal fun widthOfASlot(): Float = slotWidth()
 
     /** @return Where the names or the clef end and the notes begin, in px. Type: Float */
     @VisibleForTesting
@@ -664,6 +784,7 @@ class TabStaffView @JvmOverloads constructor(
     }
 
     private companion object {
+        const val MILLIS_PER_SECOND = 1000
         /** The first note stands in the middle of its slot. */
         const val HALF_A_SLOT = 0.5
         const val NOTE_SPACING_DP = 72f
