@@ -110,11 +110,13 @@ class StaffScreenTest {
     /** Someone who grew up with Do, Re, Mi sees both names; the English one is the one to learn. */
     @Test
     @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
-    fun aSpanishSpeakerSeesBothNames() = onLesson("Happy Birthday") { activity ->
-        assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
-        assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
-        assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
-        saveScreenshot(activity.window.decorView, "note_names_es")
+    fun aSpanishSpeakerSeesBothNames() {
+        onLesson("Happy Birthday") { activity ->
+            assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
+            assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
+            assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
+            saveScreenshot(activity.window.decorView, "note_names_es")
+        }
     }
 
     /** A chord's name is worth knowing while reading; where to play it stays the question. */
@@ -163,7 +165,7 @@ class StaffScreenTest {
     @Test
     fun theTabSaysWhichStringsToPluck() {
         onLesson("Two-note chords") { activity ->
-            assertEquals("Pluck E and A together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
+            assertEquals("Pluck E (fret 3) and A (fret 5) together, thumb on the lowest. Keep D and G quiet with a spare finger.", activity.text(R.id.practicePluckTextView))
             saveScreenshot(activity.window.decorView, "practice_pluck")
         }
     }

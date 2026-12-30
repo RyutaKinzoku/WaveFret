@@ -211,7 +211,7 @@
                 android:gravity="center"
                 android:textAppearance="@style/TextAppearance.WaveFret.Display"
                 android:textColor="?attr/colorOnSurface"
-                tools:text="A · fret 5" />
+                tools:text="D" />
 
             <TextView
                 android:id="@+id/practicePluckTextView"
@@ -220,7 +220,7 @@
                 android:textAppearance="@style/TextAppearance.WaveFret.Body"
                 android:textColor="?attr/colorOnSurface"
                 android:gravity="center"
-                tools:text="Pluck only the A string" />
+                tools:text="Pluck only the A string, fret 5" />
 
             <TextView
                 android:id="@+id/practiceFeedbackTextView"

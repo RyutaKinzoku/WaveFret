@@ -986,6 +986,11 @@
     <string name="reading_check_open_string">That\'s a bit off. It may be the string: play the %1$s string open, without pressing any fret.</string>
     <string name="reading_open_string_fine">The %1$s string is in tune, so it was the fret. Try the note again.</string>
     <string name="reading_open_tuner">Open the tuner</string>
+    <string name="pluck_one_open">Pluck only the open %1$s string</string>
+    <string name="pluck_one_fret">Pluck only the %1$s string, fret %2$d</string>
+    <string name="place_open">%1$s (open)</string>
+    <string name="place_fret">%1$s (fret %2$d)</string>
+    <string name="note_in_words">%1$s. %2$s</string>
     <string name="pluck_one">Pluck only the %1$s string</string>
     <string name="pluck_together">Pluck %1$s together, thumb on the lowest. Keep %2$s quiet with a spare finger.</string>
     <string name="pluck_all">Pluck %1$s together.</string>

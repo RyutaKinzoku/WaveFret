@@ -121,6 +121,8 @@ class PracticeActivity : WaveFretActivity() {
 
     /** Names of the chords in the lesson on screen, kept while it stays there. */
     private var chordNames: Pair<Exercise, ChordNames>? = null
+    private var noteHeads: Pair<Exercise, List<List<StaffPitch>>>? = null
+    private val noteNameText by lazy { NoteNameText(this) }
     private lateinit var pluckTextView: TextView
     private lateinit var feedbackTextView: TextView
     private lateinit var timingTextView: TextView
@@ -1195,13 +1197,17 @@ class PracticeActivity : WaveFretActivity() {
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
         val note = exercise.notes.getOrNull(progress.currentNoteIndex).takeUnless { progress.isComplete || isFromMemory }
         val isHidden = note != null && tabStaffView.showsStaff && revealedNoteIndex != progress.currentNoteIndex
+        if (noteHeads?.first !== exercise) noteHeads = exercise to StaffScore(exercise).heads
+        val names = noteHeads?.second?.getOrNull(progress.currentNoteIndex).orEmpty().map { it.name }
         currentNoteTextView.text = when {
             isHidden -> getString(R.string.notation_where)
-            note != null -> NotePlaceTexts.shortNameOf(resources, note, exercise.tuning)
+            note != null -> noteNameText.of(names)
             isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
             else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
         }
-        currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let { NotePlaceTexts.descriptionOf(resources, it, exercise.tuning) }
+        currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
+            getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
+        }
         currentNoteTextView.isClickable = isHidden
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
