@@ -1,6 +1,8 @@
 package com.example.wavefret.practice.byheart
 
+import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.BuiltInExercises
+import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,7 +13,7 @@ import org.junit.Test
 class StuckWatchTest {
 
     /** 90 BPM: a beat is 667 ms. The first two notes last half a beat, the sixth two beats. */
-    private val phrase = BuiltInExercises().all.first { it.title == "Happy Birthday" }.excerpt(0..11)
+    private val phrase = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().first { it.title == "Happy Birthday" }.excerpt(0..11)
 
     @Test
     fun aNoteIsShownFourSecondsAfterItWasDue() {

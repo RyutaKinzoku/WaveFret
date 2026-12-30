@@ -1,7 +1,9 @@
 package com.example.wavefret.practice.byheart
 
+import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.BuiltInExercises
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,7 +11,7 @@ import org.junit.Test
 /** Cutting a song where its tune breathes. */
 class PhrasesTest {
 
-    private val songs = BuiltInExercises().all
+    private val songs = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all()
 
     private fun song(title: String): Exercise = songs.first { it.title == title }
 

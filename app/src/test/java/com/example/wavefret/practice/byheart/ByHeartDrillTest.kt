@@ -1,6 +1,8 @@
 package com.example.wavefret.practice.byheart
 
+import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.BuiltInExercises
+import com.example.wavefret.practice.TabTextParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,8 +12,8 @@ import org.junit.Test
 /** Learning a song by heart, a phrase at a time. */
 class ByHeartDrillTest {
 
-    private val happyBirthday = BuiltInExercises().all.first { it.title == "Happy Birthday" }
-    private val habanera = BuiltInExercises().all.first { it.title == "Habanera" }
+    private val happyBirthday = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().first { it.title == "Happy Birthday" }
+    private val habanera = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().first { it.title == "Habanera" }
 
     private fun ByHeartDrill.playAll(isHelped: Boolean) {
         while (!isDone) if (round == ByHeartDrill.Round.HEAR) onHeard() else onPlayed(isHelped)
