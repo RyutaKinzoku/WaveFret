@@ -20,10 +20,10 @@ object ShowpieceSummary {
      * @param onNextStep Moves on to the next step. Type: () -> Unit
      * @param onRunAgain Plays the same step again. Type: () -> Unit
      * @param onDone Leaves a riff the player can play. Type: () -> Unit
-     * @param onByHeart Learns it by heart, if that comes next; playing on with the tab stays a choice. Type: (() -> Unit)?
+     * @param onMemorize Memorizes it, if that comes next; playing on with the tab stays a choice. Type: (() -> Unit)?
      * @return Unit
      */
-    fun bind(sheetView: View, result: ShowpieceResult, onNextStep: () -> Unit, onRunAgain: () -> Unit, onDone: () -> Unit, onByHeart: (() -> Unit)? = null) {
+    fun bind(sheetView: View, result: ShowpieceResult, onNextStep: () -> Unit, onRunAgain: () -> Unit, onDone: () -> Unit, onMemorize: (() -> Unit)? = null) {
         val (piece, outcome) = result
         val resources = sheetView.resources
         sheetView.findViewById<TextView>(R.id.practiceSummaryRatingTextView).text =
@@ -38,8 +38,8 @@ object ShowpieceSummary {
         againButton.setOnClickListener { onRunAgain() }
         val nextButton = sheetView.findViewById<MaterialButton>(R.id.practiceSummaryNextButton)
         when {
-            onByHeart != null -> {
-                bindNext(nextButton, R.string.by_heart_open, onByHeart)
+            onMemorize != null -> {
+                bindNext(nextButton, R.string.memorize_open, onMemorize)
                 againButton.isVisible = true
                 againButton.setText(R.string.show_play_again)
             }
@@ -53,10 +53,10 @@ object ShowpieceSummary {
 
     /**
      * @param result The riff after the run and what changed. Type: ShowpieceResult
-     * @return Whether the run went well and none of the riff is known by heart yet. Type: Boolean
+     * @return Whether the run went well and none of the riff is memorized yet. Type: Boolean
      */
-    fun leadsToByHeart(result: ShowpieceResult): Boolean =
-        result.outcome in setOf(ShowpieceOutcome.GOOD_RUN, ShowpieceOutcome.STEP_DONE) && result.piece.canLearnByHeart && result.piece.knownByHeart.isEmpty()
+    fun leadsToMemorizing(result: ShowpieceResult): Boolean =
+        result.outcome in setOf(ShowpieceOutcome.GOOD_RUN, ShowpieceOutcome.STEP_DONE) && result.piece.canBeMemorized && result.piece.memorizedPhrases.isEmpty()
 
     /**
      * @param button The one thing to do next. Type: MaterialButton

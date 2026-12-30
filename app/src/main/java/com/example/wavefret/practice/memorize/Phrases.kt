@@ -1,4 +1,4 @@
-package com.example.wavefret.practice.byheart
+package com.example.wavefret.practice.memorize
 
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonTimeline

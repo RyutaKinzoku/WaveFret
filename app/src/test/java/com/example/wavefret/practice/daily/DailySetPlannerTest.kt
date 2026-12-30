@@ -104,10 +104,10 @@ class DailySetPlannerTest {
     }
 
     @Test
-    fun goingThroughASongByHeartIsEnoughForOneDay() {
-        val byHeart = run("Jingle Bells" + PracticeResult.BY_HEART_SUFFIX, score = 60, mode = PracticeMode.WAIT)
-        assertEquals(setOf(DailyPart.WARM_UP, DailyPart.NEW), plan(byHeart).done)
-        assertEquals("for a song owned for long it is a warm-up", setOf(DailyPart.WARM_UP), plan(run("Habanera" + PracticeResult.BY_HEART_SUFFIX), setlist = Setlist(listOf(owned))).done)
+    fun goingThroughASongMemorizeIsEnoughForOneDay() {
+        val memorize = run("Jingle Bells" + PracticeResult.MEMORIZED_SUFFIX, score = 60, mode = PracticeMode.WAIT)
+        assertEquals(setOf(DailyPart.WARM_UP, DailyPart.NEW), plan(memorize).done)
+        assertEquals("for a song owned for long it is a warm-up", setOf(DailyPart.WARM_UP), plan(run("Habanera" + PracticeResult.MEMORIZED_SUFFIX), setlist = Setlist(listOf(owned))).done)
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.example.wavefret.practice.byheart
+package com.example.wavefret.practice.memorize
 
 import android.Manifest
 import android.content.Context
@@ -57,14 +57,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /**
- * Learns a song by heart: hear a phrase, sing it, play it without the tab.
+ * Memorizes a song: hear a phrase, sing it, play it without the tab.
  * There is no clock, and a note that doesn't come is shown by itself.
  *
- * Android framework glue around the tested [ByHeartDrill], [StuckWatch] and
+ * Android framework glue around the tested [MemorizeDrill], [StuckWatch] and
  * [LetterMemory]. Sound, silence and listening follow each other in one
  * coroutine, so the microphone never hears the app or the player singing.
  */
-class ByHeartActivity : WaveFretActivity() {
+class MemorizeActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
     private val clock = ElapsedRealtimeClock()
@@ -78,7 +78,7 @@ class ByHeartActivity : WaveFretActivity() {
     private lateinit var title: String
     private lateinit var song: Exercise
     private lateinit var noteNames: List<List<String>>
-    private lateinit var drill: ByHeartDrill
+    private lateinit var drill: MemorizeDrill
 
     private var drillJob: Job? = null
     private var hasAskedLetters = false
@@ -93,7 +93,7 @@ class ByHeartActivity : WaveFretActivity() {
     private lateinit var startButton: MaterialButton
 
     private val requestMicrophonePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-        if (isGranted) start() else showMicrophonePermissionNeeded(findViewById(R.id.byHeartRoot), R.string.ear_training_permission_needed)
+        if (isGranted) start() else showMicrophonePermissionNeeded(findViewById(R.id.memorizeRoot), R.string.ear_training_permission_needed)
     }
 
     /**
@@ -106,23 +106,23 @@ class ByHeartActivity : WaveFretActivity() {
         val lesson = appContainer.allExercises().lastOrNull { it.title == title } ?: return finish()
         song = piece().lessonFrom(lesson)
         noteNames = StaffScore(song).heads.map { chord -> chord.map { it.name } }
-        drill = ByHeartDrill(song, piece().knownByHeart)
+        drill = MemorizeDrill(song, piece().memorizedPhrases)
 
         enableEdgeToEdge()
-        setContentView(R.layout.activity_by_heart)
-        findViewById<View>(R.id.byHeartRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
+        setContentView(R.layout.activity_memorize)
+        findViewById<View>(R.id.memorizeRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
         findViewById<MaterialToolbar>(R.id.topAppBar).apply {
-            title = ShownNames.of(resources, this@ByHeartActivity.title)
+            title = ShownNames.of(resources, this@MemorizeActivity.title)
             setNavigationOnClickListener { finish() }
         }
-        nowTextView = findViewById(R.id.byHeartNowTextView)
-        helpTextView = findViewById(R.id.byHeartHelpTextView)
-        tabStaffView = findViewById(R.id.byHeartTabStaffView)
+        nowTextView = findViewById(R.id.memorizeNowTextView)
+        helpTextView = findViewById(R.id.memorizeHelpTextView)
+        tabStaffView = findViewById(R.id.memorizeTabStaffView)
         tabStaffView.showsStaff = NotationPreference(this).showsStaff
-        startButton = findViewById(R.id.byHeartStartButton)
+        startButton = findViewById(R.id.memorizeStartButton)
         startButton.setOnClickListener { if (drill.isDone) finish() else if (drillJob == null) requestStart() else stop() }
-        findViewById<View>(R.id.byHeartHearButton).setOnClickListener { hearAgain() }
-        findViewById<View>(R.id.byHeartWithTabButton).setOnClickListener { finish() }
+        findViewById<View>(R.id.memorizeHearButton).setOnClickListener { hearAgain() }
+        findViewById<View>(R.id.memorizeWithTabButton).setOnClickListener { finish() }
         showReady()
     }
 
@@ -151,7 +151,7 @@ class ByHeartActivity : WaveFretActivity() {
             hasAskedLetters = true
             while (!drill.isDone) {
                 showRound()
-                if (drill.round == ByHeartDrill.Round.HEAR) playPhrase() else hearPlayer()
+                if (drill.round == MemorizeDrill.Round.HEAR) playPhrase() else hearPlayer()
             }
             showEnd()
         }
@@ -177,7 +177,7 @@ class ByHeartActivity : WaveFretActivity() {
     private suspend fun playPhrase() {
         val phrase = song.excerpt((drill.passage ?: return).notes)
         lessonSynthPlayer.play(phrase, 0) {}
-        showNow(R.string.by_heart_sing, R.string.by_heart_sing_help)
+        showNow(R.string.memorize_sing, R.string.memorize_sing_help)
         val phraseMillis = (LessonTimeline(phrase).totalBeats * MILLIS_PER_MINUTE / phrase.tempoBpm).toLong()
         delay(phraseMillis.coerceIn(SHORTEST_SINGING_MILLIS, LONGEST_SINGING_MILLIS))
         onHeard()
@@ -217,7 +217,7 @@ class ByHeartActivity : WaveFretActivity() {
         if (!isShown) letterMemory.onRight(name, today())
         chime(Chime.RIGHT)
         countPlayed(PlayedNotes.PER_ANSWER)
-        helpTextView.setText(R.string.by_heart_known)
+        helpTextView.setText(R.string.memorize_known)
         delay(READ_IT_MILLIS)
     }
 
@@ -234,9 +234,9 @@ class ByHeartActivity : WaveFretActivity() {
     @VisibleForTesting
     internal fun askLetter(name: String) {
         hidePhrase()
-        findViewById<TextView>(R.id.byHeartWhereTextView).setText(R.string.by_heart_letter)
+        findViewById<TextView>(R.id.memorizeWhereTextView).setText(R.string.memorize_letter)
         nowTextView.text = name
-        helpTextView.setText(R.string.by_heart_letter_help)
+        helpTextView.setText(R.string.memorize_letter_help)
     }
 
     /**
@@ -288,7 +288,7 @@ class ByHeartActivity : WaveFretActivity() {
         val passage = drill.passage ?: return
         val watch = stuckWatch ?: return
         showNotes(progress.currentNoteIndex, progress.noteCount)
-        val isWithTab = drill.round == ByHeartDrill.Round.WITH_TAB
+        val isWithTab = drill.round == MemorizeDrill.Round.WITH_TAB
         if (isWithTab) {
             val phrase = song.excerpt(passage.notes)
             if (!progress.isComplete) tabStaffView.render(phrase, formatter.format(phrase, progress))
@@ -309,18 +309,18 @@ class ByHeartActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun onPhrasePlayed(noteCount: Int, isHelped: Boolean) {
-        val isFromMemory = drill.round == ByHeartDrill.Round.WITHOUT_TAB
+        val isFromMemory = drill.round == MemorizeDrill.Round.WITHOUT_TAB
         if (isFromMemory) notesPlayed += noteCount
         countPlayed(noteCount)
         val outcome = drill.onPlayed(isHelped)
-        if (outcome == ByHeartDrill.Outcome.KNOWN) chime(Chime.RIGHT)
+        if (outcome == MemorizeDrill.Outcome.KNOWN) chime(Chime.RIGHT)
         nowTextView.text = ""
         helpTextView.setText(
             when (outcome) {
-                ByHeartDrill.Outcome.KNOWN -> R.string.by_heart_known
-                ByHeartDrill.Outcome.LOOK_ONCE -> R.string.by_heart_look_once
-                ByHeartDrill.Outcome.TRY_AGAIN -> R.string.by_heart_try_again
-                ByHeartDrill.Outcome.LATER -> R.string.by_heart_later
+                MemorizeDrill.Outcome.KNOWN -> R.string.memorize_known
+                MemorizeDrill.Outcome.LOOK_ONCE -> R.string.memorize_look_once
+                MemorizeDrill.Outcome.TRY_AGAIN -> R.string.memorize_try_again
+                MemorizeDrill.Outcome.LATER -> R.string.memorize_later
             }
         )
         showKnown()
@@ -333,13 +333,13 @@ class ByHeartActivity : WaveFretActivity() {
      */
     private fun save(isFinished: Boolean) {
         val setlist = appContainer.setlistRepository.load()
-        val learned = piece().learnedByHeart(drill.known, isEveryPhrase = isFinished && drill.knowsEveryPhrase)
+        val learned = piece().withMemorized(drill.known, isEveryPhrase = isFinished && drill.knowsEveryPhrase)
         appContainer.setlistRepository.save(setlist.update(learned))
         if (!isFinished || notesPlayed == 0) return
         val hitCount = notesPlayed - notesShown
         appContainer.practiceResultsRepository.record(
             PracticeResult(
-                exerciseTitle = title + PracticeResult.BY_HEART_SUFFIX, practiceMode = PracticeMode.WAIT,
+                exerciseTitle = title + PracticeResult.MEMORIZED_SUFFIX, practiceMode = PracticeMode.WAIT,
                 scorePercent = PERCENT * hitCount / notesPlayed, hitCount = hitCount, missCount = notesShown,
                 completedAtMillis = appContainer.clock.currentTimeMillis()
             )
@@ -352,7 +352,7 @@ class ByHeartActivity : WaveFretActivity() {
         startButton.setIconResource(R.drawable.ic_play)
         hidePhrase()
         showKnown()
-        showNow(R.string.by_heart_title, R.string.by_heart_intro)
+        showNow(R.string.memorize_title, R.string.memorize_intro)
         showWhere()
     }
 
@@ -364,17 +364,17 @@ class ByHeartActivity : WaveFretActivity() {
         showKnown()
         showWhere()
         when (drill.round) {
-            ByHeartDrill.Round.HEAR -> showNow(R.string.by_heart_listen, R.string.by_heart_listen_help)
-            ByHeartDrill.Round.WITHOUT_TAB -> {
+            MemorizeDrill.Round.HEAR -> showNow(R.string.memorize_listen, R.string.memorize_listen_help)
+            MemorizeDrill.Round.WITHOUT_TAB -> {
                 showTurn()
                 showNotes(0, passage.notes.count())
             }
-            ByHeartDrill.Round.WITH_TAB -> {
-                showNow(R.string.by_heart_look, R.string.by_heart_look_help)
+            MemorizeDrill.Round.WITH_TAB -> {
+                showNow(R.string.memorize_look, R.string.memorize_look_help)
                 showNotes(0, passage.notes.count())
                 val phrase = song.excerpt(passage.notes)
                 tabStaffView.render(phrase, formatter.format(phrase, PracticeProgress(0, phrase.noteCount, 0, 0, PitchReading.SILENT)))
-                findViewById<View>(R.id.byHeartTabCard).isVisible = true
+                findViewById<View>(R.id.memorizeTabCard).isVisible = true
             }
         }
     }
@@ -385,27 +385,27 @@ class ByHeartActivity : WaveFretActivity() {
         hidePhrase()
         drillJob = null
         if (drill.knowsEveryPhrase) chime(Chime.ALL_DONE)
-        nowTextView.text = getString(R.string.by_heart_end, drill.knownPhraseCount, drill.phraseCount)
-        helpTextView.setText(if (drill.knowsEveryPhrase) R.string.by_heart_all else R.string.by_heart_some)
-        for (id in listOf(R.id.byHeartWhereTextView, R.id.byHeartKnownTextView, R.id.byHeartHearButton, R.id.byHeartWithTabButton)) findViewById<View>(id).isVisible = false
-        startButton.setText(R.string.by_heart_play_in_time)
+        nowTextView.text = getString(R.string.memorize_end, drill.knownPhraseCount, drill.phraseCount)
+        helpTextView.setText(if (drill.knowsEveryPhrase) R.string.memorize_all else R.string.memorize_some)
+        for (id in listOf(R.id.memorizeWhereTextView, R.id.memorizeKnownTextView, R.id.memorizeHearButton, R.id.memorizeWithTabButton)) findViewById<View>(id).isVisible = false
+        startButton.setText(R.string.memorize_play_in_time)
         startButton.setIconResource(R.drawable.ic_play)
     }
 
     /** Says it is the player's turn, giving nothing away. */
     private fun showTurn() =
-        showNow(R.string.by_heart_now_you, if (drill.passage?.isPair == true) R.string.by_heart_pair_help else R.string.by_heart_now_you_help)
+        showNow(R.string.memorize_now_you, if (drill.passage?.isPair == true) R.string.memorize_pair_help else R.string.memorize_now_you_help)
 
     /** Says which phrase this is. */
     private fun showWhere() {
         val number = drill.phraseNumber
-        findViewById<TextView>(R.id.byHeartWhereTextView).text =
-            if (number == null) getString(R.string.by_heart_pair) else getString(R.string.by_heart_phrase, number, drill.phraseCount)
+        findViewById<TextView>(R.id.memorizeWhereTextView).text =
+            if (number == null) getString(R.string.memorize_pair) else getString(R.string.memorize_phrase, number, drill.phraseCount)
     }
 
     /** Says how many phrases the player knows. */
     private fun showKnown() {
-        findViewById<TextView>(R.id.byHeartKnownTextView).text = getString(R.string.by_heart_known_count, drill.knownPhraseCount, drill.phraseCount)
+        findViewById<TextView>(R.id.memorizeKnownTextView).text = getString(R.string.memorize_known_count, drill.knownPhraseCount, drill.phraseCount)
     }
 
     /**
@@ -435,9 +435,9 @@ class ByHeartActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showNotes(played: Int, count: Int) {
-        findViewById<View>(R.id.byHeartNotesGroup).visibility = View.VISIBLE
-        findViewById<TextView>(R.id.byHeartNotesTextView).text = getString(R.string.by_heart_notes, played, count)
-        findViewById<LinearProgressIndicator>(R.id.byHeartNotesIndicator).apply {
+        findViewById<View>(R.id.memorizeNotesGroup).visibility = View.VISIBLE
+        findViewById<TextView>(R.id.memorizeNotesTextView).text = getString(R.string.memorize_notes, played, count)
+        findViewById<LinearProgressIndicator>(R.id.memorizeNotesIndicator).apply {
             max = count
             setProgressCompat(played, played > 0)
         }
@@ -445,8 +445,8 @@ class ByHeartActivity : WaveFretActivity() {
 
     /** Takes away the tab and the count of a phrase; the count keeps its room, so nothing jumps. */
     private fun hidePhrase() {
-        findViewById<View>(R.id.byHeartTabCard).isVisible = false
-        findViewById<View>(R.id.byHeartNotesGroup).visibility = View.INVISIBLE
+        findViewById<View>(R.id.memorizeTabCard).isVisible = false
+        findViewById<View>(R.id.memorizeNotesGroup).visibility = View.INVISIBLE
     }
 
     /** @return Local day number of now. Type: Long */
@@ -468,8 +468,8 @@ class ByHeartActivity : WaveFretActivity() {
         /**
          * @param context Context used to build the intent. Type: Context
          * @param title Title of the song in the player's list. Type: String
-         * @return Opens it to be learned by heart. Type: Intent
+         * @return Opens it to be memorized. Type: Intent
          */
-        fun intentFor(context: Context, title: String): Intent = Intent(context, ByHeartActivity::class.java).putExtra(EXTRA_TITLE, title)
+        fun intentFor(context: Context, title: String): Intent = Intent(context, MemorizeActivity::class.java).putExtra(EXTRA_TITLE, title)
     }
 }

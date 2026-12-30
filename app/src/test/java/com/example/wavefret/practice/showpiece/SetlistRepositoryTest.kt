@@ -42,15 +42,15 @@ class SetlistRepositoryTest {
     }
 
     @Test
-    fun aListSavedBeforeLearningByHeartIsKept() {
+    fun aListSavedBeforeLearningMemorizeIsKept() {
         folder.newFile("setlist.tsv").writeText("#0.39\nHappy+Birthday\t2\t72\t100\t0\t-\t-\t2\t0\t-\t-\n")
 
         assertEquals(Setlist(listOf(Showpiece("Happy Birthday", 2, 72, 100, goodRuns = 2))), repository.load())
     }
 
     @Test
-    fun whatIsKnownByHeartIsKept() {
-        val setlist = Setlist(listOf(Showpiece("A", 2, knownByHeart = setOf(0, 3, 11)), Showpiece("B", knownByHeart = emptySet())))
+    fun whatIsKnownMemorizeIsKept() {
+        val setlist = Setlist(listOf(Showpiece("A", 2, memorizedPhrases = setOf(0, 3, 11)), Showpiece("B", memorizedPhrases = emptySet())))
 
         repository.save(setlist)
 

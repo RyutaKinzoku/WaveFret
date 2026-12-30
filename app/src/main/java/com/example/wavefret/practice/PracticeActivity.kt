@@ -57,8 +57,8 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
 import com.example.wavefret.practice.showpiece.ShowStep
-import com.example.wavefret.practice.byheart.ByHeartActivity
-import com.example.wavefret.practice.byheart.ByHeartDrill
+import com.example.wavefret.practice.memorize.MemorizeActivity
+import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
 import com.example.wavefret.practice.showpiece.ShowpieceOutcome
@@ -490,23 +490,23 @@ class PracticeActivity : WaveFretActivity() {
         modeHelpTextView.setText(ShowpieceTexts.helpFor(attempt))
         findViewById<View>(R.id.practiceTabCard).isVisible = !attempt.step.hidesTab
         findViewById<View>(R.id.practicePlayAlongButton).isVisible = false
-        showByHeart(piece, piece.lessonFrom(lesson))
+        showMemorizing(piece, piece.lessonFrom(lesson))
     }
 
     /**
-     * Offers learning the riff by heart, or says how much of it is.
+     * Offers memorizing the riff, or says how much of it the player knows.
      *
      * @param piece The riff. Type: Showpiece
      * @param lesson What is learned of it. Type: Exercise
      * @return Unit
      */
-    private fun showByHeart(piece: Showpiece, lesson: Exercise) {
-        findViewById<MaterialButton>(R.id.practiceByHeartButton).apply {
-            isVisible = piece.canLearnByHeart
-            val drill = ByHeartDrill(lesson, piece.knownByHeart)
-            text = if (drill.knownPhraseCount == 0) getString(R.string.by_heart_open)
-            else getString(R.string.by_heart_open_known, drill.knownPhraseCount, drill.phraseCount)
-            setOnClickListener { startActivity(ByHeartActivity.intentFor(this@PracticeActivity, piece.title)) }
+    private fun showMemorizing(piece: Showpiece, lesson: Exercise) {
+        findViewById<MaterialButton>(R.id.practiceMemorizeButton).apply {
+            isVisible = piece.canBeMemorized
+            val drill = MemorizeDrill(lesson, piece.memorizedPhrases)
+            text = if (drill.knownPhraseCount == 0) getString(R.string.memorize_open)
+            else getString(R.string.memorize_open_known, drill.knownPhraseCount, drill.phraseCount)
+            setOnClickListener { startActivity(MemorizeActivity.intentFor(this@PracticeActivity, piece.title)) }
         }
     }
 
@@ -1408,7 +1408,7 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
-        val offersByHeart = showpieceResult?.run { ShowpieceSummary.leadsToByHeart(this) } == true &&
+        val offersMemorizing = showpieceResult?.run { ShowpieceSummary.leadsToMemorizing(this) } == true &&
             dailyStep.partToOffer(selectedExercise?.title) == null && !dailyStep.isDayDone
         showpieceResult?.let {
             ShowpieceSummary.bind(
@@ -1425,10 +1425,10 @@ class PracticeActivity : WaveFretActivity() {
                     summarySheet.dismiss()
                     finish()
                 },
-                onByHeart = {
+                onMemorize = {
                     summarySheet.dismiss()
-                    startActivity(ByHeartActivity.intentFor(this, it.piece.title))
-                }.takeIf { _ -> offersByHeart }
+                    startActivity(MemorizeActivity.intentFor(this, it.piece.title))
+                }.takeIf { _ -> offersMemorizing }
             )
         }
         val nextPart = dailyStep.partToOffer(selectedExercise?.title)
@@ -1458,7 +1458,7 @@ class PracticeActivity : WaveFretActivity() {
                 startTrickyBit(offered)
             }
         }
-        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone && !offersByHeart
+        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone && !offersMemorizing
         showSummarySheet(summarySheet, sheetView, offered, nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) })
     }
 

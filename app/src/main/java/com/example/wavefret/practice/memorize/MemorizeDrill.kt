@@ -1,9 +1,9 @@
-package com.example.wavefret.practice.byheart
+package com.example.wavefret.practice.memorize
 
 import com.example.wavefret.practice.Exercise
 
 /**
- * Learns a song by heart: each phrase is heard, then played without the
+ * Memorizes a song: each phrase is heard, then played without the
  * tab; one that needed help is seen once and tried again. Neighbouring
  * phrases are then joined. Nobody is held at a hard phrase, and what is
  * known stays known.
@@ -11,7 +11,7 @@ import com.example.wavefret.practice.Exercise
  * @param song The song, or the part of it being learned. Type: Exercise
  * @param known Passages known from earlier days, as in [known]. Type: Set<Int>
  */
-class ByHeartDrill(song: Exercise, known: Set<Int> = emptySet()) {
+class MemorizeDrill(song: Exercise, known: Set<Int> = emptySet()) {
 
     /**
      * @property notes First and last note. Type: IntRange
@@ -56,13 +56,13 @@ class ByHeartDrill(song: Exercise, known: Set<Int> = emptySet()) {
     /** How many different phrases the song has. Type: Int */
     val phraseCount: Int get() = phrases.size
 
-    /** How many of them the player knows by heart. Type: Int */
+    /** How many of them the player knows from memory. Type: Int */
     val knownPhraseCount: Int get() = known.count(phrases.indices::contains)
 
     /** Whether the player knows them all. Type: Boolean */
     val knowsEveryPhrase: Boolean get() = knownPhraseCount == phraseCount
 
-    /** Passages left, the first being the one to play; everything again for a song known by heart. */
+    /** Passages left, the first being the one to play; everything again for a song already memorized. */
     private val left = ArrayDeque(passages.indices.filter { it !in this.known }.ifEmpty { passages.indices.toList() })
     private var hasLooked = false
 

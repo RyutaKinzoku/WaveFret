@@ -1,4 +1,4 @@
-package com.example.wavefret.practice.byheart
+package com.example.wavefret.practice.memorize
 
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.practice.BuiltInExercises

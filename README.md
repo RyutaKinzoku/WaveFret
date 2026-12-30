@@ -4,10 +4,15 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.47.2 — change key
+## Status: 0.48.0 — by heart
 
 The current build lets you:
 
+- learn a song by heart (0.48): hear a phrase, sing it, play it without the tab;
+  there is no clock, and a note that doesn't come is shown by itself;
+- slide a song with your finger to study it without playing (0.48);
+- learn the English note names with Do-Re-Mi beside them until you don't need
+  it (0.48);
 - change key at any bar of a song you write (0.47), on the staff and the PDF;
 - play any chord and see its name (0.46), one after another, without touching the
   phone;
