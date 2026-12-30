@@ -1148,7 +1148,6 @@
     <string name="memorize_try_again">Now without the tab.</string>
     <string name="memorize_later">You get another go at it next time.</string>
     <string name="memorize_notes">Notes: %1$d of %2$d</string>
-    <string name="memorize_end">%1$d of %2$d memorized</string>
     <string name="memorize_all">You know the whole song. Now play it with the click.</string>
     <string name="memorize_some">Next time you go on with the rest.</string>
     <string name="memorize_play_in_time">Play it with the click</string>

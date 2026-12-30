@@ -85,6 +85,7 @@ class MemorizeActivity : WaveFretActivity() {
     private var stuckWatch: StuckWatch? = null
     private var notesPlayed = 0
     private var notesShown = 0
+    private var shownInPhrase = 0
     private var shownNote: Int? = null
 
     private lateinit var nowTextView: TextView
@@ -214,7 +215,7 @@ class MemorizeActivity : WaveFretActivity() {
                 isShown = true
                 showLetter(name)
             }
-            listener.onPitch(frequencyHz)?.let { onLetterHeard(name, it) } == true
+            listener.onPitch(frequencyHz)?.let { onLetterHeard(name, it, clock.currentTimeMillis() - startMillis) } == true
         }
         if (!isShown) letterMemory.onRight(name, today())
         chime(Chime.RIGHT)
@@ -254,10 +255,12 @@ class MemorizeActivity : WaveFretActivity() {
     /**
      * @param name The letter asked for. Type: String
      * @param midi Note heard. Type: Int
+     * @param afterMillis How long after the letter appeared; a note heard at once was ringing already. Type: Long
      * @return Whether it is that note, wherever it was played. Type: Boolean
      */
     @VisibleForTesting
-    internal fun onLetterHeard(name: String, midi: Int): Boolean {
+    internal fun onLetterHeard(name: String, midi: Int, afterMillis: Long): Boolean {
+        if (afterMillis < STILL_RINGING_MILLIS) return false
         val note = song.notes[noteNames.indexOf(listOf(name))]
         return NoteMapper.midiNumberOf(note.expectedFrequencyHz(song.tuning))?.let { (midi - it) % SEMITONES_PER_OCTAVE == 0 } == true
     }
@@ -278,6 +281,7 @@ class MemorizeActivity : WaveFretActivity() {
         val notes = (drill.passage ?: return).notes
         stuckWatch = StuckWatch(song.excerpt(notes), nowMillis)
         shownNote = null
+        shownInPhrase = 0
     }
 
     /**
@@ -297,7 +301,7 @@ class MemorizeActivity : WaveFretActivity() {
         } else {
             val noteToShow = watch.onProgress(progress.currentNoteIndex, nowMillis)
             if (noteToShow != null && noteToShow != shownNote) {
-                notesShown++
+                shownInPhrase++
                 showNote(passage.notes.first + noteToShow)
             } else if (noteToShow == null && shownNote != null) showTurn()
             shownNote = noteToShow
@@ -312,7 +316,10 @@ class MemorizeActivity : WaveFretActivity() {
      */
     private fun onPhrasePlayed(noteCount: Int, isHelped: Boolean) {
         val isFromMemory = drill.round == MemorizeDrill.Round.WITHOUT_TAB
-        if (isFromMemory) notesPlayed += noteCount
+        if (isFromMemory) {
+            notesPlayed += noteCount
+            notesShown += shownInPhrase
+        }
         countPlayed(noteCount)
         val outcome = drill.onPlayed(isHelped)
         if (outcome == MemorizeDrill.Outcome.KNOWN) chime(Chime.RIGHT)
@@ -387,7 +394,7 @@ class MemorizeActivity : WaveFretActivity() {
         hidePhrase()
         drillJob = null
         if (drill.knowsEveryPhrase) chime(Chime.ALL_DONE)
-        nowTextView.text = getString(R.string.memorize_end, drill.knownPhraseCount, drill.phraseCount)
+        nowTextView.text = getString(R.string.memorize_open_known, drill.knownPhraseCount, drill.phraseCount)
         helpTextView.setText(if (drill.knowsEveryPhrase) R.string.memorize_all else R.string.memorize_some)
         for (id in listOf(R.id.memorizeWhereTextView, R.id.memorizeKnownTextView, R.id.memorizeHearButton, R.id.memorizeWithTabButton)) findViewById<View>(id).isVisible = false
         startButton.setText(R.string.memorize_play_in_time)
@@ -465,6 +472,7 @@ class MemorizeActivity : WaveFretActivity() {
         private const val READ_IT_MILLIS = 1_500L
         private const val SHORTEST_SINGING_MILLIS = 2_500L
         private const val LONGEST_SINGING_MILLIS = 8_000L
+        private const val STILL_RINGING_MILLIS = 600L
         private const val LETTER_PATIENCE_MILLIS = 8_000L
 
         /**

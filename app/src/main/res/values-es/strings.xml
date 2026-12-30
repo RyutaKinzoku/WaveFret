@@ -1103,7 +1103,6 @@
     <string name="memorize_try_again">Ahora sin la tablatura.</string>
     <string name="memorize_later">La próxima vez la intentas de nuevo.</string>
     <string name="memorize_notes">Notas: %1$d de %2$d</string>
-    <string name="memorize_end">%1$d de %2$d memorizadas</string>
     <string name="memorize_all">Ya te sabes toda la canción. Ahora tócala con el metrónomo.</string>
     <string name="memorize_some">La próxima vez sigues con el resto.</string>
     <string name="memorize_play_in_time">Tocarla con el metrónomo</string>

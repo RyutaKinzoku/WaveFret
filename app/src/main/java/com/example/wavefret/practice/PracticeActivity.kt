@@ -368,6 +368,7 @@ class PracticeActivity : WaveFretActivity() {
         listOf(R.id.practiceEditLessonMenuItem, R.id.practiceShareMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
             practiceMenu.findItem(itemId)?.isVisible = pickerItem.isImported
         }
+        findViewById<View>(R.id.practiceMemorizeButton).isVisible = false
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
         selectedExercise?.let(::showPreview)
     }

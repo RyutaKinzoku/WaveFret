@@ -212,7 +212,7 @@ class MemorizeScreenTest {
     }
 
     @Test
-    fun theWholeSongMemorizeLeavesTheFullSpeedRunToPlay() {
+    fun theWholeSongMemorizedLeavesTheFullSpeedRunToPlay() {
         save(Showpiece(title, stepsDone = 2, goodRuns = 2))
         memorize { activity ->
             for (notes in listOf(6, 6, 7, 6)) {
@@ -289,13 +289,13 @@ class MemorizeScreenTest {
         activity.askLetter("G")
         assertEquals("G", activity.text(R.id.memorizeNowTextView))
         assertFalse(activity.shows(R.id.memorizeTabCard))
-        assertFalse(activity.onLetterHeard("G", midi = 33))
+        assertFalse(activity.onLetterHeard("G", midi = 33, afterMillis = 1_500))
         settledScreenshot(activity, "memorize_letter_es")
 
         activity.showLetter("G")
         assertEquals("G  Sol", activity.text(R.id.memorizeNowTextView))
         assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.memorizeHelpTextView))
-        assertTrue("any G will do", activity.onLetterHeard("G", midi = 43))
+        assertTrue("any G will do", activity.onLetterHeard("G", midi = 43, afterMillis = 1_500))
         }
     }
 
@@ -321,8 +321,8 @@ class MemorizeScreenTest {
     @Test
     fun aStringStillRingingDoesNotAnswerForThePlayer() {
         memorize { activity ->
-            assertFalse(activity.onLetterHeard("G", midi = 31))
-            assertTrue(activity.onLetterHeard("G", midi = 31))
+            assertFalse(activity.onLetterHeard("G", midi = 31, afterMillis = 190))
+            assertTrue(activity.onLetterHeard("G", midi = 31, afterMillis = 1_500))
         }
     }
 
