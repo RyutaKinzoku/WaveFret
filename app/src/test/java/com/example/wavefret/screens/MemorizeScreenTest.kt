@@ -225,7 +225,7 @@ class MemorizeScreenTest {
             activity.playPhrase(notes = 13)
             activity.showEnd()
 
-            assertEquals("4 of 4 memorized", activity.text(R.id.memorizeNowTextView))
+            assertEquals("Memorized: 4 of 4", activity.text(R.id.memorizeNowTextView))
             assertEquals("You know the whole song. Now play it with the click.", activity.text(R.id.memorizeHelpTextView))
             settledScreenshot(activity, "memorize_done")
         }
@@ -296,6 +296,63 @@ class MemorizeScreenTest {
         assertEquals("G  Sol", activity.text(R.id.memorizeNowTextView))
         assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.memorizeHelpTextView))
         assertTrue("any G will do", activity.onLetterHeard("G", midi = 43))
+        }
+    }
+
+    /** The real thing in a silent room: the letter alone, then its name and place. */
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aLetterThatDoesNotComeIsShownInTheEnd() {
+        save(Showpiece(title, stepsDone = 2))
+        memorize { activity ->
+            activity.findViewById<View>(R.id.memorizeStartButton).performClick()
+            val seen = linkedSetOf<String>()
+            val endMillis = System.currentTimeMillis() + 60_000
+            while ("G  Sol" !in seen && System.currentTimeMillis() < endMillis) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+                Thread.sleep(2)
+                seen += activity.text(R.id.memorizeNowTextView)
+            }
+            assertEquals(listOf("G", "G  Sol"), seen.toList())
+            activity.findViewById<View>(R.id.memorizeStartButton).performClick()
+        }
+    }
+
+    @Test
+    fun aStringStillRingingDoesNotAnswerForThePlayer() {
+        memorize { activity ->
+            assertFalse(activity.onLetterHeard("G", midi = 31))
+            assertTrue(activity.onLetterHeard("G", midi = 31))
+        }
+    }
+
+    /** Leaving a phrase halfway and hearing it again must not count its shown notes against the player. */
+    @Test
+    fun aPhraseLeftHalfwayDoesNotSpoilTheScore() {
+        save(Showpiece(title, stepsDone = 2))
+        memorize { activity ->
+            activity.onHeard()
+            repeat(3) {
+                activity.beginListening(nowMillis = 0)
+                activity.reach(0, of = 6, atMillis = 5_000)
+            }
+            for (notes in listOf(6, 6, 7, 6)) {
+                activity.onHeard()
+                activity.playPhrase(notes)
+            }
+            activity.playPhrase(notes = 12)
+            activity.playPhrase(notes = 13)
+        }
+        assertEquals(100, container.practiceResultsRepository.listResults().single().scorePercent)
+    }
+
+    @Test
+    fun memorizingIsNotOfferedWhilePlaying() {
+        save(Showpiece(title, stepsDone = 2))
+        practice { activity ->
+            assertTrue(activity.findViewById<View>(R.id.practiceMemorizeButton).isVisible)
+            activity.findViewById<View>(R.id.practiceStartButton).performClick()
+            assertFalse("not while playing", activity.findViewById<View>(R.id.practiceMemorizeButton).isShown)
         }
     }
 
