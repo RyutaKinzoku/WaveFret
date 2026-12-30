@@ -27,5 +27,8 @@ data class PracticeResult(
 
         /** Ends the title of a run at a riff's part or reduced speed, which doesn't count towards the lesson. Type: String */
         const val PART_SUFFIX = " (part)"
+
+        /** Added to the title of a song gone through by heart, which is not a run in time either. Type: String */
+        const val BY_HEART_SUFFIX = " (by heart)"
     }
 }
