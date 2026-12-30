@@ -96,6 +96,7 @@ class TabStaffView @JvmOverloads constructor(
     private val writingScroll = WritingScroll()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var touchedX = 0f
+    private var touchedY = 0f
     private var isDragging = false
     private val staffPainter = StaffPainter(context)
 
@@ -554,10 +555,14 @@ class TabStaffView @JvmOverloads constructor(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 flick.forceFinished(true)
+                tracker.clear()
+                tracker.addMovement(event)
                 touchedX = event.x
+                touchedY = event.y
                 isDragging = false
             }
-            MotionEvent.ACTION_MOVE -> dragTo(event.x)
+            // A finger moving mostly up or down is scrolling the page
+            MotionEvent.ACTION_MOVE -> if (isDragging || abs(event.x - touchedX) > abs(event.y - touchedY)) dragTo(event.x)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 tracker.computeCurrentVelocity(MILLIS_PER_SECOND)
                 if (isDragging && event.actionMasked == MotionEvent.ACTION_UP) flickOn(-tracker.xVelocity)
@@ -599,8 +604,10 @@ class TabStaffView @JvmOverloads constructor(
         val timeline = lessonTimeline ?: return
         val onStudied = onStudied ?: return
         val inside = slot.coerceIn(timeline.slotOfNote(0), timeline.slotOfNote(timeline.lastNoteIndex))
+        val noteBefore = timeline.noteNearest(slotNow())
         studiedSlot = inside
-        onStudied(timeline.noteNearest(inside))
+        val note = timeline.noteNearest(inside)
+        if (note != noteBefore) onStudied(note)
         invalidate()
     }
 
