@@ -54,6 +54,18 @@
                 android:textAppearance="@style/TextAppearance.WaveFret.Body"
                 android:textColor="?attr/colorOnSurface"
                 tools:text="No tab. Take your time." />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/memorizeTabCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:visibility="gone"
+                tools:visibility="visible">
+                <com.example.wavefret.practice.TabStaffView
+                    android:id="@+id/memorizeTabStaffView"
+                    android:layout_width="match_parent"
+                    android:layout_height="176dp" />
+            </com.google.android.material.card.MaterialCardView>
             <LinearLayout
                 android:id="@+id/memorizeNotesGroup"
                 android:layout_width="match_parent"
@@ -70,20 +82,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
-                    tools:text="3 of 6 notes" />
+                    tools:text="Notes: 3 of 6" />
             </LinearLayout>
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/memorizeTabCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
-                android:visibility="gone"
-                tools:visibility="visible">
-                <com.example.wavefret.practice.TabStaffView
-                    android:id="@+id/memorizeTabStaffView"
-                    android:layout_width="match_parent"
-                    android:layout_height="176dp" />
-            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -116,7 +116,8 @@
                 android:layout_weight="1"
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/memorize_hear"
-                app:icon="@drawable/ic_hear" />
+                app:icon="@drawable/ic_hear"
+                app:iconGravity="textStart" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/memorizeWithTabButton"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -133,6 +134,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_s"
             android:text="@string/practice_start"
-            app:icon="@drawable/ic_play" />
+            app:icon="@drawable/ic_play"
+            app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>

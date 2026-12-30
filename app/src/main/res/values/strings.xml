@@ -1129,7 +1129,7 @@
     <string name="memorize_title">Memorize</string>
     <string name="memorize_intro">Hear a phrase, sing it, then play it without the tab. If you forget a note, you see just that one.</string>
     <string name="memorize_open">Memorize it</string>
-    <string name="memorize_open_known">Memorized: %1$d of %2$d phrases</string>
+    <string name="memorize_open_known">Memorized: %1$d of %2$d</string>
     <string name="memorize_phrase">Phrase %1$d of %2$d</string>
     <string name="memorize_pair">Two phrases together</string>
     <string name="memorize_letter">One note first</string>
@@ -1147,8 +1147,7 @@
     <string name="memorize_look_once">Look once, then try again.</string>
     <string name="memorize_try_again">Now without the tab.</string>
     <string name="memorize_later">You get another go at it next time.</string>
-    <string name="memorize_notes">%1$d of %2$d notes</string>
-    <string name="memorize_known_count">%1$d of %2$d phrases memorized</string>
+    <string name="memorize_notes">Notes: %1$d of %2$d</string>
     <string name="memorize_end">%1$d of %2$d memorized</string>
     <string name="memorize_all">You know the whole song. Now play it with the click.</string>
     <string name="memorize_some">Next time you go on with the rest.</string>

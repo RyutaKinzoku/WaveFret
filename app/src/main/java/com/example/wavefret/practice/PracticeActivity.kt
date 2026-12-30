@@ -1458,7 +1458,7 @@ class PracticeActivity : WaveFretActivity() {
                 startTrickyBit(offered)
             }
         }
-        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone && !offersMemorizing
+        canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone
         showSummarySheet(summarySheet, sheetView, offered, nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) })
     }
 

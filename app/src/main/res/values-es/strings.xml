@@ -1084,7 +1084,7 @@
     <string name="memorize_title">Memorizar</string>
     <string name="memorize_intro">Escucha una frase, cántala y tócala sin la tablatura. Si olvidas una nota, ves solo esa.</string>
     <string name="memorize_open">Memorizar</string>
-    <string name="memorize_open_known">Memorizadas: %1$d de %2$d frases</string>
+    <string name="memorize_open_known">Memorizadas: %1$d de %2$d</string>
     <string name="memorize_phrase">Frase %1$d de %2$d</string>
     <string name="memorize_pair">Dos frases seguidas</string>
     <string name="memorize_letter">Primero una nota</string>
@@ -1102,8 +1102,7 @@
     <string name="memorize_look_once">Mírala una vez y prueba de nuevo.</string>
     <string name="memorize_try_again">Ahora sin la tablatura.</string>
     <string name="memorize_later">La próxima vez la intentas de nuevo.</string>
-    <string name="memorize_notes">%1$d de %2$d notas</string>
-    <string name="memorize_known_count">%1$d de %2$d frases memorizadas</string>
+    <string name="memorize_notes">Notas: %1$d de %2$d</string>
     <string name="memorize_end">%1$d de %2$d memorizadas</string>
     <string name="memorize_all">Ya te sabes toda la canción. Ahora tócala con el metrónomo.</string>
     <string name="memorize_some">La próxima vez sigues con el resto.</string>

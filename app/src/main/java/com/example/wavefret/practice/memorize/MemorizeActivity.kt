@@ -124,6 +124,8 @@ class MemorizeActivity : WaveFretActivity() {
         findViewById<View>(R.id.memorizeHearButton).setOnClickListener { hearAgain() }
         findViewById<View>(R.id.memorizeWithTabButton).setOnClickListener { finish() }
         showReady()
+        // Whoever comes back knows what this is and has just asked for it.
+        if (savedInstanceState == null && drill.knownPhraseCount > 0 && !appContainer.microphonePermissionManager.needsPermissionRequest()) start()
     }
 
     /** Stops the sound and lets go of the microphone as soon as the screen is hidden. */
@@ -405,7 +407,7 @@ class MemorizeActivity : WaveFretActivity() {
 
     /** Says how many phrases the player knows. */
     private fun showKnown() {
-        findViewById<TextView>(R.id.memorizeKnownTextView).text = getString(R.string.memorize_known_count, drill.knownPhraseCount, drill.phraseCount)
+        findViewById<TextView>(R.id.memorizeKnownTextView).text = getString(R.string.memorize_open_known, drill.knownPhraseCount, drill.phraseCount)
     }
 
     /**
