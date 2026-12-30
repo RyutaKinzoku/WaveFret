@@ -73,6 +73,31 @@ class StudySongScreenTest {
     }
 
     @Test
+    fun aFingerScrollingThePageLeavesTheSongAlone() = onSong { activity ->
+        val start = SystemClock.uptimeMillis()
+        val slot = activity.tab.widthOfASlot()
+        fun touch(action: Int, along: Float, at: Long) =
+            activity.tab.dispatchTouchEvent(MotionEvent.obtain(start, start + at, action, 500f - 2 * slot * along, 500f - 4 * slot * along, 0))
+        touch(MotionEvent.ACTION_DOWN, 0f, 0)
+        for (step in 1..10) touch(MotionEvent.ACTION_MOVE, step / 10f, step * 100L)
+        touch(MotionEvent.ACTION_UP, 1f, 1600)
+
+        assertEquals(activity.getString(R.string.practice_note_progress, 1, 25), activity.place)
+    }
+
+    @Test
+    fun theStaffSlidesToo() = onSong { activity ->
+        activity.findViewById<View>(R.id.practiceNotationButton).performClick()
+        activity.tab.showsStaff = true
+        saveScreenshot(activity.window.decorView, "study_staff_touch")
+
+        activity.drag(-5 * activity.tab.widthOfASlot())
+
+        assertEquals(activity.getString(R.string.practice_note_progress, 6, 25), activity.place)
+        saveScreenshot(activity.window.decorView, "study_staff_dark")
+    }
+
+    @Test
     fun itStopsAtBothEnds() = onSong { activity ->
         activity.drag(-100 * activity.tab.widthOfASlot())
         assertEquals(activity.getString(R.string.practice_note_progress, 25, 25), activity.place)
