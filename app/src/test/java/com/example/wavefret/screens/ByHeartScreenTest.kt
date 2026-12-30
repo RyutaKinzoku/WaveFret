@@ -148,6 +148,7 @@ class ByHeartScreenTest {
             activity.showRound()
             assertTrue(activity.shows(R.id.byHeartTabCard))
             settledScreenshot(activity, "by_heart_look")
+            assertTrue("tall enough to read", activity.findViewById<View>(R.id.byHeartTabStaffView).height > 300)
 
             activity.playPhrase(notes = 6)
             activity.showRound()
