@@ -384,7 +384,7 @@ class ByHeartActivity : WaveFretActivity() {
     internal fun showEnd() {
         hidePhrase()
         drillJob = null
-        chime(Chime.ALL_DONE)
+        if (drill.knowsEveryPhrase) chime(Chime.ALL_DONE)
         nowTextView.text = getString(R.string.by_heart_end, drill.knownPhraseCount, drill.phraseCount)
         helpTextView.setText(if (drill.knowsEveryPhrase) R.string.by_heart_all else R.string.by_heart_some)
         for (id in listOf(R.id.byHeartWhereTextView, R.id.byHeartKnownTextView, R.id.byHeartHearButton, R.id.byHeartWithTabButton)) findViewById<View>(id).isVisible = false

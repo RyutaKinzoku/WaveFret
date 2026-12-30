@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.practice.LetterMemory
 import com.example.wavefret.practice.Arrival
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.HitConfirmer
@@ -116,6 +117,17 @@ class StaffScreenTest {
             assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
             assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
             saveScreenshot(activity.window.decorView, "note_names_es")
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aLetterThePlayerKnowsStandsAloneUntilTapped() {
+        LetterMemory(application).apply { onRight("G", today = 1); onRight("G", today = 2) }
+        onLesson("Happy Birthday") { activity ->
+            assertEquals("G", activity.text(R.id.practiceCurrentNoteTextView))
+            activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
+            assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
         }
     }
 

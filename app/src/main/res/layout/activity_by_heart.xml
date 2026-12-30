@@ -82,7 +82,7 @@
                 <com.example.wavefret.practice.TabStaffView
                     android:id="@+id/byHeartTabStaffView"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="176dp" />
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

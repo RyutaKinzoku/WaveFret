@@ -1230,7 +1230,7 @@ class PracticeActivity : WaveFretActivity() {
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
             getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
         }
-        currentNoteTextView.isClickable = note != null
+        currentNoteTextView.isClickable = isHidden || (note != null && noteNameText.leavesLatinOut(names))
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
         val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }

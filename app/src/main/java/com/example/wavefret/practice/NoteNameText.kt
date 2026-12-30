@@ -24,10 +24,16 @@ class NoteNameText(context: Context) {
      */
     fun of(names: List<String>, alwaysLatin: Boolean = false): CharSequence {
         val english = names.joinToString(CHORD_SEPARATOR)
-        if (!showsLatin || (!alwaysLatin && names.all(letterMemory::isKnown))) return english
+        if (!showsLatin || (!alwaysLatin && leavesLatinOut(names))) return english
         return SpannableStringBuilder(english).append(GAP)
             .append(latinOf(names), RelativeSizeSpan(LATIN_SIZE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
+
+    /**
+     * @param names English names, as in [of]. Type: List<String>
+     * @return Whether Do-Re-Mi is left out because the player knows the letters, and can be asked for. Type: Boolean
+     */
+    fun leavesLatinOut(names: List<String>): Boolean = showsLatin && names.all(letterMemory::isKnown)
 
     /**
      * @param names English names, as in [of]. Type: List<String>
