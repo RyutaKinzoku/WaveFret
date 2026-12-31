@@ -8,11 +8,12 @@ read on 30 December 2026; check them again if months have passed.
 1. Make an email only for WaveFret.
 2. Write it in `docs/privacy/index.html`, in both places that say `CONTACT_EMAIL`.
 3. Turn on GitHub Pages: the repository's Settings, Pages, Deploy from a branch,
-   `main`, `/docs`, Save. Then open <https://ryutakinzoku.github.io/WaveFret/privacy/>.
+   `main`, `/docs`, Save. The email must be committed and on GitHub first. Then open <https://ryutakinzoku.github.io/WaveFret/privacy/>.
 
 ## 2. The account
 
 1. Create a personal developer account in [Play Console](https://play.google.com/console).
+   It costs US$25, once, and Google may ask for an ID and a card in your legal name.
 2. **Decide "trader" or "non-trader" before answering.** Planning to earn from the
    app counts towards being a trader, and a false answer isn't allowed. A trader's
    phone number and address are shown on the app's page.
@@ -36,6 +37,8 @@ read on 30 December 2026; check them again if months have passed.
 | Ads | no |
 | Sign-in needed | no |
 | Age | 13 and over |
+| Content rating | fill in the questionnaire; the app has no violence, chat or purchases |
+| Advertising ID, if asked | not used |
 | Countries | all |
 | Data safety | Yes, data is collected, only by Google's ML Kit: diagnostics and an installation identifier, for analytics, sent encrypted. Compare with [ML Kit's list](https://developers.google.com/ml-kit/android-data-disclosure) on the day. Sound, photos and songs aren't collected: they stay on the phone |
 
@@ -71,13 +74,32 @@ A post to adapt:
 Before the 14 days, watch one beginner and the experienced player use it alone.
 Say nothing, and write down where they stop.
 
-**Publish when** at least 5 people who own a bass still play in the second week
-without a reminder, and nobody has a crash that stops them.
+From the first day, keep notes: how hard it was to find people, what they used,
+what they said and what you changed because of it. Google asks for all of it.
 
-## 6. Your own phone
+## 6. After the 14 days
 
-The copy from Google Play can't replace the one from Android Studio. Save your
-progress, delete the old one, install from Google Play, then restore.
+1. **Publish when** at least 5 testers still play in the second week without a
+   reminder, and nobody has a crash that stops them.
+2. In Play Console, apply for production access and answer from your notes.
+3. Google usually replies within 7 days.
+
+## 7. Moving your own progress
+
+Recordings are never in the saved file. Share the ones worth keeping before
+deleting any copy of the app.
+
+**Now, from the old app to this one.** Both can be on the phone together.
+
+1. Install 0.49.0 over the old app, without deleting it. If the phone refuses,
+   stop: deleting the old app would lose your progress.
+2. Settings, Save my progress.
+3. Install this version from Android Studio. It appears as a second WaveFret.
+4. In the new one: Settings, Restore. Check your songs, streak and minerals.
+5. Only then delete the old one.
+
+**Later, from Android Studio's copy to Google Play's.** These can't be together:
+save, check that the file is there, delete, install from Google Play, restore.
 
 ## Later
 
