@@ -362,6 +362,28 @@ class DailySetScreenTest {
         }
     }
 
+    /** What was played before the date was planned counts, and starting the song for the date doesn't take it back. */
+    @Test
+    fun aSongAlreadyPlayedForTheDateHasNotToStartAgain() {
+        container.practiceResultsRepository.record(PracticeResult("Celebration waltz", PracticeMode.WAIT, 100, 9, 0, System.currentTimeMillis() - 86_400_000L))
+        container.gigRepository.save(Gig("Party", today + 40, today, listOf("Celebration waltz")))
+        var before = 0
+        onHome { activity ->
+            before = activity.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress
+            assertTrue("$before", before > 0)
+            assertEquals("Next: Celebration waltz, step 2 of 4", activity.text(R.id.homeSetlistDetailTextView))
+        }
+        ActivityScenario.launch(GigActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val row = activity.findViewById<ViewGroup>(R.id.gigSongsGroup).children.first()
+                assertEquals("Step 2 of 4: slowly, in time", row.findViewById<TextView>(R.id.gigSongDetailTextView).text.toString())
+            }
+        }
+        onHome { it.findViewById<View>(R.id.homeRiffButton).performClick() }
+        assertEquals(1, container.setlistRepository.load().pieceNamed("Celebration waltz")?.stepsDone)
+        onHome { assertEquals(before, it.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress) }
+    }
+
     @Test
     fun aDateWithoutSongsYetHasNoBar() = onHome { assertFalse(it.findViewById<View>(R.id.homeGigProgressRow).isVisible) }
 

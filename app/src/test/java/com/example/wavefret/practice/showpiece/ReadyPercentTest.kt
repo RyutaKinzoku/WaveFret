@@ -2,6 +2,8 @@ package com.example.wavefret.practice.showpiece
 
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.memorize.MemorizeDrill
+import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.progression.PracticeResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +41,16 @@ class ReadyPercentTest {
     fun aBadRunTakesNothingAway() {
         val piece = Showpiece(song.title, stepsDone = 2, goodRuns = 1)
         assertEquals(piece.readyPercent(song), piece.attempt().finish(4, today = 1).piece.readyPercent(song))
+    }
+
+    /** Going through every note in ordinary practice is the first step, wherever it was done. */
+    @Test
+    fun aSongPlayedBeforeItWasListedStartsWhereThePlayerIs() {
+        fun after(title: String, mode: PracticeMode) = Showpiece.startedFrom(song.title, listOf(PracticeResult(title, mode, 90, 9, 1, 0L)))
+
+        assertEquals(1, after(song.title, PracticeMode.WAIT).stepsDone)
+        assertEquals("a part is not the song", 0, after(song.title + PracticeResult.PART_SUFFIX, PracticeMode.WAIT).stepsDone)
+        assertEquals("half speed is slower than the slow step", 0, after("${song.title} (slow)", PracticeMode.TEMPO).stepsDone)
+        assertEquals(0, after("Another song", PracticeMode.WAIT).stepsDone)
     }
 }
