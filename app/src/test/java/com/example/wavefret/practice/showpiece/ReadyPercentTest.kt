@@ -9,7 +9,7 @@ import org.junit.Test
 /** How far a song is from being played from memory, for the bar that counts down to a date. */
 class ReadyPercentTest {
 
-    private val song: Exercise = PartyRiffs.all.first { it.title == "Happy Birthday" }
+    private val song: Exercise = com.example.wavefret.practice.BuiltInExercises(com.example.wavefret.practice.TabTextParser(com.example.wavefret.common.music.BassTunings.STANDARD)).all().first { it.title == "Happy Birthday" }
 
     @Test
     fun itGoesFromNothingToReady() {

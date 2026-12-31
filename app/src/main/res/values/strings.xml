@@ -826,6 +826,10 @@
         <item quantity="one">%1$d of %2$d song ready from memory</item>
         <item quantity="other">%1$d of %2$d songs ready from memory</item>
     </plurals>
+    <string name="gig_percent">%1$d%%</string>
+    <string name="gig_song_ready">Ready from memory</string>
+    <string name="gig_song_starts">Your daily practice starts it by %1$s</string>
+    <string name="gig_song_not_started">Not started yet</string>
     <string name="gig_rehearsal_body">Rehearsal time: every song once a day, without stopping.</string>
     <!-- Songs in parts; tab and staff -->
     <string name="part_whole_song">Whole song</string>

@@ -62,6 +62,9 @@ class MemorizeDrill(song: Exercise, known: Set<Int> = emptySet()) {
     /** Whether the player knows them all. Type: Boolean */
     val knowsEveryPhrase: Boolean get() = knownPhraseCount == phraseCount
 
+    /** Share of the phrases and pairs known, from 0 to 1. Type: Double */
+    val knownShare: Double get() = if (passages.isEmpty()) 1.0 else known.size.toDouble() / passages.size
+
     /** Whether every phrase and every pair is known, so the whole song comes next. Type: Boolean */
     val knowsEverything: Boolean get() = known.size == passages.size
 

@@ -3,6 +3,7 @@ package com.example.wavefret.practice.daily
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
@@ -14,12 +15,15 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.ShowStep
+import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
@@ -134,15 +138,47 @@ class GigActivity : WaveFretActivity() {
     /** @return Unit */
     private fun render() {
         val chosenDay = day
-        findViewById<MaterialButton>(R.id.gigDayButton).text = if (chosenDay == null) getString(R.string.gig_choose_day) else {
-            DateFormat.getDateInstance(DateFormat.FULL).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(TimeUnit.DAYS.toMillis(chosenDay)))
-        }
-        findViewById<TextView>(R.id.gigSongsTextView).apply {
-            isVisible = titles.isNotEmpty()
-            text = titles.joinToString("\n") { ShownNames.of(resources, it) }
-        }
+        findViewById<MaterialButton>(R.id.gigDayButton).text = if (chosenDay == null) getString(R.string.gig_choose_day) else dateOf(chosenDay, DateFormat.FULL)
+        renderSongs()
         findViewById<View>(R.id.gigSaveButton).isEnabled = chosenDay != null && titles.isNotEmpty()
     }
+
+    /** Shows each chosen song with how far it is. */
+    private fun renderSongs() {
+        val songsGroup = findViewById<LinearLayout>(R.id.gigSongsGroup)
+        songsGroup.removeAllViews()
+        for (song in GigProgress(titles, appContainer.setlistRepository.load(), appContainer.allExercises()).songs) {
+            val row = layoutInflater.inflate(R.layout.item_gig_song, songsGroup, false)
+            row.findViewById<TextView>(R.id.gigSongTitleTextView).text = ShownNames.of(resources, song.title)
+            row.findViewById<TextView>(R.id.gigSongPercentTextView).text = getString(R.string.gig_percent, song.percent)
+            row.findViewById<LinearProgressIndicator>(R.id.gigSongProgressIndicator).progress = song.percent
+            row.findViewById<TextView>(R.id.gigSongDetailTextView).text = detailOf(song)
+            songsGroup.addView(row)
+        }
+    }
+
+    /**
+     * @param song A chosen song. Type: GigProgress.Song
+     * @return Its step, or when its turn comes. Type: String
+     */
+    private fun detailOf(song: GigProgress.Song): String {
+        val step = song.piece?.nextStep
+        val firstDay = day?.let { Gig("", it, planned?.startDay ?: today, titles).firstDayOf(song.title) }
+        return when {
+            song.piece?.isReady == true -> getString(R.string.gig_song_ready)
+            step != null && song.percent > 0 -> getString(R.string.setlist_step, step.ordinal + 1, ShowStep.entries.size, getString(ShowpieceTexts.nameOf(step)))
+            firstDay != null && firstDay > today -> getString(R.string.gig_song_starts, dateOf(firstDay, DateFormat.LONG))
+            else -> getString(R.string.gig_song_not_started)
+        }
+    }
+
+    /**
+     * @param localDay Local day number. Type: Long
+     * @param style One of DateFormat's styles. Type: Int
+     * @return It as the player writes dates. Type: String
+     */
+    private fun dateOf(localDay: Long, style: Int): String =
+        DateFormat.getDateInstance(style).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(TimeUnit.DAYS.toMillis(localDay)))
 
     /** @return Unit */
     private fun save() {

@@ -21,8 +21,9 @@ import com.example.wavefret.practice.daily.DailyPart
 import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.daily.DayState
-import com.example.wavefret.practice.daily.Today
 import com.example.wavefret.practice.daily.GigActivity
+import com.example.wavefret.practice.daily.GigProgress
+import com.example.wavefret.practice.daily.Today
 import com.example.wavefret.practice.jam.JamProfile
 import com.example.wavefret.practice.jam.JamTexts
 import com.example.wavefret.practice.jam.Mineral
@@ -45,6 +46,7 @@ import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import java.text.NumberFormat
 
@@ -143,7 +145,7 @@ class MainActivity : WaveFretActivity() {
         renderProgress(practiceStats)
         val day = today.set
         renderDay(today)
-        renderGig(LocalDay.of(nowMillis))
+        renderGig(LocalDay.of(nowMillis), exercises)
         renderSetlist(appContainer.setlistRepository.load(), exercises, day)
         renderJam(appContainer.jamProfileRepository.load())
         offerReminderOnce(today)
@@ -270,9 +272,10 @@ class MainActivity : WaveFretActivity() {
 
     /**
      * @param today Local day number of now. Type: Long
+     * @param lessons Every lesson. Type: List<Exercise>
      * @return Unit
      */
-    private fun renderGig(today: Long) {
+    private fun renderGig(today: Long, lessons: List<Exercise>) {
         val gig = appContainer.gigRepository.load()?.takeUnless { it.isOver(today) }
         val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
         val setlist = appContainer.setlistRepository.load()
@@ -286,6 +289,10 @@ class MainActivity : WaveFretActivity() {
             gig.isRehearsal(today) -> getString(R.string.gig_rehearsal_body)
             else -> resources.getQuantityString(R.plurals.gig_songs_ready, gig.titles.size, gig.titles.count { setlist.pieceNamed(it)?.isReady == true }, gig.titles.size)
         }
+        val percent = gig?.let { GigProgress(it.titles, setlist, lessons).percent }
+        findViewById<View>(R.id.homeGigProgressRow).isVisible = percent != null
+        findViewById<LinearProgressIndicator>(R.id.homeGigProgressIndicator).progress = percent ?: 0
+        findViewById<TextView>(R.id.homeGigPercentTextView).text = percent?.let { getString(R.string.gig_percent, it) }
     }
 
     /**
