@@ -19,6 +19,16 @@ class FingerNumbersTest {
         assertEquals(listOf(1, 4, 2, null), numbersOf(5, 7, 6, 0))
     }
 
+    /** The hand stays where the piece put it; other fingers in a tricky bit would teach a second way. */
+    @Test
+    fun aBitOfAPieceKeepsTheFingersOfThePiece() {
+        val piece = listOf(4, 2, 3, 2).map { TabNote(1, it) }
+        val whole = FingerNumbers.of(piece)
+
+        assertEquals(whole.drop(1), FingerNumbers.of(piece.drop(1), FingerNumbers.indexFretOf(piece)))
+        assertEquals("no fingers in the piece, none in its bit", listOf(null), FingerNumbers.of(listOf(TabNote(1, 2)), FingerNumbers.indexFretOf(listOf(TabNote(1, 2), TabNote(1, 7)))))
+    }
+
     @Test
     fun nothingIsSuggestedWhereTheHandHasToMoveOrStretch() {
         assertEquals(List(3) { null }, numbersOf(1, 3, 5))

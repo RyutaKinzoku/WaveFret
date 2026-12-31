@@ -30,9 +30,17 @@ class HandCardTest {
     @Test
     fun theReminderChangesEveryDayAndOnlyRepeatsWhatWasShown() {
         val seen = setOf(HandCard.HOLD, HandCard.FRET)
+        val everything = HandNeeds(isFretted = true, hasFingers = true, usesSeveralStrings = true)
 
-        assertEquals(seen, (10L..11L).map { HandCard.reminderOn(it, seen) }.toSet())
-        assertNull(HandCard.reminderOn(10, emptySet()))
-        assertEquals(HandCard.entries.toSet(), (0L..4L).map { HandCard.reminderOn(it, HandCard.entries.toSet()) }.toSet())
+        assertEquals(seen, (10L..11L).map { HandCard.reminderOn(it, everything, seen) }.toSet())
+        assertNull(HandCard.reminderOn(10, everything, emptySet()))
+        assertEquals(HandCard.entries.toSet(), (0L..4L).map { HandCard.reminderOn(it, everything, HandCard.entries.toSet()) }.toSet())
+    }
+
+    @Test
+    fun theReminderIsAboutWhatIsPlayed() {
+        val openString = HandNeeds.of(listOf(TabNote(0, 0)))
+
+        assertEquals(setOf(HandCard.HOLD, HandCard.PLUCK), (0L..9L).map { HandCard.reminderOn(it, openString, HandCard.entries.toSet()) }.toSet())
     }
 }

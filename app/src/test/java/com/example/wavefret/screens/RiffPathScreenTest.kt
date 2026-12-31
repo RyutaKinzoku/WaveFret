@@ -179,6 +179,21 @@ class RiffPathScreenTest {
         }
     }
 
+    /** After months a riff can be gone. The app says so, and shows the way back to its notes. */
+    @Test
+    fun aForgottenRiffIsNotPraisedAndLeadsBackToItsNotes() {
+        setlistRepository.save(Setlist().update(Showpiece("Jingle Bells", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = 1)))
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun(hits = 3, PracticeMode.TEMPO)
+            assertEquals(activity.getString(R.string.show_headline_forgotten), textOf(R.id.practiceSummaryRatingTextView))
+
+            activity.finishRun(hits = 3, PracticeMode.TEMPO)
+            assertEquals(activity.getString(R.string.memorize_open), textOf(R.id.practiceSummaryNextButton))
+            saveScreenshot(ShadowDialog.getLatestDialog().window!!.decorView, "riff_forgotten_dark")
+        }
+        assertTrue("nothing is taken away", setlistRepository.load().ready.isNotEmpty())
+    }
+
     /** Late by the same amount on every note is the phone, not the player. */
     @Test
     fun aSteadilyLateRunTeachesTheAppThePhonesDelay() = onRiff("Jingle Bells") { activity ->

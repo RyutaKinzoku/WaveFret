@@ -4,10 +4,14 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.50.1 — ready for Google Play
+## Status: 0.51.0 — ready for Google Play
 
 The current build lets you:
 
+- see how to use your hands (0.51): five pictures, one at a time, for what the
+  app can't hear, and a finger suggested under the tab where that is certain;
+- keep the riffs you learn (0.51): they come back after 14, 30 and 60 days, and
+  a finished day says how many you can play from memory;
 - read the privacy policy from Settings (0.50);
 - save your progress to a file and restore it on another phone (0.49);
 - memorize a song (0.48): hear a phrase, sing it, play it without the tab;
@@ -283,6 +287,10 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 No new features until the 14-day test on Google Play starts: only fixes. The
 [checklist](docs/store/checklist.md) says what is left. The first update after
 that is **Play by ear**, for musicians who don't read.
+
+Also after the test: **riffs played with drums**, then with the whole band. It
+waits because the drums could confuse the microphone, which only a real phone
+can show.
 
 ### Next for Write a song
 

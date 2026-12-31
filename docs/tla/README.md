@@ -90,6 +90,7 @@ harm. The first "no" ends it.
 | `NameChordActivity.startListening` (0.46) | player, listener on a background thread | the name shown | heard → shown | none: only the listener names chords, and stopping cancels it on the main thread |  | no (4) |
 | `MemorizeActivity.start` (0.48) | player, synth, microphone, the practice screen left behind | the phrase being learned, the microphone, the saved list | none: sound, silence and listening follow each other in one coroutine that leaving or stopping cancels; results are handled on the main thread; leaving the practice screen cancels its listener first, and `MicrophoneTurns` lets one source record at a time |  | no (3) |
 | `ProgressBackup.restoreStaged`, `recover` (0.49) | one restore; the phone can die during it, but then nothing else runs | the saved progress | none: a dialog covers the screen, a lock lets one file job run at a time, and an unfinished restore is undone before any screen opens |  | no (1): every step at which it can die is tried on the real code by `ProgressBackupTest` |
+| `HandCardGate.open` (0.51) | player, microphone | whether a card opened, the microphone | reading → listening | none: all on the main thread, and the screen asks for a card before it listens |  | no (3) |
 | `Metronome`, `SynthNotePlayer`, `MusicStream`, `MlKit*Recognizer`, `HabitActivity` | the caller and its own work | nothing another caller can reach |  |  | no (2) |
 
 Line numbers are those of 0.32.1.

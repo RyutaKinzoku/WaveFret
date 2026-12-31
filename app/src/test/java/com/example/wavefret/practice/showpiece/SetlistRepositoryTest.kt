@@ -140,6 +140,6 @@ class SetlistRepositoryTest {
     fun aSongOfSixtyNotesIsPractisedWithoutChoosingAPart() {
         val song = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().single { it.title == "Las Mañanitas" }
 
-        assertEquals("so the daily practice offers it", song.title, Setlist(listOf(Showpiece(song.title))).riffToOpen(mapOf(song.title to song), today = 2))
+        assertEquals("so the daily practice offers it", song.title, Setlist(listOf(Showpiece(song.title))).riffToOpen(mapOf(song.title to song), today = 2, warmUp = null))
     }
 }

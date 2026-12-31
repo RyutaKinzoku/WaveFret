@@ -81,6 +81,7 @@ class HandCardScreenTest {
         ActivityScenario.launch<HandCardActivity>(HandCardActivity.intentFor(application, HandCard.PLUCK)).use { scenario ->
             scenario.onActivity { activity ->
                 assertEquals(1, activity.findViewById<ViewGroup>(R.id.handCards).childCount)
+                assertTrue("dots alone don't say what they are", activity.findViewById<View>(R.id.handCardCaptionTextView).isVisible)
                 activity.findViewById<View>(R.id.handCardDoneButton).performClick()
                 assertTrue(activity.isFinishing)
             }
@@ -148,6 +149,18 @@ class HandCardScreenTest {
 
         reminderIn("Counting rests") { assertTrue(it.isVisible && it.text.startsWith("For your hands: ")) }
         reminderIn("Open strings") { assertFalse(it.isVisible) }
+    }
+
+    @Test
+    @Config(qualifiers = "es-rMX-w360dp-h640dp-night-xxhdpi", fontScale = 1.5f)
+    fun aWarmUpOnASmallPhoneWithLargeText() {
+        store.seen = HandCard.entries.toSet()
+        ActivityScenario.launch<PracticeActivity>(PracticeActivity.intentFor(application, "Counting rests")).use { scenario ->
+            scenario.onActivity {
+                shadowOf(Looper.getMainLooper()).idle()
+                saveScreenshot(it.window.decorView, "hands_warm_up_small")
+            }
+        }
     }
 
     private fun showCards(name: String) = HandCard.entries.forEach { card ->
