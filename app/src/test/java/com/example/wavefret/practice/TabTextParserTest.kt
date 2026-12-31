@@ -114,10 +114,11 @@ class TabTextParserTest {
     }
 
     @Test
-    fun parsesAYouTubeSource() {
+    fun aLessonOnceMadeFromAVideoStillOpensWithoutTheVideo() {
         val exercise = tabTextParser.parse("E0\ntiming: 0\nsource: youtube dQw4w9WgXcQ")
 
-        assertEquals(LessonMediaSource.YouTubeVideo("dQw4w9WgXcQ"), exercise.mediaSource)
+        assertEquals(null, exercise.mediaSource)
+        assertEquals(listOf(0L), exercise.noteOnsetsMillis)
     }
 
     @Test
