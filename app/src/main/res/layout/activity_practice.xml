@@ -92,7 +92,8 @@
                         android:layout_weight="1"
                         android:minHeight="@dimen/touch_target"
                         android:text="@string/practice_mode_wait"
-                        app:icon="@drawable/ic_hourglass" />
+                        app:icon="@drawable/ic_hourglass"
+                        app:iconGravity="textStart" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/practiceTempoModeButton"
@@ -102,7 +103,8 @@
                         android:layout_weight="1"
                         android:minHeight="@dimen/touch_target"
                         android:text="@string/practice_mode_tempo"
-                        app:icon="@drawable/ic_metronome" />
+                        app:icon="@drawable/ic_metronome"
+                        app:iconGravity="textStart" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <TextView
@@ -187,7 +189,8 @@
                     android:layout_marginTop="@dimen/space_s"
                     android:minHeight="@dimen/touch_target"
                     android:text="@string/hear_lesson"
-                    app:icon="@drawable/ic_hear" />
+                    app:icon="@drawable/ic_hear"
+                    app:iconGravity="textStart" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/practiceMemorizeButton"
@@ -208,7 +211,8 @@
                     android:minHeight="@dimen/touch_target"
                     android:text="@string/practice_play_along"
                     android:visibility="gone"
-                    app:icon="@drawable/ic_play" />
+                    app:icon="@drawable/ic_play"
+                    app:iconGravity="textStart" />
             </LinearLayout>
 
             <TextView

@@ -9,9 +9,9 @@
     <string name="home_jam_body">Pluck a string and a band starts. It plays a riff, you answer.</string>
     <string name="home_jam_button">Start the band</string>
     <string name="home_greeting_new">Welcome! Grab your bass: the band is waiting.</string>
-    <string name="home_greeting_streak">Welcome back. Keep your %1$d-day streak going.</string>
-    <string name="home_greeting_returning">Welcome back. Ready for today\'s practice?</string>
-    <string name="home_greeting_last_chance">Welcome back. Play today to keep your %1$d-day streak.</string>
+    <string name="home_greeting_streak">Keep your %1$d-day streak going.</string>
+    <string name="home_greeting_returning">Ready for today\'s practice?</string>
+    <string name="home_greeting_last_chance">Play today to keep your %1$d-day streak.</string>
     <string name="home_stat_days_played">Days played</string>
     <string name="today_counts">Today counts for your streak.</string>
     <string name="daily_about_streak">One lesson keeps your streak. First: %1$s.</string>
@@ -553,7 +553,7 @@
     <string name="jam_progress_description">Riff %1$d of %2$d</string>
     <string name="jam_band_description">Players in the band: %1$d of %2$d</string>
     <string name="jam_riff_description">Riff: %1$s</string>
-    <string name="jam_recap_tight">That was tight.</string>
+    <string name="jam_recap_tight">Nearly every note.</string>
     <string name="jam_recap_grooving">Now you\'re grooving.</string>
     <string name="jam_recap_warming_up">Good start. It clicks with every set.</string>
     <string name="jam_recap_lost_you">The band couldn\'t hear you</string>
@@ -604,8 +604,8 @@
     <string name="habit_title">Reminder and widget</string>
     <string name="habit_home_body">One reminder a day, and your streak on your home screen</string>
     <string name="habit_from_recap">Make this easier than scrolling</string>
-    <string name="habit_pin_title">Put the band where your feed is</string>
-    <string name="habit_pin_body">Your thumb knows where the feed lives. Move that app off your home screen and leave this in its place: one tap, one pluck, music.</string>
+    <string name="habit_pin_title">Open the jam instead of scrolling</string>
+    <string name="habit_pin_body">Put the jam on your home screen, where the app you scroll most is now. One tap opens it.</string>
     <string name="habit_pin_button">Add Jam to my home screen</string>
     <string name="habit_pin_unsupported">Your home screen app can\'t add it. Hold the WaveFret icon and drag Jam out instead.</string>
     <string name="habit_widget_title">Your streak on your home screen</string>
@@ -817,6 +817,9 @@
     <string name="gig_songs_chosen">Choose</string>
     <string name="gig_save">Save</string>
     <string name="gig_remove">Forget this date</string>
+    <string name="gig_removed">Date forgotten</string>
+    <string name="gig_ask_to_save">Save your changes?</string>
+    <string name="gig_leave_unsaved">Don\'t save</string>
     <string name="gig_today">Today: %1$s</string>
     <plurals name="gig_days_left">
         <item quantity="one">%2$s: %1$d day left</item>
@@ -1149,7 +1152,7 @@
     <string name="show_next_starts_on">Next phrase starts on %1$s string, fret %2$d</string>
     <string name="show_next_starts_open">Next phrase starts on open %1$s</string>
     <string name="lost_headline">Lost your place?</string>
-    <string name="lost_message">A score this low often means that, not that you forgot the notes. The click doesn\'t wait.</string>
+    <string name="lost_message">With a score this low, you probably got lost in the song. It doesn\'t mean you forgot the notes: the click doesn\'t wait.</string>
     <string name="lost_memorize">Learn it in short phrases first.</string>
     <string name="lost_slower">The next try is slower.</string>
     <string name="lost_enough">That\'s enough of this song for today. What you learned is saved.</string>

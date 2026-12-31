@@ -112,6 +112,7 @@
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/follow_skip"
                 app:icon="@drawable/ic_metronome"
+                app:iconGravity="textStart"
                 android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/followFasterButton"
@@ -122,6 +123,7 @@
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/follow_faster"
                 app:icon="@drawable/ic_metronome"
+                app:iconGravity="textStart"
                 android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/followOtherChordsButton"
@@ -132,6 +134,7 @@
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/follow_other_chords"
                 app:icon="@drawable/ic_library_music"
+                app:iconGravity="textStart"
                 android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/followStartButton"
@@ -140,6 +143,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_s"
                 android:text="@string/follow_start"
-                app:icon="@drawable/ic_play" />
+                app:icon="@drawable/ic_play"
+                app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>

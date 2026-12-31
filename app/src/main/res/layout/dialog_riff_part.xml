@@ -31,5 +31,6 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target"
         android:text="@string/riff_part_hear"
-        app:icon="@drawable/ic_hear" />
+        app:icon="@drawable/ic_hear"
+        app:iconGravity="textStart" />
 </LinearLayout>

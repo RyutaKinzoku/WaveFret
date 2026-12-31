@@ -245,7 +245,7 @@
                 android:textAppearance="@style/TextAppearance.WaveFret.Display"
                 android:textColor="?attr/colorOnSurface"
                 tools:targetApi="28"
-                tools:text="That was tight." />
+                tools:text="Nearly every note." />
 
             <TextView
                 android:id="@+id/jamRecapBodyTextView"

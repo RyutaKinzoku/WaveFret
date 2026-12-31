@@ -277,7 +277,8 @@ class MainActivity : WaveFretActivity() {
     private fun renderGig(today: Long, lessons: List<Exercise>) {
         val gig = appContainer.gigRepository.load()?.takeUnless { it.isOver(today) }
         val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
-        val setlist = appContainer.setlistRepository.load()
+        val progress = gig?.let { GigProgress(it.titles, lessons, appContainer::showpieceNamed) }
+        val songs = progress?.songs.orEmpty()
         findViewById<TextView>(R.id.homeGigTitleTextView).text = when {
             gig == null -> getString(R.string.gig_title)
             daysLeft == 0 -> getString(R.string.gig_today, gig.name)
@@ -286,9 +287,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<TextView>(R.id.homeGigDetailTextView).text = when {
             gig == null -> getString(R.string.gig_home_body)
             gig.isRehearsal(today) -> getString(R.string.gig_rehearsal_body)
-            else -> resources.getQuantityString(R.plurals.gig_songs_ready, gig.titles.size, gig.titles.count { setlist.pieceNamed(it)?.isReady == true }, gig.titles.size)
+            else -> resources.getQuantityString(R.plurals.gig_songs_ready, songs.size, songs.count { it.piece.isReady }, songs.size)
         }
-        val percent = gig?.let { GigProgress(it.titles, lessons, appContainer::showpieceNamed).percent }
+        val percent = progress?.percent
         findViewById<View>(R.id.homeGigProgressRow).isVisible = percent != null
         findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = percent ?: 0
         findViewById<TextView>(R.id.percentBarTextView).text = percent?.let { getString(R.string.gig_percent, it) }

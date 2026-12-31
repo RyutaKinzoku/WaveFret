@@ -24,6 +24,7 @@
             android:paddingBottom="@dimen/space_l">
 
             <TextView
+                android:id="@+id/gigBodyTextView"
                 style="@style/Widget.WaveFret.SecondaryText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -1456,3 +1456,21 @@
 ### Fixed
 - The last note of a run is seen right or wrong for a second before the result
   opens. Stopping or leaving in that second still saves the run.
+
+## [0.54.0] - 2026-12-31
+
+### Added
+- Touch a song on the date's screen to practise it.
+- A forgotten date can be brought back with Undo, and leaving with changes asks
+  whether to save them.
+
+### Changed
+- The songs for a date are learned in the order you tick them.
+- Save shows only when there is something to save, and the explanation only
+  before there is a date.
+- Icons stand beside their words on every wide button.
+- Plainer words on Home, in the jam's result, the reminder screen and after a
+  run that got lost.
+
+### Fixed
+- A deleted song no longer counts among the songs of a date on Home.

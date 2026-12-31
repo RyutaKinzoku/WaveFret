@@ -106,6 +106,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_m"
                 android:text="@string/reading_start"
-                app:icon="@drawable/ic_mic" />
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>

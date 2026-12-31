@@ -32,7 +32,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/touch_target"
-                app:icon="@drawable/ic_play" />
+                app:icon="@drawable/ic_play"
+                app:iconGravity="textStart" />
             <TextView
                 style="@style/Widget.WaveFret.SectionHeader"
                 android:layout_width="wrap_content"
@@ -104,7 +105,8 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/chords_hear"
-                app:icon="@drawable/ic_hear" />
+                app:icon="@drawable/ic_hear"
+                app:iconGravity="textStart" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/chordsCheckButton"
                 style="@style/Widget.Material3.Button.TonalButton"
@@ -113,7 +115,8 @@
                 android:layout_marginTop="@dimen/space_s"
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/chords_check"
-                app:icon="@drawable/ic_mic" />
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart" />
             <TextView
                 android:id="@+id/chordsResultTextView"
                 android:layout_width="match_parent"
