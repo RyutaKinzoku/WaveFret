@@ -125,6 +125,7 @@
     <string name="practice_feedback_count_in">Starts in %1$d</string>
     <string name="practice_tab_description">Tab for %1$s</string>
     <string name="practice_permission_needed">WaveFret needs the microphone to hear your notes.</string>
+    <string name="practice_fingers">Under the tab, a finger to try: 1 index, 2 middle, 4 little.</string>
     <string name="exercise_picker_title">Choose an exercise</string>
     <string name="exercise_picker_recommended">Recommended</string>
     <string name="exercise_picker_mastered_description">Mastered</string>
@@ -562,7 +563,7 @@
     <string name="jam_skill_full_speed">Full speed</string>
     <string name="jam_tip_open_strings">Just pluck. No fretting yet.</string>
     <string name="jam_tip_silence">Touch the string to stop it. The gap is part of the riff.</string>
-    <string name="jam_tip_third_fret">Ring finger, right behind the fret.</string>
+    <string name="jam_tip_third_fret">Little finger, right behind the fret.</string>
     <string name="jam_tip_second_fret">Middle finger, right behind the fret.</string>
     <string name="jam_tip_off_beat">Some notes land between the beats. Follow the hi-hat.</string>
     <string name="jam_tip_octaves">Two strings up, two frets up: the same note, higher.</string>

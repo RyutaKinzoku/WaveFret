@@ -7,8 +7,8 @@ import android.text.TextUtils
 
 /**
  * Paints what is written around the notes: tempo and chord names in a row
- * above, how to play the notes in the row below it, the words underneath,
- * and repeat signs. Rows nobody needs take no room.
+ * above, how to play the notes in the row below it, fingers and words
+ * underneath, and repeat signs. Rows nobody needs take no room.
  *
  * @property textSize Size of the letters, in px. Type: Float
  * @property color Colour of everything. Type: Int
@@ -17,7 +17,7 @@ import android.text.TextUtils
 internal class SignPainter(private val textSize: Float, private val color: Int, private val showsDead: Boolean = false) {
 
     /** The rows, from the top. */
-    private enum class Row { NAMES, MARKS, WORDS }
+    private enum class Row(val isBelow: Boolean = false) { NAMES, MARKS, FINGERS(isBelow = true), WORDS(isBelow = true) }
 
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = this@SignPainter.color }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = this@SignPainter.color }
@@ -37,16 +37,19 @@ internal class SignPainter(private val textSize: Float, private val color: Int, 
 
     /**
      * @param lesson Song to paint the signs of. Type: Exercise
+     * @param fingers Finger to write under each note, or null for none; empty to write none at all. Type: List<Int?>
      * @return Unit
      */
-    fun prepare(lesson: Exercise) {
-        textsByRow = Row.entries.associateWith { row -> lesson.notes.map { textOf(row, it) } }.filterValues { texts -> texts.any { it != null } }
+    fun prepare(lesson: Exercise, fingers: List<Int?> = emptyList()) {
+        textsByRow = Row.entries.associateWith { row ->
+            if (row == Row.FINGERS) fingers.map { it?.toString() } else lesson.notes.map { textOf(row, it) }
+        }.filterValues { texts -> texts.any { it != null } }
         nextByRow = textsByRow.mapValues { (_, texts) ->
             var next: Int? = null
             texts.indices.reversed().map { index -> next.also { if (texts[index] != null) next = index } }.reversed()
         }
-        above = rowHeight * textsByRow.keys.count { it != Row.WORDS }
-        below = if (Row.WORDS in textsByRow) rowHeight else 0f
+        above = rowHeight * textsByRow.keys.count { !it.isBelow }
+        below = rowHeight * textsByRow.keys.count { it.isBelow }
     }
 
     /**
@@ -58,6 +61,7 @@ internal class SignPainter(private val textSize: Float, private val color: Int, 
         Row.NAMES -> listOfNotNull(note.notation.tempoBpm?.let { "♩=$it" }, note.notation.chordName).joinToString("  ")
         Row.MARKS -> note.marks.filter { showsDead || it != NoteMark.DEAD }.sorted().joinToString(" ") { it.symbol }
         Row.WORDS -> note.notation.lyric.orEmpty()
+        Row.FINGERS -> ""
     }.ifEmpty { null }
 
     /**
@@ -90,7 +94,7 @@ internal class SignPainter(private val textSize: Float, private val color: Int, 
             text.isFakeBoldText = row != Row.WORDS
             // A little smaller is easier to read than cut off
             text.textSize = textSize * (room / text.measureText(words)).coerceIn(SMALLEST_SHARE, 1f)
-            val baseline = if (row == Row.WORDS) bottom - rowHeight * BELOW_BASELINE else top + rowHeight * (rowIndex + 1 - BELOW_BASELINE)
+            val baseline = if (row.isBelow) bottom - rowHeight * (textsByRow.size - 1 - rowIndex + BELOW_BASELINE) else top + rowHeight * (rowIndex + 1 - BELOW_BASELINE)
             canvas.drawText(TextUtils.ellipsize(words, text, room, TextUtils.TruncateAt.END).toString(), left, baseline, text)
         }
     }

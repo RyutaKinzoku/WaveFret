@@ -85,6 +85,7 @@ class TabStaffView @JvmOverloads constructor(
             field = value
             mustShowSelected = true
             tabStaffLayout = null
+            exercise?.let(::prepareSigns)
             invalidate()
         }
 
@@ -135,6 +136,13 @@ class TabStaffView @JvmOverloads constructor(
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, SIGN_TEXT_SIZE_SP, resources.displayMetrics),
         MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
     )
+
+    /** Suggests a finger under each note of a tab, where that is certain; set before the first lesson. Type: Boolean */
+    var showsFingers = false
+    private var fingers: List<Int?> = emptyList()
+
+    /** Whether fingers are written under the lesson now. Type: Boolean */
+    val hasFingers: Boolean get() = !showsStaff && fingers.any { it != null }
     private var repeatSigns: List<RepeatSign> = emptyList()
 
     /** Shrinks notes that would otherwise touch. */
@@ -165,18 +173,26 @@ class TabStaffView @JvmOverloads constructor(
             lessonTimeline = LessonTimeline(exerciseToShow)
             staffScore = StaffScore(exerciseToShow)
             repeatSigns = RepeatSign.allIn(exerciseToShow)
-            val (aboveBefore, belowBefore) = signPainter.above to signPainter.below
-            signPainter.prepare(exerciseToShow)
-            if (aboveBefore != signPainter.above || belowBefore != signPainter.below) {
-                tabStaffLayout = null
-                requestLayout()
-            }
+            fingers = if (showsFingers) FingerNumbers.of(exerciseToShow.notes) else emptyList()
+            prepareSigns(exerciseToShow)
             if (showsStaff) tabStaffLayout = null
         }
         if (exercise != exerciseToShow || displayState?.playheadPosition != latestDisplayState.playheadPosition) mustShowSelected = true
         exercise = exerciseToShow
         displayState = latestDisplayState
         invalidate()
+    }
+
+    /**
+     * @param lesson Lesson whose signs are painted. Type: Exercise
+     * @return Unit
+     */
+    private fun prepareSigns(lesson: Exercise) {
+        val (aboveBefore, belowBefore) = signPainter.above to signPainter.below
+        signPainter.prepare(lesson, if (showsStaff) emptyList() else fingers)
+        if (aboveBefore == signPainter.above && belowBefore == signPainter.below) return
+        tabStaffLayout = null
+        requestLayout()
     }
 
     /**

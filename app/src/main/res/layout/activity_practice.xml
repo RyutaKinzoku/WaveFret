@@ -266,6 +266,15 @@
                     android:layout_height="176dp" />
             </com.google.android.material.card.MaterialCardView>
 
+            <TextView
+                android:id="@+id/practiceFingersTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/practice_fingers"
+                android:visibility="gone" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/practiceProgressIndicator"
                 android:layout_width="match_parent"

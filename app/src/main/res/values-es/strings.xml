@@ -117,6 +117,7 @@
     <string name="practice_feedback_count_in">Empieza en %1$d</string>
     <string name="practice_tab_description">Tablatura de %1$s</string>
     <string name="practice_permission_needed">WaveFret necesita el micrófono para oír tus notas.</string>
+    <string name="practice_fingers">Debajo de la tablatura, un dedo para probar: 1 índice, 2 medio, 4 meñique.</string>
     <string name="exercise_picker_title">Elige un ejercicio</string>
     <string name="exercise_picker_recommended">Recomendado</string>
     <string name="exercise_picker_mastered_description">Dominado</string>
@@ -526,7 +527,7 @@
     <string name="jam_skill_full_speed">A toda velocidad</string>
     <string name="jam_tip_open_strings">Solo toca las cuerdas. Aún no pises trastes.</string>
     <string name="jam_tip_silence">Toca la cuerda con suavidad para callarla. El hueco es parte del riff.</string>
-    <string name="jam_tip_third_fret">Dedo anular, justo detrás del traste.</string>
+    <string name="jam_tip_third_fret">Dedo meñique, justo detrás del traste.</string>
     <string name="jam_tip_second_fret">Dedo medio, justo detrás del traste.</string>
     <string name="jam_tip_off_beat">Algunas notas caen entre los tiempos. Sigue el hi-hat.</string>
     <string name="jam_tip_octaves">Dos cuerdas más y dos trastes más: la misma nota, más aguda.</string>

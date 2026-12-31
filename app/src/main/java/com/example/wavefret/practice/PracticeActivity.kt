@@ -246,7 +246,11 @@ class PracticeActivity : WaveFretActivity() {
         startStopButton.setOnClickListener { onStartStopClicked() }
         findViewById<View>(R.id.practiceHearButton).setOnClickListener { onHearClicked() }
         findViewById<View>(R.id.practicePartButton).setOnClickListener { showParts() }
-        NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) { renderCurrentNote() }
+        tabStaffView.showsFingers = true
+        NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) {
+            renderCurrentNote()
+            showFingersLegend()
+        }
         currentNoteTextView.setOnClickListener {
             revealedNoteIndex = shownProgress?.second?.currentNoteIndex
             renderCurrentNote()
@@ -582,6 +586,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun showPreview(exercise: Exercise) {
         val start = buildWaitSession(exercise).currentProgress()
         renderProgress(exercise, start)
+        showFingersLegend()
         tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
         feedbackTextView.setText(
@@ -592,6 +597,11 @@ class PracticeActivity : WaveFretActivity() {
             }
         )
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+    }
+
+    /** Says what the small numbers under the tab are, while there are any. */
+    private fun showFingersLegend() {
+        findViewById<View>(R.id.practiceFingersTextView).isVisible = tabStaffView.hasFingers && showpieceAttempt?.step?.hidesTab != true
     }
 
     /**
