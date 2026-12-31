@@ -1407,7 +1407,7 @@ class PracticeActivity : WaveFretActivity() {
         val nextPart = dailyStep.partToOffer(selectedExercise?.title)
         DailySummary.bind(
             sheetView,
-            line = DailyTexts.lineFor(resources, dailyStep, appContainer.gigRepository.load(), LocalDay.of(practiceSummary.result.completedAtMillis)),
+            line = DailyTexts.lineFor(resources, dailyStep, appContainer.gigRepository.load(), LocalDay.of(practiceSummary.result.completedAtMillis), appContainer.setlistRepository.load().ready.size),
             nextName = nextPart?.let { DailyTexts.nameOf(resources, dailyStep.after, it) },
             isDayDone = dailyStep.isDayDone,
             onNext = {

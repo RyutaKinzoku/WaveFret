@@ -432,7 +432,7 @@ class JamActivity : WaveFretActivity() {
         val nextPart = step?.partToOffer(playedTitle = null)
         val isDayDone = step?.isDayDone == true
         canReplay = nextPart == null && !isDayDone
-        val line = step?.let { DailyTexts.lineFor(resources, it, appContainer.gigRepository.load(), LocalDay.of(appContainer.clock.currentTimeMillis())) }
+        val line = step?.let { DailyTexts.lineFor(resources, it, appContainer.gigRepository.load(), LocalDay.of(appContainer.clock.currentTimeMillis()), appContainer.setlistRepository.load().ready.size) }
         findViewById<TextView>(R.id.jamRecapDailyTextView).apply {
             isVisible = line != null
             text = line
