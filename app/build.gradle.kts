@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.ryutakinzoku.wavefret"
         minSdk = 24
         targetSdk = 37
-        versionCode = 65
-        versionName = "0.53.0"
+        versionCode = 66
+        versionName = "0.53.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

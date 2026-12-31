@@ -198,6 +198,9 @@ class PracticeActivity : WaveFretActivity() {
         audioUri?.let(::syncLessonWithAudio)
     }
     private var practiceProgressJob: Job? = null
+
+    /** What follows the run that has just ended, while its last note is still on screen. */
+    private var endedRun: (() -> Unit)? = null
     private var metronomeJob: Job? = null
     private var hearingJob: Job? = null
     private val lessonSynthPlayer = LessonSynthPlayer()
@@ -327,6 +330,9 @@ class PracticeActivity : WaveFretActivity() {
         isInFront = false
         stopListeningForPluck()
         stopHearing()
+        // Leaving before the result shows must not lose the run
+        goToResult()
+        if (isFinishing) openSummary?.dismiss()
         leaveTrickyBit()
         leaveLoop()
         stopPractice()
@@ -753,6 +759,7 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun onStartStopClicked() {
         stopHearing()
+        if (goToResult() && trickyDrill == null && barLoop == null) return
         when {
             trickyDrill != null -> {
                 leaveTrickyBit()
@@ -837,15 +844,47 @@ class PracticeActivity : WaveFretActivity() {
             }
             .onEach { progress ->
                 onProgress(exercise, progress)
-                if (progress.isComplete) {
-                    when {
-                        trickyDrill != null -> onPassCompleted(progress)
-                        barLoop != null -> onLoopCompleted(progress)
-                        else -> onPracticeCompleted(exercise, practiceMode, progress)
-                    }
-                }
+                if (progress.isComplete) onRunEnded(exercise, practiceMode, progress)
             }
             .launchIn(lifecycleScope)
+    }
+
+    /**
+     * Leaves the tab still for a moment, so the last note is seen right or
+     * wrong before the result covers it.
+     *
+     * @param exercise What was played. Type: Exercise
+     * @param practiceMode Whether it waited for each note. Type: PracticeMode
+     * @param progress How it ended. Type: PracticeProgress
+     * @return Unit
+     */
+    @VisibleForTesting
+    internal fun onRunEnded(exercise: Exercise, practiceMode: PracticeMode, progress: PracticeProgress) {
+        metronomeJob?.cancel()
+        tabStaffView.playheadPositionProvider = null
+        endedRun = {
+            when {
+                trickyDrill != null -> onPassCompleted(progress)
+                barLoop != null -> onLoopCompleted(progress)
+                else -> onPracticeCompleted(exercise, practiceMode, progress)
+            }
+        }
+        practiceProgressJob = lifecycleScope.launch {
+            delay(LAST_NOTE_SHOWN_MILLIS)
+            goToResult()
+        }
+    }
+
+    /**
+     * Goes on from a run that has ended, at most once.
+     *
+     * @return Whether there was one. Type: Boolean
+     */
+    private fun goToResult(): Boolean {
+        val goOn = endedRun ?: return false
+        endedRun = null
+        goOn()
+        return true
     }
 
     /**
@@ -1644,6 +1683,7 @@ class PracticeActivity : WaveFretActivity() {
         private const val RIFF_COUNT_IN_BEATS = 8
         private const val BEATS_SCROLLED_BEFORE_START = 2.0
         private const val PAUSE_BETWEEN_PASSES_MILLIS = 2_000L
+        private const val LAST_NOTE_SHOWN_MILLIS = 1_000L
         private const val DONE_MARK = "●"
         private const val TO_DO_MARK = "○"
         private const val AUDIO_FILE_SUFFIX = ".audio"

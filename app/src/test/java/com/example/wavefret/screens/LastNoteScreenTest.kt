@@ -68,11 +68,12 @@ class LastNoteScreenTest {
             for ((isRight, mode, name) in listOf(Triple(true, PracticeMode.WAIT, "right"), Triple(false, PracticeMode.TEMPO, "missed"))) {
                 ShadowDialog.reset()
                 activity.endRun(isRight, mode)
-                pass(500)
                 assertEquals(if (isRight) TabNoteStatus.HIT else TabNoteStatus.MISSED, activity.lastNote())
+                val position = activity.findViewById<TabStaffView>(R.id.practiceTabStaffView).displayState?.playheadPosition ?: -1.0
+                assertEquals("it stays on the line", last.toDouble(), position, 0.0)
                 assertNull("the result waits", ShadowDialog.getLatestDialog())
                 saveScreenshot(activity.window.decorView, "last_note_$name")
-                pass(1_000)
+                pass(2_000)
                 assertNotNull(ShadowDialog.getLatestDialog())
                 ShadowDialog.getLatestDialog().dismiss()
             }

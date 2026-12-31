@@ -1450,3 +1450,9 @@
   memory. It never goes down, and it is full only once every song is ready.
 - A song you have already gone through note by note joins your riffs, and the
   date, at step 2 instead of step 1.
+
+## [0.53.1] - 2026-12-31
+
+### Fixed
+- The last note of a run is seen right or wrong for a second before the result
+  opens. Stopping or leaving in that second still saves the run.
