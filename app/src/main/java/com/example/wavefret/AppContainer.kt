@@ -30,6 +30,7 @@ import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.PracticeResultsRepository
 import com.example.wavefret.practice.progression.PracticeStatsCalculator
 import com.example.wavefret.practice.showpiece.SetlistRepository
+import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.songimport.ImportedExercisesRepository
 import java.util.Locale
 import java.util.TimeZone
@@ -88,6 +89,18 @@ class AppContainer(private val context: Context) {
 
     /** Riffs the player is learning to play for people. Type: SetlistRepository */
     val setlistRepository: SetlistRepository by lazy { SetlistRepository(appStorageDirectoryProvider) }
+
+    /**
+     * @param title Title of a lesson. Type: String
+     * @return It as a riff that joins the player's list now. Type: Showpiece
+     */
+    fun newShowpiece(title: String): Showpiece = Showpiece.startedFrom(title, practiceResultsRepository.listResults())
+
+    /**
+     * @param title Title of a lesson. Type: String
+     * @return Its place in the player's list, or as it would join it. Type: Showpiece
+     */
+    fun showpieceNamed(title: String): Showpiece = setlistRepository.load().pieceNamed(title) ?: newShowpiece(title)
 
     /** The date the player prepares for. Type: GigRepository */
     val gigRepository: GigRepository by lazy { GigRepository(appStorageDirectoryProvider) }

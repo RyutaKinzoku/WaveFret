@@ -147,7 +147,7 @@ class GigActivity : WaveFretActivity() {
     private fun renderSongs() {
         val songsGroup = findViewById<LinearLayout>(R.id.gigSongsGroup)
         songsGroup.removeAllViews()
-        for (song in GigProgress(titles, appContainer.setlistRepository.load(), appContainer.allExercises()).songs) {
+        for (song in GigProgress(titles, appContainer.allExercises(), appContainer::showpieceNamed).songs) {
             val row = layoutInflater.inflate(R.layout.item_gig_song, songsGroup, false)
             row.findViewById<TextView>(R.id.gigSongTitleTextView).text = ShownNames.of(resources, song.title)
             row.findViewById<TextView>(R.id.percentBarTextView).text = getString(R.string.gig_percent, song.percent)
@@ -162,10 +162,10 @@ class GigActivity : WaveFretActivity() {
      * @return Its step, or when its turn comes. Type: String
      */
     private fun detailOf(song: GigProgress.Song): String {
-        val step = song.piece?.nextStep
+        val step = song.piece.nextStep
         val firstDay = day?.let { Gig("", it, planned?.startDay ?: today, titles).firstDayOf(song.title) }
         return when {
-            song.piece?.isReady == true -> getString(R.string.gig_song_ready)
+            song.piece.isReady -> getString(R.string.gig_song_ready)
             step != null && song.percent > 0 -> getString(R.string.setlist_step, step.ordinal + 1, ShowStep.entries.size, getString(ShowpieceTexts.nameOf(step)))
             firstDay != null && firstDay > today -> getString(R.string.gig_song_starts, dateOf(firstDay, DateFormat.LONG))
             else -> getString(R.string.gig_song_not_started)

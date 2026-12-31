@@ -3,6 +3,7 @@ package com.example.wavefret.practice.showpiece
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.progression.PracticeResult
 import kotlin.math.roundToInt
 
 /**
@@ -148,6 +149,18 @@ data class Showpiece(
     }
 
     companion object {
+        /**
+         * Only the first step can be told from the history: slow practice there is slower than the slow step.
+         *
+         * @param title Title of its lesson. Type: String
+         * @param results Practice history. Type: List<PracticeResult>
+         * @return The riff as it joins the list, with its notes found if the player has been through them all. Type: Showpiece
+         */
+        fun startedFrom(title: String, results: List<PracticeResult>): Showpiece {
+            val hasFoundNotes = results.any { it.exerciseTitle == title && it.practiceMode == ShowStep.NOTES.practiceMode }
+            return Showpiece(title, stepsDone = if (hasFoundNotes) ShowStep.SLOWLY.ordinal else ShowStep.NOTES.ordinal)
+        }
+
         private const val PERCENT = 100
 
         /** Memorizing every phrase is as much of the way as this many good runs. */

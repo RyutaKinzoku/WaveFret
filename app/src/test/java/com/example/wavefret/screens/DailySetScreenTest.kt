@@ -366,6 +366,7 @@ class DailySetScreenTest {
     @Test
     fun aSongAlreadyPlayedForTheDateHasNotToStartAgain() {
         container.practiceResultsRepository.record(PracticeResult("Celebration waltz", PracticeMode.WAIT, 100, 9, 0, System.currentTimeMillis() - 86_400_000L))
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy"))))
         container.gigRepository.save(Gig("Party", today + 40, today, listOf("Celebration waltz")))
         var before = 0
         onHome { activity ->

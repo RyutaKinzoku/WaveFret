@@ -1448,3 +1448,5 @@
   one for each song, with the step it is at or the day its turn comes.
 - The bar counts good runs and memorized phrases towards playing each song from
   memory. It never goes down, and it is full only once every song is ready.
+- A song you have already gone through note by note joins your riffs, and the
+  date, at step 2 instead of step 1.

@@ -54,7 +54,13 @@ data class Setlist(val pieces: List<Showpiece> = emptyList()) {
      * @param title Lesson to learn. Type: String
      * @return The list with it at the end; the same list if it is already there. Type: Setlist
      */
-    fun add(title: String): Setlist = if (pieceNamed(title) != null) this else Setlist(pieces + Showpiece(title))
+    fun add(title: String): Setlist = add(Showpiece(title))
+
+    /**
+     * @param piece Riff to learn. Type: Showpiece
+     * @return The list with it at the end; the same list if its lesson is already there. Type: Setlist
+     */
+    fun add(piece: Showpiece): Setlist = if (pieceNamed(piece.title) != null) this else Setlist(pieces + piece)
 
     /**
      * @param title Lesson to take off the list. Type: String

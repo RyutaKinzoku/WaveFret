@@ -143,7 +143,7 @@ class MemorizeActivity : WaveFretActivity() {
     }
 
     /** @return The song's place in the player's list, as saved. Type: Showpiece */
-    private fun piece(): Showpiece = appContainer.setlistRepository.load().pieceNamed(title) ?: Showpiece(title)
+    private fun piece(): Showpiece = appContainer.showpieceNamed(title)
 
     /** Asks for the microphone if needed, then starts. */
     private fun requestStart() {

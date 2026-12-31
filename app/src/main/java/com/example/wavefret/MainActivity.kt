@@ -38,7 +38,6 @@ import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.ShowStep
-import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.skills.SkillsActivity
@@ -289,7 +288,7 @@ class MainActivity : WaveFretActivity() {
             gig.isRehearsal(today) -> getString(R.string.gig_rehearsal_body)
             else -> resources.getQuantityString(R.plurals.gig_songs_ready, gig.titles.size, gig.titles.count { setlist.pieceNamed(it)?.isReady == true }, gig.titles.size)
         }
-        val percent = gig?.let { GigProgress(it.titles, setlist, lessons).percent }
+        val percent = gig?.let { GigProgress(it.titles, lessons, appContainer::showpieceNamed).percent }
         findViewById<View>(R.id.homeGigProgressRow).isVisible = percent != null
         findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = percent ?: 0
         findViewById<TextView>(R.id.percentBarTextView).text = percent?.let { getString(R.string.gig_percent, it) }
@@ -302,7 +301,7 @@ class MainActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun openRiff(title: String) {
-        appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(title))
+        appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(appContainer.newShowpiece(title)))
         startPlaying(PracticeActivity.intentToShow(this, title))
     }
 
@@ -334,7 +333,7 @@ class MainActivity : WaveFretActivity() {
             )
         }
         val readyCount = setlist.ready.size
-        val next = openable?.takeUnless { isDueToday }?.let { setlist.pieceNamed(it) ?: Showpiece(it) } ?: setlist.next
+        val next = openable?.takeUnless { isDueToday }?.let { appContainer.showpieceNamed(it) } ?: setlist.next
         findViewById<TextView>(R.id.homeRiffsValueTextView).text = NumberFormat.getIntegerInstance().format(readyCount)
         findViewById<TextView>(R.id.homeSetlistTitleTextView).text =
             if (readyCount == 0) getString(R.string.home_setlist_none_yet)
