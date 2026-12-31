@@ -11,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.ChordListener
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
 import com.example.wavefret.common.player.PlayedNotes
@@ -124,9 +126,9 @@ class NameChordActivity : WaveFretActivity() {
             notesTextView.setText(R.string.name_chord_unclear_body)
             return
         }
-        nameTextView.text = ChordNames.ofSound(midis)
+        nameTextView.text = NoteNameText(this).ofChord(ChordNames.ofSound(midis))
         val notes = ChordNames.notesOfSound(midis)
-        notesTextView.text = if (notes.size == 1) getString(R.string.name_chord_one_note) else getString(R.string.name_chord_notes, notes.joinToString(", "))
+        notesTextView.text = if (notes.size == 1) getString(R.string.name_chord_one_note) else getString(R.string.name_chord_notes, LatinNoteNames.inText(this, notes.joinToString(", ")))
         // Strumming the same chord on and on is not practice
         if (notes.size > 1 && midis != lastChord) countPlayed(PlayedNotes.PER_ANSWER)
         lastChord = midis

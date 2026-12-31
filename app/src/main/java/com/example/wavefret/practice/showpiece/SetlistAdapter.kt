@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.R
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.ShownNames
 import com.google.android.material.button.MaterialButton
@@ -95,7 +96,7 @@ class SetlistAdapter(
     private fun bindReady(view: View, piece: Showpiece) {
         val resources = view.resources
         val lesson = lessonNamed(piece.title)?.let(piece::lessonFrom)
-        bindCard(view, piece, detail = lesson?.let { ShowpieceTexts.startOf(resources, it) }.orEmpty())
+        bindCard(view, piece, detail = lesson?.let { LatinNoteNames.inText(view.context, ShowpieceTexts.startOf(resources, it)) }.orEmpty())
         view.findViewById<View>(R.id.showpieceSteps).isVisible = false
         bindButton(view, resources.getString(R.string.setlist_play_it), isPrimary = false) { actions.practise(piece.title) }
     }

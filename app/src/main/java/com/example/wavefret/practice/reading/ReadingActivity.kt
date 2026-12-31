@@ -14,14 +14,15 @@ import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -136,7 +137,7 @@ class ReadingActivity : WaveFretActivity() {
         preferences.edit { putString(LEVEL_KEY, course.level.name) }
         val levelGroup = findViewById<ChipGroup>(R.id.readingLevelChipGroup)
         for (index in 0 until levelGroup.childCount) (levelGroup.getChildAt(index) as Chip).let { it.isChecked = it.tag == course.level }
-        findViewById<TextView>(R.id.readingTipTextView).setText(tipOf(course.level))
+        findViewById<TextView>(R.id.readingTipTextView).text = LatinNoteNames.inText(this, getString(tipOf(course.level)))
     }
 
     /** Puts a new note on the staff. */
@@ -170,14 +171,15 @@ class ReadingActivity : WaveFretActivity() {
         course.giveUp()
         showStreak()
         feedbackTextView.text = getString(
-            R.string.reading_it_is, nameAndPlace(), NotePlaceTexts.pluckedStringsOf(resources, shownNote.notes.single(), shownNote.tuning)
+            R.string.reading_it_is, nameAndPlace(),
+            LatinNoteNames.inText(this, NotePlaceTexts.pluckedStringsOf(resources, shownNote.notes.single(), shownNote.tuning))
         )
     }
 
     /** @return The shown note's name and place, such as "G, E · fret 3". Type: String */
     private fun nameAndPlace(): String = getString(
-        R.string.reading_name_and_place, StaffScore(shownNote).heads.single().single().name,
-        NotePlaceTexts.shortNameOf(resources, shownNote.notes.single(), shownNote.tuning)
+        R.string.reading_name_and_place, LatinNoteNames.inText(this, StaffScore(shownNote).heads.single().single().name),
+        LatinNoteNames.inText(this, NotePlaceTexts.shortNameOf(resources, shownNote.notes.single(), shownNote.tuning))
     )
 
     /**
@@ -206,7 +208,7 @@ class ReadingActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showStringTuning(stringTuning: StringTuning) {
-        val stringName = shownNote.notes.single().stringName(shownNote.tuning)
+        val stringName = LatinNoteNames.inText(this, shownNote.notes.single().stringName(shownNote.tuning))
         feedbackTextView.text = when (stringTuning) {
             StringTuning.TOO_LOW -> getString(R.string.reading_string_low, stringName)
             StringTuning.TOO_HIGH -> getString(R.string.reading_string_high, stringName)

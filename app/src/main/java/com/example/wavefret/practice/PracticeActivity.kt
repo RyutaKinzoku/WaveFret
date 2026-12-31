@@ -27,6 +27,8 @@ import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.time.LocalDay
@@ -629,13 +631,12 @@ class PracticeActivity : WaveFretActivity() {
         showFingersLegend()
         tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
-        feedbackTextView.setText(
-            when {
-                canHearPlucks() -> if (isFromMemory) R.string.show_feedback_from_memory_pluck else R.string.show_feedback_pluck
-                isFromMemory -> R.string.show_feedback_from_memory
-                else -> R.string.practice_feedback_ready
-            }
-        )
+        val invitation = when {
+            canHearPlucks() -> if (isFromMemory) R.string.show_feedback_from_memory_pluck else R.string.show_feedback_pluck
+            isFromMemory -> R.string.show_feedback_from_memory
+            else -> R.string.practice_feedback_ready
+        }
+        feedbackTextView.text = LatinNoteNames.inText(this, getString(invitation))
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
     }
 
@@ -970,7 +971,7 @@ class PracticeActivity : WaveFretActivity() {
             }
             is TuneUp.OutOfTune -> {
                 val shownTextView = openSummary?.findViewById<TextView>(R.id.practiceSummaryPluckTextView) ?: feedbackTextView
-                shownTextView.setText(if (pluck.isLow) R.string.jam_start_low else R.string.jam_start_high)
+                shownTextView.text = LatinNoteNames.inText(this, getString(if (pluck.isLow) R.string.jam_start_low else R.string.jam_start_high))
             }
             TuneUp.OtherString, TuneUp.Waiting -> Unit
         }
@@ -1237,25 +1238,25 @@ class PracticeActivity : WaveFretActivity() {
         val names = noteHeads?.second?.getOrNull(progress.currentNoteIndex).orEmpty().map { it.name }
         currentNoteTextView.text = when {
             isHidden -> getString(R.string.notation_where)
-            note != null -> noteNameText.of(names, alwaysLatin = revealedNoteIndex == progress.currentNoteIndex)
+            note != null -> noteNameText.of(names)
             place != null -> getString(R.string.memorize_phrase, place.phrase, place.phraseCount)
-            isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
+            isFromMemory -> LatinNoteNames.inText(this, ShowpieceTexts.startOf(resources, exercise))
             else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
-            getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
+            getString(R.string.note_in_words, noteNameText.inWords(names), LatinNoteNames.inText(this, NotePlaceTexts.descriptionOf(resources, it, exercise.tuning)))
         }
-        currentNoteTextView.isClickable = isHidden || (note != null && noteNameText.leavesLatinOut(names))
+        currentNoteTextView.isClickable = isHidden
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
         val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
         chordNameTextView.visibility = if (chordName != null) View.VISIBLE else if (hasChords) View.INVISIBLE else View.GONE
-        chordNameTextView.text = chordName
+        chordNameTextView.text = chordName?.let(noteNameText::ofChord)
         // A chord takes two lines; the tab below must not jump between a note and a chord
         pluckTextView.minLines = if (hasChords) 2 else 1
         pluckTextView.isInvisible = (note == null || isHidden) && place?.nextStart == null
-        place?.nextStart?.let { pluckTextView.text = ShowpieceTexts.nextStartOf(resources, exercise, it) }
-        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
+        place?.nextStart?.let { pluckTextView.text = LatinNoteNames.inText(this, ShowpieceTexts.nextStartOf(resources, exercise, it)) }
+        if (note != null && !isHidden) pluckTextView.text = LatinNoteNames.inText(this, NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex))
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
     }
 
@@ -1555,6 +1556,7 @@ class PracticeActivity : WaveFretActivity() {
         sheetView.findViewById<TextView>(R.id.practiceSummaryPluckTextView).apply {
             isVisible = canStartByPluck && canHearPlucks()
             if (nextPart != null) setText(R.string.daily_pluck)
+            LatinNoteNames.showIn(this)
         }
         summarySheet.setContentView(sheetView)
         summarySheet.behavior.skipCollapsed = true

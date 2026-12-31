@@ -17,11 +17,12 @@ import com.example.wavefret.common.appearance.applyLanguage
 import com.example.wavefret.common.appearance.applyThemeMode
 import com.example.wavefret.common.appearance.chosenLanguage
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.player.PlayerExperience
-import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -48,6 +49,7 @@ class SettingsActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_settings)
+        LatinNoteNames.showIn(findViewById(R.id.settingsPreviewTextView))
         findViewById<View>(R.id.settingsRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
         topAppBar.setTitle(R.string.settings_title)

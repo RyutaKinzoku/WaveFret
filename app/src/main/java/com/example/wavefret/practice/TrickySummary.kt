@@ -5,6 +5,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.example.wavefret.R
+import com.example.wavefret.common.music.LatinNoteNames
 import com.google.android.material.button.MaterialButton
 
 /** Fits the end-of-run card to a tricky bit: offering to practise it, and saying how that went. */
@@ -52,7 +53,10 @@ object TrickySummary {
         nextButton.setOnClickListener { onPractise() }
         wholeRiffButton.isVisible = true
         wholeRiffButton.setText(R.string.tricky_whole_riff)
-        sheetView.findViewById<TextView>(R.id.practiceSummaryPluckTextView).setText(R.string.tricky_pluck)
+        sheetView.findViewById<TextView>(R.id.practiceSummaryPluckTextView).apply {
+            setText(R.string.tricky_pluck)
+            LatinNoteNames.showIn(this)
+        }
     }
 
     /**

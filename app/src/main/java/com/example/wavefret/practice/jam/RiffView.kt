@@ -9,8 +9,9 @@ import androidx.annotation.AttrRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
 import com.example.wavefret.R
-import com.example.wavefret.practice.TabNote
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.practice.StringNamePainter
+import com.example.wavefret.practice.TabNote
 import com.google.android.material.color.MaterialColors
 import kotlin.math.floor
 
@@ -32,6 +33,7 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; isFakeBoldText = true }
 
     private val stringNamePainter = StringNamePainter(context)
+    private val showsLatin = LatinNoteNames.helpOn(context)
     private var frame: JamFrame? = null
     private var burstStarts = LongArray(0)
 
@@ -44,7 +46,7 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         val isSameTurn = frame?.turn === newFrame.turn
         if (!isSameTurn) {
             burstStarts = LongArray(newFrame.notes.size)
-            contentDescription = resources.getString(R.string.jam_riff_description, newFrame.turn.riff.name)
+            contentDescription = LatinNoteNames.inText(context, resources.getString(R.string.jam_riff_description, newFrame.turn.riff.name))
         }
         newFrame.notes.forEachIndexed { index, outcome -> if (outcome == true && burstStarts[index] == 0L) burstStarts[index] = nowMillis }
         frame = newFrame
@@ -61,7 +63,8 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         val rowWidth = if (isSideBySide) width / ROWS.toFloat() else width.toFloat()
         val rowHeight = if (isSideBySide) height.toFloat() else height / ROWS.toFloat()
         val stringGap = minOf(MOST_STRING_GAP_DP * density, rowHeight / (STRINGS + 0.7f))
-        val gutter = GUTTER_DP * density
+        text.textSize = STRING_NAME_DP * density
+        val gutter = maxOf(GUTTER_DP * density, STRING_NAMES.maxOf { stringNamePainter.widthOf(it, text) } + GUTTER_PADDING_DP * density)
         val stepWidth = (rowWidth - gutter) / Riff.STEPS_PER_ROW
         val radius = minOf(stepWidth * 0.5f, stringGap * 0.5f)
         val noteNow = shown.turn.riff.notes.indices.find { isNow(shown, it) }?.takeUnless { shown.turn.hidesPlaces }?.let { shown.turn.riff.notes[it].tabNote }
@@ -158,8 +161,15 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         }
         fill.color = colorOf(background)
         canvas.drawCircle(x, y, radius, fill)
-        text.textSize = radius * 1.35f
         text.color = colorOf(foreground)
+        if (shown.turn.hidesPlaces && showsLatin) {
+            text.textSize = radius * CALLED_LETTER_SIZE
+            canvas.drawText(note.letter, x, y + radius * 0.1f, text)
+            text.textSize = radius * CALLED_LATIN_SIZE
+            canvas.drawText(LatinNoteNames.of(note.letter), x, y + radius * 0.7f, text)
+            return
+        }
+        text.textSize = radius * 1.35f
         canvas.drawText(if (shown.turn.hidesPlaces) note.letter else note.tabNote.fret.toString(), x, y - (text.ascent() + text.descent()) / 2, text)
     }
 
@@ -192,6 +202,11 @@ class RiffView @JvmOverloads constructor(context: Context, attributeSet: Attribu
         const val STRINGS = 4
         val STRING_NAMES = listOf("G", "D", "A", "E")
         const val GUTTER_DP = 26f
+        const val GUTTER_PADDING_DP = 12f
+
+        /** Sizes of a called note's two names, as shares of its circle's radius. */
+        const val CALLED_LETTER_SIZE = 0.95f
+        const val CALLED_LATIN_SIZE = 0.65f
         const val STRING_NAME_DP = 15f
         const val MOST_STRING_GAP_DP = 46f
         const val PLAYHEAD_DP = 4f

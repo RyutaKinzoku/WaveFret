@@ -18,7 +18,9 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.music.NoteMapper
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.time.LocalDay
@@ -27,13 +29,11 @@ import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.HitConfirmer
-import com.example.wavefret.practice.LatinNoteNames
 import com.example.wavefret.practice.LessonSynthPlayer
 import com.example.wavefret.practice.LessonTimeline
 import com.example.wavefret.practice.LetterMemory
 import com.example.wavefret.practice.NotationPreference
 import com.example.wavefret.practice.NoteMatcher
-import com.example.wavefret.practice.NoteNameText
 import com.example.wavefret.practice.NotePlaceTexts
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
@@ -497,9 +497,9 @@ class MemorizeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showNote(noteIndex: Int) {
-        nowTextView.text = noteNameText.of(noteNames[noteIndex], alwaysLatin = true)
+        nowTextView.text = noteNameText.of(noteNames[noteIndex])
         nowTextView.contentDescription = noteNameText.inWords(noteNames[noteIndex])
-        helpTextView.text = NotePlaceTexts.placeOf(resources, song.notes[noteIndex], song.tuning)
+        helpTextView.text = LatinNoteNames.inText(this, NotePlaceTexts.placeOf(resources, song.notes[noteIndex], song.tuning))
     }
 
     /**

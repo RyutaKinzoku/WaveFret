@@ -28,6 +28,8 @@ import com.example.wavefret.common.audio.SlidingWindowAudioSource
 import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
@@ -58,6 +60,7 @@ class TunerActivity : WaveFretActivity() {
     private lateinit var rootView: View
     private lateinit var tunerGaugeView: TunerGaugeView
     private lateinit var stringNameTextView: TextView
+    private val noteNameText by lazy { NoteNameText(this) }
     private lateinit var centsOffsetTextView: TextView
     private lateinit var statusTextView: TextView
     private lateinit var modeTextView: TextView
@@ -105,7 +108,7 @@ class TunerActivity : WaveFretActivity() {
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
         topAppBar.setTitle(if (isDailyCheck) R.string.tuner_check_title else R.string.tuner_title)
-        topAppBar.setSubtitle(R.string.tuner_subtitle)
+        topAppBar.subtitle = LatinNoteNames.inText(this, getString(R.string.tuner_subtitle))
         findViewById<View>(R.id.tunerSkipButton).apply {
             isVisible = isDailyCheck
             setOnClickListener {
@@ -162,7 +165,7 @@ class TunerActivity : WaveFretActivity() {
         val layoutInflater = LayoutInflater.from(this)
         tuning.strings.forEachIndexed { stringIndex, bassString ->
             val stringButton = layoutInflater.inflate(R.layout.item_tuner_string, stringsRow, false) as MaterialButton
-            stringButton.text = bassString.name
+            stringButton.text = LatinNoteNames.inText(this, bassString.name)
             stringButton.setOnClickListener {
                 guidedTuner.select(stringIndex)
                 render(guidedTuner.currentState())
@@ -208,7 +211,7 @@ class TunerActivity : WaveFretActivity() {
         modeTextView.text = if (state.isAutomatic || targetIndex == null) {
             getString(if (isDailyCheck) R.string.tuner_check_mode else R.string.tuner_mode_automatic)
         } else {
-            getString(R.string.tuner_mode_chosen, tuning.strings[targetIndex].name)
+            getString(R.string.tuner_mode_chosen, LatinNoteNames.inText(this, tuning.strings[targetIndex].name))
         }
         if (state.justTunedStringIndex != null) return
 
@@ -221,12 +224,12 @@ class TunerActivity : WaveFretActivity() {
             return
         }
         val targetName = tuning.strings[targetIndex].name
-        stringNameTextView.text = targetName
+        stringNameTextView.text = noteNameText.ofChord(targetName)
         val needleCents = state.needleCents
         val status = state.status
         if (needleCents == null || status == null) {
             centsOffsetTextView.text = ""
-            statusTextView.text = getString(R.string.tuner_pluck_string, targetName)
+            statusTextView.text = getString(R.string.tuner_pluck_string, LatinNoteNames.inText(this, targetName))
             statusTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
             tunerGaugeView.showReading(0f, isInTune = false, isActive = false)
             return
@@ -261,9 +264,9 @@ class TunerActivity : WaveFretActivity() {
             HapticFeedbackConstants.VIRTUAL_KEY
         }
         rootView.performHapticFeedback(hapticConstant)
-        stringNameTextView.text = tuning.strings[tunedStringIndex].name
+        stringNameTextView.text = noteNameText.ofChord(tuning.strings[tunedStringIndex].name)
         centsOffsetTextView.text = tunerDisplayFormatter.centsLabel(0.0)
-        statusTextView.text = getString(R.string.tuner_string_tuned, tuning.strings[tunedStringIndex].name)
+        statusTextView.text = getString(R.string.tuner_string_tuned, LatinNoteNames.inText(this, tuning.strings[tunedStringIndex].name))
         statusTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorSecondary))
         tunerGaugeView.showReading(0f, isInTune = true, isActive = true)
     }
@@ -300,7 +303,7 @@ class TunerActivity : WaveFretActivity() {
                 }
             )
             stringButton.contentDescription =
-                getString(R.string.tuner_string_button_description, tuning.strings[stringIndex].name, stateDescription)
+                getString(R.string.tuner_string_button_description, LatinNoteNames.inText(this, tuning.strings[stringIndex].name), stateDescription)
         }
     }
 

@@ -7,6 +7,7 @@ import android.widget.TextView
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.SynthNote
 import com.example.wavefret.common.audio.SynthNotePlayer
+import com.example.wavefret.common.music.LatinNoteNames
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -48,7 +49,7 @@ class TapRhythmSheet(private val context: Context, private val scope: CoroutineS
         fun render() {
             val nextIndex = fromNoteIndex + tapRhythm.tappedCount
             nextNoteText.text = lesson.notes.getOrNull(nextIndex)?.let { note ->
-                context.getString(R.string.tap_rhythm_next, nextIndex + 1, lesson.noteCount, note.stringName(lesson.tuning) + note.fret)
+                context.getString(R.string.tap_rhythm_next, nextIndex + 1, lesson.noteCount, LatinNoteNames.inText(context, note.stringName(lesson.tuning) + note.fret))
             } ?: context.getString(R.string.tap_rhythm_all_done)
             useButton.isEnabled = tapRhythm.tappedCount >= FEWEST_TAPS
             restartButton.isEnabled = tapRhythm.tappedCount > 0
