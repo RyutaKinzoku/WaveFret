@@ -241,4 +241,25 @@ class DailySetPlannerTest {
             days.zipWithNext().forEach { (before, after) -> assertTrue("$results", after.containsAll(before)) }
         }
     }
+
+    private fun atLastStep(known: Set<Int> = setOf(0, 2), goodRuns: Int = 0) =
+        Setlist(listOf(Showpiece("Happy Birthday", stepsDone = 3, memorizedPhrases = known, goodRuns = goodRuns)))
+
+    /** Sent to the whole song without the tab, a player who knows half the phrases only gets lost. */
+    @Test
+    fun aRiffHalfMemorizedGoesOnWithItsPhrases() {
+        assertEquals(DailyPiece("Happy Birthday", isRiff = true, isMemorized = true), plan(setlist = atLastStep()).pieceFor(DailyPart.NEW))
+        val wholeSong = DailyPiece("Happy Birthday", isRiff = true)
+        assertEquals("every phrase and pair known", wholeSong, plan(setlist = atLastStep(known = (0..5).toSet())).pieceFor(DailyPart.NEW))
+        assertEquals("already played well without the tab", wholeSong, plan(setlist = atLastStep(goodRuns = 1)).pieceFor(DailyPart.NEW))
+    }
+
+    @Test
+    fun gettingLostTwiceInASongKnownIsEnoughForTheDay() {
+        val known = atLastStep(known = (0..5).toSet())
+        val lost = run("Happy Birthday (part)", score = 20)
+        assertFalse(DailyPart.NEW in plan(lost, setlist = known).done)
+        assertTrue(DailyPart.NEW in plan(lost, lost, setlist = known).done)
+        assertFalse("its phrases are still to learn", DailyPart.NEW in plan(lost, lost, setlist = atLastStep()).done)
+    }
 }
