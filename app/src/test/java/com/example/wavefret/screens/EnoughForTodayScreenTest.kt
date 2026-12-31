@@ -67,12 +67,12 @@ class EnoughForTodayScreenTest {
 
     private fun Activity.shows(id: Int) = findViewById<View>(id).isVisible
 
-    /** @return The screens a tap opened, first to last. */
+    /** @return The screens a tap opened, the lowest first; Robolectric hands several over from the top down. */
     private fun Activity.openedBy(id: Int): List<String> {
         while (shadowOf(this).nextStartedActivity != null) Unit
         findViewById<View>(id).performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        return generateSequence { shadowOf(this).nextStartedActivity }.map { it.component!!.className }.toList()
+        return generateSequence { shadowOf(this).nextStartedActivity }.map { it.component!!.className }.toList().reversed()
     }
 
     private val home = MainActivity::class.java.name
@@ -192,7 +192,7 @@ class EnoughForTodayScreenTest {
             assertEquals("Lost your place?", view(R.id.practiceSummaryRatingTextView).text)
             val message = view(R.id.practiceSummaryMessageTextView).text.toString()
             assertTrue(message, message.startsWith("A score this low often means that, not that you forgot the notes. The click doesn't wait.\nThat's enough of this song for today."))
-            assertFalse("no drill of notes that were never reached", view(R.id.practiceSummaryTrickyTabStaffView).isShown)
+            assertFalse("no drill of notes that were never reached", ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryTrickyGroup).isVisible)
             assertEquals("Next: the jam", view(R.id.practiceSummaryNextButton).text)
             assertEquals("Try again", view(R.id.practiceSummaryTryAgainButton).text)
             saveScreenshot(ShadowDialog.getLatestDialog().findViewById(R.id.practiceSummaryRoot), "enough_lost")

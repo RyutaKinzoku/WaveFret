@@ -1,6 +1,7 @@
 package com.example.wavefret.practice.showpiece
 
 import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.progression.PracticeMode
 import kotlin.math.roundToInt
 
@@ -44,8 +45,13 @@ data class Showpiece(
     /** Whether the same step has gone badly often enough to change the approach. Type: Boolean */
     val isStuck: Boolean get() = roughRuns >= ROUGH_RUNS_UNTIL_STUCK
 
-    /** Whether memorizing it would help now: after playing it in time once, and not while a hard part is in the way. Type: Boolean */
-    val canBeMemorized: Boolean get() = !isStuck && (stepsDone > ShowStep.SLOWLY.ordinal || (nextStep == ShowStep.SLOWLY && goodRuns > 0))
+    /**
+     * Whether memorizing it would help now: after playing it in time once, and not while a hard part
+     * is in the way; at the last step the notes are the hard part. Type: Boolean
+     */
+    val canBeMemorized: Boolean
+        get() = stepsDone >= ShowStep.FROM_MEMORY.ordinal ||
+            !isStuck && (stepsDone > ShowStep.SLOWLY.ordinal || (nextStep == ShowStep.SLOWLY && goodRuns > 0))
 
     /**
      * Knowing the whole song replaces the slow runs left. The runs at its
@@ -110,6 +116,21 @@ data class Showpiece(
      */
     fun lessonFrom(lesson: Exercise): Exercise = if (part != null && part.last < lesson.noteCount) lesson.excerpt(part) else lesson
 
+    /**
+     * @param lesson The riff's lesson. Type: Exercise
+     * @return Whether every phrase and pair of what is learned of it is memorized. Type: Boolean
+     */
+    fun knowsEverything(lesson: Exercise): Boolean = MemorizeDrill(lessonFrom(lesson), memorizedPhrases).knowsEverything
+
+    /**
+     * Without the tab, a song only half memorized is a test of what was never
+     * learned. Whoever has played it well that way already needs no phrases.
+     *
+     * @param lesson The riff's lesson. Type: Exercise
+     * @return Whether its phrases come before playing it whole. Type: Boolean
+     */
+    fun isMemorizedNext(lesson: Exercise): Boolean = nextStep == ShowStep.FROM_MEMORY && goodRuns == 0 && !knowsEverything(lesson)
+
     companion object {
         /** Longest song learned whole unless the player picks a part. Type: Int */
         const val LONGEST_WHOLE_NOTES = 60
@@ -139,7 +160,9 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
      */
     fun tempoBpm(lessonTempoBpm: Int): Int {
         val easedShare = if (piece.isStuck) EASED_SHARE else 1.0
-        return (lessonTempoBpm * step.tempoShareAfter(piece.goodRuns) * easedShare).roundToInt().coerceAtLeast(1)
+        // Once learned it is only asked for as people would hear it
+        val stepShare = if (piece.isReady) 1.0 else step.tempoShareAfter(piece.goodRuns)
+        return (lessonTempoBpm * stepShare * easedShare).roundToInt().coerceAtLeast(1)
     }
 
     /**

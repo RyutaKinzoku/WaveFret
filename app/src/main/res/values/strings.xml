@@ -1141,9 +1141,19 @@
     <string name="memorize_try_again">Now without the tab.</string>
     <string name="memorize_later">You get another go at it next time.</string>
     <string name="memorize_notes">Notes: %1$d of %2$d</string>
-    <string name="memorize_all">You know the whole song. Now play it with the click.</string>
-    <string name="memorize_some">Next time you go on with the rest.</string>
-    <string name="memorize_play_in_time">Play it with the click</string>
+    <string name="memorize_all">You know every phrase. Now play the whole song.</string>
+    <string name="show_next_starts_on">Next phrase starts on %1$s string, fret %2$d</string>
+    <string name="show_next_starts_open">Next phrase starts on open %1$s</string>
+    <string name="lost_headline">Lost your place?</string>
+    <string name="lost_message">A score this low often means that, not that you forgot the notes. The click doesn\'t wait.</string>
+    <string name="lost_memorize">Learn it in short phrases first.</string>
+    <string name="lost_slower">The next try is slower.</string>
+    <string name="lost_enough">That\'s enough of this song for today. What you learned is saved.</string>
+    <string name="memorize_enough">That\'s enough new for today. Next time you go on with the next phrase.</string>
+    <string name="memorize_enough_pairs">That\'s enough new for today. Next time you join the phrases.</string>
+    <string name="memorize_enough_none">This takes more than one day. Next time you go on from here.</string>
+    <string name="memorize_play_whole">Play the whole song</string>
+    <string name="memorize_keep">Keep memorizing</string>
     <string name="memorize_hear">Hear it</string>
     <string name="memorize_with_tab">Play with the tab</string>
 

@@ -1099,9 +1099,19 @@
     <string name="memorize_try_again">Ahora sin la tablatura.</string>
     <string name="memorize_later">La próxima vez la intentas de nuevo.</string>
     <string name="memorize_notes">Notas: %1$d de %2$d</string>
-    <string name="memorize_all">Ya te sabes toda la canción. Ahora tócala con el metrónomo.</string>
-    <string name="memorize_some">La próxima vez sigues con el resto.</string>
-    <string name="memorize_play_in_time">Tocarla con el metrónomo</string>
+    <string name="memorize_all">Ya te sabes todas las frases. Ahora toca la canción completa.</string>
+    <string name="show_next_starts_on">La próxima frase empieza en la cuerda %1$s, traste %2$d</string>
+    <string name="show_next_starts_open">La próxima frase empieza con la cuerda %1$s al aire</string>
+    <string name="lost_headline">¿Te perdiste?</string>
+    <string name="lost_message">Un puntaje tan bajo suele significar eso, no que olvidaste las notas. El metrónomo no espera.</string>
+    <string name="lost_memorize">Primero apréndela en frases cortas.</string>
+    <string name="lost_slower">El siguiente intento es más lento.</string>
+    <string name="lost_enough">Suficiente de esta canción por hoy. Lo que aprendiste queda guardado.</string>
+    <string name="memorize_enough">Suficiente por hoy. La próxima vez sigues con la siguiente frase.</string>
+    <string name="memorize_enough_pairs">Suficiente por hoy. La próxima vez unes las frases.</string>
+    <string name="memorize_enough_none">Esto toma más de un día. La próxima vez sigues desde aquí.</string>
+    <string name="memorize_play_whole">Tocar toda la canción</string>
+    <string name="memorize_keep">Seguir memorizando</string>
     <string name="memorize_hear">Escucharla</string>
     <string name="memorize_with_tab">Tocar con tablatura</string>
 

@@ -25,8 +25,8 @@ enum class ShowStep(val practiceMode: PracticeMode, private val tempoShares: Lis
     /** Work up to its real speed. */
     FULL_SPEED(PracticeMode.TEMPO, tempoShares = listOf(0.8, 0.9, 1.0), passPercent = 85),
 
-    /** Play it at its real speed without the tab. */
-    FROM_MEMORY(PracticeMode.TEMPO, tempoShares = listOf(1.0, 1.0, 1.0), passPercent = 85, hidesTab = true);
+    /** Play it without the tab, up to its real speed: from phrases without a clock, that at once is too big a jump. */
+    FROM_MEMORY(PracticeMode.TEMPO, tempoShares = listOf(0.7, 0.85, 1.0), passPercent = 85, hidesTab = true);
 
     /** Good runs it takes. Type: Int */
     val goodRunsNeeded: Int get() = tempoShares.size

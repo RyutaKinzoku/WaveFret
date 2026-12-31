@@ -226,7 +226,7 @@ class MemorizeScreenTest {
             activity.showEnd()
 
             assertEquals("Memorized: 4 of 4", activity.text(R.id.memorizeNowTextView))
-            assertEquals("You know the whole song. Now play it with the click.", activity.text(R.id.memorizeHelpTextView))
+            assertEquals("You know every phrase. Now play the whole song.", activity.text(R.id.memorizeHelpTextView))
             settledScreenshot(activity, "memorize_done")
         }
         assertEquals(Showpiece(title, stepsDone = 2, goodRuns = 2, memorizedPhrases = setOf(0, 1, 2, 3, 4, 5)), saved())

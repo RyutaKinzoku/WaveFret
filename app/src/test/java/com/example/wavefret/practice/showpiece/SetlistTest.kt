@@ -86,7 +86,7 @@ class SetlistTest {
     fun theSpeedNeverJumps() {
         val tempos = generateSequence(Showpiece("Riff", stepsDone = 1)) { it.play(100) }.takeWhile { !it.isReady }.map { it.attempt().tempoBpm(100) }.toList()
 
-        assertEquals(listOf(60, 70, 70, 80, 90, 100, 100, 100, 100), tempos)
+        assertEquals(listOf(60, 70, 70, 80, 90, 100, 70, 85, 100), tempos)
     }
 
     @Test
