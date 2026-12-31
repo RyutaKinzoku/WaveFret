@@ -69,8 +69,9 @@ class ProgressScreenTest {
         return request.intent
     }
 
-    private fun onSettings(check: (SettingsActivity) -> Unit) =
+    private fun onSettings(check: (SettingsActivity) -> Unit) {
         ActivityScenario.launch(SettingsActivity::class.java).use { it.onActivity(check) }
+    }
 
     @Test
     fun savingSaysWhatIsInTheFileOnceItHasReadItBack() = onSettings { activity ->

@@ -1153,4 +1153,27 @@
     <string name="memorize_play_in_time">Play it with the click</string>
     <string name="memorize_hear">Hear it</string>
     <string name="memorize_with_tab">Play with the tab</string>
+
+    <!-- Saving and restoring progress -->
+    <string name="progress_heading">Your progress</string>
+    <string name="progress_explained">Save your songs, days, riffs and minerals to a file before you change phones or delete WaveFret. Recordings, reminders and the language are not in it.</string>
+    <string name="progress_save">Save my progress</string>
+    <string name="progress_restore">Restore</string>
+    <string name="progress_saving">Saving…</string>
+    <string name="progress_reading">Reading the file…</string>
+    <string name="progress_restoring">Restoring…</string>
+    <string name="progress_contents">Your own songs: %1$d. Days played: %2$d.</string>
+    <string name="progress_saved_title">Progress saved</string>
+    <string name="progress_saved_body">The file was read back and is complete.\n\n%1$s\n\nKeep a copy outside this phone, such as in Drive or your email.</string>
+    <string name="progress_restore_question">Replace your progress?</string>
+    <string name="progress_restore_body">The file is from %1$s.\n%2$s\n\nIt replaces what WaveFret has now:\n%3$s</string>
+    <string name="progress_restore_yes">Replace</string>
+    <string name="progress_restored">Your progress is back</string>
+    <string name="progress_failed_title">That didn’t work</string>
+    <string name="progress_save_failed">The file could not be saved there. Your progress in WaveFret is fine. Try another folder.</string>
+    <string name="progress_read_failed">The file could not be read. Nothing changed. Check that the phone has free space and try again.</string>
+    <string name="progress_restore_failed">The file could not be restored. WaveFret kept the progress it had.</string>
+    <string name="progress_not_ours">WaveFret didn’t save that file. Nothing changed. Look for one named “WaveFret” and a date.</string>
+    <string name="progress_damaged">Part of that file is missing. Nothing changed. Try another copy of it.</string>
+    <string name="progress_newer">A newer WaveFret saved that file. Nothing changed. Update WaveFret and try again.</string>
 </resources>

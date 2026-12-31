@@ -236,7 +236,9 @@ class ProgressBackupTest {
             if (reason == null) assertTrue("Accepted at $length, before $indexStart", length >= indexStart)
             else assertTrue("$reason", reason is UnreadableProgressException)
         }
-        val flipped = file.copyOf().also { it[file.size / 3] = (it[file.size / 3] + 1).toByte() }
+        val name = "files/practice_results.tsv".toByteArray().asList()
+        val inTheResults = file.asList().windowed(name.size).indexOf(name) + name.size + 5
+        val flipped = file.copyOf().also { it[inTheResults] = (it[inTheResults] + 1).toByte() }
         assertEquals(UnreadableProgressException.Reason.DAMAGED, reasonFor(flipped))
         assertEquals(before, seen(newApp))
     }
