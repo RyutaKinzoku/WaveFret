@@ -234,7 +234,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_s"
         android:minHeight="@dimen/touch_target"
-        app:icon="@drawable/ic_settings" />
+        app:icon="@drawable/ic_settings"
+        app:iconGravity="textStart" />
 
     <LinearLayout
         android:id="@+id/writeSettingsPanel"
@@ -331,7 +332,8 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target"
         android:text="@string/tap_rhythm_button"
-        app:icon="@drawable/ic_metronome" />
+        app:icon="@drawable/ic_metronome"
+        app:iconGravity="textStart" />
 
     <TextView
         android:id="@+id/lessonEditorTapRhythmHelpTextView"

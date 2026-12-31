@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -35,6 +36,7 @@ import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.example.wavefret.practice.reminder.ReminderPreferencesStore
 import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.RiffOpener
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.ShowStep
@@ -277,7 +279,8 @@ class MainActivity : WaveFretActivity() {
     private fun renderGig(today: Long, lessons: List<Exercise>) {
         val gig = appContainer.gigRepository.load()?.takeUnless { it.isOver(today) }
         val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
-        val setlist = appContainer.setlistRepository.load()
+        val progress = gig?.let { GigProgress(it.titles, lessons, appContainer::showpieceNamed) }
+        val songs = progress?.songs.orEmpty()
         findViewById<TextView>(R.id.homeGigTitleTextView).text = when {
             gig == null -> getString(R.string.gig_title)
             daysLeft == 0 -> getString(R.string.gig_today, gig.name)
@@ -286,9 +289,9 @@ class MainActivity : WaveFretActivity() {
         findViewById<TextView>(R.id.homeGigDetailTextView).text = when {
             gig == null -> getString(R.string.gig_home_body)
             gig.isRehearsal(today) -> getString(R.string.gig_rehearsal_body)
-            else -> resources.getQuantityString(R.plurals.gig_songs_ready, gig.titles.size, gig.titles.count { setlist.pieceNamed(it)?.isReady == true }, gig.titles.size)
+            else -> resources.getQuantityString(R.plurals.gig_songs_ready, songs.size, songs.count { it.piece.isReady }, songs.size)
         }
-        val percent = gig?.let { GigProgress(it.titles, lessons, appContainer::showpieceNamed).percent }
+        val percent = progress?.percent
         findViewById<View>(R.id.homeGigProgressRow).isVisible = percent != null
         findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = percent ?: 0
         findViewById<TextView>(R.id.percentBarTextView).text = percent?.let { getString(R.string.gig_percent, it) }
@@ -300,10 +303,7 @@ class MainActivity : WaveFretActivity() {
      * @param title The riff. Type: String
      * @return Unit
      */
-    private fun openRiff(title: String) {
-        appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(appContainer.newShowpiece(title)))
-        startPlaying(PracticeActivity.intentToShow(this, title))
-    }
+    private fun openRiff(title: String) = RiffOpener(this, lifecycleScope, ::startPlaying).open(title)
 
     /**
      * Says what the player can already play for someone, and what is next.

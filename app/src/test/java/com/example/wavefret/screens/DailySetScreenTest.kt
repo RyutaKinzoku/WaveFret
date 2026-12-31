@@ -163,7 +163,7 @@ class DailySetScreenTest {
     fun theDayTheStreakWouldEndIsSaidOnHome() {
         listOf(1, 3, 4).forEach { record("Open strings", daysAgo = it) }
 
-        onHome { assertEquals("Welcome back. Play today to keep your 3-day streak.", it.text(R.id.homeGreetingTextView)) }
+        onHome { assertEquals("Play today to keep your 3-day streak.", it.text(R.id.homeGreetingTextView)) }
     }
 
     @Test

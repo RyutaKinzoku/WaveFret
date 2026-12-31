@@ -56,5 +56,6 @@
         android:layout_marginVertical="@dimen/space_m"
         android:minHeight="@dimen/touch_target"
         android:text="@string/name_chord_listen"
-        app:icon="@drawable/ic_mic" />
+        app:icon="@drawable/ic_mic"
+        app:iconGravity="textStart" />
 </LinearLayout>

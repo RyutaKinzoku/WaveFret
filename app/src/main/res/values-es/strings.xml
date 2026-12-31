@@ -8,9 +8,9 @@
     <string name="home_jam_body">Toca una cuerda y entra una banda. Ella toca un riff y tú respondes.</string>
     <string name="home_jam_button">Que entre la banda</string>
     <string name="home_greeting_new">¡Hola! Agarra tu bajo: la banda te espera.</string>
-    <string name="home_greeting_streak">Qué bueno verte. Llevas %1$d días seguidos, sigue así.</string>
-    <string name="home_greeting_returning">Qué bueno verte. ¿Listo para tocar hoy?</string>
-    <string name="home_greeting_last_chance">Qué bueno verte. Toca hoy para no perder tu racha de %1$d días.</string>
+    <string name="home_greeting_streak">Llevas %1$d días seguidos, sigue así.</string>
+    <string name="home_greeting_returning">¿Listo para tocar hoy?</string>
+    <string name="home_greeting_last_chance">Toca hoy para no perder tu racha de %1$d días.</string>
     <string name="home_stat_days_played">Días tocados</string>
     <string name="today_counts">El día ya cuenta para tu racha.</string>
     <string name="daily_about_streak">Una lección mantiene tu racha. Primero: %1$s.</string>
@@ -519,7 +519,7 @@
     <string name="jam_progress_description">Riff %1$d de %2$d</string>
     <string name="jam_band_description">Músicos en la banda: %1$d de %2$d</string>
     <string name="jam_riff_description">Riff: %1$s</string>
-    <string name="jam_recap_tight">Eso sonó bien apretado.</string>
+    <string name="jam_recap_tight">Casi todas las notas.</string>
     <string name="jam_recap_grooving">Ya traes groove.</string>
     <string name="jam_recap_warming_up">Buen comienzo. Con cada ronda sale mejor.</string>
     <string name="jam_recap_lost_you">La banda no pudo oírte</string>
@@ -566,8 +566,8 @@
     <string name="habit_title">Recordatorio y widget</string>
     <string name="habit_home_body">Un recordatorio al día y tu racha en la pantalla de inicio</string>
     <string name="habit_from_recap">Haz que esto sea más fácil que hacer scroll</string>
-    <string name="habit_pin_title">Pon la banda donde está tu feed</string>
-    <string name="habit_pin_body">Tu pulgar ya sabe dónde está el feed. Quita esa app de tu pantalla de inicio y deja esto en su lugar: un toque, una cuerda, música.</string>
+    <string name="habit_pin_title">Abre el jam en vez de deslizar</string>
+    <string name="habit_pin_body">Pon el jam en tu pantalla de inicio, donde ahora está la app que más deslizas. Se abre con un toque.</string>
     <string name="habit_pin_button">Agregar Jam a mi pantalla de inicio</string>
     <string name="habit_pin_unsupported">Tu pantalla de inicio no puede agregarlo. Mantén presionado el ícono de WaveFret y arrastra Jam.</string>
     <string name="habit_widget_title">Tu racha en la pantalla de inicio</string>
@@ -773,6 +773,9 @@
     <string name="gig_songs_chosen">Elegir</string>
     <string name="gig_save">Guardar</string>
     <string name="gig_remove">Olvidar esta fecha</string>
+    <string name="gig_removed">Fecha olvidada</string>
+    <string name="gig_ask_to_save">¿Guardar los cambios?</string>
+    <string name="gig_leave_unsaved">No guardar</string>
     <string name="gig_today">Hoy: %1$s</string>
     <plurals name="gig_days_left">
         <item quantity="one">%2$s: falta %1$d día</item>
@@ -1107,7 +1110,7 @@
     <string name="show_next_starts_on">La próxima frase empieza en la cuerda %1$s, traste %2$d</string>
     <string name="show_next_starts_open">La próxima frase empieza con la cuerda %1$s al aire</string>
     <string name="lost_headline">¿Te perdiste?</string>
-    <string name="lost_message">Un puntaje tan bajo suele significar eso, no que olvidaste las notas. El metrónomo no espera.</string>
+    <string name="lost_message">Con un puntaje tan bajo, seguramente te perdiste en la canción. No significa que olvidaste las notas: el metrónomo no espera.</string>
     <string name="lost_memorize">Primero apréndela en frases cortas.</string>
     <string name="lost_slower">El siguiente intento es más lento.</string>
     <string name="lost_enough">Suficiente de esta canción por hoy. Lo que aprendiste queda guardado.</string>

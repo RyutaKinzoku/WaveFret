@@ -87,7 +87,8 @@
                 android:layout_marginTop="@dimen/space_l"
                 android:minHeight="56dp"
                 android:text="@string/ear_training_play"
-                app:icon="@drawable/ic_hear" />
+                app:icon="@drawable/ic_hear"
+                app:iconGravity="textStart" />
 
             <TextView
                 android:id="@+id/earTrainingPromptTextView"

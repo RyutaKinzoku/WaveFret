@@ -5,9 +5,12 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.time.LocalDay
@@ -15,6 +18,7 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.RiffOpener
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.google.android.material.appbar.MaterialToolbar
@@ -24,6 +28,7 @@ import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.snackbar.Snackbar
 import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
@@ -38,11 +43,22 @@ import java.util.concurrent.TimeUnit
 class GigActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
+    private val riffOpener by lazy { RiffOpener(this, lifecycleScope, ::startPlaying) }
     private val today by lazy { LocalDay.of(appContainer.clock.currentTimeMillis()) }
-    private val planned by lazy { appContainer.gigRepository.load()?.takeUnless { it.isOver(today) } }
+    private var planned: Gig? = null
     private lateinit var nameEditText: EditText
     private var day: Long? = null
     private var titles: List<String> = emptyList()
+
+    /** The date as chosen on screen, or null while its day or songs are missing. Type: Gig? */
+    private val chosen: Gig?
+        get() = day?.takeIf { titles.isNotEmpty() }?.let {
+            Gig(nameEditText.text.toString().trim().ifEmpty { getString(R.string.gig_default_name) }, it, planned?.startDay ?: today, titles)
+        }
+
+    private val askBeforeLeaving = object : OnBackPressedCallback(enabled = false) {
+        override fun handleOnBackPressed() = askToSave()
+    }
 
     /**
      * @param savedInstanceState Previously saved state, or null on first creation. Type: Bundle?
@@ -55,28 +71,65 @@ class GigActivity : WaveFretActivity() {
         findViewById<View>(R.id.gigRoot).applySystemBarPadding(applyTop = true, applyBottom = true)
         findViewById<MaterialToolbar>(R.id.topAppBar).apply {
             setTitle(R.string.gig_title)
-            setNavigationOnClickListener { finish() }
+            setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
         nameEditText = findViewById(R.id.gigNameEditText)
-        if (savedInstanceState == null) {
-            nameEditText.setText(planned?.name)
-            day = planned?.day
-            titles = planned?.titles.orEmpty()
-        } else {
+        planned = appContainer.gigRepository.load()?.takeUnless { it.isOver(today) }
+        if (savedInstanceState == null) show(planned) else {
             day = savedInstanceState.getLong(STATE_DAY, NO_DAY).takeIf { it != NO_DAY }
             titles = savedInstanceState.getStringArrayList(STATE_TITLES).orEmpty()
         }
         findViewById<View>(R.id.gigDayButton).setOnClickListener { askForDay() }
         findViewById<View>(R.id.gigSongsButton).setOnClickListener { askForSongs() }
         findViewById<View>(R.id.gigSaveButton).setOnClickListener { save() }
-        findViewById<View>(R.id.gigRemoveButton).apply {
-            isVisible = planned != null
-            setOnClickListener {
-                appContainer.gigRepository.save(null)
-                finish()
-            }
-        }
+        findViewById<View>(R.id.gigRemoveButton).setOnClickListener { forget() }
+        nameEditText.doAfterTextChanged { renderSave() }
+        onBackPressedDispatcher.addCallback(this, askBeforeLeaving)
+    }
+
+    /** Draws the songs again, which may just have been practised from here. */
+    override fun onResume() {
+        super.onResume()
         render()
+    }
+
+    /**
+     * @param gig What to fill the screen with; null for a new date. Type: Gig?
+     * @return Unit
+     */
+    private fun show(gig: Gig?) {
+        nameEditText.setText(gig?.name)
+        day = gig?.day
+        titles = gig?.titles.orEmpty()
+    }
+
+    /** Forgets the date, with a way back while the player is still here. */
+    private fun forget() {
+        val forgotten = planned ?: return
+        replacePlan(null)
+        Snackbar.make(findViewById(R.id.gigRoot), R.string.gig_removed, Snackbar.LENGTH_LONG)
+            .setAction(R.string.undo) { replacePlan(forgotten) }
+            .show()
+    }
+
+    /**
+     * @param gig The date to prepare for from now on, or null for none. Type: Gig?
+     * @return Unit
+     */
+    private fun replacePlan(gig: Gig?) {
+        appContainer.gigRepository.save(gig)
+        planned = gig
+        show(gig)
+        render()
+    }
+
+    /** Leaving must not lose a change by accident. */
+    private fun askToSave() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.gig_ask_to_save)
+            .setPositiveButton(R.string.gig_save) { _, _ -> save() }
+            .setNegativeButton(R.string.gig_leave_unsaved) { _, _ -> finish() }
+            .show()
     }
 
     /**
@@ -106,11 +159,14 @@ class GigActivity : WaveFretActivity() {
         val lessonTitles = appContainer.allExercises().map { it.title }.distinct()
         val tunes = PartyRiffs.all.map { it.title }.filter(lessonTitles::contains)
         val choices = tunes + (lessonTitles - tunes.toSet())
-        val isChosen = BooleanArray(choices.size) { choices[it] in titles }
+        // Kept in the order they are ticked, which is the order they are learned in
+        val picked = titles.filter(choices::contains).toMutableList()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.gig_choose_songs)
-            .setMultiChoiceItems(choices.map { ShownNames.of(resources, it) }.toTypedArray(), isChosen) { _, index, isChecked -> isChosen[index] = isChecked }
-            .setPositiveButton(R.string.gig_songs_chosen) { _, _ -> chooseSongs(choices.filterIndexed { index, _ -> isChosen[index] }) }
+            .setMultiChoiceItems(choices.map { ShownNames.of(resources, it) }.toTypedArray(), BooleanArray(choices.size) { choices[it] in picked }) { _, index, isChecked ->
+                if (isChecked) picked.add(choices[index]) else picked.remove(choices[index])
+            }
+            .setPositiveButton(R.string.gig_songs_chosen) { _, _ -> chooseSongs(picked) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -140,7 +196,19 @@ class GigActivity : WaveFretActivity() {
         val chosenDay = day
         findViewById<MaterialButton>(R.id.gigDayButton).text = if (chosenDay == null) getString(R.string.gig_choose_day) else dateOf(chosenDay, DateFormat.FULL)
         renderSongs()
-        findViewById<View>(R.id.gigSaveButton).isEnabled = chosenDay != null && titles.isNotEmpty()
+        findViewById<View>(R.id.gigBodyTextView).isVisible = planned == null
+        findViewById<View>(R.id.gigRemoveButton).isVisible = planned != null
+        renderSave()
+    }
+
+    /** Offers to save only what isn't saved yet. */
+    private fun renderSave() {
+        val chosen = chosen
+        findViewById<View>(R.id.gigSaveButton).apply {
+            isVisible = planned == null || chosen != planned
+            isEnabled = chosen != null
+        }
+        askBeforeLeaving.isEnabled = chosen != null && chosen != planned
     }
 
     /** Shows each chosen song with how far it is. */
@@ -153,6 +221,7 @@ class GigActivity : WaveFretActivity() {
             row.findViewById<TextView>(R.id.percentBarTextView).text = getString(R.string.gig_percent, song.percent)
             row.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = song.percent
             row.findViewById<TextView>(R.id.gigSongDetailTextView).text = detailOf(song)
+            row.setOnClickListener { riffOpener.open(song.title) }
             songsGroup.addView(row)
         }
     }
@@ -182,9 +251,7 @@ class GigActivity : WaveFretActivity() {
 
     /** @return Unit */
     private fun save() {
-        val chosenDay = day ?: return
-        val name = nameEditText.text.toString().trim().ifEmpty { getString(R.string.gig_default_name) }
-        appContainer.gigRepository.save(Gig(name, chosenDay, planned?.startDay ?: today, titles))
+        appContainer.gigRepository.save(chosen ?: return)
         finish()
     }
 

@@ -378,7 +378,8 @@
                             android:layout_weight="1"
                             android:minHeight="@dimen/touch_target"
                             android:text="@string/home_songs_add"
-                            app:icon="@drawable/ic_add" />
+                            app:icon="@drawable/ic_add"
+                            app:iconGravity="textStart" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/homeOpenLibraryButton"
@@ -389,7 +390,8 @@
                             android:layout_weight="1"
                             android:minHeight="@dimen/touch_target"
                             android:text="@string/home_songs_open_library"
-                            app:icon="@drawable/ic_library_music" />
+                            app:icon="@drawable/ic_library_music"
+                            app:iconGravity="textStart" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

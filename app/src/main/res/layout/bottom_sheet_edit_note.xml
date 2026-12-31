@@ -102,6 +102,7 @@
                     android:text="@string/delete"
                     android:textColor="?attr/colorError"
                     app:icon="@drawable/ic_delete"
+                    app:iconGravity="textStart"
                     app:iconTint="?attr/colorError" />
 
                 <com.google.android.material.button.MaterialButton
@@ -112,7 +113,8 @@
                     android:layout_weight="1"
                     android:minHeight="@dimen/touch_target"
                     android:text="@string/edit_note_insert_after"
-                    app:icon="@drawable/ic_add" />
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textStart" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

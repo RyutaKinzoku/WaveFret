@@ -37,7 +37,8 @@
         android:layout_marginTop="@dimen/space_m"
         android:minHeight="@dimen/touch_target"
         android:text="@string/find_song_youtube"
-        app:icon="@drawable/ic_play" />
+        app:icon="@drawable/ic_play"
+        app:iconGravity="textStart" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/findSongTabButton"
@@ -47,5 +48,6 @@
         android:layout_marginTop="@dimen/space_s"
         android:minHeight="@dimen/touch_target"
         android:text="@string/find_song_tab"
-        app:icon="@drawable/ic_content_paste" />
+        app:icon="@drawable/ic_content_paste"
+        app:iconGravity="textStart" />
 </LinearLayout>

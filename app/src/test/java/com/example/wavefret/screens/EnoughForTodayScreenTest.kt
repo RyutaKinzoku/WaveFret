@@ -191,7 +191,7 @@ class EnoughForTodayScreenTest {
         play(hits = 4) { activity, view ->
             assertEquals("Lost your place?", view(R.id.practiceSummaryRatingTextView).text)
             val message = view(R.id.practiceSummaryMessageTextView).text.toString()
-            assertTrue(message, message.startsWith("A score this low often means that, not that you forgot the notes. The click doesn't wait.\nThat's enough of this song for today."))
+            assertTrue(message, message.startsWith("With a score this low, you probably got lost in the song. It doesn't mean you forgot the notes: the click doesn't wait.\nThat's enough of this song for today."))
             assertFalse("no drill of notes that were never reached", ShadowDialog.getLatestDialog().findViewById<View>(R.id.practiceSummaryTrickyGroup).isVisible)
             assertEquals("Next: the jam", view(R.id.practiceSummaryNextButton).text)
             assertEquals("Try again", view(R.id.practiceSummaryTryAgainButton).text)
