@@ -228,11 +228,12 @@ class ProgressBackupTest {
         play(newApp, "Newer song", 40)
         val before = seen(newApp)
         val file = saved(oldApp)
+        val indexStart = file.asList().windowed(4).indexOf(listOf<Byte>(0x50, 0x4B, 0x01, 0x02))
 
         for (length in 0 until file.size - 1 step 97) {
             val reason = runCatching { backup(newApp).stage(file.copyOf(length).inputStream()) }.exceptionOrNull()
             // The index at the end repeats what was already read, so losing part of it loses nothing
-            if (reason == null) assertTrue("Accepted at $length of ${file.size}", length > file.size * 2 / 3)
+            if (reason == null) assertTrue("Accepted at $length, before $indexStart", length >= indexStart)
             else assertTrue("$reason", reason is UnreadableProgressException)
         }
         val flipped = file.copyOf().also { it[file.size / 3] = (it[file.size / 3] + 1).toByte() }
