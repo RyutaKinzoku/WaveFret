@@ -50,6 +50,7 @@ object ShowpieceTexts {
         ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_headline_unstuck)
         ShowpieceOutcome.READY -> resources.getString(R.string.show_headline_ready, title)
         ShowpieceOutcome.STILL_READY -> resources.getString(R.string.show_headline_still_ready)
+        ShowpieceOutcome.FORGOTTEN -> resources.getString(R.string.show_headline_forgotten)
     }
 
     /**
@@ -71,6 +72,7 @@ object ShowpieceTexts {
             ShowpieceOutcome.STUCK -> resources.getString(R.string.show_message_stuck)
             ShowpieceOutcome.UNSTUCK -> resources.getString(R.string.show_message_unstuck)
             ShowpieceOutcome.READY -> resources.getString(R.string.show_message_ready)
+            ShowpieceOutcome.FORGOTTEN -> resources.getString(R.string.show_message_forgotten)
             ShowpieceOutcome.STILL_READY ->
                 if (piece.daysFromMemory !in 1 until Showpiece.DAYS_TO_STICK) resources.getString(R.string.show_message_still_ready)
                 else resources.getString(R.string.show_message_another_day, piece.daysFromMemory, Showpiece.DAYS_TO_STICK)

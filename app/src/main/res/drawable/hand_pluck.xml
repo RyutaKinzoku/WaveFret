@@ -1,0 +1,49 @@
+<!-- The strings from the end, thickest first: the thumb rests on it, two fingers take turns across the others. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="108dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:pathData="M30,146H290"
+        android:strokeWidth="10"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M81,112a9,9 0,1 0,18 0a9,9 0,1 0,-18 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M133,112a7,7 0,1 0,14 0a7,7 0,1 0,-14 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M184.5,112a5.5,5.5 0,1 0,11.0 0a5.5,5.5 0,1 0,-11.0 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M236,112a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" />
+    <path
+        android:pathData="M36,44L75,100"
+        android:strokeWidth="26"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M296,16L248,82"
+        android:strokeWidth="24"
+        android:strokeColor="?attr/colorSecondary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M262,14L203,100"
+        android:strokeWidth="24"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M182,128H150M158,121L150,128L158,135"
+        android:strokeWidth="4"
+        android:strokeColor="?attr/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -22,6 +22,14 @@ class SetlistRepositoryTest {
     }
 
     @Test
+    fun remembersHowOftenARiffCameBack() {
+        val known = Setlist(listOf(Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = 90, comebacks = 2)))
+        repository.save(known)
+
+        assertEquals(known, repository.load())
+    }
+
+    @Test
     fun aNewPlayerHasAnEmptyList() = assertEquals(Setlist(), repository.load())
 
     @Test
@@ -132,6 +140,6 @@ class SetlistRepositoryTest {
     fun aSongOfSixtyNotesIsPractisedWithoutChoosingAPart() {
         val song = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().single { it.title == "Las Mañanitas" }
 
-        assertEquals("so the daily practice offers it", song.title, Setlist(listOf(Showpiece(song.title))).riffToOpen(mapOf(song.title to song), today = 2))
+        assertEquals("so the daily practice offers it", song.title, Setlist(listOf(Showpiece(song.title))).riffToOpen(mapOf(song.title to song), today = 2, warmUp = null))
     }
 }

@@ -53,9 +53,9 @@ object ShowpieceSummary {
 
     /**
      * @param result The riff after the run and what changed. Type: ShowpieceResult
-     * @return Whether the run went well and none of the riff is memorized yet. Type: Boolean
+     * @return Whether the notes come next: after a good run with none memorized yet, or once a known riff was forgotten. Type: Boolean
      */
-    fun leadsToMemorizing(result: ShowpieceResult): Boolean =
+    fun leadsToMemorizing(result: ShowpieceResult): Boolean = result.outcome == ShowpieceOutcome.FORGOTTEN ||
         result.outcome in setOf(ShowpieceOutcome.GOOD_RUN, ShowpieceOutcome.STEP_DONE) && result.piece.canBeMemorized && result.piece.memorizedPhrases.isEmpty()
 
     /**

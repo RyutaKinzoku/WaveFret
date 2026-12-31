@@ -34,6 +34,12 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.chords.ChordNames
+import com.example.wavefret.practice.hands.HandCard
+import com.example.wavefret.practice.hands.HandCardActivity
+import com.example.wavefret.practice.hands.HandCardGate
+import com.example.wavefret.practice.hands.HandCardStore
+import com.example.wavefret.practice.hands.HandNeeds
+import com.example.wavefret.practice.daily.DailyPart
 import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailySummary
 import com.example.wavefret.practice.daily.DailyTexts
@@ -169,6 +175,11 @@ class PracticeActivity : WaveFretActivity() {
     /** Waits for the open E that starts a riff's run, or null while something else goes on. */
     private var pluckJob: Job? = null
 
+    /** Whether an open E would start a run now. Type: Boolean */
+    @get:VisibleForTesting
+    internal val isListeningForPluck: Boolean get() = pluckJob != null
+    private lateinit var handCardGate: HandCardGate
+
     private var openSummary: BottomSheetDialog? = null
 
     /** False while the screen shows a riff that was just learned: a stray pluck must not hide that. */
@@ -197,6 +208,7 @@ class PracticeActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_practice)
+        handCardGate = HandCardGate(this, hasOffered = savedInstanceState != null)
         rootView = findViewById(R.id.practiceRoot)
         exerciseCard = findViewById(R.id.practiceExerciseCard)
         exerciseTitleTextView = findViewById(R.id.practiceExerciseTitleTextView)
@@ -226,6 +238,7 @@ class PracticeActivity : WaveFretActivity() {
                     startActivity(LessonEditorActivity.intentFor(this, appContainer.writtenSong(it.title) ?: it, originalTitle = it.title))
                 }
                 R.id.practiceShareMenuItem -> exercise?.title?.let(::askHowToShare)
+                R.id.practiceHandsMenuItem -> startActivity(HandCardActivity.intentForAll(this))
                 R.id.practiceLoopMenuItem -> exercise?.let { askForLoop(it.title) }
                 R.id.practiceAddAudioMenuItem -> exercise?.let { syncAudioPicker.launch(arrayOf("audio/*", "video/mp4")) }
                 else -> return@setOnMenuItemClickListener false
@@ -246,7 +259,10 @@ class PracticeActivity : WaveFretActivity() {
         startStopButton.setOnClickListener { onStartStopClicked() }
         findViewById<View>(R.id.practiceHearButton).setOnClickListener { onHearClicked() }
         findViewById<View>(R.id.practicePartButton).setOnClickListener { showParts() }
-        NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) { renderCurrentNote() }
+        NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) {
+            renderCurrentNote()
+            showFingersLegend()
+        }
         currentNoteTextView.setOnClickListener {
             revealedNoteIndex = shownProgress?.second?.currentNoteIndex
             renderCurrentNote()
@@ -260,6 +276,7 @@ class PracticeActivity : WaveFretActivity() {
             findViewById<View>(R.id.practiceExerciseChevron).isVisible = false
             practiceModeToggleGroup.isVisible = false
         }
+        topAppBar.inflateMenu(R.menu.menu_hands)
         refreshExercises(preferredTitle = intent.getStringExtra(EXTRA_EXERCISE_TITLE))
     }
 
@@ -273,6 +290,7 @@ class PracticeActivity : WaveFretActivity() {
         super.onResume()
         isInFront = true
         showSongAsItIsNow()
+        if (handCardGate.open(HandNeeds.of(selectedExercise?.notes.orEmpty()))) return
         listenForPluck()
     }
 
@@ -364,7 +382,27 @@ class PracticeActivity : WaveFretActivity() {
         }
         findViewById<View>(R.id.practiceMemorizeButton).isVisible = false
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
+        tabStaffView.indexFret = if (isExperienced) null else selectedExercise?.let { FingerNumbers.indexFretOf(it.notes) }
+        showHandReminder(pickerItem.exercise.title)
         selectedExercise?.let(::showPreview)
+    }
+
+    /**
+     * The day's warm-up is the time to look at the hands: one thing, never scored.
+     *
+     * @param title What is about to be played. Type: String
+     * @return Unit
+     */
+    private fun showHandReminder(title: String) {
+        val day = appContainer.dailySet()
+        val isWarmUp = DailyPart.WARM_UP !in day.done && day.pieceFor(DailyPart.WARM_UP)?.title == title
+        val needs = HandNeeds.of(selectedExercise?.notes.orEmpty()).let { if (showpieceAttempt?.step?.hidesTab == true) it.copy(hasFingers = false) else it }
+        val today = LocalDay.of(appContainer.clock.currentTimeMillis())
+        val card = if (!isWarmUp || isExperienced) null else HandCard.reminderOn(today, needs, HandCardStore(this).seen)
+        findViewById<TextView>(R.id.practiceHandReminderTextView).apply {
+            isVisible = card != null
+            if (card != null) text = getString(R.string.hands_reminder, getString(card.reminder))
+        }
     }
 
     /**
@@ -582,6 +620,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun showPreview(exercise: Exercise) {
         val start = buildWaitSession(exercise).currentProgress()
         renderProgress(exercise, start)
+        showFingersLegend()
         tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
         feedbackTextView.setText(
@@ -592,6 +631,11 @@ class PracticeActivity : WaveFretActivity() {
             }
         )
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
+    }
+
+    /** Says what the small numbers under the tab are, while there are any. */
+    private fun showFingersLegend() {
+        findViewById<View>(R.id.practiceFingersTextView).isVisible = tabStaffView.hasFingers && showpieceAttempt?.step?.hidesTab != true
     }
 
     /**
@@ -1397,7 +1441,7 @@ class PracticeActivity : WaveFretActivity() {
         val nextPart = dailyStep.partToOffer(selectedExercise?.title)
         DailySummary.bind(
             sheetView,
-            line = DailyTexts.lineFor(resources, dailyStep, appContainer.gigRepository.load(), LocalDay.of(practiceSummary.result.completedAtMillis)),
+            line = DailyTexts.lineFor(resources, dailyStep, appContainer.gigRepository.load(), LocalDay.of(practiceSummary.result.completedAtMillis), appContainer.setlistRepository.load().ready.size),
             nextName = nextPart?.let { DailyTexts.nameOf(resources, dailyStep.after, it) },
             isDayDone = dailyStep.isDayDone,
             onNext = {

@@ -94,6 +94,10 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".practice.hands.HandCardActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".practice.jam.MineralsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

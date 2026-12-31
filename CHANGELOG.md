@@ -1392,3 +1392,29 @@
   English could have received no Spanish when chosen in Settings.
 - The checklist moves progress between phones and copies without deleting anything
   before it is checked.
+
+## [0.51.0] - 2026-12-30
+
+### Added
+- **Your hands**: five cards with a picture, for what the app can't hear:
+  holding the bass, plucking with two fingers, pressing lightly, which finger
+  is which, and keeping the other strings quiet. One comes before a piece
+  that needs it, never two in a row, and nothing listens while it is open.
+  The hand button on a practice screen shows them all again. Players who said
+  they have played for years don't get them.
+- The day's warm-up has one short reminder for the hands. It is never scored.
+- Small numbers under the tab suggest a finger, only in pieces where the hand
+  can stay in one place. Low frets use the little finger, not the ring finger.
+- A finished day ends with how many riffs you can play from memory.
+
+### Changed
+- A riff you know comes back from memory after 14 days, then 30, then every
+  60. If it's forgotten, it comes back the next day and starts at 14 again.
+  Riffs still count as known, and at most one a day is asked for.
+- Warm-ups take turns: a day with a new riff warms up on the passed lesson
+  you left longest, and a day with a new lesson warms up on a riff.
+- Home offers a riff to play again only on a day that warms up on it.
+
+### Fixed
+- A known riff played badly is no longer praised with "Still yours". The app
+  says it was forgotten and offers its notes again.

@@ -125,7 +125,8 @@ class SetlistTest {
         assertEquals(ShowpieceOutcome.NOT_YET, piece.attempt().finish(70, MONDAY).outcome)
         assertEquals(ShowpieceOutcome.STUCK, piece.play(70).play(70).attempt().finish(70, MONDAY).outcome)
         assertEquals(ShowpieceOutcome.READY, Showpiece("Riff", stepsDone = 3, goodRuns = 2).attempt().finish(90, MONDAY).outcome)
-        assertEquals(ShowpieceOutcome.STILL_READY, Showpiece("Riff", stepsDone = 4).attempt().finish(20, MONDAY).outcome)
+        assertEquals(ShowpieceOutcome.STILL_READY, Showpiece("Riff", stepsDone = 4).attempt().finish(90, MONDAY).outcome)
+        assertEquals("a miss isn't praised", ShowpieceOutcome.FORGOTTEN, Showpiece("Riff", stepsDone = 4).attempt().finish(20, MONDAY).outcome)
     }
 
     @Test
@@ -140,8 +141,60 @@ class SetlistTest {
         val stuck = learned.play(90, MONDAY + 1).play(90, MONDAY + 4)
 
         assertEquals(3, stuck.daysFromMemory)
-        assertFalse(stuck.isDue(MONDAY + 30))
+        assertFalse(stuck.isDue(MONDAY + 17))
+        assertTrue("known for good is still worth asking for", stuck.isDue(MONDAY + 18))
         assertFalse(Showpiece("Riff", stepsDone = 2).isDue(MONDAY))
+    }
+
+    @Test
+    fun aKnownRiffComesBackAtGrowingGaps() {
+        var piece = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+        var day = MONDAY
+        for (gap in listOf(14, 30, 60, 60)) {
+            assertFalse(piece.isDue(day + gap - 1))
+            assertTrue(piece.isDue(day + gap))
+            day += gap
+            piece = piece.play(90, day)
+        }
+    }
+
+    @Test
+    fun playingAKnownRiffBeforeItIsDueDoesNotMakeItsGapGrow() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+        val playedDaily = (1..5).fold(known) { piece, day -> piece.play(100, MONDAY + day) }
+
+        assertFalse(playedDaily.isDue(MONDAY + 5 + 13))
+        assertTrue(playedDaily.isDue(MONDAY + 5 + 14))
+    }
+
+    @Test
+    fun aForgottenRiffComesBackTheNextDayAndThenAtTheShortestGap() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY, comebacks = 2)
+        val missed = known.play(30, MONDAY + 60)
+
+        assertTrue("nothing is taken away", missed.isReady)
+        assertTrue(missed.isDue(MONDAY + 61))
+        val again = missed.play(90, MONDAY + 61)
+        assertFalse(again.isDue(MONDAY + 61 + 13))
+        assertTrue(again.isDue(MONDAY + 61 + 14))
+    }
+
+    @Test
+    fun aSecondTryTheSameDayIsStillAComeback() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+
+        assertEquals(1, known.play(30, MONDAY + 14).play(90, MONDAY + 14).comebacks)
+    }
+
+    @Test
+    fun riffsStillSettlingAreAskedForFirstThenTheMostOverdue() {
+        fun known(title: String, day: Long, days: Int = 3) = Showpiece(title, stepsDone = 4, daysFromMemory = days, lastDayFromMemory = day)
+        val late = known("Late", MONDAY - 20)
+        val later = known("Later", MONDAY - 40)
+        val settling = known("Settling", MONDAY - 1, days = 1)
+
+        assertEquals("Settling", Setlist(listOf(late, later, settling)).dueOn(MONDAY)?.title)
+        assertEquals("Later", Setlist(listOf(late, later)).dueOn(MONDAY)?.title)
     }
 
     /** Otherwise the riff being learned would be hard to reach until the old one went well. */
@@ -152,10 +205,20 @@ class SetlistTest {
         val lessons = lessonsNamed("A", "B", "C", "Jingle Bells")
         val afterABadRun = setlist.update(known.first().play(30, MONDAY))
 
-        assertEquals("A", setlist.riffToOpen(lessons, MONDAY))
-        assertEquals("Jingle Bells", afterABadRun.riffToOpen(lessons, MONDAY))
-        assertEquals("A", afterABadRun.riffToOpen(lessons, MONDAY + 1))
+        assertEquals("A", setlist.riffToOpen(lessons, MONDAY, warmUp = "A"))
+        assertEquals("Jingle Bells", afterABadRun.riffToOpen(lessons, MONDAY, warmUp = "A"))
+        assertEquals("A", afterABadRun.riffToOpen(lessons, MONDAY + 1, warmUp = "A"))
         assertEquals("a good run the same day still counts", 1, afterABadRun.pieceNamed("A")!!.play(90, MONDAY).daysFromMemory)
+    }
+
+    /** One old thing a day: on days that warm up on a lesson, the known riff waits. */
+    @Test
+    fun aDueRiffIsOnlyOfferedWhenItIsTheDaysWarmUp() {
+        val setlist = Setlist().add("Jingle Bells").update(Showpiece("Ode to Joy", stepsDone = 4))
+        val lessons = lessonsNamed("Ode to Joy", "Jingle Bells")
+
+        assertEquals("Ode to Joy", setlist.riffToOpen(lessons, MONDAY, warmUp = "Ode to Joy"))
+        assertEquals("Jingle Bells", setlist.riffToOpen(lessons, MONDAY, warmUp = "Open strings"))
     }
 
     @Test
@@ -164,8 +227,8 @@ class SetlistTest {
         val setlist = Setlist().add("Jingle Bells").update(learned)
         val lessons = lessonsNamed("Ode to Joy", "Jingle Bells")
 
-        assertEquals("Jingle Bells", setlist.riffToOpen(lessons, MONDAY))
-        assertEquals("Ode to Joy", setlist.riffToOpen(lessons, MONDAY + 1))
+        assertEquals("Jingle Bells", setlist.riffToOpen(lessons, MONDAY, warmUp = "Ode to Joy"))
+        assertEquals("Ode to Joy", setlist.riffToOpen(lessons, MONDAY + 1, warmUp = "Ode to Joy"))
         assertEquals(learned, setlist.dueOn(MONDAY + 1))
     }
 
@@ -231,23 +294,23 @@ class SetlistTest {
 
     @Test
     fun theNextRiffOpensStraightAway() =
-        assertEquals("Ode to Joy", Setlist().add("Ode to Joy").add("Jingle Bells").riffToOpen(lessonsNamed("Ode to Joy", "Jingle Bells"), MONDAY))
+        assertEquals("Ode to Joy", Setlist().add("Ode to Joy").add("Jingle Bells").riffToOpen(lessonsNamed("Ode to Joy", "Jingle Bells"), MONDAY, warmUp = null))
 
     @Test
-    fun anEmptyListOpensTheFirstRiff() = assertEquals(firstRiff, Setlist().riffToOpen(lessonsNamed(firstRiff), MONDAY))
+    fun anEmptyListOpensTheFirstRiff() = assertEquals(firstRiff, Setlist().riffToOpen(lessonsNamed(firstRiff), MONDAY, warmUp = null))
 
     @Test
     fun aRiffThatNeedsItsTabOrAPartIsLeftToTheList() {
         val longLesson = mapOf("My song" to shortLesson.copy(title = "My song", notes = List(Showpiece.LONGEST_WHOLE_NOTES + 1) { TabNote(0, 0) }))
 
-        assertNull(Setlist().add("Beat It").riffToOpen(lessonsNamed("Ode to Joy"), MONDAY))
-        assertNull(Setlist().add("My song").riffToOpen(longLesson, MONDAY))
-        assertEquals("My song", Setlist().update(Showpiece("My song", part = 0..7)).riffToOpen(longLesson, MONDAY))
+        assertNull(Setlist().add("Beat It").riffToOpen(lessonsNamed("Ode to Joy"), MONDAY, warmUp = null))
+        assertNull(Setlist().add("My song").riffToOpen(longLesson, MONDAY, warmUp = null))
+        assertEquals("My song", Setlist().update(Showpiece("My song", part = 0..7)).riffToOpen(longLesson, MONDAY, warmUp = null))
     }
 
     @Test
     fun withEverythingLearnedThereIsNoNextRiff() =
-        assertNull(Setlist().update(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3)).riffToOpen(lessonsNamed("Ode to Joy"), MONDAY))
+        assertNull(Setlist().update(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)).riffToOpen(lessonsNamed("Ode to Joy"), MONDAY, warmUp = null))
 
     private companion object {
         const val MONDAY = 20_000L

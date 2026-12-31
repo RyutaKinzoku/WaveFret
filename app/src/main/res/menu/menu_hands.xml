@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/practiceHandsMenuItem"
+        android:icon="@drawable/ic_hand"
+        android:title="@string/hands_title"
+        app:iconTint="?attr/colorOnSurface"
+        app:showAsAction="ifRoom" />
+</menu>

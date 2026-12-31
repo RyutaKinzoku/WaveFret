@@ -64,9 +64,22 @@ object DailyTexts {
      * @param step What the run changed. Type: DailyStep
      * @param gig The date being prepared for, if any. Type: Gig?
      * @param today Local day number of now. Type: Long
-     * @return A line for the end card, or null if the run changed nothing. Type: String?
+     * @param knownRiffs Riffs the player can play from memory; said once the day is done. Type: Int
+     * @return Text for the end card, or null if the run changed nothing. Type: String?
      */
-    fun lineFor(resources: Resources, step: DailyStep, gig: Gig?, today: Long): String? {
+    fun lineFor(resources: Resources, step: DailyStep, gig: Gig?, today: Long, knownRiffs: Int): String? {
+        val proof = if (step.isDayDone && knownRiffs > 0) resources.getQuantityString(R.plurals.home_setlist_ready, knownRiffs, knownRiffs) else null
+        return changeFor(resources, step, gig, today)?.let { line -> if (proof == null) line else "$line\n$proof." }
+    }
+
+    /**
+     * @param resources Resources of a localized context. Type: Resources
+     * @param step What the run changed. Type: DailyStep
+     * @param gig The date being prepared for, if any. Type: Gig?
+     * @param today Local day number of now. Type: Long
+     * @return What the run did for the day, or null if nothing. Type: String?
+     */
+    private fun changeFor(resources: Resources, step: DailyStep, gig: Gig?, today: Long): String? {
         val daysLeft = gig?.daysLeft(today)?.toInt() ?: 0
         return when {
             step.isDayDone && gig != null && daysLeft > 0 -> resources.getQuantityString(R.plurals.daily_done_with_date, daysLeft, daysLeft, gig.name)
