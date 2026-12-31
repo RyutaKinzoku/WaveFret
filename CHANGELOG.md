@@ -1413,3 +1413,8 @@
   Riffs still count as known, and at most one a day is asked for.
 - Warm-ups take turns: a day with a new riff warms up on the passed lesson
   you left longest, and a day with a new lesson warms up on a riff.
+- Home offers a riff to play again only on a day that warms up on it.
+
+### Fixed
+- A known riff played badly is no longer praised with "Still yours". The app
+  says it was forgotten and offers its notes again.
