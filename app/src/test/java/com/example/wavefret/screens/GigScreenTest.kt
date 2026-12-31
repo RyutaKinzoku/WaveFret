@@ -13,7 +13,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
+import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.practice.Exercise
+import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.daily.Gig
 import com.example.wavefret.practice.daily.GigActivity
 import org.junit.Assert.assertEquals
@@ -61,6 +64,28 @@ class GigScreenTest {
         activity.findViewById<ViewGroup>(R.id.gigSongsGroup).getChildAt(1).performClick()
         val opened = generateSequence { shadowOf(activity).nextStartedActivity }.toList()
         assertEquals("Celebration waltz", opened.firstNotNullOf { it.getStringExtra("com.example.wavefret.practice.EXERCISE_TITLE") })
+    }
+
+    /** Progress is kept on the player's list, so a song practised from here has to be on it. */
+    @Test
+    fun aSongPractisedFromHereJoinsThePlayersRiffs() = onDate { activity ->
+        assertNull(container.setlistRepository.load().pieceNamed("Celebration waltz"))
+        activity.findViewById<ViewGroup>(R.id.gigSongsGroup).getChildAt(1).performClick()
+        assertNotNull(container.setlistRepository.load().pieceNamed("Celebration waltz"))
+    }
+
+    @Test
+    fun aLongSongAsksForItsPartFirst() {
+        container.importedExercisesRepository.save(Exercise("Long song", BassTunings.STANDARD, 80, List(100) { TabNote(it % 4, it % 5) }))
+        onDate(party.copy(titles = listOf("Long song"))) { activity ->
+            activity.findViewById<ViewGroup>(R.id.gigSongsGroup).getChildAt(0).performClick()
+            settle()
+            assertNull(shadowOf(activity).nextStartedActivity)
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            settle()
+            assertNotNull(shadowOf(activity).nextStartedActivity)
+            assertNotNull(container.setlistRepository.load().pieceNamed("Long song")?.part)
+        }
     }
 
     @Test
