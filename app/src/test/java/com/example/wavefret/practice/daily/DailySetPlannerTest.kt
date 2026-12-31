@@ -60,25 +60,53 @@ class DailySetPlannerTest {
         assertEquals(DailyPiece("Shave and a Haircut", isRiff = true), day.pieceFor(DailyPart.NEW))
     }
 
+    /** Day 201 is a day for a new lesson. */
     @Test
-    fun aRiffDueForReviewIsTheWarmUp() {
+    fun aRiffDueForReviewWarmsUpADayWithANewLesson() {
         val due = Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 1, lastDayFromMemory = 199)
 
-        assertEquals("Ode to Joy", plan(setlist = Setlist(listOf(owned, due))).pieceFor(DailyPart.WARM_UP)?.title)
+        assertEquals("Ode to Joy", plan(setlist = Setlist(listOf(owned, due)), day = 201).pieceFor(DailyPart.WARM_UP)?.title)
     }
 
     @Test
-    fun otherwiseTheOwnedRiffLeftLongestIs() {
-        val recent = owned.copy(title = "Ode to Joy", lastDayPlayedAgain = 190)
+    fun otherwiseTheOwnedRiffLeftLongestDoes() {
+        val settled = owned.copy(lastDayFromMemory = 195)
+        val recent = settled.copy(title = "Ode to Joy", lastDayPlayedAgain = 190)
 
-        assertEquals(DailyPiece("Habanera", isRiff = true), plan(setlist = Setlist(listOf(recent, owned))).pieceFor(DailyPart.WARM_UP))
+        assertEquals(DailyPiece("Habanera", isRiff = true), plan(setlist = Setlist(listOf(recent, settled)), day = 201).pieceFor(DailyPart.WARM_UP))
+    }
+
+    private fun passed(title: String, lastDay: Long) = Array(6) { run(title, score = 100, day = lastDay - 5 + it) }
+
+    @Test
+    fun aDayWithANewRiffWarmsUpOnThePassedLessonLeftLongest() {
+        val day = plan(*passed("Staccato eighths", 180), *passed("Octave jumps", 190), setlist = Setlist(listOf(owned)))
+
+        assertEquals(DailyPiece("Staccato eighths", isRiff = false), day.pieceFor(DailyPart.WARM_UP))
+    }
+
+    /** Lessons open waiting for each note, so such a run has to count as played. */
+    @Test
+    fun aWarmUpPlayedWithoutTheMetronomeLetsTheNextLessonHaveItsTurn() {
+        val warmUp = run("Staccato eighths", mode = PracticeMode.WAIT, day = 198)
+        val day = plan(*passed("Staccato eighths", 180), *passed("Octave jumps", 190), warmUp)
+
+        assertEquals("Octave jumps", day.pieceFor(DailyPart.WARM_UP)?.title)
     }
 
     @Test
-    fun withoutOwnedRiffsTheLastPassedLessonIs() {
-        val passed = Array(6) { run("Staccato eighths", score = 100, day = 180L + it) }
+    fun theWarmUpIsOfTheOtherKindWhenThereIsNoneOfItsOwn() {
+        assertEquals("no lesson passed", DailyPiece("Habanera", isRiff = true), plan(setlist = Setlist(listOf(owned))).pieceFor(DailyPart.WARM_UP))
+        assertEquals("no riff known", DailyPiece("Octave jumps", isRiff = false), plan(*passed("Octave jumps", 190), day = 201).pieceFor(DailyPart.WARM_UP))
+    }
 
-        assertEquals(DailyPiece("Staccato eighths", isRiff = false), plan(*passed).pieceFor(DailyPart.WARM_UP))
+    /** A date brings a new riff every day, which must not keep the known ones from coming back. */
+    @Test
+    fun knownRiffsAlsoComeBackWhilePreparingForADate() {
+        val gig = Gig("Party", day = 260, startDay = 195, titles = listOf("Ode to Joy"))
+        val day = plan(*passed("Octave jumps", 190), setlist = Setlist(listOf(owned)), gig = gig, day = 201)
+
+        assertEquals("Habanera", day.pieceFor(DailyPart.WARM_UP)?.title)
     }
 
     @Test

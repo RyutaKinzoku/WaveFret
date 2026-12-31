@@ -140,8 +140,60 @@ class SetlistTest {
         val stuck = learned.play(90, MONDAY + 1).play(90, MONDAY + 4)
 
         assertEquals(3, stuck.daysFromMemory)
-        assertFalse(stuck.isDue(MONDAY + 30))
+        assertFalse(stuck.isDue(MONDAY + 17))
+        assertTrue("known for good is still worth asking for", stuck.isDue(MONDAY + 18))
         assertFalse(Showpiece("Riff", stepsDone = 2).isDue(MONDAY))
+    }
+
+    @Test
+    fun aKnownRiffComesBackAtGrowingGaps() {
+        var piece = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+        var day = MONDAY
+        for (gap in listOf(14, 30, 60, 60)) {
+            assertFalse(piece.isDue(day + gap - 1))
+            assertTrue(piece.isDue(day + gap))
+            day += gap
+            piece = piece.play(90, day)
+        }
+    }
+
+    @Test
+    fun playingAKnownRiffBeforeItIsDueDoesNotMakeItsGapGrow() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+        val playedDaily = (1..5).fold(known) { piece, day -> piece.play(100, MONDAY + day) }
+
+        assertFalse(playedDaily.isDue(MONDAY + 5 + 13))
+        assertTrue(playedDaily.isDue(MONDAY + 5 + 14))
+    }
+
+    @Test
+    fun aForgottenRiffComesBackTheNextDayAndThenAtTheShortestGap() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY, comebacks = 2)
+        val missed = known.play(30, MONDAY + 60)
+
+        assertTrue("nothing is taken away", missed.isReady)
+        assertTrue(missed.isDue(MONDAY + 61))
+        val again = missed.play(90, MONDAY + 61)
+        assertFalse(again.isDue(MONDAY + 61 + 13))
+        assertTrue(again.isDue(MONDAY + 61 + 14))
+    }
+
+    @Test
+    fun aSecondTryTheSameDayIsStillAComeback() {
+        val known = Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)
+
+        assertEquals(1, known.play(30, MONDAY + 14).play(90, MONDAY + 14).comebacks)
+    }
+
+    @Test
+    fun riffsStillSettlingAreAskedForFirstThenTheMostOverdue() {
+        fun known(title: String, day: Long, days: Int = 3) = Showpiece(title, stepsDone = 4, daysFromMemory = days, lastDayFromMemory = day)
+        val late = known("Late", MONDAY - 20)
+        val later = known("Later", MONDAY - 40)
+        val settling = known("Settling", MONDAY - 1, days = 1)
+
+        assertEquals("Settling", Setlist(listOf(late, later, settling)).dueOn(MONDAY)?.title)
+        assertEquals("Later", Setlist(listOf(late, later)).dueOn(MONDAY)?.title)
     }
 
     /** Otherwise the riff being learned would be hard to reach until the old one went well. */

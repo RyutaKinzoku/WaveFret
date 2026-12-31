@@ -22,6 +22,14 @@ class SetlistRepositoryTest {
     }
 
     @Test
+    fun remembersHowOftenARiffCameBack() {
+        val known = Setlist(listOf(Showpiece("Riff", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = 90, comebacks = 2)))
+        repository.save(known)
+
+        assertEquals(known, repository.load())
+    }
+
+    @Test
     fun aNewPlayerHasAnEmptyList() = assertEquals(Setlist(), repository.load())
 
     @Test
