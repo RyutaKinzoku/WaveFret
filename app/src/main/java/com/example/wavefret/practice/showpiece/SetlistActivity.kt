@@ -11,7 +11,6 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
-import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
 import com.google.android.material.appbar.MaterialToolbar
@@ -27,6 +26,7 @@ import com.google.android.material.snackbar.Snackbar
 class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
 
     private val appContainer = AppContainer(this)
+    private val riffOpener by lazy { RiffOpener(this, lifecycleScope, ::startPlaying) }
     private lateinit var listView: RecyclerView
 
     /**
@@ -79,29 +79,8 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
      * @return Unit
      */
     override fun practise(title: String) {
-        change { it.add(appContainer.newShowpiece(title)) }
-        val piece = appContainer.setlistRepository.load().pieceNamed(title) ?: return
-        val lesson = appContainer.allExercises().lastOrNull { it.title == title } ?: return
-        if (piece.needsPart(lesson)) choosePart(piece) { openPractice(title) } else openPractice(title)
-    }
-
-    /**
-     * @param title The riff. Type: String
-     * @return Unit
-     */
-    private fun openPractice(title: String) = startPlaying(PracticeActivity.intentToShow(this, title))
-
-    /**
-     * @param piece The riff. Type: Showpiece
-     * @param onChosen Called once the part is saved. Type: () -> Unit
-     * @return Unit
-     */
-    private fun choosePart(piece: Showpiece, onChosen: () -> Unit) {
-        val lesson = appContainer.allExercises().lastOrNull { it.title == piece.title } ?: return
-        RiffPartDialog(this, lifecycleScope).show(lesson, piece.part) { part ->
-            change { it.update(appContainer.newShowpiece(piece.title).copy(part = part)) }
-            onChosen()
-        }
+        riffOpener.open(title)
+        render()
     }
 
     /**
@@ -125,7 +104,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.showpieceFirstMenuItem -> change { it.moveToTop(piece.title) }
-                    R.id.showpiecePartMenuItem -> choosePart(piece) { }
+                    R.id.showpiecePartMenuItem -> riffOpener.choosePart(piece) { render() }
                     R.id.showpieceRemoveMenuItem -> remove(piece)
                 }
                 true

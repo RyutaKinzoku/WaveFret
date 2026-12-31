@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -35,6 +36,7 @@ import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.reminder.HabitActivity
 import com.example.wavefret.practice.reminder.ReminderPreferencesStore
 import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.RiffOpener
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.ShowStep
@@ -301,10 +303,7 @@ class MainActivity : WaveFretActivity() {
      * @param title The riff. Type: String
      * @return Unit
      */
-    private fun openRiff(title: String) {
-        appContainer.setlistRepository.save(appContainer.setlistRepository.load().add(appContainer.newShowpiece(title)))
-        startPlaying(PracticeActivity.intentToShow(this, title))
-    }
+    private fun openRiff(title: String) = RiffOpener(this, lifecycleScope, ::startPlaying).open(title)
 
     /**
      * Says what the player can already play for someone, and what is next.

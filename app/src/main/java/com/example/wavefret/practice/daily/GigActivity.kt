@@ -10,14 +10,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
-import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.showpiece.PartyRiffs
+import com.example.wavefret.practice.showpiece.RiffOpener
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.ShowpieceTexts
 import com.google.android.material.appbar.MaterialToolbar
@@ -42,6 +43,7 @@ import java.util.concurrent.TimeUnit
 class GigActivity : WaveFretActivity() {
 
     private val appContainer = AppContainer(this)
+    private val riffOpener by lazy { RiffOpener(this, lifecycleScope, ::startPlaying) }
     private val today by lazy { LocalDay.of(appContainer.clock.currentTimeMillis()) }
     private var planned: Gig? = null
     private lateinit var nameEditText: EditText
@@ -219,7 +221,7 @@ class GigActivity : WaveFretActivity() {
             row.findViewById<TextView>(R.id.percentBarTextView).text = getString(R.string.gig_percent, song.percent)
             row.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = song.percent
             row.findViewById<TextView>(R.id.gigSongDetailTextView).text = detailOf(song)
-            row.setOnClickListener { startPlaying(PracticeActivity.intentToShow(this, song.title)) }
+            row.setOnClickListener { riffOpener.open(song.title) }
             songsGroup.addView(row)
         }
     }
