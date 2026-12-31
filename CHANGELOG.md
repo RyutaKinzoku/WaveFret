@@ -1418,3 +1418,25 @@
 ### Fixed
 - A known riff played badly is no longer praised with "Still yours". The app
   says it was forgotten and offers its notes again.
+
+## [0.52.0] - 2026-12-31
+
+### Added
+- Memorizing ends by saying it is enough for today and leads to the next part
+  of the day, instead of straight to the whole song without the tab.
+- A run without the tab below 50% asks "Lost your place?", explains that the
+  click doesn't wait, and offers what helps: the phrases, a slower try, or the
+  rest of the day.
+- Without the tab, the screen says which phrase the song is in and where the
+  next one starts, to join in again after getting lost.
+- Both note names together, the letter and Do-Re-Mi, on every screen that names
+  a note or a string, if the phone or the app uses a Do-Re-Mi language. The
+  tuner's subtitle, songs saved as PDF or tab, and the chords you type to
+  accompany someone keep one name.
+
+### Changed
+- The last step of a riff goes 70%, 85% and 100% of its speed instead of three
+  runs at 100%. The later checks on other days stay at full speed.
+- A riff with phrases left to memorize goes on with them the next time.
+- A letter the player knows keeps its Do-Re-Mi name. Only the quiz that asks
+  for a note by its letter shows the letter alone.

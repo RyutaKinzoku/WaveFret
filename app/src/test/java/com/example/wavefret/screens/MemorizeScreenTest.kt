@@ -294,7 +294,7 @@ class MemorizeScreenTest {
 
         activity.showLetter("G")
         assertEquals("G  Sol", activity.text(R.id.memorizeNowTextView))
-        assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.memorizeHelpTextView))
+        assertEquals("Toca solo la cuerda E/Mi, traste 3", activity.text(R.id.memorizeHelpTextView))
         assertTrue("any G will do", activity.onLetterHeard("G", midi = 43, afterMillis = 1_500))
         }
     }
