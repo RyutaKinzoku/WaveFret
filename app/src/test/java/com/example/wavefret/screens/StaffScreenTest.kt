@@ -114,19 +114,17 @@ class StaffScreenTest {
     fun aSpanishSpeakerSeesBothNames() {
         onLesson("Happy Birthday") { activity ->
             assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
-            assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
-            assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
+            assertEquals("Toca solo la cuerda E/Mi, traste 3", activity.text(R.id.practicePluckTextView))
+            assertEquals("G, Sol. Cuerda E/Mi, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
             saveScreenshot(activity.window.decorView, "note_names_es")
         }
     }
 
     @Test
     @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
-    fun aLetterThePlayerKnowsStandsAloneUntilTapped() {
+    fun bothNamesStayForALetterThePlayerKnows() {
         LetterMemory(application).apply { onRight("G", today = 1); onRight("G", today = 2) }
         onLesson("Happy Birthday") { activity ->
-            assertEquals("G", activity.text(R.id.practiceCurrentNoteTextView))
-            activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
             assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
         }
     }
