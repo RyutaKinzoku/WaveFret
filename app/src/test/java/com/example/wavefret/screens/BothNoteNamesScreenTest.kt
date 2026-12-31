@@ -21,15 +21,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Someone who says Do, Re, Mi sees the letter and their own name together wherever a note is named. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
 class BothNoteNamesScreenTest {
 
     @Test
     fun theTunerNamesItsStringsBothWays() = on<TunerActivity>("both_names_tuner") { texts ->
-        assertTrue(texts.toString(), texts.containsAll(listOf("E/Mi", "A/La", "D/Re", "G/Sol")))
+        assertTrue(texts.toString(), texts.containsAll(listOf("E\nMi", "A\nLa", "D\nRe", "G\nSol")))
     }
 
     @Test

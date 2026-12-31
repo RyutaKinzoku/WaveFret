@@ -30,7 +30,7 @@ class LatinNoteNamesTest {
     @Test
     fun aSentenceGetsBothNames() {
         assertEquals("Pluck only the E/Mi string, fret 3", LatinNoteNames.inText("Pluck only the E string, fret 3"))
-        assertEquals("E/Mi3 + F♯/Fa♯4", LatinNoteNames.inText("E3 + F♯4"))
+        assertEquals("E/Mi 3 + F♯/Fa♯ 4", LatinNoteNames.inText("E3 + F♯4"))
         assertEquals("Toca solo A/La y D/Re, traste 2", LatinNoteNames.inText("Toca solo A y D, traste 2"))
     }
 

@@ -108,7 +108,7 @@ class TunerActivity : WaveFretActivity() {
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
         topAppBar.setTitle(if (isDailyCheck) R.string.tuner_check_title else R.string.tuner_title)
-        topAppBar.subtitle = LatinNoteNames.inText(this, getString(R.string.tuner_subtitle))
+        topAppBar.setSubtitle(R.string.tuner_subtitle)
         findViewById<View>(R.id.tunerSkipButton).apply {
             isVisible = isDailyCheck
             setOnClickListener {
@@ -165,7 +165,7 @@ class TunerActivity : WaveFretActivity() {
         val layoutInflater = LayoutInflater.from(this)
         tuning.strings.forEachIndexed { stringIndex, bassString ->
             val stringButton = layoutInflater.inflate(R.layout.item_tuner_string, stringsRow, false) as MaterialButton
-            stringButton.text = LatinNoteNames.inText(this, bassString.name)
+            stringButton.text = LatinNoteNames.inText(this, bassString.name).replace('/', '\n')
             stringButton.setOnClickListener {
                 guidedTuner.select(stringIndex)
                 render(guidedTuner.currentState())

@@ -44,7 +44,7 @@ internal class StringNamePainter(context: Context) {
     private fun latinWidthOf(name: String, text: Paint): Float {
         if (!showsLatin) return 0f
         latinText.textSize = text.textSize * LATIN_SIZE
-        return latinText.measureText(LatinNoteNames.of(name)) + LATIN_GAP_DP * density
+        return latinText.measureText(LatinNoteNames.of(name)) + text.textSize * LATIN_GAP
     }
 
     /**
@@ -60,7 +60,7 @@ internal class StringNamePainter(context: Context) {
         val latinWidth = latinWidthOf(name, text)
         val x = middleX - latinWidth / 2
         if (showsLatin) {
-            val latinX = x + text.measureText(name) / 2 + LATIN_GAP_DP * density
+            val latinX = x + text.measureText(name) / 2 + text.textSize * LATIN_GAP
             canvas.drawText(LatinNoteNames.of(name), latinX, y - (latinText.ascent() + latinText.descent()) / 2, latinText)
         }
         if (isPlucked == true) canvas.drawCircle(x, y, minOf(middleX, text.textSize * DISC_SIZE), disc)
@@ -77,7 +77,9 @@ internal class StringNamePainter(context: Context) {
     private companion object {
         /** Size of the Do-Re-Mi name, as a share of the letter's. */
         const val LATIN_SIZE = 0.75f
-        const val LATIN_GAP_DP = 5f
+
+        /** Space before it, as a share of the letter's size: the disc around the letter needs it. */
+        const val LATIN_GAP = 0.6f
 
         /** Radius of the disc, as a share of the text size. */
         const val DISC_SIZE = 0.8f

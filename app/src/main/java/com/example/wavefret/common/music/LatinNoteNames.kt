@@ -31,7 +31,11 @@ object LatinNoteNames {
      * @param text A text whose lone capitals A to G are all notes or strings. Type: String
      * @return It with both names, such as "the E/Mi string". Type: String
      */
-    fun inText(text: String): String = LONE_NOTE.replace(text) { "${it.value}/${of(it.value)}" }
+    fun inText(text: String): String = LONE_NOTE.replace(text) { note ->
+        // "E3" is fret 3 of the E string
+        val space = if (text.getOrNull(note.range.last + 1)?.isDigit() == true) " " else ""
+        "${note.value}/${of(note.value)}$space"
+    }
 
     /**
      * @param context A screen. Type: Context

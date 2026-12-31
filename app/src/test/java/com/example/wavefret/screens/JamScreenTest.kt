@@ -237,6 +237,17 @@ class JamScreenTest {
         }
     }
 
+    /** The place on the neck is the question, so both names can be read. */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aNoteCallNamesItsNotesBothWays() = onJam { activity ->
+        val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)
+        activity.showFrame(JamFrame(turn(TurnLabel.NOTE_CALL, TurnPhase.PLAY).copy(riff = call), step = 4.3, notes = listOf(true, null, null, null), run = 1))
+
+        assertTrue(activity.text(R.id.jamLabelTextView), activity.text(R.id.jamLabelTextView).count { it == '/' } == 2)
+        screenshot(activity, "jam_note_call_es")
+    }
+
     @Test
     fun aNoteCallShowsNamesAndNoPlaces() = onJam { activity ->
         val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)
