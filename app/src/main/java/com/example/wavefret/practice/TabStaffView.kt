@@ -150,7 +150,8 @@ class TabStaffView @JvmOverloads constructor(
 
     private var exercise: Exercise? = null
     private var lessonTimeline: LessonTimeline? = null
-    private var displayState: PracticeDisplayState? = null
+    internal var displayState: PracticeDisplayState? = null
+        private set
     private var tabStaffLayout: TabStaffLayout? = null
 
     /** When set, supplies the live scroll position each frame instead of the last state. Type: (() -> Double)? */

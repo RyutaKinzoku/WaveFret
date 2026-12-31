@@ -304,7 +304,7 @@ class MemorizeActivity : WaveFretActivity() {
         val isWithTab = drill.round == MemorizeDrill.Round.WITH_TAB
         if (isWithTab) {
             val phrase = song.excerpt(passage.notes)
-            if (!progress.isComplete) tabStaffView.render(phrase, formatter.format(phrase, progress))
+            tabStaffView.render(phrase, formatter.format(phrase, progress))
         } else {
             val noteToShow = watch.onProgress(progress.currentNoteIndex, nowMillis)
             if (noteToShow != null && noteToShow != shownNote) {

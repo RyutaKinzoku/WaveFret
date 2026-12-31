@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.53.0 — ready for Google Play
+## Status: 0.53.1 — ready for Google Play
 
 The current build lets you:
 
