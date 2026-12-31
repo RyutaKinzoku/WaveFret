@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.isVisible
 import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
@@ -45,6 +46,10 @@ class HandCardActivity : WaveFretActivity() {
         val list = findViewById<ViewGroup>(R.id.handCards)
         val view = layoutInflater.inflate(R.layout.item_hand_card, list, false)
         view.findViewById<ImageView>(R.id.handCardImageView).setImageResource(card.picture)
+        view.findViewById<TextView>(R.id.handCardCaptionTextView).apply {
+            isVisible = card.caption != null
+            card.caption?.let(::setText)
+        }
         view.findViewById<TextView>(R.id.handCardTitleTextView).setText(card.title)
         view.findViewById<TextView>(R.id.handCardBodyTextView).setText(card.body)
         list.addView(view)

@@ -132,6 +132,8 @@
     <string name="hand_hold_title">Hold the bass</string>
     <string name="hand_hold_body">Sit or stand up straight and let your shoulders drop. The bass should stay in place without your fretting hand holding it up.</string>
     <string name="hand_hold_reminder">let your shoulders drop.</string>
+    <string name="hand_strings_caption">The dots are the strings seen from the end, thickest on the left.</string>
+    <string name="hand_fret_caption">Left: the neck seen from the end. Right: a finger next to a fret.</string>
     <string name="hand_pluck_title">Pluck with two fingers</string>
     <string name="hand_pluck_body">Index and middle take turns. Each one pulls across its string and stops on the next thicker one. Rest your thumb on the thickest string, or on the edge of the body when you play that string.</string>
     <string name="hand_pluck_reminder">let two fingers take turns.</string>

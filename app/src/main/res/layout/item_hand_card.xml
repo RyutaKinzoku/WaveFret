@@ -17,6 +17,14 @@
         tools:src="@drawable/hand_pluck" />
 
     <TextView
+        android:id="@+id/handCardCaptionTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        tools:text="@string/hand_strings_caption" />
+
+    <TextView
         android:id="@+id/handCardTitleTextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

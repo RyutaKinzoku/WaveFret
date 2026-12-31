@@ -124,6 +124,8 @@
     <string name="hand_hold_title">Sostén el bajo</string>
     <string name="hand_hold_body">Siéntate o párate con la espalda recta y deja caer los hombros. El bajo debe quedarse en su lugar sin que lo sostenga la mano que pisa los trastes.</string>
     <string name="hand_hold_reminder">deja caer los hombros.</string>
+    <string name="hand_strings_caption">Los puntos son las cuerdas vistas desde la punta; la más gruesa, a la izquierda.</string>
+    <string name="hand_fret_caption">Izquierda: el mástil visto desde la punta. Derecha: un dedo junto a un traste.</string>
     <string name="hand_pluck_title">Toca con dos dedos</string>
     <string name="hand_pluck_body">El índice y el medio se turnan. Cada uno jala su cuerda y se detiene en la siguiente más gruesa. Apoya el pulgar en la cuerda más gruesa, o en el borde del cuerpo cuando toques esa cuerda.</string>
     <string name="hand_pluck_reminder">deja que dos dedos se turnen.</string>
