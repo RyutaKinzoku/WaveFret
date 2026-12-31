@@ -40,8 +40,10 @@ class RiffOpener(private val activity: Activity, private val scope: CoroutineSco
     fun choosePart(piece: Showpiece, onChosen: () -> Unit) {
         val lesson = appContainer.allExercises().lastOrNull { it.title == piece.title } ?: return
         RiffPartDialog(activity, scope).show(lesson, piece.part) { part ->
-            val setlist = appContainer.setlistRepository.load()
-            appContainer.setlistRepository.save(setlist.update(appContainer.newShowpiece(piece.title).copy(part = part)))
+            // All of it is what was being learned already; any other part is new to the player
+            val isSameMusic = piece.part == null && part == 0 until lesson.noteCount
+            val chosen = (if (isSameMusic) piece else appContainer.newShowpiece(piece.title)).copy(part = part)
+            appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(chosen))
             onChosen()
         }
     }

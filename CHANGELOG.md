@@ -1460,7 +1460,8 @@
 ## [0.54.0] - 2026-12-31
 
 ### Added
-- Touch a song on the date's screen to practise it.
+- Touch a song on the date's screen to practise it. It joins your riffs, and a
+  long one asks for its part first.
 - A forgotten date can be brought back with Undo, and leaving with changes asks
   whether to save them.
 
@@ -1474,3 +1475,4 @@
 
 ### Fixed
 - A deleted song no longer counts among the songs of a date on Home.
+- Choosing all of a song that had grown past 60 notes no longer loses its steps.

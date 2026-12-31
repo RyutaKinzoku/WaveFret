@@ -15,6 +15,8 @@ Traced from the code of 0.53.1; not timed on a phone. Touch, so no seconds are g
 | B | The card, the day button, the day, OK, Choose songs, two songs, Choose, Save | the same |
 | C | Play the last note; since 0.53.1 its color stays for a second | the same |
 
+A song over 60 notes asks for its part the first time: one more tap in A, before and now.
+
 ## Totals
 
 | Flow | Taps before | Taps now | Fields | Decisions now |
