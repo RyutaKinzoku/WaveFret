@@ -12,24 +12,24 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.example.wavefret.AppContainer
 import com.example.wavefret.MainActivity
 import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.LessonEditorActivity
-import com.example.wavefret.practice.LessonRhythm
-import com.example.wavefret.AppContainer
 import com.example.wavefret.practice.LessonMediaSource
+import com.example.wavefret.practice.LessonRhythm
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.PracticeProgress
 import com.example.wavefret.practice.PracticeSpeed
-import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
-import com.example.wavefret.practice.TabNote
-import com.example.wavefret.practice.SongLibraryActivity
+import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.SetlistActivity
 import com.example.wavefret.practice.showpiece.Showpiece
@@ -41,17 +41,18 @@ import com.example.wavefret.recording.RecorderActivity
 import com.example.wavefret.settings.SettingsActivity
 import com.example.wavefret.tuner.TunerActivity
 import com.google.android.material.button.MaterialButtonToggleGroup
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
-import java.io.File
+import org.robolectric.shadows.ShadowMediaPlayer
 
 /**
  * Launches every screen under Robolectric with real (native) graphics: each
@@ -320,6 +321,7 @@ class ScreenRenderTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun playAlongShowsTheSongAndTheFirstNote() {
+        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(10_000, 0) }
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val lesson = Exercise(
             title = "Another One Bites the Dust",
@@ -327,7 +329,7 @@ class ScreenRenderTest {
             tempoBpm = 110,
             notes = listOf(TabNote(1, 0), TabNote(1, 0), TabNote(1, 0), TabNote(1, 3), TabNote(1, 0), TabNote(1, 5)),
             noteOnsetsMillis = listOf(1_000L, 1_300L, 1_600L, 2_000L, 2_200L, 2_400L),
-            mediaSource = LessonMediaSource.YouTubeVideo("rY0WxgSXdEE")
+            mediaSource = LessonMediaSource.StoredAudio("song.mp3")
         )
         AppContainer(context).importedExercisesRepository.save(lesson)
         ActivityScenario.launch<PlayAlongActivity>(PlayAlongActivity.intentFor(context, lesson.title)).use { scenario ->
@@ -455,7 +457,7 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun songFinderShowsTheSearchAndTheUseButton() {
         val songFinderIntent = SongFinderActivity.intentFor(
-            ApplicationProvider.getApplicationContext(), songTitle = "Seven Nation Army", searchKind = SongFinderActivity.SearchKind.TAB
+            ApplicationProvider.getApplicationContext(), songTitle = "Seven Nation Army"
         )
         ActivityScenario.launch<SongFinderActivity>(songFinderIntent).use { scenario ->
             scenario.onActivity { activity ->

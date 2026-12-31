@@ -6,16 +6,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
-import android.webkit.WebView
 import android.widget.TextView
-import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.isVisible
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
@@ -45,7 +42,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Play-along: the original song (YouTube or the stored recording) plays
+ * Play-along: the original song, kept as a recording, plays
  * above the tab and stops at every note until the player plays it right,
  * as many tries as it takes, then carries on.
  *
@@ -112,6 +109,7 @@ class PlayAlongActivity : WaveFretActivity() {
         lesson = foundLesson
         topAppBar.title = ShownNames.of(resources, lesson.title)
         playAlongSession = PlayAlongSession(lesson, NoteMatcher(), HitConfirmer())
+        findViewById<TextView>(R.id.songMediaAudioTextView).setText(R.string.play_along_original_recording)
         feedbackTextView.setText(R.string.play_along_loading)
         mediaPlayer = createMediaPlayer(requireNotNull(lesson.mediaSource))
         startPauseButton.setOnClickListener { onStartPauseClicked() }
@@ -142,30 +140,12 @@ class PlayAlongActivity : WaveFretActivity() {
      * @param mediaSource Where the song comes from. Type: LessonMediaSource
      * @return A player for it. Type: PlayAlongMediaPlayer
      */
-    private fun createMediaPlayer(mediaSource: LessonMediaSource): PlayAlongMediaPlayer {
-        val webView = findViewById<WebView>(R.id.songMediaWebView)
-        val audioPanel = findViewById<View>(R.id.songMediaAudioTextView)
-        return when (mediaSource) {
-            is LessonMediaSource.YouTubeVideo -> {
-                findViewById<View>(R.id.songMediaVideoFrame).isVisible = true
-                audioPanel.isVisible = false
-                YouTubePlayAlongPlayer(
-                    webView, findViewById(R.id.songMediaRetryButton), mediaSource.videoId,
-                    onLoading = { feedbackTextView.setText(R.string.play_along_loading) },
-                    onLoadFailed = { feedbackTextView.setText(R.string.play_along_load_failed) },
-                    onReady = ::onMediaReady,
-                    onError = { onMediaError() }
-                )
-            }
-            is LessonMediaSource.StoredAudio -> {
-                findViewById<TextView>(R.id.songMediaAudioTextView).setText(R.string.play_along_original_recording)
-                AudioFilePlayAlongPlayer(
-                    LessonAudioStore(appContainer.appStorageDirectoryProvider).fileFor(mediaSource.fileName),
-                    onReady = ::onMediaReady,
-                    onError = ::onMediaError
-                )
-            }
-        }
+    private fun createMediaPlayer(mediaSource: LessonMediaSource): PlayAlongMediaPlayer = when (mediaSource) {
+        is LessonMediaSource.StoredAudio -> AudioFilePlayAlongPlayer(
+            LessonAudioStore(appContainer.appStorageDirectoryProvider).fileFor(mediaSource.fileName),
+            onReady = ::onMediaReady,
+            onError = ::onMediaError
+        )
     }
 
     /** @return Unit */

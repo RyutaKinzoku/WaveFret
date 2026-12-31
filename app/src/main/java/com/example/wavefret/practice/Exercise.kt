@@ -46,13 +46,6 @@ data class Exercise(
     }
 
     /**
-     * @param offsetMillis Time to add to every note, e.g. where in a video listening started. Type: Long
-     * @return The same lesson with every timing moved by the offset. Type: Exercise
-     */
-    fun withTimingsShiftedBy(offsetMillis: Long): Exercise =
-        copy(noteOnsetsMillis = noteOnsetsMillis?.map { onsetMillis -> onsetMillis + offsetMillis })
-
-    /**
      * Cuts out a part to practise on its own, such as the riff of a song.
      *
      * @param noteRange First and last note of the part. Type: IntRange

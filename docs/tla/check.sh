@@ -59,14 +59,6 @@ CameraTakes flipsWhileRecording NothingCutsATakeShort
 CameraTakes staysReadyWhileChanging NothingCutsATakeShort
 CameraTakes anyEndStopsTheScreen ASoundTakeIsShown
 CameraTakes screenIgnoresTheEnd TheScreenNoticesTheEnd
-ListenStart none -
-ListenStart startsTwice StopReachesEveryListener
-ListenStart waitOutlivesTheScreen NothingListensAfterLeaving
-ListenStart neverCloses StoppedListenersClose
-VideoPlayer none -
-VideoPlayer hearsOldLoads ReadyMeansThereIsAPlayer
-VideoPlayer hearsAfterLeaving NothingPollsAfterLeaving
-VideoPlayer noTimeLimit LoadingEnds
 HearLesson none -
 HearLesson cleansUpLate APlayingLessonCanBeStopped
 HearLesson cleansUpLate TheLessonIsNotTakenForThePlayer

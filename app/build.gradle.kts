@@ -9,11 +9,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.wavefret"
+        // Google Play accepts no com.example, and an ID can never change once published.
+        applicationId = "io.github.ryutakinzoku.wavefret"
         minSdk = 24
         targetSdk = 37
-        versionCode = 60
-        versionName = "0.49.0"
+        versionCode = 61
+        versionName = "0.50.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

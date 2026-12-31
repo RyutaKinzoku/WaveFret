@@ -43,12 +43,12 @@ class TabTextWriterTest {
 
     @Test
     fun mediaSourceRoundTrips() {
-        val lessonWithVideo = exercise.copy(
+        val lessonWithRecording = exercise.copy(
             noteOnsetsMillis = listOf(0L, 500L, 1_000L, 1_500L),
-            mediaSource = LessonMediaSource.YouTubeVideo("dQw4w9WgXcQ")
+            mediaSource = LessonMediaSource.StoredAudio("1700000000000.mp3")
         )
 
-        assertEquals(lessonWithVideo, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(lessonWithVideo)))
+        assertEquals(lessonWithRecording, TabTextParser(BassTunings.STANDARD).parse(TabTextWriter().write(lessonWithRecording)))
     }
 
     @Test

@@ -28,7 +28,6 @@ import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonMediaSource
 import com.example.wavefret.practice.SongLibraryActivity
 import com.example.wavefret.practice.TabNote
-import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.songsearch.SongFinderActivity
 import kotlinx.coroutines.runBlocking
@@ -42,7 +41,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
-import java.time.Duration
+import org.robolectric.shadows.ShadowMediaPlayer
 
 /** No screen leaves the player stuck: nothing out of reach, untrue, or loading forever. */
 @RunWith(RobolectricTestRunner::class)
@@ -134,84 +133,19 @@ class NothingStuckScreenTest {
         }
     }
 
-    // Songs from YouTube with no internet
-
-    /** What the player's page calls when something happens. */
-    private fun Activity.playerSays(event: String) {
-        val bridge = shadowOf(findViewById<WebView>(R.id.songMediaWebView)).getJavascriptInterface("WaveFret")
-        bridge.javaClass.getMethod(event).apply { isAccessible = true }.invoke(bridge)
-        settle()
-    }
-
-    private fun checkAFailedLoadCanBeRetried(activity: Activity, statusId: Int, startId: Int) {
-        val loading = activity.getString(R.string.play_along_loading)
-        val failed = activity.getString(R.string.play_along_load_failed)
-        val retry = activity.view(R.id.songMediaRetryButton)
-        assertEquals(loading, activity.text(statusId))
-        assertFalse(retry.isVisible)
-
-        activity.playerSays("onLoadFailed")
-        assertEquals("a failed load says so", failed, activity.text(statusId))
-        assertTrue(retry.isShown)
-
-        retry.performClick()
-        settle()
-        assertEquals(loading, activity.text(statusId))
-        assertFalse(retry.isVisible)
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
-        assertEquals("so does one that never ends", failed, activity.text(statusId))
-        assertFalse(activity.view(startId).isEnabled)
-
-        activity.playerSays("onReady")
-        assertTrue("a late one still works", activity.view(startId).isEnabled)
-        assertFalse(retry.isVisible)
-    }
-
-    @Test
-    fun playAlongSaysWhenTheSongDoesNotLoad() {
-        val lesson = Exercise(
-            title = "My cover", tuning = BassTunings.STANDARD, tempoBpm = 110, notes = listOf(TabNote(1, 0), TabNote(1, 3)),
-            noteOnsetsMillis = listOf(1_000L, 1_300L), mediaSource = LessonMediaSource.YouTubeVideo("rY0WxgSXdEE")
-        )
-        AppContainer(context).importedExercisesRepository.save(lesson)
-        on<PlayAlongActivity>(PlayAlongActivity.intentFor(context, lesson.title)) { activity ->
-            checkAFailedLoadCanBeRetried(activity, R.id.playAlongFeedbackTextView, R.id.playAlongStartButton)
-            activity.playerSays("onLoadFailed")
-            saveScreenshot(activity.window.decorView, "play_along_offline_dark")
-        }
-    }
-
     /** Stopping a play-along keeps what was played, once, also after starting the song again. */
     @Test
     fun aPlayAlongStoppedEarlyCountsForTheDay() {
+        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(10_000, 0) }
         val container = AppContainer(context)
         val lesson = Exercise(
             title = "Along", tuning = BassTunings.STANDARD, tempoBpm = 60, notes = listOf(TabNote(1, 0), TabNote(1, 3)),
-            noteOnsetsMillis = listOf(1_000L, 1_300L), mediaSource = LessonMediaSource.YouTubeVideo("rY0WxgSXdEE")
+            noteOnsetsMillis = listOf(1_000L, 1_300L), mediaSource = LessonMediaSource.StoredAudio("song.mp3")
         )
         container.importedExercisesRepository.save(lesson)
         on<PlayAlongActivity>(PlayAlongActivity.intentFor(context, lesson.title)) { activity ->
             for (hits in listOf(7, 7, 9, 0, 4)) activity.countHits(hits)
             assertEquals(13, container.playedNotes.notesOn(com.example.wavefret.common.time.LocalDay.of(System.currentTimeMillis())))
-        }
-    }
-
-    @Test
-    fun listenSaysWhenTheVideoDoesNotLoad() {
-        on<ListenActivity>(ListenActivity.intentFor(context, "rY0WxgSXdEE")) { activity ->
-            checkAFailedLoadCanBeRetried(activity, R.id.listenStatusTextView, R.id.listenToggleButton)
-        }
-    }
-
-    @Test
-    fun aSongThatLoadedInTimeIsNotCalledFailedLater() {
-        on<ListenActivity>(ListenActivity.intentFor(context, "rY0WxgSXdEE")) { activity ->
-            activity.playerSays("onReady")
-            val ready = activity.text(R.id.listenStatusTextView)
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
-
-            assertEquals(ready, activity.text(R.id.listenStatusTextView))
         }
     }
 
@@ -230,7 +164,7 @@ class NothingStuckScreenTest {
 
     @Test
     fun theFinderSaysWhenAPageDoesNotLoadAndTriesAgain() {
-        on<SongFinderActivity>(SongFinderActivity.intentFor(context, "My song", SongFinderActivity.SearchKind.TAB)) { activity ->
+        on<SongFinderActivity>(SongFinderActivity.intentFor(context, "My song")) { activity ->
             val webView = activity.findViewById<WebView>(R.id.songFinderWebView)
             val client = shadowOf(webView).webViewClient
             val useButton = activity.view(R.id.songFinderUseButton)

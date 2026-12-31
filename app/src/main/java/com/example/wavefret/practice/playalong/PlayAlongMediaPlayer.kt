@@ -1,6 +1,6 @@
 package com.example.wavefret.practice.playalong
 
-/** The original song during play-along or listening: a stored audio file or a YouTube video. */
+/** The original song during play-along: a stored audio file. */
 interface PlayAlongMediaPlayer {
 
     /** Latest known position of the song, in milliseconds. Type: Long */

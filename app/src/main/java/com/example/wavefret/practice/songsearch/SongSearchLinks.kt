@@ -3,10 +3,9 @@ package com.example.wavefret.practice.songsearch
 import java.net.URLEncoder
 
 /**
- * Builds the searches behind "Find a song": a YouTube search for bass
- * covers (shared back to WaveFret, it becomes a lesson through Listen mode)
- * and a web search for bass tabs (a copied or shared tab is imported). The
- * player browses the results themselves; WaveFret downloads nothing.
+ * Builds the searches behind "Find a song": bass covers on YouTube, to watch
+ * there, and bass tabs on the web, to use in WaveFret. The player browses the
+ * results themselves; WaveFret downloads nothing.
  */
 class SongSearchLinks {
 

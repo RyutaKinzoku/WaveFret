@@ -22,14 +22,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.audio.Chime
-import com.example.wavefret.common.audio.LowPassFilter
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
-import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -41,10 +39,10 @@ import com.example.wavefret.practice.daily.DailySummary
 import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.jam.OpenEPluck
 import com.example.wavefret.practice.jam.TuneUp
+import com.example.wavefret.practice.memorize.MemorizeActivity
+import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.playalong.LessonAudioStore
-import com.example.wavefret.practice.playalong.ListenActivity
 import com.example.wavefret.practice.playalong.PlayAlongActivity
-import com.example.wavefret.practice.playalong.YouTubeLinkParser
 import com.example.wavefret.practice.progression.ExercisePickerItem
 import com.example.wavefret.practice.progression.ExercisePickerItemsBuilder
 import com.example.wavefret.practice.progression.LessonPass
@@ -57,8 +55,6 @@ import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
 import com.example.wavefret.practice.showpiece.ShowStep
-import com.example.wavefret.practice.memorize.MemorizeActivity
-import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
 import com.example.wavefret.practice.showpiece.ShowpieceOutcome
@@ -79,7 +75,6 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.TextInputLayout
 import java.io.IOException
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -232,7 +227,6 @@ class PracticeActivity : WaveFretActivity() {
                 }
                 R.id.practiceShareMenuItem -> exercise?.title?.let(::askHowToShare)
                 R.id.practiceLoopMenuItem -> exercise?.let { askForLoop(it.title) }
-                R.id.practiceAddYouTubeMenuItem -> exercise?.let(::askForYouTubeVideoToSync)
                 R.id.practiceAddAudioMenuItem -> exercise?.let { syncAudioPicker.launch(arrayOf("audio/*", "video/mp4")) }
                 else -> return@setOnMenuItemClickListener false
             }
@@ -365,7 +359,7 @@ class PracticeActivity : WaveFretActivity() {
         findViewById<View>(R.id.practicePlayAlongButton).isVisible =
             pickerItem.exercise.noteOnsetsMillis != null && pickerItem.exercise.mediaSource != null
         val practiceMenu = findViewById<MaterialToolbar>(R.id.topAppBar).menu
-        listOf(R.id.practiceEditLessonMenuItem, R.id.practiceShareMenuItem, R.id.practiceAddYouTubeMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
+        listOf(R.id.practiceEditLessonMenuItem, R.id.practiceShareMenuItem, R.id.practiceAddAudioMenuItem).forEach { itemId ->
             practiceMenu.findItem(itemId)?.isVisible = pickerItem.isImported
         }
         findViewById<View>(R.id.practiceMemorizeButton).isVisible = false
@@ -509,38 +503,6 @@ class PracticeActivity : WaveFretActivity() {
             else getString(R.string.memorize_open_known, drill.knownPhraseCount, drill.phraseCount)
             setOnClickListener { startActivity(MemorizeActivity.intentFor(this@PracticeActivity, piece.title)) }
         }
-    }
-
-    /**
-     * Asks for a YouTube link, then opens Listen mode to give the lesson
-     * that video's timing for play-along.
-     *
-     * @param lesson Lesson to add the video to. Type: Exercise
-     * @return Unit
-     */
-    private fun askForYouTubeVideoToSync(lesson: Exercise) {
-        val linkLayout = layoutInflater.inflate(R.layout.dialog_youtube_link, rootView, false) as TextInputLayout
-        val linkEditText = requireNotNull(linkLayout.editText)
-        val linkDialog = MaterialAlertDialogBuilder(this)
-            .setIcon(R.drawable.ic_play)
-            .setTitle(R.string.practice_add_youtube)
-            .setMessage(R.string.practice_add_youtube_message)
-            .setView(linkLayout)
-            .setPositiveButton(R.string.next, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        linkDialog.setOnShowListener {
-            linkDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                val videoId = YouTubeLinkParser().videoIdFrom(linkEditText.text.toString())
-                if (videoId == null) {
-                    linkLayout.error = getString(R.string.youtube_link_invalid)
-                } else {
-                    linkDialog.dismiss()
-                    startActivity(ListenActivity.intentFor(this, videoId, syncLessonTitle = lesson.title))
-                }
-            }
-        }
-        linkDialog.show()
     }
 
     /**

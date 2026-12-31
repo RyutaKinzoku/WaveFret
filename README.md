@@ -4,10 +4,11 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.49.0 — save your progress
+## Status: 0.50.0 — ready for Google Play
 
 The current build lets you:
 
+- read the privacy policy from Settings (0.50);
 - save your progress to a file and restore it on another phone (0.49);
 - memorize a song (0.48): hear a phrase, sing it, play it without the tab;
   there is no clock, and a note you forget is shown by itself;
@@ -113,19 +114,13 @@ The current build lets you:
   your takes. Pick "just my bass" (YIN, accurate) or "full song"
   (on-device basic-pitch model, rough), then fix any wrong notes in the
   lesson editor;
-- find a song by name (0.12): a built-in browser searches YouTube bass
-  covers or web bass tabs; use the open video, or the tab text on the
-  page, without leaving the app;
+- find a song by name (0.12): a built-in browser searches bass tabs and uses
+  the tab text on the page; bass covers open in YouTube (0.50);
 - play along with the original song (0.9): it stops at each note until
-  you play it right. Works with lessons made from audio files, YouTube
-  links (YouTube's own player; nothing is downloaded; on Android 10+
-  WaveFret hears the video's sound directly) and Listen mode (WaveFret
-  listens to a song played on a speaker);
+  you play it right. Works with lessons made from audio files and with
+  Listen mode (WaveFret listens to a song played on a speaker);
 - choose the theme and text size in Settings (0.12), and see the installed
   version there (0.15);
-- read the tab a YouTube bass cover shows while WaveFret listens (0.13),
-  dark on light or light on dark (0.14), including pale tab strips laid
-  over the video (0.15);
 - hear any lesson on a synthesized bass, from practice or from the
   selected note in the lesson editor, to check its notes by ear (0.14),
   with a smooth finger-plucked sound (0.15);
@@ -134,12 +129,12 @@ The current build lets you:
   mode, kept from Guitar Pro / MusicXML / MIDI files and editable in the
   lesson editor;
 - follow a path of 27 songs to learn, from first grooves to fast riffs,
-  listed in the library (0.17), and find each one's tab or bass cover in
-  the app (0.16);
+  listed in the library (0.17), and find each one's tab in
+  the app or a bass cover on YouTube (0.16);
 - train your ear: hear the open E and a mystery note, then name it
   (0.17) or play it back on your bass while WaveFret listens (0.18), with
   more notes unlocked as your streak grows;
-- add a YouTube video or audio file to any lesson for play-along: the
+- add an audio file to any lesson for play-along: the
   lesson's notes stay, their timing comes from the song (0.13);
 - record audio or video takes and share them with any app (0.7);
 - follow a learning path (v4): exercises are rated Beginner /
@@ -193,7 +188,7 @@ Top-level packages under `com.example.wavefret`:
 
 - **`common`** — generic infrastructure with no knowledge of any one
   feature: `audio` (PCM sources, YIN pitch detection, low-pass filter,
-  silence gate, metronome, playback capture), `music` (notes, cents, fret
+  silence gate, metronome), `music` (notes, cents, fret
   frequencies, bass tunings), `transcription`, `textrecognition`,
   `appearance` (theme, text size), `ui`, `time`, `permission`, `storage`.
 - **`settings`** — the Settings screen.
@@ -232,7 +227,7 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Foundations (0.1 to 0.6)**: recorder, tuner, practice in wait and tempo
   mode, song import, difficulty and learning order, Material 3 redesign.
 - **Your own songs (0.7 to 0.15)**: searchable library; Guitar Pro, MIDI,
-  MusicXML, photo and PDF import; lessons from audio and YouTube; play along
+  MusicXML, photo and PDF import; lessons from audio; play along
   and Listen mode; the lesson editor; hearing any lesson.
 - **Rhythm and ear (0.16 to 0.19)**: rests and note lengths, 27 songs to
   learn, ear training by name and on the bass, early or late feedback.
@@ -278,6 +273,16 @@ release are in [CHANGELOG.md](CHANGELOG.md).
   shared as audio.
 - **Change key (0.47)**: a new key signature from any bar on, in Write a song,
   the staff and the PDF.
+
+- **Ready for Google Play (0.49 and 0.50)**: progress saved to a file, the app's
+  own ID, a privacy policy and a [store page](docs/store/store-page.md). The
+  lessons from YouTube videos are gone: YouTube's rules don't allow using a video's sound.
+
+### Next
+
+No new features until the 14-day test on Google Play starts: only fixes. The
+[checklist](docs/store/checklist.md) says what is left. The first update after
+that is **Play by ear**, for musicians who don't read.
 
 ### Next for Write a song
 

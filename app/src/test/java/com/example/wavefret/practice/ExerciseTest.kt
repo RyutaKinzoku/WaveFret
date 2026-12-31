@@ -55,13 +55,6 @@ class ExerciseTest {
     }
 
     @Test
-    fun timingsCanBeShiftedToLineUpWithAVideo() {
-        val timed = Exercise("Song", BassTunings.STANDARD, 80, listOf(TabNote(0, 0), TabNote(1, 0)), listOf(0L, 400L))
-
-        assertEquals(listOf(12_000L, 12_400L), timed.withTimingsShiftedBy(12_000L).noteOnsetsMillis)
-    }
-
-    @Test
     fun aRhythmMustGiveEveryNoteALengthAndARestBeforeIt() {
         assertThrows(IllegalArgumentException::class.java) {
             Exercise(

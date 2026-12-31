@@ -4,13 +4,6 @@ package com.example.wavefret.practice
 sealed class LessonMediaSource {
 
     /**
-     * A YouTube video, played in YouTube's embedded player.
-     *
-     * @property videoId The 11-character video id. Type: String
-     */
-    data class YouTubeVideo(val videoId: String) : LessonMediaSource()
-
-    /**
      * An audio file kept in the app's lesson-audio folder.
      *
      * @property fileName Name of the stored file. Type: String

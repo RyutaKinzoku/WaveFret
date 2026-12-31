@@ -8,7 +8,7 @@ import com.example.wavefret.practice.TabNote
 import kotlin.math.roundToInt
 
 /**
- * Reads the music on a page image (a PDF page, a photo or a video frame):
+ * Reads the music on a page image (a PDF page or a photo):
  * finds the staffs, reads tab staffs by recognizing the numbers on their
  * lines, and, only when a page has no tab, reads music staffs note by
  * note. A staff is tab only when numbers sit on its lines: a 4-line staff

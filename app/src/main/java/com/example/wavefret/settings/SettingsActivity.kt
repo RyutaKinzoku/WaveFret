@@ -19,6 +19,7 @@ import com.example.wavefret.common.appearance.chosenLanguage
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.player.PlayerExperience
+import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.reminder.HabitActivity
@@ -64,6 +65,7 @@ class SettingsActivity : WaveFretActivity() {
         findViewById<TextView>(R.id.settingsSoreHandsTextView).text = getString(R.string.sore_hands_settings, getString(R.string.sore_hands))
         progressPanel.bind(findViewById(R.id.settingsSaveProgressButton), findViewById(R.id.settingsRestoreProgressButton))
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
+        findViewById<View>(R.id.settingsPrivacyButton).setOnClickListener { button -> openWebPage(PRIVACY_POLICY, button) }
     }
 
     /**
@@ -150,5 +152,10 @@ class SettingsActivity : WaveFretActivity() {
                 recreate()
             }
         }
+    }
+
+    private companion object {
+        /** The page in docs/privacy, which GitHub Pages shows. Type: String */
+        const val PRIVACY_POLICY = "https://ryutakinzoku.github.io/WaveFret/privacy/"
     }
 }

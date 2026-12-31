@@ -4,13 +4,11 @@
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Only for YouTube's embedded player in play-along and Listen mode. -->
+    <!-- Only for the pages opened from "Find a song". -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Only for the daily reminder, which is off until the player asks for it. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
 
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -38,10 +36,6 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-        <service
-            android:name=".common.audio.PlaybackCaptureService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
         <activity
             android:name=".practice.songsearch.SongFinderActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
