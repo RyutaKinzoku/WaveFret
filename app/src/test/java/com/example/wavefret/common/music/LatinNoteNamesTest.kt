@@ -46,4 +46,13 @@ class LatinNoteNamesTest {
         assertEquals("Fa♯dim", LatinNoteNames.ofChord("F♯dim"))
         assertEquals("La + Re", LatinNoteNames.ofChord("A + D"))
     }
+
+    /** Players write chord names their own way in the songs they make. */
+    @Test
+    fun aChordWrittenInDoReMiIsLeftAlone() {
+        for (chord in listOf("Do", "Dom", "Fa", "Fam", "Lam", "Sol/Re", "Si♭", "Mi7")) assertEquals(chord, LatinNoteNames.ofChord(chord))
+        assertEquals("Faadd9", LatinNoteNames.ofChord("Fadd9"))
+        assertEquals("Faaug", LatinNoteNames.ofChord("Faug"))
+        assertEquals("Redim", LatinNoteNames.ofChord("Ddim"))
+    }
 }

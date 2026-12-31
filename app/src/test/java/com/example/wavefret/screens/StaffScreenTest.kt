@@ -129,6 +129,16 @@ class StaffScreenTest {
         }
     }
 
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aChordWrittenInDoReMiIsShownOnce() {
+        val song = TabTextParser(BassTunings.STANDARD).parse("title: Mine\ntempo: 60\nE3+A5 E3\nbeats: 4 4\nrests: 0 0 0\nbar: 4")
+        val first = song.notes.first()
+        val named = song.copy(notes = listOf(first.copy(notation = first.notation.copy(chordName = "Lam"))) + song.notes.drop(1))
+        AppContainer(application).importedExercisesRepository.save(named)
+        onLesson("Mine") { assertEquals("Lam", it.text(R.id.practiceChordNameTextView)) }
+    }
+
     /** A chord's name is worth knowing while reading; where to play it stays the question. */
     @Test
     fun aChordIsNamedOnTheStaffAndOnTheTab() {
