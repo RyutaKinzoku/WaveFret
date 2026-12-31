@@ -1,5 +1,6 @@
 package com.example.wavefret.practice
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,6 +17,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -26,12 +28,11 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
-import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.playalong.LessonAudioStore
 import com.example.wavefret.practice.playalong.ListenActivity
-import com.example.wavefret.practice.playalong.YouTubeLinkParser
 import com.example.wavefret.practice.progression.ExercisePickerItem
 import com.example.wavefret.practice.progression.ExercisePickerItemsBuilder
 import com.example.wavefret.practice.progression.SongLibraryQuery
@@ -55,6 +56,7 @@ import com.example.wavefret.practice.songimport.scan.DocumentSongReader
 import com.example.wavefret.practice.songimport.scan.ScannedSong
 import com.example.wavefret.practice.songsearch.LearningStage
 import com.example.wavefret.practice.songsearch.SongFinderActivity
+import com.example.wavefret.practice.songsearch.SongSearchLinks
 import com.example.wavefret.practice.songsearch.SongToLearn
 import com.example.wavefret.practice.songsearch.SongsToLearn
 import com.google.android.material.appbar.MaterialToolbar
@@ -191,12 +193,8 @@ class SongLibraryActivity : WaveFretActivity() {
             incomingIntent.action == Intent.ACTION_SEND -> {
                 val sharedUri = IntentCompat.getParcelableExtra(incomingIntent, Intent.EXTRA_STREAM, Uri::class.java)
                 val sharedText = incomingIntent.getStringExtra(Intent.EXTRA_TEXT)
-                val sharedYouTubeVideoId = sharedText?.let(YouTubeLinkParser()::videoIdFrom)
                 when {
                     sharedUri != null -> importSongFile(sharedUri)
-                    sharedYouTubeVideoId != null -> startActivity(
-                        ListenActivity.intentFor(this, sharedYouTubeVideoId)
-                    )
                     !sharedText.isNullOrBlank() -> showPasteTabDialog(prefilledTab = sharedText)
                 }
             }
@@ -330,15 +328,10 @@ class SongLibraryActivity : WaveFretActivity() {
             addSongSheet.dismiss()
             openSongFileLauncher.launch(arrayOf("audio/*", "video/mp4"))
         }
-        bindAddSongOption(sheetView.findViewById(R.id.addSongYouTubeOption), R.drawable.ic_play,
-            R.string.add_song_youtube_title, R.string.add_song_youtube_body) {
-            addSongSheet.dismiss()
-            showYouTubeLinkDialog()
-        }
         bindAddSongOption(sheetView.findViewById(R.id.addSongListenOption), R.drawable.ic_mic,
             R.string.add_song_listen_title, R.string.add_song_listen_body) {
             addSongSheet.dismiss()
-            startActivity(ListenActivity.intentFor(this, youTubeVideoId = null))
+            startActivity(Intent(this, ListenActivity::class.java))
         }
         bindAddSongOption(sheetView.findViewById(R.id.addSongPasteTabOption), R.drawable.ic_content_paste,
             R.string.add_song_paste_title, R.string.add_song_paste_body) {
@@ -409,9 +402,8 @@ class SongLibraryActivity : WaveFretActivity() {
     }
 
     /**
-     * Asks for a song name and opens a YouTube search for bass covers or a
-     * web search for bass tabs; the name is remembered so what the player
-     * shares back is named after the song.
+     * Asks for a song name, then opens YouTube on bass covers of it, or the
+     * in-app finder on its bass tabs, whose lesson is named after the song.
      *
      * @param searchedName Name to start from, if one was already typed. Type: String
      * @return Unit
@@ -428,28 +420,28 @@ class SongLibraryActivity : WaveFretActivity() {
             .setNegativeButton(R.string.cancel, null)
             .create()
 
-        /** Opens the in-app finder for the typed song. */
-        fun search(searchKind: SongFinderActivity.SearchKind) {
+        /** Closes the dialog and searches for the typed song. */
+        fun search(searchFor: (String) -> Unit) {
             val songName = nameEditText.text?.toString().orEmpty().trim()
             if (songName.isEmpty()) {
                 nameLayout.error = getString(R.string.find_song_name_required)
                 return
             }
             findSongDialog.dismiss()
-            findSongLauncher.launch(SongFinderActivity.intentFor(this, songName, searchKind))
+            searchFor(songName)
         }
         dialogView.findViewById<View>(R.id.findSongYouTubeButton).setOnClickListener {
-            search(SongFinderActivity.SearchKind.VIDEO)
+            search(::openBassCovers)
         }
         dialogView.findViewById<View>(R.id.findSongTabButton).setOnClickListener {
-            search(SongFinderActivity.SearchKind.TAB)
+            search { songName -> findSongLauncher.launch(SongFinderActivity.intentFor(this, songName)) }
         }
         findSongDialog.show()
     }
 
     /**
      * Shows the song path stage by stage; tapping a song asks whether to
-     * find its bass tab or a bass cover, then opens the in-app finder.
+     * find its bass tab in WaveFret or a bass cover on YouTube.
      *
      * @return Unit
      */
@@ -503,10 +495,10 @@ class SongLibraryActivity : WaveFretActivity() {
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(R.string.find_song_tab) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, SongFinderActivity.SearchKind.TAB, searchTitle))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, searchTitle))
             }
             .setNeutralButton(R.string.find_song_youtube) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, SongFinderActivity.SearchKind.VIDEO, searchTitle))
+                openBassCovers(searchTitle)
             }
             .show()
     }
@@ -524,32 +516,17 @@ class SongLibraryActivity : WaveFretActivity() {
     }
 
     /**
-     * Asks for a YouTube link and opens Listen mode with that video.
+     * Opens YouTube, or the browser, on bass covers of a song. Nothing in a video becomes a lesson.
      *
+     * @param songName Words to search for. Type: String
      * @return Unit
      */
-    private fun showYouTubeLinkDialog() {
-        val linkLayout = layoutInflater.inflate(R.layout.dialog_youtube_link, rootView, false) as TextInputLayout
-        val linkEditText = requireNotNull(linkLayout.editText)
-        val linkDialog = MaterialAlertDialogBuilder(this)
-            .setIcon(R.drawable.ic_play)
-            .setTitle(R.string.add_song_youtube_title)
-            .setView(linkLayout)
-            .setPositiveButton(R.string.next, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        linkDialog.setOnShowListener {
-            linkDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                val videoId = YouTubeLinkParser().videoIdFrom(linkEditText.text.toString())
-                if (videoId == null) {
-                    linkLayout.error = getString(R.string.youtube_link_invalid)
-                } else {
-                    linkDialog.dismiss()
-                    startActivity(ListenActivity.intentFor(this, videoId))
-                }
-            }
+    private fun openBassCovers(songName: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, SongSearchLinks().youTubeBassCoverSearch(songName).toUri()))
+        } catch (nothingOpensWebPages: ActivityNotFoundException) {
+            Snackbar.make(rootView, R.string.find_song_no_browser, Snackbar.LENGTH_LONG).show()
         }
-        linkDialog.show()
     }
 
     /**

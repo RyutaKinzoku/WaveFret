@@ -389,33 +389,26 @@
     <string name="play_along_pause">Pause</string>
     <string name="play_along_restart">Start the song again</string>
     <string name="play_along_loading">Loading the song…</string>
-    <string name="play_along_load_failed">The song didn\'t load. Check your internet connection, then try again.</string>
     <string name="play_along_listening_for_note">Your turn: play this note</string>
     <string name="play_along_song_playing">Get ready…</string>
     <string name="play_along_complete">You played the whole song!</string>
     <string name="play_along_original_recording">Original recording</string>
     <string name="play_along_unavailable">This lesson has no song to play along with.</string>
-    <string name="play_along_media_error">The song can\'t be played here. Some YouTube videos don\'t allow playing in other apps.</string>
+    <string name="play_along_media_error">The recording can\'t be played. Try adding the audio file again.</string>
     <string name="practice_play_along">Play along with the song</string>
 
     <!-- Listen -->
     <string name="listen_title">Listen</string>
     <string name="listen_start">Start listening</string>
     <string name="listen_stop">Stop and make a lesson</string>
-    <string name="listen_status_youtube">Step 1 of 2: WaveFret learns the notes. Press Start and let the video play. You don\'t need to play yet. Next, you\'ll play along and the video will wait for each note.</string>
     <string name="listen_status_speaker">Play the song on a speaker near your phone, then press Start.</string>
     <string name="listen_status_listening">Listening… press Stop when you have enough.</string>
     <string name="listen_tip">Turn the volume up and keep the phone close. Headphones won\'t work: the microphone has to hear the song.</string>
     <string name="listen_speaker_panel">Music from a speaker, TV or another phone</string>
     <string name="listen_too_short">Listen a little longer: at least a few seconds</string>
     <string name="listen_permission_needed">WaveFret needs the microphone to listen to the song.</string>
-    <string name="add_song_youtube_title">YouTube video</string>
-    <string name="add_song_youtube_body">Paste a link: WaveFret listens while it plays</string>
     <string name="add_song_listen_title">Listen to a song</string>
     <string name="add_song_listen_body">Play it on a speaker and let WaveFret hear it</string>
-    <string name="youtube_link_hint">YouTube link</string>
-    <string name="youtube_link_invalid">That doesn\'t look like a YouTube link</string>
-    <string name="youtube_lesson_title">YouTube lesson</string>
     <string name="listen_lesson_title">Song I listened to</string>
     <string name="next">Next</string>
 
@@ -436,10 +429,11 @@
     <string name="add_song_find_title">Find a song</string>
     <string name="add_song_find_body">Type its name; WaveFret finds a bass cover or tab</string>
     <string name="find_song_name_hint">Song name</string>
-    <string name="find_song_how_it_works">WaveFret searches inside the app. Open a video or a tab page, then tap Use. Free, no account needed.</string>
+    <string name="find_song_how_it_works">A tab becomes a lesson inside WaveFret: open its page, then tap Use. A bass cover opens in YouTube.</string>
     <string name="find_song_youtube">Bass cover on YouTube</string>
     <string name="find_song_tab">Bass tab on the web</string>
     <string name="find_song_name_required">Type a song name first</string>
+    <string name="find_song_no_browser">No app on this phone can open YouTube.</string>
     <string name="add_song_to_learn_title">Songs to learn</string>
     <string name="add_song_to_learn_body">A song path from first grooves to fast riffs; find each one\'s tab or cover</string>
     <string name="songs_to_learn_intro">Each song teaches one skill. Tap a song to find its bass tab or a bass cover inside WaveFret.</string>
@@ -480,37 +474,15 @@
 
     <!-- Song finder -->
     <string name="song_finder_subtitle">Find a song</string>
-    <string name="song_finder_videos">Videos</string>
-    <string name="song_finder_tabs">Tabs</string>
-    <string name="song_finder_use_video">Use this video</string>
     <string name="song_finder_use_tab">Use the tab on this page</string>
-    <string name="song_finder_videos_hint">Open a bass cover video to use it.</string>
-    <string name="song_finder_video_ready_hint">Use this video to learn its bass line, then play along.</string>
     <string name="song_finder_load_failed">This page didn\'t load. Check your internet connection, then try again.</string>
     <string name="song_finder_tabs_hint">Open a page that shows the bass tab as text (numbers on four lines), then tap the button.</string>
     <string name="song_finder_no_tab_on_page">No bass tab text on this page. Try another result, or a page with a text tab.</string>
-
-    <!-- Hearing the video directly -->
-    <string name="listen_direct_title">Hear the video directly?</string>
-    <string name="listen_direct_message">Phone speakers can\'t play deep bass notes, so WaveFret hears the bass far better straight from the video. Android will ask to record or cast your screen: WaveFret only uses the sound to find the notes, and nothing is saved.</string>
-    <string name="listen_direct_continue">Continue</string>
-    <string name="listen_direct_use_microphone">Use the microphone</string>
-    <string name="listen_direct_declined">Listening through the microphone instead</string>
-    <string name="playback_capture_channel">Learning a song</string>
-    <string name="playback_capture_notification_title">WaveFret is learning the notes</string>
-    <string name="playback_capture_notification_body">Only the video\'s sound is used. Nothing is saved.</string>
 
     <!-- Sheet music reading -->
     <string name="sheet_music_read_title">Read from sheet music</string>
     <string name="sheet_music_read_message">There was no tab, so WaveFret read the notes on the staff and placed them on your bass. Reading sheet music is new and can miss sharps, flats or notes: please check each note before saving.</string>
     <string name="sheet_music_read_check">Check the notes</string>
-
-    <!-- Reading the tab in a video -->
-    <string name="listen_no_tab_in_video">No tab found in the video yet, so WaveFret is learning the notes by ear. That is less exact: a video that shows the tab on screen gives the right notes.</string>
-    <plurals name="listen_tab_notes_read">
-        <item quantity="one">Reading the tab in the video: %d note so far</item>
-        <item quantity="other">Reading the tab in the video: %d notes so far</item>
-    </plurals>
 
     <!-- Editing and adding a song to a lesson -->
     <string name="practice_edit_lesson">Edit lesson</string>
@@ -518,12 +490,9 @@
     <string name="hear_lesson_whole">Hear it all</string>
     <string name="hear_lesson_from_note">From this note</string>
     <string name="hear_lesson_stop">Stop</string>
-    <string name="practice_add_youtube">Add a YouTube video for play-along</string>
-    <string name="practice_add_youtube_message">WaveFret listens to the video once and lines this lesson\'s notes up with it. The notes stay as they are.</string>
     <string name="practice_add_audio">Add an audio file for play-along</string>
     <string name="practice_syncing_audio">Lining the lesson up with the song…</string>
     <string name="practice_song_added">Song added. The lesson can now be played along.</string>
-    <string name="listen_status_sync">Press Start and let the video play. WaveFret lines up %1$s with it; you don\'t need to play yet.</string>
 
     <!-- Jam -->
     <string name="jam_title">Jam</string>

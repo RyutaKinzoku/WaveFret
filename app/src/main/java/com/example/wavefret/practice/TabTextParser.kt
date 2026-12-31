@@ -32,7 +32,8 @@ import com.example.wavefret.common.music.BassTuning
  *
  * An optional `timing:` line lists each note's start time in milliseconds,
  * and an optional `source:` line names the recording it came from
- * (`source: youtube <videoId>` or `source: audio <storedFileName>`).
+ * (`source: audio <storedFileName>`; the `source: youtube <videoId>` of songs
+ * saved before 0.50 is read and left out).
  *
  * Each note token is a string name from the tuning (case-insensitive)
  * immediately followed by a fret number. Note lines are read in order and
@@ -164,16 +165,16 @@ class TabTextParser(private val tuning: BassTuning) {
         keyText.toIntOrNull()?.takeIf { it in KeySignature.RANGE } ?: throw TabParseException(lineNumber, "'$keyText' is not a key signature")
 
     /**
-     * @param sourceText Text after the source header, e.g. "youtube dQw4w9WgXcQ". Type: String
+     * @param sourceText Text after the source header, e.g. "audio 1700000000000.mp3". Type: String
      * @param lineNumber Line being parsed, for error reporting. Type: Int
-     * @return The lesson's recording. Type: LessonMediaSource
+     * @return The lesson's recording, or null for the videos lessons could have before 0.50. Type: LessonMediaSource?
      */
-    private fun parseMediaSource(sourceText: String, lineNumber: Int): LessonMediaSource {
+    private fun parseMediaSource(sourceText: String, lineNumber: Int): LessonMediaSource? {
         val sourceKind = sourceText.substringBefore(' ').lowercase()
         val sourceValue = sourceText.substringAfter(' ', missingDelimiterValue = "").trim()
         if (sourceValue.isEmpty()) throw TabParseException(lineNumber, "Source '$sourceText' has no value")
         return when (sourceKind) {
-            YOUTUBE_SOURCE -> LessonMediaSource.YouTubeVideo(sourceValue)
+            YOUTUBE_SOURCE -> null
             AUDIO_SOURCE -> LessonMediaSource.StoredAudio(sourceValue)
             else -> throw TabParseException(lineNumber, "Unknown source '$sourceKind'")
         }
@@ -291,7 +292,7 @@ class TabTextParser(private val tuning: BassTuning) {
         /** Line that marks the rhythm as a guess. Type: String */
         const val GUESSED_RHYTHM_LINE = "rhythm: guessed"
 
-        /** Source kind for YouTube videos. Type: String */
+        /** Source kind lessons made from a video had before 0.50. Type: String */
         const val YOUTUBE_SOURCE = "youtube"
 
         /** Source kind for stored audio files. Type: String */

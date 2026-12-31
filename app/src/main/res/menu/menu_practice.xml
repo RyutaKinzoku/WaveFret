@@ -26,11 +26,6 @@
         android:title="@string/loop_title"
         app:showAsAction="never" />
     <item
-        android:id="@+id/practiceAddYouTubeMenuItem"
-        android:title="@string/practice_add_youtube"
-        android:visible="false"
-        app:showAsAction="never" />
-    <item
         android:id="@+id/practiceAddAudioMenuItem"
         android:title="@string/practice_add_audio"
         android:visible="false"
