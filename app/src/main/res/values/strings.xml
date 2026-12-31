@@ -313,7 +313,7 @@
     <string name="riff_part_hear">Hear this part</string>
     <string name="riff_part_use">Learn this part</string>
     <string name="home_riff_again">Play %1$s again</string>
-    <string name="home_setlist_due">From memory, now that a day has passed. That\'s what makes it stay.</string>
+    <string name="home_setlist_due">From memory, now that some time has passed. That\'s what makes it stay.</string>
     <string name="show_play_again">Play it again</string>
     <string name="show_headline_good_run">Good run %1$d of %2$d</string>
     <string name="show_headline_uneven">Right notes, uneven timing</string>

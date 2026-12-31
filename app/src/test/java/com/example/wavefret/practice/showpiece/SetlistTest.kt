@@ -299,7 +299,7 @@ class SetlistTest {
 
     @Test
     fun withEverythingLearnedThereIsNoNextRiff() =
-        assertNull(Setlist().update(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3)).riffToOpen(lessonsNamed("Ode to Joy"), MONDAY))
+        assertNull(Setlist().update(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = MONDAY)).riffToOpen(lessonsNamed("Ode to Joy"), MONDAY))
 
     private companion object {
         const val MONDAY = 20_000L

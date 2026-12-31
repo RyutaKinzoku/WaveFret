@@ -35,7 +35,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
                 piece.firstPercent ?: NOTHING, piece.bestPercent ?: NOTHING, piece.roughRuns,
                 piece.part?.first ?: NOTHING, piece.part?.last ?: NOTHING,
                 piece.goodRuns, piece.daysFromMemory, piece.lastDayFromMemory ?: NOTHING, piece.lastDayPlayedAgain ?: NOTHING,
-                piece.memorizedPhrases.sorted().joinToString(PASSAGE_SEPARATOR).ifEmpty { NOTHING }
+                piece.memorizedPhrases.sorted().joinToString(PASSAGE_SEPARATOR).ifEmpty { NOTHING },
+                piece.comebacks
             ).joinToString(FIELD_SEPARATOR, postfix = "\n")
         })
     }
@@ -63,7 +64,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
             daysFromMemory = fields.getOrNull(8)?.toIntOrNull()?.coerceIn(fewestDays, Showpiece.DAYS_TO_STICK) ?: fewestDays,
             lastDayFromMemory = fields.getOrNull(9)?.toLongOrNull(),
             lastDayPlayedAgain = fields.getOrNull(10)?.toLongOrNull(),
-            memorizedPhrases = fields.getOrNull(11).orEmpty().split(PASSAGE_SEPARATOR).mapNotNull(String::toIntOrNull).toSet()
+            memorizedPhrases = fields.getOrNull(11).orEmpty().split(PASSAGE_SEPARATOR).mapNotNull(String::toIntOrNull).toSet(),
+            comebacks = fields.getOrNull(12)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
         )
     }
 
@@ -107,8 +109,8 @@ class SetlistRepository(private val appStorageDirectoryProvider: AppStorageDirec
         const val FIELD_SEPARATOR = "\t"
         const val PASSAGE_SEPARATOR = ","
 
-        /** Lists saved up to version 0.34, up to 0.47, and now. */
-        val KNOWN_FIELD_COUNTS = setOf(7, 11, 12)
+        /** Lists saved up to version 0.34, up to 0.47, up to 0.50, and now. */
+        val KNOWN_FIELD_COUNTS = setOf(7, 11, 12, 13)
         const val NOTHING = "-"
 
         /** First line of lists saved since version 0.39. */

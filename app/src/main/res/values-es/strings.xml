@@ -296,7 +296,7 @@
     <string name="riff_part_hear">Escuchar esta parte</string>
     <string name="riff_part_use">Aprender esta parte</string>
     <string name="home_riff_again">Tocar %1$s otra vez</string>
-    <string name="home_setlist_due">De memoria, ahora que ya pasó un día. Así es como se queda.</string>
+    <string name="home_setlist_due">De memoria, ahora que ya pasó un tiempo. Así es como se queda.</string>
     <string name="show_play_again">Tocarlo otra vez</string>
     <string name="show_headline_good_run">Vas %1$d de %2$d buenas</string>
     <string name="show_headline_uneven">Notas bien, ritmo irregular</string>

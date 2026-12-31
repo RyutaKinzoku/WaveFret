@@ -19,6 +19,7 @@ import kotlin.math.roundToInt
  * @property lastDayFromMemory The latest of them, as a local day number, or null before any. Type: Long?
  * @property lastDayPlayedAgain Local day it was last played once ready, well or not, or null. Type: Long?
  * @property memorizedPhrases Its phrases, and pairs of them, played without the tab; see MemorizeDrill. Type: Set<Int>
+ * @property comebacks Times in a row it was still known when it came back after a longer gap. Type: Int
  */
 data class Showpiece(
     val title: String,
@@ -31,7 +32,8 @@ data class Showpiece(
     val daysFromMemory: Int = 0,
     val lastDayFromMemory: Long? = null,
     val lastDayPlayedAgain: Long? = null,
-    val memorizedPhrases: Set<Int> = emptySet()
+    val memorizedPhrases: Set<Int> = emptySet(),
+    val comebacks: Int = 0
 ) {
     /** The step to practise now, or null once all are done. Type: ShowStep? */
     val nextStep: ShowStep? get() = ShowStep.entries.getOrNull(stepsDone)
@@ -65,7 +67,33 @@ data class Showpiece(
      * @param today Local day number. Type: Long
      * @return Whether it is ready and worth playing again today. Type: Boolean
      */
-    fun isDue(today: Long): Boolean = isReady && daysFromMemory < DAYS_TO_STICK && today != lastDayFromMemory
+    fun isDue(today: Long): Boolean = isReady && today >= dueDay
+
+    /** Day to play it from memory again: the next one until it sticks, then after longer and longer gaps. Type: Long */
+    val dueDay: Long
+        get() = when {
+            lastDayFromMemory == null -> Long.MIN_VALUE
+            daysFromMemory < DAYS_TO_STICK -> lastDayFromMemory + 1
+            else -> lastDayFromMemory + COMEBACK_GAPS_DAYS[comebacks.coerceIn(COMEBACK_GAPS_DAYS.indices)]
+        }
+
+    /**
+     * A riff played before it is due doesn't earn a longer gap, and one
+     * that was forgotten when it came back starts again at the shortest.
+     *
+     * @param today Local day number of a good run from memory. Type: Long
+     * @return The riff after it. Type: Showpiece
+     */
+    fun playedFromMemory(today: Long): Showpiece {
+        if (lastDayFromMemory == today) return this
+        val lastTry = lastDayPlayedAgain
+        val newComebacks = when {
+            daysFromMemory < DAYS_TO_STICK || !isDue(today) -> comebacks
+            lastTry != null && lastTry in dueDay until today -> 0
+            else -> comebacks + 1
+        }
+        return copy(daysFromMemory = minOf(daysFromMemory + 1, DAYS_TO_STICK), lastDayFromMemory = today, comebacks = newComebacks)
+    }
 
     /** @return The next run at it; one from memory if it is ready. Type: ShowpieceAttempt */
     fun attempt(): ShowpieceAttempt = ShowpieceAttempt(this, nextStep ?: ShowStep.FROM_MEMORY)
@@ -86,8 +114,11 @@ data class Showpiece(
         /** Longest song learned whole unless the player picks a part. Type: Int */
         const val LONGEST_WHOLE_NOTES = 60
 
-        /** Different days a riff is played from memory before it needs no reminder. Type: Int */
+        /** Different days a riff is played from memory before it is asked for less often. Type: Int */
         const val DAYS_TO_STICK = 3
+
+        /** Days until a riff that stuck is asked for again; the last gap repeats. Type: List<Long> */
+        private val COMEBACK_GAPS_DAYS = listOf(14L, 30L, 60L)
 
         /** Runs in a row without a good one after which the next is slower. Type: Int */
         const val ROUGH_RUNS_UNTIL_STUCK = 3
@@ -125,7 +156,7 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
         )
         val isPassed = scorePercent >= step.passPercent
         val result = when {
-            piece.isReady -> ShowpieceResult((if (isPassed) playedFromMemory(measured, today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
+            piece.isReady -> ShowpieceResult((if (isPassed) measured.playedFromMemory(today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
             // Neither good nor rough: the speed stays until the notes come evenly
             isPassed && !isSteady -> ShowpieceResult(measured, ShowpieceOutcome.UNEVEN)
             isPassed && piece.isStuck -> ShowpieceResult(measured.copy(roughRuns = 0), ShowpieceOutcome.UNSTUCK)
@@ -133,7 +164,7 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
                 ShowpieceResult(measured.copy(goodRuns = piece.goodRuns + 1, roughRuns = 0), ShowpieceOutcome.GOOD_RUN)
             isPassed -> {
                 val advanced = measured.copy(stepsDone = piece.stepsDone + 1, goodRuns = 0, roughRuns = 0)
-                if (advanced.isReady) ShowpieceResult(playedFromMemory(advanced, today), ShowpieceOutcome.READY)
+                if (advanced.isReady) ShowpieceResult(advanced.playedFromMemory(today), ShowpieceOutcome.READY)
                 else ShowpieceResult(advanced, ShowpieceOutcome.STEP_DONE)
             }
             else -> {
@@ -146,15 +177,6 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
         val isFasterNext = result.piece.attempt().tempoBpm(ANY_TEMPO_BPM) > tempoBpm(ANY_TEMPO_BPM)
         return if (isFasterNext && !hasRightNotes) ShowpieceResult(measured, ShowpieceOutcome.MISSED_SOME) else result
     }
-
-    /**
-     * @param ready A riff just played well from memory. Type: Showpiece
-     * @param today Local day number. Type: Long
-     * @return It with today counted, once. Type: Showpiece
-     */
-    private fun playedFromMemory(ready: Showpiece, today: Long): Showpiece =
-        if (ready.lastDayFromMemory == today) ready
-        else ready.copy(daysFromMemory = minOf(ready.daysFromMemory + 1, Showpiece.DAYS_TO_STICK), lastDayFromMemory = today)
 
     private companion object {
         const val FELL_APART_PERCENT = 60

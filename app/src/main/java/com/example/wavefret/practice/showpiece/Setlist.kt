@@ -21,12 +21,14 @@ data class Setlist(val pieces: List<Showpiece> = emptyList()) {
 
     /**
      * Asks for one riff a day, however it goes, so that old riffs never stand in the way of new ones.
+     * Those just learned go first, then the one waiting longest.
      *
      * @param today Local day number. Type: Long
      * @return A riff the player knows but should play again today, so that it stays; null if none. Type: Showpiece?
      */
     fun dueOn(today: Long): Showpiece? =
-        if (ready.any { it.lastDayPlayedAgain == today }) null else ready.firstOrNull { it.isDue(today) }
+        if (ready.any { it.lastDayPlayedAgain == today }) null else ready.filter { it.isDue(today) }
+            .minWithOrNull(compareBy({ it.daysFromMemory == Showpiece.DAYS_TO_STICK }, { it.dueDay }))
 
     /**
      * @param lessons Every lesson, by title. Type: Map<String, Exercise>
