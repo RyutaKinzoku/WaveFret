@@ -19,6 +19,8 @@ import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.TabNote
 import com.example.wavefret.practice.daily.Gig
 import com.example.wavefret.practice.daily.GigActivity
+import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.Showpiece
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -85,6 +87,20 @@ class GigScreenTest {
             settle()
             assertNotNull(shadowOf(activity).nextStartedActivity)
             assertNotNull(container.setlistRepository.load().pieceNamed("Long song")?.part)
+        }
+    }
+
+    /** A song the player has made longer since is still the song they were learning. */
+    @Test
+    fun learningTheWholeOfALongSongKeepsItsProgress() {
+        container.importedExercisesRepository.save(Exercise("Long song", BassTunings.STANDARD, 80, List(100) { TabNote(it % 4, it % 5) }))
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Long song", stepsDone = 2, goodRuns = 1))))
+        onDate(party.copy(titles = listOf("Long song"))) { activity ->
+            activity.findViewById<ViewGroup>(R.id.gigSongsGroup).getChildAt(0).performClick()
+            settle()
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            settle()
+            assertEquals(Showpiece("Long song", stepsDone = 2, goodRuns = 1, part = 0 until 100), container.setlistRepository.load().pieceNamed("Long song"))
         }
     }
 
