@@ -10,6 +10,9 @@ object LatinNoteNames {
     private val NAMES = mapOf('C' to "Do", 'D' to "Re", 'E' to "Mi", 'F' to "Fa", 'G' to "Sol", 'A' to "La", 'B' to "Si")
 
     private val LONE_NOTE = Regex("(?<![\\p{L}\\p{N}/♯♭])[A-G][♯♭#]?(?![\\p{L}/♯♭#'’])")
+
+    /** A chord in Do, Re, Mi; "Fadd9" and "Faug" are F. */
+    private val LATIN_CHORD = Regex("^(Do|Re|Mi|Fa(?!dd|ug)|Sol|La|Si)")
     private val CHORD_NOTE = Regex("(?<![\\p{L}\\p{N}])[A-G]")
 
     /** Languages of the countries that say Do, Re, Mi. */
@@ -23,9 +26,10 @@ object LatinNoteNames {
 
     /**
      * @param chord A chord's name, or notes joined by "+". Type: String
-     * @return The same with its notes as Do, Re, Mi, such as "Lam7" for "Am7". Type: String
+     * @return The same with its notes as Do, Re, Mi, such as "Lam7" for "Am7"; as it was if it is written so already. Type: String
      */
-    fun ofChord(chord: String): String = CHORD_NOTE.replace(chord) { NAMES.getValue(it.value.first()) }
+    fun ofChord(chord: String): String =
+        if (LATIN_CHORD.containsMatchIn(chord)) chord else CHORD_NOTE.replace(chord) { NAMES.getValue(it.value.first()) }
 
     /**
      * @param text A text whose lone capitals A to G are all notes or strings. Type: String

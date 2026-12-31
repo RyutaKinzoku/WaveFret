@@ -387,7 +387,9 @@ class JamActivity : WaveFretActivity() {
      */
     private fun showTurn(turn: Turn) {
         shownTurn = turn
-        labelTextView.text = LatinNoteNames.inText(this, JamTexts.labelOf(resources, turn))
+        // Only a note call names notes; elsewhere "A" may be a word
+        val label = JamTexts.labelOf(resources, turn)
+        labelTextView.text = if (turn.riff.isNoteCall) LatinNoteNames.inText(this, label) else label
         tipTextView.setText(JamTexts.hintFor(turn))
         progressIndicator.setProgressCompat(turn.card, true)
         progressIndicator.contentDescription = getString(R.string.jam_progress_description, turn.card, JamConductor.CARDS)

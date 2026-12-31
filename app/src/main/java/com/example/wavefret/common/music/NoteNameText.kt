@@ -27,9 +27,10 @@ class NoteNameText(context: Context) {
      * @return The text to show. Type: CharSequence
      */
     fun ofChord(chord: String): CharSequence {
-        if (!showsLatin) return chord
+        val latin = LatinNoteNames.ofChord(chord)
+        if (!showsLatin || latin == chord) return chord
         return SpannableStringBuilder(chord).append(GAP)
-            .append(LatinNoteNames.ofChord(chord), RelativeSizeSpan(LATIN_SIZE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            .append(latin, RelativeSizeSpan(LATIN_SIZE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     /**
