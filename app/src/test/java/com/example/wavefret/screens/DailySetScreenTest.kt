@@ -5,8 +5,10 @@ import android.app.Application
 import android.content.Intent
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -31,6 +33,7 @@ import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.showpiece.Setlist
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -335,6 +338,71 @@ class DailySetScreenTest {
         onHome { assertEquals("Today: Party", it.text(R.id.homeGigTitleTextView)) }
         container.gigRepository.save(Gig("Party", today - 1, today - 40, listOf("Ode to Joy")))
         onHome { assertEquals("Play for someone", it.text(R.id.homeGigTitleTextView)) }
+    }
+
+    /** The bar on Home is every song together; the date's own screen says which one needs work. */
+    @Test
+    fun aDateShowsHowFarItsSongsAre() {
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = today - 9))))
+        container.gigRepository.save(Gig("Party", today + 40, today, listOf("Ode to Joy", "Celebration waltz")))
+        onHome { activity ->
+            assertEquals(50, activity.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress)
+            assertEquals("50%", activity.text(R.id.percentBarTextView))
+            assertTrue(activity.findViewById<View>(R.id.homeGigProgressRow).isVisible)
+        }
+        ActivityScenario.launch(GigActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val rows = activity.findViewById<ViewGroup>(R.id.gigSongsGroup).children.toList()
+                assertEquals(listOf("Ode to Joy", "Celebration waltz"), rows.map { it.findViewById<TextView>(R.id.gigSongTitleTextView).text.toString() })
+                assertEquals(listOf(100, 0), rows.map { it.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress })
+                assertEquals("Ready from memory", rows[0].findViewById<TextView>(R.id.gigSongDetailTextView).text.toString())
+                assertTrue(rows[1].findViewById<TextView>(R.id.gigSongDetailTextView).text.startsWith("Your daily practice starts it by "))
+                saveScreenshot(activity.window.decorView, "gig_progress_dark")
+            }
+        }
+    }
+
+    /** What was played before the date was planned counts, and starting the song for the date doesn't take it back. */
+    @Test
+    fun aSongAlreadyPlayedForTheDateHasNotToStartAgain() {
+        container.practiceResultsRepository.record(PracticeResult("Celebration waltz", PracticeMode.WAIT, 100, 9, 0, System.currentTimeMillis() - 86_400_000L))
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy"))))
+        container.gigRepository.save(Gig("Party", today + 40, today, listOf("Celebration waltz")))
+        var before = 0
+        onHome { activity ->
+            before = activity.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress
+            assertTrue("$before", before > 0)
+            assertEquals("Next: Celebration waltz, step 2 of 4", activity.text(R.id.homeSetlistDetailTextView))
+        }
+        ActivityScenario.launch(GigActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val row = activity.findViewById<ViewGroup>(R.id.gigSongsGroup).children.first()
+                assertEquals("Step 2 of 4: slowly, in time", row.findViewById<TextView>(R.id.gigSongDetailTextView).text.toString())
+            }
+        }
+        onHome { it.findViewById<View>(R.id.homeRiffButton).performClick() }
+        assertEquals(1, container.setlistRepository.load().pieceNamed("Celebration waltz")?.stepsDone)
+        onHome { assertEquals(before, it.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress) }
+    }
+
+    @Test
+    fun aDateWithoutSongsYetHasNoBar() = onHome { assertFalse(it.findViewById<View>(R.id.homeGigProgressRow).isVisible) }
+
+    /** The largest text on a small phone, in Spanish, with songs at different points. */
+    @Test
+    @Config(qualifiers = "es-w360dp-h640dp-notnight-xxhdpi")
+    fun aDatesProgressFitsLargeTextInSpanish() {
+        com.example.wavefret.common.appearance.AppearancePreferencesStore(application).textSize = com.example.wavefret.common.appearance.TextSize.entries.last()
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Happy Birthday", stepsDone = 3, memorizedPhrases = setOf(0, 2)))))
+        container.gigRepository.save(Gig("Fiesta", today + 40, today, listOf("Happy Birthday", "Celebration waltz")))
+        ActivityScenario.launch(GigActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val first = activity.findViewById<ViewGroup>(R.id.gigSongsGroup).children.first()
+                assertEquals("Paso 4 de 4: de memoria", first.findViewById<TextView>(R.id.gigSongDetailTextView).text.toString())
+                saveScreenshot(activity.window.decorView, "gig_progress_es_large")
+            }
+        }
+        onHome { saveScreenshot(it.window.decorView, "home_gig_progress_es_large") }
     }
 
     @Test

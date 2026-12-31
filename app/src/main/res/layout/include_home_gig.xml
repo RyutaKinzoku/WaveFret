@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The date to play for someone, on Home: how long is left and how ready its songs are. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/space_m">
+
+    <TextView
+        android:id="@+id/homeGigTitleTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/space_s"
+        android:textAppearance="@style/TextAppearance.WaveFret.Title"
+        android:textColor="?attr/colorOnSurface"
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
+        tools:text="Party: 40 days left" />
+
+    <TextView
+        android:id="@+id/homeGigDetailTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        tools:text="1 of 3 songs ready from memory" />
+
+    <include
+        android:id="@+id/homeGigProgressRow"
+        layout="@layout/include_percent_bar" />
+</LinearLayout>

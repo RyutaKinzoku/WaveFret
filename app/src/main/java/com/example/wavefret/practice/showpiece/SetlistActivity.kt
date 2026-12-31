@@ -79,7 +79,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
      * @return Unit
      */
     override fun practise(title: String) {
-        change { it.add(title) }
+        change { it.add(appContainer.newShowpiece(title)) }
         val piece = appContainer.setlistRepository.load().pieceNamed(title) ?: return
         val lesson = appContainer.allExercises().lastOrNull { it.title == title } ?: return
         if (piece.needsPart(lesson)) choosePart(piece) { openPractice(title) } else openPractice(title)
@@ -99,7 +99,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
     private fun choosePart(piece: Showpiece, onChosen: () -> Unit) {
         val lesson = appContainer.allExercises().lastOrNull { it.title == piece.title } ?: return
         RiffPartDialog(this, lifecycleScope).show(lesson, piece.part) { part ->
-            change { it.update(Showpiece(piece.title, part = part)) }
+            change { it.update(appContainer.newShowpiece(piece.title).copy(part = part)) }
             onChosen()
         }
     }
@@ -153,7 +153,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
      * @return Unit
      */
     override fun add(riff: PartyRiff) {
-        change { it.add(riff.title) }
+        change { it.add(appContainer.newShowpiece(riff.title)) }
         val hasLesson = appContainer.allExercises().any { it.title == riff.title }
         Snackbar.make(listView, getString(R.string.setlist_added, ShownNames.of(resources, riff.title)), Snackbar.LENGTH_LONG)
             .setAction(if (hasLesson) R.string.setlist_start else R.string.setlist_find_tab) {
@@ -168,7 +168,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
         val titles = appContainer.allExercises().map { it.title }.distinct().filter { setlist.pieceNamed(it) == null }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.setlist_add_lesson)
-            .setItems(titles.map { ShownNames.of(resources, it) }.toTypedArray()) { _, index -> change { it.add(titles[index]) } }
+            .setItems(titles.map { ShownNames.of(resources, it) }.toTypedArray()) { _, index -> change { it.add(appContainer.newShowpiece(titles[index])) } }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

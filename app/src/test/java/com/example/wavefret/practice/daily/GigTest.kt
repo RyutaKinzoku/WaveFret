@@ -98,4 +98,15 @@ class GigTest {
 
         assertEquals(listOf("Las Mañanitas", "Two"), repository().load()?.titles)
     }
+
+    /** A song that waits for its turn says when that is, on the day the plan really changes. */
+    @Test
+    fun eachSongHasADayToStart() {
+        val gig = Gig("Party", day = 147, startDay = 100, titles = listOf("A", "B"))
+
+        assertEquals(100, gig.firstDayOf("A"))
+        assertEquals(119, gig.firstDayOf("B"))
+        assertEquals("A", gig.songToLearn(118) { false })
+        assertEquals("B", gig.songToLearn(119) { false })
+    }
 }

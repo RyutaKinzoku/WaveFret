@@ -34,6 +34,15 @@ data class Gig(val name: String, val day: Long, val startDay: Long, val titles: 
      */
     fun isRehearsal(today: Long): Boolean = daysLeft(today) <= rehearsalDays
 
+    /** Days shared between the songs, before rehearsing. Type: Long */
+    private val learningDays: Long get() = (day - startDay - rehearsalDays).coerceAtLeast(1)
+
+    /**
+     * @param title One of [titles]. Type: String
+     * @return Local day number on which its turn comes, if the songs before it take all their days. Type: Long
+     */
+    fun firstDayOf(title: String): Long = startDay + (titles.indexOf(title) * learningDays + titles.size - 1) / titles.size
+
     /**
      * The days before rehearsal are shared evenly between the songs; a song
      * that is ready early leaves its days to the ones still unfinished.
@@ -44,7 +53,6 @@ data class Gig(val name: String, val day: Long, val startDay: Long, val titles: 
      */
     fun songToLearn(today: Long, isReady: (String) -> Boolean): String? {
         if (titles.isEmpty()) return null
-        val learningDays = (day - startDay - rehearsalDays).coerceAtLeast(1)
         val turn = ((today - startDay) * titles.size / learningDays).toInt().coerceIn(titles.indices)
         return (titles.drop(turn) + titles.take(turn)).firstOrNull { !isReady(it) }
     }

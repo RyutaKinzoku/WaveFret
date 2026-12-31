@@ -61,22 +61,18 @@
                 android:layout_marginTop="@dimen/space_l"
                 android:text="@string/gig_songs" />
 
-            <TextView
-                android:id="@+id/gigSongsTextView"
+            <LinearLayout
+                android:id="@+id/gigSongsGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:lineSpacingMultiplier="1.3"
-                android:textAppearance="@style/TextAppearance.WaveFret.Body"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="Happy Birthday" />
+                android:orientation="vertical" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gigSongsButton"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
+                android:layout_marginTop="@dimen/space_m"
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/gig_choose_songs"
                 app:icon="@drawable/ic_library_music"

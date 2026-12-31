@@ -784,6 +784,10 @@
         <item quantity="many">%1$d de %2$d canciones listas de memoria</item>
         <item quantity="other">%1$d de %2$d canciones listas de memoria</item>
     </plurals>
+    <string name="gig_percent">%1$d%%</string>
+    <string name="gig_song_ready">Lista de memoria</string>
+    <string name="gig_song_starts">Tu práctica diaria la empieza a más tardar el %1$s</string>
+    <string name="gig_song_not_started">Aún sin empezar</string>
     <string name="gig_rehearsal_body">Hora de ensayar: cada canción una vez al día, sin parar.</string>
     <!-- Songs in parts; tab and staff -->
     <string name="part_whole_song">Canción completa</string>

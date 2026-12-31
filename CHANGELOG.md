@@ -1440,3 +1440,13 @@
 - A riff with phrases left to memorize goes on with them the next time.
 - A letter the player knows keeps its Do-Re-Mi name. Only the quiz that asks
   for a note by its letter shows the letter alone.
+
+## [0.53.0] - 2026-12-31
+
+### Added
+- A date to play for someone has a progress bar on Home, and its own screen has
+  one for each song, with the step it is at or the day its turn comes.
+- The bar counts good runs and memorized phrases towards playing each song from
+  memory. It never goes down, and it is full only once every song is ready.
+- A song you have already gone through note by note joins your riffs, and the
+  date, at step 2 instead of step 1.

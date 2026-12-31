@@ -310,7 +310,7 @@ class PracticeActivity : WaveFretActivity() {
     private fun showSongAsItIsNow() {
         val title = selectedExercise?.title ?: return
         val piece = showpieceAttempt?.piece
-        if (piece != null && piece != (appContainer.setlistRepository.load().pieceNamed(title) ?: Showpiece(title))) return refreshExercises(preferredTitle = title)
+        if (piece != null && piece != appContainer.showpieceNamed(title)) return refreshExercises(preferredTitle = title)
         val shown = exercisePickerItems.lastOrNull { it.exercise.title == title }?.exercise
         if (appContainer.allExercises().lastOrNull { it.title == title } == shown) return
         partIndex = null
@@ -515,7 +515,7 @@ class PracticeActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun prepareShowStep(lesson: Exercise) {
-        val piece = appContainer.setlistRepository.load().pieceNamed(lesson.title) ?: Showpiece(lesson.title)
+        val piece = appContainer.showpieceNamed(lesson.title)
         val attempt = piece.attempt()
         showpieceAttempt = attempt
         val riff = piece.lessonFrom(lesson).let { it.atTempo(attempt.tempoBpm(it.tempoBpm)) }

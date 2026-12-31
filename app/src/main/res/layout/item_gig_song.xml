@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song for a date, with how far it is from being played from memory. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_m"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/gigSongTitleTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.WaveFret.Body"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Happy Birthday" />
+
+    <TextView
+        android:id="@+id/gigSongDetailTextView"
+        style="@style/Widget.WaveFret.SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Step 4 of 4: from memory" />
+
+    <include layout="@layout/include_percent_bar" />
+</LinearLayout>

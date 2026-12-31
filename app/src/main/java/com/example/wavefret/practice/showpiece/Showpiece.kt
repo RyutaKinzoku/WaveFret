@@ -3,6 +3,7 @@ package com.example.wavefret.practice.showpiece
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.memorize.MemorizeDrill
 import com.example.wavefret.practice.progression.PracticeMode
+import com.example.wavefret.practice.progression.PracticeResult
 import kotlin.math.roundToInt
 
 /**
@@ -131,7 +132,40 @@ data class Showpiece(
      */
     fun isMemorizedNext(lesson: Exercise): Boolean = nextStep == ShowStep.FROM_MEMORY && goodRuns == 0 && !knowsEverything(lesson)
 
+    /**
+     * Each good run a step takes counts the same, and so does each third of
+     * the phrases to memorize. Nothing here is ever taken back, so a bad day
+     * never lowers it.
+     *
+     * @param lesson The riff's lesson. Type: Exercise
+     * @return How far it is from being played from memory, 100 only once it is ready. Type: Int
+     */
+    fun readyPercent(lesson: Exercise): Int {
+        if (isReady) return PERCENT
+        val runsDone = ShowStep.entries.take(stepsDone).sumOf { it.goodRunsNeeded } + goodRuns
+        val runsNeeded = ShowStep.entries.sumOf { it.goodRunsNeeded }
+        val memorized = MemorizeDrill(lessonFrom(lesson), memorizedPhrases).knownShare * MEMORIZING_WORTH_RUNS
+        return ((runsDone + memorized) * PERCENT / (runsNeeded + MEMORIZING_WORTH_RUNS)).toInt().coerceAtMost(PERCENT - 1)
+    }
+
     companion object {
+        /**
+         * Only the first step can be told from the history: slow practice there is slower than the slow step.
+         *
+         * @param title Title of its lesson. Type: String
+         * @param results Practice history. Type: List<PracticeResult>
+         * @return The riff as it joins the list, with its notes found if the player has been through them all. Type: Showpiece
+         */
+        fun startedFrom(title: String, results: List<PracticeResult>): Showpiece {
+            val hasFoundNotes = results.any { it.exerciseTitle == title && it.practiceMode == ShowStep.NOTES.practiceMode }
+            return Showpiece(title, stepsDone = if (hasFoundNotes) ShowStep.SLOWLY.ordinal else ShowStep.NOTES.ordinal)
+        }
+
+        private const val PERCENT = 100
+
+        /** Memorizing every phrase is as much of the way as this many good runs. */
+        private const val MEMORIZING_WORTH_RUNS = 3
+
         /** Longest song learned whole unless the player picks a part. Type: Int */
         const val LONGEST_WHOLE_NOTES = 60
 
