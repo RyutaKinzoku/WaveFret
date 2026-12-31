@@ -1,0 +1,58 @@
+<!-- Left, the neck from the end with the thumb behind it; right, a finger just behind a fret. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:pathData="M150,168Q104,172 86,142"
+        android:strokeWidth="24"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M36,82H134Q134,122 85,128Q36,122 36,82z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M45,75a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M69,75a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M94.5,75a3.5,3.5 0,1 0,7.0 0a3.5,3.5 0,1 0,-7.0 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M117,75a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z" />
+    <path
+        android:pathData="M150,168C190,90 150,4 99,59"
+        android:strokeWidth="21"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M206,118H306"
+        android:strokeWidth="14"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M220,110a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M282,110a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" />
+    <path
+        android:pathData="M206,101L226,103L266,109L288,103L306,102"
+        android:strokeWidth="3"
+        android:strokeColor="?attr/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M250,36L265,94"
+        android:strokeWidth="22"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

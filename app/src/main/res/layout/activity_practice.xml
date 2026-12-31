@@ -113,6 +113,16 @@
                     android:layout_marginTop="@dimen/space_s"
                     android:text="@string/practice_mode_wait_help" />
 
+            <TextView
+                android:id="@+id/practiceHandReminderTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:textAppearance="@style/TextAppearance.WaveFret.Body"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone"
+                tools:text="For your hands: let your shoulders drop." />
+
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/practiceSpeedToggleGroup"
                     android:layout_width="match_parent"

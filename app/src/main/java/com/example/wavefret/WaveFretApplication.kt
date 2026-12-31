@@ -18,7 +18,7 @@ import java.io.IOException
  *
  * Android framework glue, verified on-device.
  */
-class WaveFretApplication : Application() {
+open class WaveFretApplication : Application() {
 
     /**
      * @return Unit

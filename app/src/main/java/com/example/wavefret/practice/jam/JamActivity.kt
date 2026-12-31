@@ -39,6 +39,8 @@ import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
+import com.example.wavefret.practice.hands.HandCardGate
+import com.example.wavefret.practice.hands.HandNeeds
 import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailyTexts
@@ -83,6 +85,11 @@ class JamActivity : WaveFretActivity() {
     private lateinit var progressIndicator: LinearProgressIndicator
 
     private var microphoneJob: Job? = null
+
+    /** Whether the bass is being listened to. Type: Boolean */
+    @get:VisibleForTesting
+    internal val isListening: Boolean get() = microphoneJob != null
+    private lateinit var handCardGate: HandCardGate
     private var bandJob: Job? = null
     @Volatile private var setsEnded = 0
     private var hasAskedForMicrophone = false
@@ -113,6 +120,7 @@ class JamActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_jam)
+        handCardGate = HandCardGate(this, hasOffered = savedInstanceState != null)
         rootView = findViewById(R.id.jamRoot)
         rootView.applySystemBarPadding(applyTop = true, applyBottom = true)
         placementGroup = findViewById(R.id.jamPlacementGroup)
@@ -176,7 +184,7 @@ class JamActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun listenForTheBass() {
-        if (placementGroup.isVisible) return
+        if (placementGroup.isVisible || handCardGate.open(HandNeeds.OF_THE_JAM)) return
         if (!appContainer.microphonePermissionManager.needsPermissionRequest()) {
             startListening()
         } else if (!hasAskedForMicrophone) {

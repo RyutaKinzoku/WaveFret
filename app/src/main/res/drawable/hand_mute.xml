@@ -1,0 +1,43 @@
+<!-- The strings from the end: one rings, the thumb and a flat finger rest on the others. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:pathData="M30,146H290"
+        android:strokeWidth="10"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M81,112a9,9 0,1 0,18 0a9,9 0,1 0,-18 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M133,112a7,7 0,1 0,14 0a7,7 0,1 0,-14 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M184.5,112a5.5,5.5 0,1 0,11.0 0a5.5,5.5 0,1 0,-11.0 0z" />
+    <path
+        android:fillColor="?attr/colorOnSurface"
+        android:pathData="M236,112a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" />
+    <path
+        android:pathData="M36,44L75,100"
+        android:strokeWidth="26"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M188,94L306,86"
+        android:strokeWidth="22"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M124,102Q118,112 124,122M156,102Q162,112 156,122M114,96Q104,112 114,128M166,96Q176,112 166,128"
+        android:strokeWidth="4"
+        android:strokeColor="?attr/colorSecondary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

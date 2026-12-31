@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hand card: a picture and what to do. The text says all the picture shows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_m"
+    android:paddingBottom="@dimen/space_m">
+
+    <ImageView
+        android:id="@+id/handCardImageView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/hand_pluck" />
+
+    <TextView
+        android:id="@+id/handCardTitleTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_m"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.WaveFret.Display"
+        android:textColor="?attr/colorOnSurface"
+        tools:targetApi="28"
+        tools:text="Pluck with two fingers" />
+
+    <TextView
+        android:id="@+id/handCardBodyTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:textAppearance="@style/TextAppearance.WaveFret.Body"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Index and middle take turns." />
+</LinearLayout>

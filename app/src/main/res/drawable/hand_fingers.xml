@@ -1,0 +1,58 @@
+<!-- An open hand with 1 on the index, 2 on the middle and 4 on the little finger. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:pathData="M112,150L62,112"
+        android:strokeWidth="26"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M112,124V54"
+        android:strokeWidth="28"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M146,124V34"
+        android:strokeWidth="28"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M180,124V46"
+        android:strokeWidth="28"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M212,124V78"
+        android:strokeWidth="28"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M98,116H226V150Q226,176 200,176H124Q98,176 98,150z" />
+    <path
+        android:pathData="M107,50L112,45V63"
+        android:strokeWidth="3.5"
+        android:strokeColor="?attr/colorOnPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M141,30Q141,25 146,25Q151,25 151,30Q151,34 141,43H152"
+        android:strokeWidth="3.5"
+        android:strokeColor="?attr/colorOnPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M215,87V69L206,82H218"
+        android:strokeWidth="3.5"
+        android:strokeColor="?attr/colorOnPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
