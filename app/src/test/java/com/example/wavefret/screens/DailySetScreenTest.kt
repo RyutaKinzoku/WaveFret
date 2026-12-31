@@ -279,6 +279,33 @@ class DailySetScreenTest {
         }
     }
 
+    /** Songs that can be played for someone are the proof that the days add up. */
+    @Test
+    fun theDayEndsByCountingTheRiffsKnownFromMemory() {
+        val known = listOf("Habanera", "Ode to Joy").map { Showpiece(it, stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = today) }
+        container.setlistRepository.save(Setlist(known + Showpiece("Jingle Bells", stepsDone = 1)))
+        record("Jingle Bells (part)", times = 3)
+        ActivityScenario.launch(JamActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.showRecap(goodSet, setsPlayed = 5, activity.stepAfterJam())
+
+                assertEquals("That's today done. See you tomorrow.\nYou can play 2 riffs from memory.", activity.text(R.id.jamRecapDailyTextView))
+            }
+        }
+    }
+
+    @Test
+    fun theCountAlsoEndsADayThatEndsWithARiff() {
+        container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy", stepsDone = 4), Showpiece("Jingle Bells", stepsDone = 1, goodRuns = 1))))
+        record("Jingle Bells (part)", times = 2)
+        record(DailySet.JAM_TITLE)
+        onRiff("Jingle Bells") { activity ->
+            activity.finishRun("Jingle Bells", hits = 11, PracticeMode.TEMPO)
+
+            assertEquals("That's today done. See you tomorrow.\nYou can play 1 riff from memory.", summary(R.id.practiceSummaryDailyTextView).text)
+        }
+    }
+
     @Test
     fun aJamPlayedFirstLeadsToTheRest() {
         ActivityScenario.launch(JamActivity::class.java).use { scenario ->
