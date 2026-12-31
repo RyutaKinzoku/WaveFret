@@ -150,8 +150,8 @@ class GigActivity : WaveFretActivity() {
         for (song in GigProgress(titles, appContainer.setlistRepository.load(), appContainer.allExercises()).songs) {
             val row = layoutInflater.inflate(R.layout.item_gig_song, songsGroup, false)
             row.findViewById<TextView>(R.id.gigSongTitleTextView).text = ShownNames.of(resources, song.title)
-            row.findViewById<TextView>(R.id.gigSongPercentTextView).text = getString(R.string.gig_percent, song.percent)
-            row.findViewById<LinearProgressIndicator>(R.id.gigSongProgressIndicator).progress = song.percent
+            row.findViewById<TextView>(R.id.percentBarTextView).text = getString(R.string.gig_percent, song.percent)
+            row.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = song.percent
             row.findViewById<TextView>(R.id.gigSongDetailTextView).text = detailOf(song)
             songsGroup.addView(row)
         }

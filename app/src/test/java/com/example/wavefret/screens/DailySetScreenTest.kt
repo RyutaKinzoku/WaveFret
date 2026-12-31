@@ -346,15 +346,15 @@ class DailySetScreenTest {
         container.setlistRepository.save(Setlist(listOf(Showpiece("Ode to Joy", stepsDone = 4, daysFromMemory = 3, lastDayFromMemory = today - 9))))
         container.gigRepository.save(Gig("Party", today + 40, today, listOf("Ode to Joy", "Celebration waltz")))
         onHome { activity ->
-            assertEquals(50, activity.findViewById<LinearProgressIndicator>(R.id.homeGigProgressIndicator).progress)
-            assertEquals("50%", activity.text(R.id.homeGigPercentTextView))
+            assertEquals(50, activity.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress)
+            assertEquals("50%", activity.text(R.id.percentBarTextView))
             assertTrue(activity.findViewById<View>(R.id.homeGigProgressRow).isVisible)
         }
         ActivityScenario.launch(GigActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val rows = activity.findViewById<ViewGroup>(R.id.gigSongsGroup).children.toList()
                 assertEquals(listOf("Ode to Joy", "Celebration waltz"), rows.map { it.findViewById<TextView>(R.id.gigSongTitleTextView).text.toString() })
-                assertEquals(listOf(100, 0), rows.map { it.findViewById<LinearProgressIndicator>(R.id.gigSongProgressIndicator).progress })
+                assertEquals(listOf(100, 0), rows.map { it.findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress })
                 assertEquals("Ready from memory", rows[0].findViewById<TextView>(R.id.gigSongDetailTextView).text.toString())
                 assertTrue(rows[1].findViewById<TextView>(R.id.gigSongDetailTextView).text.startsWith("Your daily practice starts it by "))
                 saveScreenshot(activity.window.decorView, "gig_progress_dark")

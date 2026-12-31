@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A song for a date, with how far it is from being played from memory. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -24,30 +23,5 @@
         android:layout_height="wrap_content"
         tools:text="Step 4 of 4: from memory" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/gigSongProgressIndicator"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:importantForAccessibility="no"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp"
-            tools:progress="35" />
-
-        <TextView
-            android:id="@+id/gigSongPercentTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_m"
-            android:textAppearance="@style/TextAppearance.WaveFret.Body"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="35%" />
-    </LinearLayout>
+    <include layout="@layout/include_percent_bar" />
 </LinearLayout>

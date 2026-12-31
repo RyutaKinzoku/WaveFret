@@ -291,8 +291,8 @@ class MainActivity : WaveFretActivity() {
         }
         val percent = gig?.let { GigProgress(it.titles, setlist, lessons).percent }
         findViewById<View>(R.id.homeGigProgressRow).isVisible = percent != null
-        findViewById<LinearProgressIndicator>(R.id.homeGigProgressIndicator).progress = percent ?: 0
-        findViewById<TextView>(R.id.homeGigPercentTextView).text = percent?.let { getString(R.string.gig_percent, it) }
+        findViewById<LinearProgressIndicator>(R.id.percentBarIndicator).progress = percent ?: 0
+        findViewById<TextView>(R.id.percentBarTextView).text = percent?.let { getString(R.string.gig_percent, it) }
     }
 
     /**

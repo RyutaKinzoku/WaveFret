@@ -4,10 +4,12 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.52.0 — ready for Google Play
+## Status: 0.53.0 — ready for Google Play
 
 The current build lets you:
 
+- see how ready you are to play for someone (0.53): one bar for the date on Home,
+  and one for each of its songs;
 - see how to use your hands (0.51): five pictures, one at a time, for what the
   app can't hear, and a finger suggested under the tab where that is certain;
 - keep the riffs you learn (0.51): they come back after 14, 30 and 60 days, and
