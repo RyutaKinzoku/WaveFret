@@ -305,3 +305,12 @@ that is **Play by ear**, for musicians who don't read.
   is learned by playing with people.
 - Slap, slides and hammer-ons in the jam: the app can't tell them apart by
   ear, so it doesn't teach them.
+
+## How it was made
+
+I wrote WaveFret largely with an AI assistant; I decided what to build, directed the work, and tested it on a real bass.
+
+## Code rights
+
+The source code is public for reading only. All rights reserved.
+The bundled basic-pitch model keeps [its own licence](app/src/main/assets/basic_pitch/LICENSE).
