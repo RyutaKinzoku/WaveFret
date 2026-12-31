@@ -1108,4 +1108,27 @@
     <string name="memorize_play_in_time">Tocarla con el metrónomo</string>
     <string name="memorize_hear">Escucharla</string>
     <string name="memorize_with_tab">Tocar con tablatura</string>
+
+    <!-- Saving and restoring progress -->
+    <string name="progress_heading">Tu progreso</string>
+    <string name="progress_explained">Guarda tus canciones, días, riffs y minerales en un archivo antes de cambiar de teléfono o borrar WaveFret. No incluye las grabaciones, los recordatorios ni el idioma.</string>
+    <string name="progress_save">Guardar mi progreso</string>
+    <string name="progress_restore">Recuperar</string>
+    <string name="progress_saving">Guardando…</string>
+    <string name="progress_reading">Leyendo el archivo…</string>
+    <string name="progress_restoring">Recuperando…</string>
+    <string name="progress_contents">Canciones tuyas: %1$d. Días tocados: %2$d.</string>
+    <string name="progress_saved_title">Progreso guardado</string>
+    <string name="progress_saved_body">El archivo se revisó y está completo.\n\n%1$s\n\nGuarda una copia fuera de este teléfono, por ejemplo en Drive o en tu correo.</string>
+    <string name="progress_restore_question">¿Reemplazar tu progreso?</string>
+    <string name="progress_restore_body">El archivo es del %1$s.\n%2$s\n\nReemplaza lo que WaveFret tiene ahora:\n%3$s</string>
+    <string name="progress_restore_yes">Reemplazar</string>
+    <string name="progress_restored">Recuperaste tu progreso</string>
+    <string name="progress_failed_title">No funcionó</string>
+    <string name="progress_save_failed">No se pudo guardar el archivo ahí. Tu progreso en WaveFret está bien. Prueba con otra carpeta.</string>
+    <string name="progress_read_failed">No se pudo leer el archivo. Nada cambió. Revisa que el teléfono tenga espacio libre y prueba otra vez.</string>
+    <string name="progress_restore_failed">No se pudo recuperar el archivo. WaveFret conservó el progreso que tenía.</string>
+    <string name="progress_not_ours">WaveFret no guardó ese archivo. Nada cambió. Busca uno que se llame “WaveFret” y una fecha.</string>
+    <string name="progress_damaged">A ese archivo le falta una parte. Nada cambió. Prueba con otra copia.</string>
+    <string name="progress_newer">Un WaveFret más nuevo guardó ese archivo. Nada cambió. Actualiza WaveFret y prueba otra vez.</string>
 </resources>

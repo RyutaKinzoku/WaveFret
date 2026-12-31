@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.pm.PackageInfoCompat
 import com.example.wavefret.R
+import com.example.wavefret.backup.ProgressPanel
 import com.example.wavefret.common.appearance.AppLanguage
 import com.example.wavefret.common.appearance.AppearancePreferencesStore
 import com.example.wavefret.common.appearance.TextSize
@@ -26,8 +27,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 
 /**
  * Lets the player choose the language, the theme (follow the phone, light or dark) and
- * the text size used inside WaveFret and whether to tune before playing, and shows the installed version so a
- * tester knows which build they have. Changes apply at once.
+ * the text size used inside WaveFret and whether to tune before playing, saves and restores progress, and shows
+ * the installed version so a tester knows which build they have. Changes apply at once.
  *
  * Android framework glue; the choices are the tested [ThemeMode] and
  * [TextSize].
@@ -35,6 +36,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 class SettingsActivity : WaveFretActivity() {
 
     private val tuningCheck by lazy { DailyTuningCheck(this) }
+    private val progressPanel = ProgressPanel(this)
     private val appearancePreferencesStore by lazy { AppearancePreferencesStore(this) }
 
     /**
@@ -60,6 +62,7 @@ class SettingsActivity : WaveFretActivity() {
         }
         findViewById<View>(R.id.settingsReminderButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         findViewById<TextView>(R.id.settingsSoreHandsTextView).text = getString(R.string.sore_hands_settings, getString(R.string.sore_hands))
+        progressPanel.bind(findViewById(R.id.settingsSaveProgressButton), findViewById(R.id.settingsRestoreProgressButton))
         showInstalledVersion(findViewById(R.id.settingsVersionTextView))
     }
 

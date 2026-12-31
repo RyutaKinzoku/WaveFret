@@ -4,10 +4,11 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.48.0 — memorize
+## Status: 0.49.0 — save your progress
 
 The current build lets you:
 
+- save your progress to a file and restore it on another phone (0.49);
 - memorize a song (0.48): hear a phrase, sing it, play it without the tab;
   there is no clock, and a note you forget is shown by itself;
 - slide a song with your finger to study it without playing (0.48);

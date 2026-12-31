@@ -1349,3 +1349,17 @@
 - The microphone can't tell which finger plucks, so technique isn't judged.
 - While memorizing, a missed note may be the microphone's fault; it only costs another go.
 - Tried in simulation, not on a phone or with a bass.
+
+## [0.49.0] - 2026-12-30
+
+### Added
+- Save my progress, in Settings: your own songs with their audio, results, days,
+  riffs, minerals and choices go into one file, wherever you choose. WaveFret
+  reads the file back before calling it saved.
+- Restore replaces the progress in the app with the one in a file, after showing
+  what each of them holds. It changes everything or nothing: if the phone
+  switches off halfway, the old progress is back at the next start.
+
+### Known limits
+- Recordings, the reminder, the language and this phone's sound delay are not in the file.
+- Tried in simulation, not on a phone.
