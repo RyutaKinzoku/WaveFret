@@ -389,7 +389,6 @@
     <string name="add_song_listen_title">Escuchar una canción</string>
     <string name="add_song_listen_body">Ponla en una bocina y deja que WaveFret la oiga</string>
     <string name="listen_lesson_title">Canción que escuché</string>
-    <string name="next">Siguiente</string>
     <string name="tuner_strings_heading">Cuerdas</string>
     <string name="tuner_pluck_string">Toca la cuerda %1$s y déjala sonar</string>
     <string name="tuner_string_tuned">¡La cuerda %1$s está afinada!</string>
@@ -408,7 +407,6 @@
     <string name="find_song_youtube">Cover de bajo en YouTube</string>
     <string name="find_song_tab">Tablatura de bajo en la web</string>
     <string name="find_song_name_required">Primero escribe el nombre de una canción</string>
-    <string name="find_song_no_browser">Ninguna aplicación de este teléfono puede abrir YouTube.</string>
     <string name="add_song_to_learn_title">Canciones por aprender</string>
     <string name="add_song_to_learn_body">Una ruta de canciones, de los primeros grooves a los riffs rápidos; busca la tablatura o el cover de cada una</string>
     <string name="songs_to_learn_intro">Cada canción enseña una habilidad. Elige una para buscar su tablatura o un cover de bajo dentro de WaveFret.</string>
@@ -444,6 +442,8 @@
     <string name="sore_hands_settings">%1$s Si no se te quita, ve al médico.</string>
     <string name="settings_about_heading">Acerca de</string>
     <string name="settings_version">WaveFret %1$s (compilación %2$d)</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="no_browser">Ninguna aplicación de este teléfono puede abrir páginas web.</string>
     <string name="song_finder_subtitle">Buscar una canción</string>
     <string name="song_finder_use_tab">Usar la tablatura de esta página</string>
     <string name="song_finder_load_failed">Esta página no cargó. Revisa tu conexión a internet y prueba otra vez.</string>

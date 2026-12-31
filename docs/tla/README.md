@@ -33,12 +33,6 @@ that the property can fail.
 | | `ASoundTakeIsShown` | `anyEndStopsTheScreen` | |
 | | `NothingCutsATakeShort` | `flipsWhileRecording`, `staysReadyWhileChanging` | yes |
 | | `TheScreenNoticesTheEnd` | `screenIgnoresTheEnd` | yes |
-| `ListenStart` (35) | `StopReachesEveryListener` | `startsTwice` | yes |
-| | `NothingListensAfterLeaving` | `waitOutlivesTheScreen` | yes |
-| | `StoppedListenersClose` | `neverCloses` | |
-| `VideoPlayer` (1,075) | `ReadyMeansThereIsAPlayer` | `hearsOldLoads` | yes |
-| | `NothingPollsAfterLeaving` | `hearsAfterLeaving` | yes |
-| | `LoadingEnds` | `noTimeLimit` | |
 | `HearLesson` (20) | `APlayingLessonCanBeStopped`, `TheLessonIsNotTakenForThePlayer` | `cleansUpLate` | yes |
 | | `TheMicrophoneComesBack` | `neverEnds` | |
 
@@ -68,8 +62,7 @@ harm. The first "no" ends it.
 | AudioRecordPcmSource.kt:44, PracticeActivity.kt:586, PracticeActivity.kt:692 | new listener, one still closing | the microphone | told to stop → closed | two listeners at once | modelled: `MicrophoneHandover` |
 | PracticeActivity.kt:656, `LessonEditorActivity.hearFrom` | player, a stopped sound ending | button, `hearingJob` | stopped → tidied up | a sound that cannot be stopped, the wrong tab | modelled: `HearLesson`; a repeat (0.43) only changes which note is shown, not the order of events |
 | CameraXVideoRecorder.kt:51, RecorderActivity.kt:255 | player, CameraX | camera, newest take, what the screen says | asked → answered; stopped → saved | recording that cannot be stopped | modelled: `CameraTakes` |
-| ListenActivity.kt:239, `PlaybackCaptureService` | player, Android's answer | `listeningJob` | approved → listening | listening after leaving | modelled: `ListenStart` |
-| YouTubePlayAlongPlayer.kt:143 | player, web page | player state, poller | posted → handled | loading forever, polling forever | modelled: `VideoPlayer` |
+| `ListenActivity.startListening` (0.50) | player, the permission answer | `listeningJob` | none: all on the main thread, and a second start is ignored |  | no (3); `ListenStart` modelled the wait for a video's sound, gone in 0.50 |
 | PracticeActivity.kt:1070 closing | player, dismiss message | `openSummary`, `offeredDrill` | none: handled before anything a later run posts |  | no (3) |
 | PracticeActivity.kt:791 pause between passes | player, timer | `trickyDrill` | none: `stopPractice` cancels it on the same thread |  | no (3) |
 | PlayAlongActivity.kt:194 | player, microphone, song position | the session | none: all on the main thread, cancelled in `stopPlaying` |  | no (3) |

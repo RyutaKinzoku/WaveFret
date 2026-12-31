@@ -1,6 +1,5 @@
 package com.example.wavefret.practice
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -17,7 +16,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.IntentCompat
-import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +27,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.playalong.LessonAudioStore
@@ -521,13 +520,7 @@ class SongLibraryActivity : WaveFretActivity() {
      * @param songName Words to search for. Type: String
      * @return Unit
      */
-    private fun openBassCovers(songName: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, SongSearchLinks().youTubeBassCoverSearch(songName).toUri()))
-        } catch (nothingOpensWebPages: ActivityNotFoundException) {
-            Snackbar.make(rootView, R.string.find_song_no_browser, Snackbar.LENGTH_LONG).show()
-        }
-    }
+    private fun openBassCovers(songName: String) = openWebPage(SongSearchLinks().youTubeBassCoverSearch(songName), rootView)
 
     /**
      * Reads the bass part of a photo or PDF on the phone (drawn tab staffs,

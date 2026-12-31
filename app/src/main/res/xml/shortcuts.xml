@@ -11,7 +11,7 @@
         android:shortcutLongLabel="@string/home_jam_button">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.example.wavefret"
+            android:targetPackage="io.github.ryutakinzoku.wavefret"
             android:targetClass="com.example.wavefret.practice.jam.JamActivity" />
     </shortcut>
 </shortcuts>

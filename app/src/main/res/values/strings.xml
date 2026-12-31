@@ -410,7 +410,6 @@
     <string name="add_song_listen_title">Listen to a song</string>
     <string name="add_song_listen_body">Play it on a speaker and let WaveFret hear it</string>
     <string name="listen_lesson_title">Song I listened to</string>
-    <string name="next">Next</string>
 
     <!-- Guided tuner -->
     <string name="tuner_strings_heading">Strings</string>
@@ -433,7 +432,6 @@
     <string name="find_song_youtube">Bass cover on YouTube</string>
     <string name="find_song_tab">Bass tab on the web</string>
     <string name="find_song_name_required">Type a song name first</string>
-    <string name="find_song_no_browser">No app on this phone can open YouTube.</string>
     <string name="add_song_to_learn_title">Songs to learn</string>
     <string name="add_song_to_learn_body">A song path from first grooves to fast riffs; find each one\'s tab or cover</string>
     <string name="songs_to_learn_intro">Each song teaches one skill. Tap a song to find its bass tab or a bass cover inside WaveFret.</string>
@@ -471,6 +469,8 @@
     <string name="sore_hands_settings">%1$s If it doesn\'t go away, see a doctor.</string>
     <string name="settings_about_heading">About</string>
     <string name="settings_version">WaveFret %1$s (build %2$d)</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="no_browser">No app on this phone can open web pages.</string>
 
     <!-- Song finder -->
     <string name="song_finder_subtitle">Find a song</string>

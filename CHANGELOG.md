@@ -1363,3 +1363,24 @@
 ### Known limits
 - Recordings, the reminder, the language and this phone's sound delay are not in the file.
 - Tried in simulation, not on a phone.
+
+## [0.50.0] - 2026-12-30
+
+### Changed
+- WaveFret has its own ID, `io.github.ryutakinzoku.wavefret`, because Google Play
+  accepts no `com.example`. Phones take it for a new app: save your progress in
+  0.49.0 first, then restore it here.
+- "Bass cover on YouTube" opens YouTube itself.
+
+### Added
+- The privacy policy, in English and Spanish, from Settings.
+- The Google Play page, its icon and banner, and a checklist for publishing (`docs/store`).
+
+### Removed
+- Lessons from YouTube videos, playing along with a video, and hearing or reading
+  one through screen capture. Lessons already made keep their notes and timing.
+  Playing along with your own audio files stays.
+
+### Known limits
+- The privacy page needs a contact email and GitHub Pages turned on.
+- Checked with tests and rendered screens, not on a phone.
