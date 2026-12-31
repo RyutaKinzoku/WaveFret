@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.ryutakinzoku.wavefret"
         minSdk = 24
         targetSdk = 37
-        versionCode = 61
-        versionName = "0.50.0"
+        versionCode = 62
+        versionName = "0.50.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -29,6 +29,10 @@ android {
     androidResources {
         // The transcription model is memory-mapped, which needs it stored uncompressed.
         noCompress += "tflite"
+    }
+    bundle {
+        // Google Play would send only the phone's language, and Settings offers both.
+        language { enableSplit = false }
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true

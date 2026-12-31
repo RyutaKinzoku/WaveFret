@@ -1384,3 +1384,11 @@
 ### Known limits
 - The privacy page needs a contact email and GitHub Pages turned on.
 - Checked with tests and rendered screens, not on a phone.
+
+## [0.50.1] - 2026-12-30
+
+### Fixed
+- The Google Play file always carries both languages. Without this, a phone set to
+  English could have received no Spanish when chosen in Settings.
+- The checklist moves progress between phones and copies without deleting anything
+  before it is checked.
