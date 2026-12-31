@@ -28,22 +28,23 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
-import com.example.wavefret.common.player.ExperiencePreference
-import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.CaptureClock
 import com.example.wavefret.common.audio.MusicStream
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.music.DailyTuningCheck
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.player.ExperiencePreference
+import com.example.wavefret.common.player.PlayerExperience
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
-import com.example.wavefret.practice.hands.HandCardGate
-import com.example.wavefret.practice.hands.HandNeeds
 import com.example.wavefret.practice.daily.DailySet
 import com.example.wavefret.practice.daily.DailyStep
 import com.example.wavefret.practice.daily.DailyTexts
+import com.example.wavefret.practice.hands.HandCardGate
+import com.example.wavefret.practice.hands.HandNeeds
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
 import com.example.wavefret.practice.reminder.HabitActivity
@@ -120,6 +121,7 @@ class JamActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_jam)
+        for (id in listOf(R.id.jamStartTitleTextView, R.id.jamRecapBodyTextView, R.id.jamRecapHintTextView)) LatinNoteNames.showIn(findViewById(id))
         handCardGate = HandCardGate(this, hasOffered = savedInstanceState != null)
         rootView = findViewById(R.id.jamRoot)
         rootView.applySystemBarPadding(applyTop = true, applyBottom = true)
@@ -267,7 +269,7 @@ class JamActivity : WaveFretActivity() {
             TuneUp.OtherString -> R.string.jam_start_other_string
             TuneUp.Ready, TuneUp.Waiting -> R.string.jam_start_body
         }
-        startBodyTextView.setText(message)
+        startBodyTextView.text = LatinNoteNames.inText(this, getString(message))
     }
 
     /**
@@ -333,7 +335,7 @@ class JamActivity : WaveFretActivity() {
         appContainer.jamProfileRepository.save(interrupted.profile())
         stopBand()
         show(startGroup)
-        startBodyTextView.setText(R.string.jam_sound_stopped)
+        startBodyTextView.text = LatinNoteNames.inText(this, getString(R.string.jam_sound_stopped))
     }
 
     /**
@@ -385,7 +387,9 @@ class JamActivity : WaveFretActivity() {
      */
     private fun showTurn(turn: Turn) {
         shownTurn = turn
-        labelTextView.text = JamTexts.labelOf(resources, turn)
+        // Only a note call names notes; elsewhere "A" may be a word
+        val label = JamTexts.labelOf(resources, turn)
+        labelTextView.text = if (turn.riff.isNoteCall) LatinNoteNames.inText(this, label) else label
         tipTextView.setText(JamTexts.hintFor(turn))
         progressIndicator.setProgressCompat(turn.card, true)
         progressIndicator.contentDescription = getString(R.string.jam_progress_description, turn.card, JamConductor.CARDS)

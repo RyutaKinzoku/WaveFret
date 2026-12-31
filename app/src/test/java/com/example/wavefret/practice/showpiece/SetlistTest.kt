@@ -86,7 +86,7 @@ class SetlistTest {
     fun theSpeedNeverJumps() {
         val tempos = generateSequence(Showpiece("Riff", stepsDone = 1)) { it.play(100) }.takeWhile { !it.isReady }.map { it.attempt().tempoBpm(100) }.toList()
 
-        assertEquals(listOf(60, 70, 70, 80, 90, 100, 100, 100, 100), tempos)
+        assertEquals(listOf(60, 70, 70, 80, 90, 100, 70, 85, 100), tempos)
     }
 
     @Test
@@ -359,4 +359,15 @@ class SetlistTest {
         assertEquals(ShowpieceResult(piece.copy(firstPercent = 88, bestPercent = 88), ShowpieceOutcome.MISSED_SOME), piece.attempt().finish(88, MONDAY, hasRightNotes = false))
         assertEquals("the same speed comes next anyway", ShowpieceOutcome.GOOD_RUN, piece.copy(goodRuns = 1).attempt().finish(88, MONDAY, hasRightNotes = false).outcome)
     }
+
+    /** From untimed phrases to the whole song at full speed is too big a jump. */
+    @Test
+    fun withoutTheTabTheSpeedGrowsToTheRealOne() {
+        assertEquals(listOf(70, 85, 100), (0..2).map { Showpiece("Riff", stepsDone = 3, goodRuns = it).attempt().tempoBpm(100) })
+        assertEquals("a retry is slower than what went wrong", 80, Showpiece("Riff", stepsDone = 3, goodRuns = 2, roughRuns = 3).attempt().tempoBpm(100))
+    }
+
+    @Test
+    fun aRiffAlreadyLearnedIsAlwaysPlayedAtItsRealSpeed() =
+        assertEquals(100, Showpiece("Riff", stepsDone = 4).attempt().tempoBpm(100))
 }

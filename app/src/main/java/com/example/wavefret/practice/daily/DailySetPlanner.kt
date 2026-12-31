@@ -7,8 +7,10 @@ import com.example.wavefret.practice.progression.ExerciseProgression
 import com.example.wavefret.practice.progression.LessonPass
 import com.example.wavefret.practice.progression.PracticeMode
 import com.example.wavefret.practice.progression.PracticeResult
+import com.example.wavefret.practice.showpiece.LostRun
 import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.Setlist
+import com.example.wavefret.practice.showpiece.ShowStep
 
 /**
  * Plans a day's practice: something known to warm up, one new thing, and
@@ -41,7 +43,7 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
 
         val isNewDone =
             if (rehearsal != null) titlesToday.containsAll(rehearsal.titles)
-            else titlesToday.any { isEnough(it, runsToday, results, setlist, today) }
+            else titlesToday.any { isEnough(it, runsToday, results, setlist, lessons, today) }
         val pieces = buildMap {
             warmUp(results, today, setlist, lessons)?.let { put(DailyPart.WARM_UP, it) }
             val new =
@@ -62,15 +64,20 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
      * @param runsToday Today's runs, without jams. Type: List<PracticeResult>
      * @param results All of history. Type: List<PracticeResult>
      * @param setlist The player's riffs. Type: Setlist
+     * @param lessons Every lesson. Type: List<Exercise>
      * @param today Local day number of now. Type: Long
      * @return True if it was worked on as much as helps in one day. Type: Boolean
      */
-    private fun isEnough(title: String, runsToday: List<PracticeResult>, results: List<PracticeResult>, setlist: Setlist, today: Long): Boolean {
+    private fun isEnough(
+        title: String, runsToday: List<PracticeResult>, results: List<PracticeResult>, setlist: Setlist, lessons: List<Exercise>, today: Long
+    ): Boolean {
         val runs = runsToday.filter { titleOf(it) == title }
         val piece = setlist.pieceNamed(title)
         // Known already, a riff or lesson is a warm-up however often it is played
         if (piece?.isReady == true) return piece.daysFromMemory == 1 && piece.lastDayFromMemory == today
         if (runs.any { it.exerciseTitle.endsWith(PracticeResult.MEMORIZED_SUFFIX) }) return true
+        val lesson = lessons.lastOrNull { it.title == title }
+        if (piece?.nextStep == ShowStep.FROM_MEMORY && lesson != null && piece.knowsEverything(lesson) && LostRun.isEnough(title, runs)) return true
         val progress = LessonPass.progressOf(title, results, today)
         if (progress.wasPassedBeforeToday && piece == null) return false
         val goodRuns = runs.count { it.practiceMode == PracticeMode.TEMPO && it.isSteady && it.scorePercent >= GOOD_PERCENT }
@@ -127,11 +134,13 @@ class DailySetPlanner(private val exerciseProgression: ExerciseProgression) {
      *   riff first. Type: DailyPiece?
      */
     private fun newPiece(results: List<PracticeResult>, today: Long, setlist: Setlist, lessons: List<Exercise>, gig: Gig?): DailyPiece? {
-        gig?.songToLearn(today) { setlist.pieceNamed(it)?.isReady == true }?.let { return DailyPiece(it, isRiff = true) }
         val lessonsByTitle = lessons.associateBy { it.title }
+        fun riffNamed(title: String) =
+            DailyPiece(title, isRiff = true, isMemorized = lessonsByTitle[title]?.let { setlist.pieceNamed(title)?.isMemorizedNext(it) } == true)
+        gig?.songToLearn(today) { setlist.pieceNamed(it)?.isReady == true }?.let { return riffNamed(it) }
         val riffTitle = if (setlist.pieces.isEmpty()) PartyRiffs.all.first().title.takeIf(lessonsByTitle::containsKey)
         else setlist.learning.firstOrNull { piece -> lessonsByTitle[piece.title]?.let { !piece.needsPart(it) } == true }?.title
-        val riff = riffTitle?.let { DailyPiece(it, isRiff = true) }
+        val riff = riffTitle?.let(::riffNamed)
         val lesson = exerciseProgression.recommendNext(lessons, results, today)?.let { DailyPiece(it.title, isRiff = false) }
         return if (isRiffDay(results, today)) riff ?: lesson else lesson ?: riff
     }

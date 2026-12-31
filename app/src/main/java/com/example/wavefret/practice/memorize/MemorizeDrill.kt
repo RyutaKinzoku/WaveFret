@@ -62,6 +62,9 @@ class MemorizeDrill(song: Exercise, known: Set<Int> = emptySet()) {
     /** Whether the player knows them all. Type: Boolean */
     val knowsEveryPhrase: Boolean get() = knownPhraseCount == phraseCount
 
+    /** Whether every phrase and every pair is known, so the whole song comes next. Type: Boolean */
+    val knowsEverything: Boolean get() = known.size == passages.size
+
     /** Passages left, the first being the one to play; everything again for a song already memorized. */
     private val left = ArrayDeque(passages.indices.filter { it !in this.known }.ifEmpty { passages.indices.toList() })
     private var hasLooked = false

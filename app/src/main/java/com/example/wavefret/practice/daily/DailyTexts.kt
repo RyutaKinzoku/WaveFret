@@ -11,6 +11,7 @@ import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.jam.JamActivity
+import com.example.wavefret.practice.memorize.MemorizeActivity
 
 /** Says what the parts of the day are, and opens them. */
 object DailyTexts {
@@ -32,7 +33,11 @@ object DailyTexts {
      */
     fun intentFor(context: Context, day: DailySet, part: DailyPart): Intent {
         val piece = day.pieceFor(part) ?: return JamActivity.intentAfterPlaying(context)
-        return if (piece.isRiff) PracticeActivity.intentToShow(context, piece.title) else PracticeActivity.intentFor(context, piece.title)
+        return when {
+            piece.isMemorized -> MemorizeActivity.intentFor(context, piece.title)
+            piece.isRiff -> PracticeActivity.intentToShow(context, piece.title)
+            else -> PracticeActivity.intentFor(context, piece.title)
+        }
     }
 
     /**

@@ -12,7 +12,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.AudioRecordPcmSource
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
@@ -20,8 +19,11 @@ import com.example.wavefret.common.audio.MusicStream
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -229,10 +231,24 @@ class FollowActivity : WaveFretActivity() {
         showFinding()
     }
 
+    /**
+     * @param chord A chord. Type: ChordSymbol
+     * @return Its name in big letters, with both names where they help. Type: CharSequence
+     */
+    private fun bigNameOf(chord: ChordSymbol): CharSequence =
+        if (LatinNoteNames.helpOn(this)) NoteNameText(this).ofChord(chord.name(latin = false)) else chord.name(usesLatinNames)
+
+    /**
+     * @param chord A chord. Type: ChordSymbol
+     * @return Its name in a sentence, such as "Am (Lam)" where both names help. Type: String
+     */
+    private fun nameOf(chord: ChordSymbol): String =
+        if (LatinNoteNames.helpOn(this)) "${chord.name(latin = false)} (${chord.name(latin = true)})" else chord.name(usesLatinNames)
+
     /** Shows the note asked for now, and the one after it. */
     private fun showFinding() {
         val now = finding.current ?: finding.chords.last()
-        nowTextView.text = now.name(usesLatinNames)
+        nowTextView.text = bigNameOf(now)
         nowTextView.setTextColor(MaterialColors.getColor(nowTextView, com.google.android.material.R.attr.colorOnSurface))
         placeTextView.text = placeOf(now)
         nextTextView.text = nextText(finding.chords.getOrNull(finding.foundCount + 1))
@@ -247,8 +263,8 @@ class FollowActivity : WaveFretActivity() {
      */
     private fun nextText(chord: ChordSymbol?): String = when {
         chord == null -> getString(R.string.follow_last)
-        placeSwitch.isChecked -> getString(R.string.follow_next_place, chord.name(usesLatinNames), placeOf(chord))
-        else -> getString(R.string.follow_next, chord.name(usesLatinNames))
+        placeSwitch.isChecked -> getString(R.string.follow_next_place, nameOf(chord), placeOf(chord))
+        else -> getString(R.string.follow_next, nameOf(chord))
     }
 
     /**
@@ -320,7 +336,7 @@ class FollowActivity : WaveFretActivity() {
     internal fun show(seconds: Double) {
         val bar = run.barAt(seconds)
         val now = run.chords[bar ?: 0]
-        nowTextView.text = if (bar == null) run.countAt(seconds).toString() else now.name(usesLatinNames)
+        nowTextView.text = if (bar == null) run.countAt(seconds).toString() else bigNameOf(now)
         val color = if (bar != null && run.wasCaught(bar) == true) com.google.android.material.R.attr.colorSecondary else com.google.android.material.R.attr.colorOnSurface
         nowTextView.setTextColor(MaterialColors.getColor(nowTextView, color))
         nextTextView.text = nextText(if (bar == null) now else run.chords.getOrNull(bar + 1))
@@ -338,7 +354,7 @@ class FollowActivity : WaveFretActivity() {
     private fun placeOf(chord: ChordSymbol): String {
         val lowest = positionFinder.openStringMidiNumbers().first()
         val midiNumber = lowest + (chord.bassPitchClass - lowest).mod(PITCH_CLASSES)
-        return NotePlaceTexts.shortNameOf(resources, positionFinder.positionFor(midiNumber, previousNote = null), BassTunings.STANDARD)
+        return LatinNoteNames.inText(this, NotePlaceTexts.shortNameOf(resources, positionFinder.positionFor(midiNumber, previousNote = null), BassTunings.STANDARD))
     }
 
     /** Says how many changes were caught and offers what helps most next. */

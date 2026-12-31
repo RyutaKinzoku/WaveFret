@@ -114,21 +114,29 @@ class StaffScreenTest {
     fun aSpanishSpeakerSeesBothNames() {
         onLesson("Happy Birthday") { activity ->
             assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
-            assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.practicePluckTextView))
-            assertEquals("G, Sol. Cuerda E, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
+            assertEquals("Toca solo la cuerda E/Mi, traste 3", activity.text(R.id.practicePluckTextView))
+            assertEquals("G, Sol. Cuerda E/Mi, traste 3", activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).contentDescription)
             saveScreenshot(activity.window.decorView, "note_names_es")
         }
     }
 
     @Test
     @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
-    fun aLetterThePlayerKnowsStandsAloneUntilTapped() {
+    fun bothNamesStayForALetterThePlayerKnows() {
         LetterMemory(application).apply { onRight("G", today = 1); onRight("G", today = 2) }
         onLesson("Happy Birthday") { activity ->
-            assertEquals("G", activity.text(R.id.practiceCurrentNoteTextView))
-            activity.findViewById<TextView>(R.id.practiceCurrentNoteTextView).performClick()
             assertEquals("G  Sol", activity.text(R.id.practiceCurrentNoteTextView))
         }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aChordWrittenInDoReMiIsShownOnce() {
+        val song = TabTextParser(BassTunings.STANDARD).parse("title: Mine\ntempo: 60\nE3+A5 E3\nbeats: 4 4\nrests: 0 0 0\nbar: 4")
+        val first = song.notes.first()
+        val named = song.copy(notes = listOf(first.copy(notation = first.notation.copy(chordName = "Lam"))) + song.notes.drop(1))
+        AppContainer(application).importedExercisesRepository.save(named)
+        onLesson("Mine") { assertEquals("Lam", it.text(R.id.practiceChordNameTextView)) }
     }
 
     /** A chord's name is worth knowing while reading; where to play it stays the question. */

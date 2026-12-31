@@ -27,6 +27,8 @@ import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.audio.Metronome
 import com.example.wavefret.common.audio.OutputRoute
 import com.example.wavefret.common.audio.ToneGeneratorClickPlayer
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.player.ExperiencePreference
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.time.LocalDay
@@ -34,19 +36,20 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.chords.ChordNames
+import com.example.wavefret.practice.daily.DailyPart
+import com.example.wavefret.practice.daily.DailyStep
+import com.example.wavefret.practice.daily.DailySummary
+import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.hands.HandCard
 import com.example.wavefret.practice.hands.HandCardActivity
 import com.example.wavefret.practice.hands.HandCardGate
 import com.example.wavefret.practice.hands.HandCardStore
 import com.example.wavefret.practice.hands.HandNeeds
-import com.example.wavefret.practice.daily.DailyPart
-import com.example.wavefret.practice.daily.DailyStep
-import com.example.wavefret.practice.daily.DailySummary
-import com.example.wavefret.practice.daily.DailyTexts
 import com.example.wavefret.practice.jam.OpenEPluck
 import com.example.wavefret.practice.jam.TuneUp
 import com.example.wavefret.practice.memorize.MemorizeActivity
 import com.example.wavefret.practice.memorize.MemorizeDrill
+import com.example.wavefret.practice.memorize.SongPlace
 import com.example.wavefret.practice.playalong.LessonAudioStore
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.progression.ExercisePickerItem
@@ -60,6 +63,8 @@ import com.example.wavefret.practice.progression.PracticeSummaryBuilder
 import com.example.wavefret.practice.progression.TimingSummary
 import com.example.wavefret.practice.share.SongFormat
 import com.example.wavefret.practice.share.SongSharer
+import com.example.wavefret.practice.showpiece.LostRun
+import com.example.wavefret.practice.showpiece.LostRunSummary
 import com.example.wavefret.practice.showpiece.ShowStep
 import com.example.wavefret.practice.showpiece.Showpiece
 import com.example.wavefret.practice.showpiece.ShowpieceAttempt
@@ -151,6 +156,9 @@ class PracticeActivity : WaveFretActivity() {
 
     /** The step of a riff being learned to play for people, or null in ordinary practice. */
     private var showpieceAttempt: ShowpieceAttempt? = null
+
+    /** Where the phrases of the song played without the tab are. */
+    private var songPlace: Pair<Exercise, SongPlace>? = null
 
     /** The tricky bit being practised, pauses between passes included, or null. */
     private var trickyDrill: TrickyDrill? = null
@@ -623,13 +631,12 @@ class PracticeActivity : WaveFretActivity() {
         showFingersLegend()
         tabStaffView.onStudied = { noteIndex -> showStudied(exercise, start, noteIndex) }
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true
-        feedbackTextView.setText(
-            when {
-                canHearPlucks() -> if (isFromMemory) R.string.show_feedback_from_memory_pluck else R.string.show_feedback_pluck
-                isFromMemory -> R.string.show_feedback_from_memory
-                else -> R.string.practice_feedback_ready
-            }
-        )
+        val invitation = when {
+            canHearPlucks() -> if (isFromMemory) R.string.show_feedback_from_memory_pluck else R.string.show_feedback_pluck
+            isFromMemory -> R.string.show_feedback_from_memory
+            else -> R.string.practice_feedback_ready
+        }
+        feedbackTextView.text = LatinNoteNames.inText(this, getString(invitation))
         feedbackTextView.setTextColor(colorFor(com.google.android.material.R.attr.colorOnSurfaceVariant))
     }
 
@@ -964,7 +971,7 @@ class PracticeActivity : WaveFretActivity() {
             }
             is TuneUp.OutOfTune -> {
                 val shownTextView = openSummary?.findViewById<TextView>(R.id.practiceSummaryPluckTextView) ?: feedbackTextView
-                shownTextView.setText(if (pluck.isLow) R.string.jam_start_low else R.string.jam_start_high)
+                shownTextView.text = LatinNoteNames.inText(this, getString(if (pluck.isLow) R.string.jam_start_low else R.string.jam_start_high))
             }
             TuneUp.OtherString, TuneUp.Waiting -> Unit
         }
@@ -1225,29 +1232,48 @@ class PracticeActivity : WaveFretActivity() {
         val (exercise, progress) = shownProgress ?: return
         val isFromMemory = showpieceAttempt?.step?.hidesTab == true && trickyDrill == null && !progress.isComplete
         val note = exercise.notes.getOrNull(progress.currentNoteIndex).takeUnless { progress.isComplete || isFromMemory }
+        val place = if (isFromMemory && isRunning(progress)) placeIn(exercise, progress) else null
         val isHidden = note != null && tabStaffView.showsStaff && revealedNoteIndex != progress.currentNoteIndex
         if (noteHeads?.first !== exercise) noteHeads = exercise to StaffScore(exercise).heads
         val names = noteHeads?.second?.getOrNull(progress.currentNoteIndex).orEmpty().map { it.name }
         currentNoteTextView.text = when {
             isHidden -> getString(R.string.notation_where)
-            note != null -> noteNameText.of(names, alwaysLatin = revealedNoteIndex == progress.currentNoteIndex)
-            isFromMemory -> ShowpieceTexts.startOf(resources, exercise)
+            note != null -> noteNameText.of(names)
+            place != null -> getString(R.string.memorize_phrase, place.phrase, place.phraseCount)
+            isFromMemory -> LatinNoteNames.inText(this, ShowpieceTexts.startOf(resources, exercise))
             else -> getString(R.string.summary_score, practiceDisplayFormatter.format(exercise, progress).scorePercent ?: 0)
         }
         currentNoteTextView.contentDescription = note?.takeUnless { isHidden }?.let {
-            getString(R.string.note_in_words, noteNameText.inWords(names), NotePlaceTexts.descriptionOf(resources, it, exercise.tuning))
+            getString(R.string.note_in_words, noteNameText.inWords(names), LatinNoteNames.inText(this, NotePlaceTexts.descriptionOf(resources, it, exercise.tuning)))
         }
-        currentNoteTextView.isClickable = isHidden || (note != null && noteNameText.leavesLatinOut(names))
+        currentNoteTextView.isClickable = isHidden
         val hasChords = exercise.notes.any { it.isChord }
         if (chordNames?.first !== exercise) chordNames = exercise to ChordNames(exercise)
         val chordName = note?.let { chordNames?.second?.of(progress.currentNoteIndex) }
         chordNameTextView.visibility = if (chordName != null) View.VISIBLE else if (hasChords) View.INVISIBLE else View.GONE
-        chordNameTextView.text = chordName
+        chordNameTextView.text = chordName?.let(noteNameText::ofChord)
         // A chord takes two lines; the tab below must not jump between a note and a chord
         pluckTextView.minLines = if (hasChords) 2 else 1
-        pluckTextView.isInvisible = note == null || isHidden
-        if (note != null && !isHidden) pluckTextView.text = NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex)
+        pluckTextView.isInvisible = (note == null || isHidden) && place?.nextStart == null
+        place?.nextStart?.let { pluckTextView.text = LatinNoteNames.inText(this, ShowpieceTexts.nextStartOf(resources, exercise, it)) }
+        if (note != null && !isHidden) pluckTextView.text = LatinNoteNames.inText(this, NotePlaceTexts.howToPlay(resources, exercise, progress.currentNoteIndex))
         if (revealedNoteIndex != progress.currentNoteIndex) revealedNoteIndex = null
+    }
+
+    /**
+     * @param progress A run, or the preview before one. Type: PracticeProgress
+     * @return Whether the song is under way. Type: Boolean
+     */
+    private fun isRunning(progress: PracticeProgress): Boolean = practiceProgressJob != null || progress.hitCount + progress.missCount > 0
+
+    /**
+     * @param exercise What is played without the tab. Type: Exercise
+     * @param progress How far it is. Type: PracticeProgress
+     * @return Where the song is, to join in again after getting lost. Type: SongPlace.Place?
+     */
+    private fun placeIn(exercise: Exercise, progress: PracticeProgress): SongPlace.Place? {
+        if (songPlace?.first !== exercise) songPlace = exercise to SongPlace(exercise)
+        return songPlace?.second?.at(progress.playheadPosition)
     }
 
     /**
@@ -1333,7 +1359,14 @@ class PracticeActivity : WaveFretActivity() {
         appContainer.setlistRepository.save(appContainer.setlistRepository.load().update(showpieceResult.piece))
         refreshExercises(preferredTitle = exercise.title)
         val hasFailed = finishedResult.scorePercent < attempt.step.passPercent || showpieceResult.outcome == ShowpieceOutcome.MISSED_SOME
-        showSummary(practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), showpieceResult, trickyPassage = trickyPassage.takeIf { hasFailed })
+        val today = LocalDay.of(finishedResult.completedAtMillis)
+        val runsToday = (earlierResults + finishedResult).filter { LocalDay.of(it.completedAtMillis) == today }
+        val lostRun = LostRun.of(attempt.piece, wholeLesson != null && attempt.piece.knowsEverything(wholeLesson), runsToday)
+        showSummary(
+            practiceSummary, timingSummary, appContainer.dailyStepSince(dayBefore), showpieceResult,
+            isMemorizedNext = wholeLesson != null && showpieceResult.piece.isMemorizedNext(wholeLesson),
+            trickyPassage = trickyPassage.takeIf { hasFailed && lostRun == null }, lostRun = lostRun
+        )
     }
 
     /**
@@ -1344,6 +1377,8 @@ class PracticeActivity : WaveFretActivity() {
      * @param lessonVerdict What the run was worth for a lesson, or null. Type: LessonVerdict?
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
      * @param trickyPassage Part to offer practising by itself, or null. Type: TrickyPassage?
+     * @param isMemorizedNext Whether the riff's phrases come before playing it whole. Type: Boolean
+     * @param lostRun What helps after a run without the tab that fell apart, or null. Type: LostRun?
      * @return Unit
      */
     private fun showSummary(
@@ -1353,7 +1388,9 @@ class PracticeActivity : WaveFretActivity() {
         showpieceResult: ShowpieceResult? = null,
         lessonVerdict: LessonVerdict? = null,
         missedNoteIndices: Set<Int> = emptySet(),
-        trickyPassage: TrickyPassage? = null
+        trickyPassage: TrickyPassage? = null,
+        isMemorizedNext: Boolean = false,
+        lostRun: LostRun? = null
     ) {
         val summarySheet = BottomSheetDialog(this)
         val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_practice_summary, rootView, false)
@@ -1415,7 +1452,7 @@ class PracticeActivity : WaveFretActivity() {
                 }
             )
         }
-        val offersMemorizing = showpieceResult?.run { ShowpieceSummary.leadsToMemorizing(this) } == true &&
+        val offersMemorizing = showpieceResult?.run { ShowpieceSummary.leadsToMemorizing(this, isMemorizedNext) } == true &&
             dailyStep.partToOffer(selectedExercise?.title) == null && !dailyStep.isDayDone
         showpieceResult?.let {
             ShowpieceSummary.bind(
@@ -1466,7 +1503,30 @@ class PracticeActivity : WaveFretActivity() {
             }
         }
         canStartByPluck = showpieceResult?.outcome != ShowpieceOutcome.READY && !dailyStep.isDayDone
-        showSummarySheet(summarySheet, sheetView, offered, nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) })
+        var nextScreen = nextPart?.let { DailyTexts.intentFor(this, dailyStep.after, it) }
+        if (lostRun != null) {
+            val partAfter = dailyStep.after.next
+            nextScreen = when (lostRun) {
+                LostRun.MEMORIZE -> selectedExercise?.let { MemorizeActivity.intentFor(this, it.title) }
+                LostRun.ENOUGH -> partAfter?.let { DailyTexts.intentFor(this, dailyStep.after, it) }
+                LostRun.SLOWER -> null
+            }
+            // Plucking does what the main button says, never the whole song again by surprise
+            canStartByPluck = lostRun == LostRun.SLOWER || nextScreen != null
+            LostRunSummary.bind(
+                sheetView, lostRun,
+                nextName = partAfter?.let { DailyTexts.nameOf(resources, dailyStep.after, it) },
+                onNext = {
+                    summarySheet.dismiss()
+                    nextScreen?.let(::goOnWith) ?: finish()
+                },
+                onRunAgain = {
+                    summarySheet.dismiss()
+                    startPractice()
+                }
+            )
+        }
+        showSummarySheet(summarySheet, sheetView, offered, nextScreen)
     }
 
     /**
@@ -1496,6 +1556,7 @@ class PracticeActivity : WaveFretActivity() {
         sheetView.findViewById<TextView>(R.id.practiceSummaryPluckTextView).apply {
             isVisible = canStartByPluck && canHearPlucks()
             if (nextPart != null) setText(R.string.daily_pluck)
+            LatinNoteNames.showIn(this)
         }
         summarySheet.setContentView(sheetView)
         summarySheet.behavior.skipCollapsed = true

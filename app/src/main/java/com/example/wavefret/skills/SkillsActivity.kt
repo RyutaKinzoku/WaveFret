@@ -11,6 +11,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import com.example.wavefret.R
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.eartraining.EarTrainingActivity
@@ -55,7 +56,7 @@ class SkillsActivity : WaveFretActivity() {
         val row = findViewById<View>(rowId)
         row.findViewById<ImageView>(R.id.addSongOptionIcon).setImageResource(icon)
         row.findViewById<TextView>(R.id.addSongOptionTitle).setText(title)
-        row.findViewById<TextView>(R.id.addSongOptionBody).setText(body)
+        row.findViewById<TextView>(R.id.addSongOptionBody).text = LatinNoteNames.inText(this, getString(body))
         row.setOnClickListener { if (screen in PLAYED_AT_ONCE) startPlaying(Intent(this, screen)) else startActivity(Intent(this, screen)) }
     }
 

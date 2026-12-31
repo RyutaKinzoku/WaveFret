@@ -21,6 +21,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
 import com.example.wavefret.R
+import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.practice.chords.ChordNames
@@ -302,7 +304,7 @@ class LessonEditorActivity : WaveFretActivity() {
             LessonWriter::chooseAccidental
         )
         // Their labels follow the selected note
-        addWritingChips(R.id.writeStringChipGroup, lessonWriter.lesson.tuning.strings.mapIndexed { index, string -> string.name to index }, LessonWriter::chooseString)
+        addWritingChips(R.id.writeStringChipGroup, lessonWriter.lesson.tuning.strings.mapIndexed { index, string -> LatinNoteNames.inText(this, string.name) to index }, LessonWriter::chooseString)
         val signNames = listOf(R.string.write_flat, R.string.write_natural, R.string.write_sharp)
         headerView.findViewById<ChipGroup>(R.id.writeSignChipGroup).children.zip(signNames.asSequence()).forEach { (chip, name) ->
             chip.contentDescription = getString(name)
@@ -412,7 +414,7 @@ class LessonEditorActivity : WaveFretActivity() {
         val chordName = if (isRest) null else ChordNames(lessonWriter.lesson).of(lessonWriter.selectedIndex)
         headerView.findViewById<TextView>(R.id.writeChordNameTextView).apply {
             isVisible = chordName != null
-            text = chordName?.let { getString(R.string.write_chord_is, it) }
+            text = chordName?.let { getString(R.string.write_chord_is, NoteNameText(context).ofChord(it)) }
         }
         headerView.findViewById<View>(R.id.writeFretScroll).isVisible = !showsStaff && !isRest
         headerView.findViewById<View>(R.id.writeSignChipGroup).isVisible = showsStaff && !isRest
@@ -478,7 +480,7 @@ class LessonEditorActivity : WaveFretActivity() {
         for (chip in chipGroup.children) {
             val place = places[chip.tag]
             chip.isVisible = place != null
-            if (place != null) (chip as Chip).text = NotePlaceTexts.shortNameOf(resources, place, lessonWriter.lesson.tuning)
+            if (place != null) (chip as Chip).text = LatinNoteNames.inText(this, NotePlaceTexts.shortNameOf(resources, place, lessonWriter.lesson.tuning))
         }
     }
 
@@ -539,7 +541,7 @@ class LessonEditorActivity : WaveFretActivity() {
         lesson.tuning.strings.forEachIndexed { stringIndex, bassString ->
             val stringChip = layoutInflater.inflate(R.layout.item_string_chip, stringChipGroup, false) as Chip
             stringChip.id = View.generateViewId()
-            stringChip.text = bassString.name
+            stringChip.text = LatinNoteNames.inText(this, bassString.name)
             stringChip.tag = stringIndex
             stringChip.isChecked = stringIndex == tabNote.stringIndex
             stringChipGroup.addView(stringChip)
@@ -754,7 +756,7 @@ class LessonEditorActivity : WaveFretActivity() {
             val tabNote = lesson.notes[noteIndex]
             val number = lessonNoteFormatter.formatNumber(noteIndex)
             val time = lessonNoteFormatter.formatTime(lesson.noteOnsetsMillis?.get(noteIndex))
-            val notePosition = NotePlaceTexts.shortNameOf(resources, tabNote, lesson.tuning)
+            val notePosition = LatinNoteNames.inText(this@LessonEditorActivity, NotePlaceTexts.shortNameOf(resources, tabNote, lesson.tuning))
             holder.itemView.findViewById<TextView>(R.id.lessonNoteNumberTextView).text = number
             holder.itemView.findViewById<TextView>(R.id.lessonNoteTimeTextView).text = time
             holder.itemView.findViewById<TextView>(R.id.lessonNotePositionTextView).text = notePosition

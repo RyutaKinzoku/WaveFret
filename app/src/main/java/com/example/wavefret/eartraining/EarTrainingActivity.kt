@@ -12,15 +12,16 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.audio.SynthNote
 import com.example.wavefret.common.audio.SynthNotePlayer
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -86,6 +87,7 @@ class EarTrainingActivity : WaveFretActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ear_training)
+        LatinNoteNames.showIn(findViewById(R.id.earTrainingIntroTextView))
         rootView = findViewById(R.id.earTrainingRoot)
         rootView.applySystemBarPadding(applyTop = true, applyBottom = true)
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
@@ -156,7 +158,7 @@ class EarTrainingActivity : WaveFretActivity() {
     private fun addChoiceChip(choiceMidi: Int) {
         val choiceChip = layoutInflater.inflate(R.layout.item_string_chip, choiceGroup, false) as Chip
         choiceChip.id = View.generateViewId()
-        choiceChip.text = NoteMapper.nameOf(choiceMidi)
+        choiceChip.text = LatinNoteNames.inText(this, NoteMapper.nameOf(choiceMidi))
         choiceChip.isCheckable = false
         choiceChip.isEnabled = false
         choiceChip.setOnClickListener { onChoice(choiceMidi) }
@@ -186,7 +188,7 @@ class EarTrainingActivity : WaveFretActivity() {
             stopListening()
             settle(answer, R.string.ear_training_right)
         } else {
-            listeningTextView.text = getString(R.string.ear_training_try_again, NoteMapper.nameOf(playedMidi))
+            listeningTextView.text = getString(R.string.ear_training_try_again, LatinNoteNames.inText(this, NoteMapper.nameOf(playedMidi)))
             renderProgress()
         }
     }
@@ -210,7 +212,7 @@ class EarTrainingActivity : WaveFretActivity() {
      */
     private fun settle(answer: EarTrainingAnswer, @StringRes feedbackResource: Int) {
         isSettled = true
-        val feedback = getString(feedbackResource, NoteMapper.nameOf(answer.targetMidi), answer.targetMidi - question.referenceMidi)
+        val feedback = LatinNoteNames.inText(this, getString(feedbackResource, NoteMapper.nameOf(answer.targetMidi), answer.targetMidi - question.referenceMidi))
         feedbackTextView.text = if (answer.leveledUp) "$feedback ${getString(R.string.ear_training_level_up)}" else feedback
         feedbackTextView.isVisible = true
         nextButton.isVisible = true
@@ -229,7 +231,7 @@ class EarTrainingActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun renderProgress() {
-        levelTextView.setText(levelName(earTrainingQuiz.level))
+        levelTextView.text = LatinNoteNames.inText(this, getString(levelName(earTrainingQuiz.level)))
         scoreTextView.text = getString(
             R.string.ear_training_score, earTrainingQuiz.correctCount, earTrainingQuiz.answeredCount, earTrainingQuiz.streak
         )

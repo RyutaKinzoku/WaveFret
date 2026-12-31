@@ -13,12 +13,13 @@ import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
 import com.example.wavefret.common.music.BassTunings
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.permission.MicrophonePermissionManager
 import com.example.wavefret.common.permission.SystemPermissionChecker
+import com.example.wavefret.common.player.PlayedNotes
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
@@ -98,7 +99,7 @@ class ChordsActivity : WaveFretActivity() {
         findViewById<View>(R.id.chordsHearButton).setOnClickListener { hearChord() }
         checkButton.setOnClickListener { if (listeningJob == null) requestListening() else stopListening() }
 
-        addChips(findViewById(R.id.chordsRootChipGroup), ROOT_NAMES) { root = it }
+        addChips(findViewById(R.id.chordsRootChipGroup), ROOT_NAMES.map { (name, midi) -> LatinNoteNames.inText(this, name) to midi }) { root = it }
         addChips(findViewById(R.id.chordsShapeChipGroup), ChordShape.entries.map { getString(nameOf(it)) to it }) { shape = it }
         val lessonsGroup = findViewById<LinearLayout>(R.id.chordsLessonsGroup)
         findViewById<MaterialButton>(R.id.chordsLessonsButton).apply {
@@ -162,11 +163,11 @@ class ChordsActivity : WaveFretActivity() {
         val lesson = chordLesson()
         chordCheck = newCheck()
         tabStaffView.render(lesson, PracticeDisplayFormatter().format(lesson, PracticeProgress(0, 1, 0, 0, PitchReading.SILENT)))
-        val names = StaffScore(lesson).heads.single().joinToString(NAME_SEPARATOR) { it.name }
+        val names = LatinNoteNames.inText(this, StaffScore(lesson).heads.single().joinToString(NAME_SEPARATOR) { it.name })
         findViewById<TextView>(R.id.chordsNotesTextView).text =
-            getString(R.string.chords_notes, names, NotePlaceTexts.shortNameOf(resources, lesson.notes.single(), lesson.tuning))
-        findViewById<TextView>(R.id.chordsPluckTextView).text = NotePlaceTexts.pluckedStringsOf(resources, lesson.notes.single(), lesson.tuning)
-        tabStaffView.contentDescription = NotePlaceTexts.descriptionOf(resources, lesson.notes.single(), lesson.tuning)
+            getString(R.string.chords_notes, names, LatinNoteNames.inText(this, NotePlaceTexts.shortNameOf(resources, lesson.notes.single(), lesson.tuning)))
+        findViewById<TextView>(R.id.chordsPluckTextView).text = LatinNoteNames.inText(this, NotePlaceTexts.pluckedStringsOf(resources, lesson.notes.single(), lesson.tuning))
+        tabStaffView.contentDescription = LatinNoteNames.inText(this, NotePlaceTexts.descriptionOf(resources, lesson.notes.single(), lesson.tuning))
         findViewById<TextView>(R.id.chordsUseTextView).setText(useOf(shape))
         resultTextView.setText(if (listeningJob == null) R.string.chords_check_hint else R.string.chords_listening)
     }
@@ -233,9 +234,9 @@ class ChordsActivity : WaveFretActivity() {
             countPlayed(PlayedNotes.PER_ANSWER)
         }
         val lesson = chordLesson()
-        val plucked = NotePlaceTexts.pluckedNamesOf(resources, lesson.notes.single(), lesson.tuning)
-        val quiet = NotePlaceTexts.quietNamesOf(resources, lesson.notes.single(), lesson.tuning)
-        val names = StaffScore(lesson).heads.single().map { it.name }
+        val plucked = LatinNoteNames.inText(this, NotePlaceTexts.pluckedNamesOf(resources, lesson.notes.single(), lesson.tuning))
+        val quiet = LatinNoteNames.inText(this, NotePlaceTexts.quietNamesOf(resources, lesson.notes.single(), lesson.tuning))
+        val names = StaffScore(lesson).heads.single().map { LatinNoteNames.inText(this, it.name) }
         val missing = names.filterIndexed { index, _ -> result.heard[index] == false }
         val cantTell = names.filterIndexed { index, _ -> result.heard[index] == null }
         resultTextView.text = when {

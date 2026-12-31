@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.51.0 — ready for Google Play
+## Status: 0.52.0 — ready for Google Play
 
 The current build lets you:
 
@@ -14,11 +14,12 @@ The current build lets you:
   a finished day says how many you can play from memory;
 - read the privacy policy from Settings (0.50);
 - save your progress to a file and restore it on another phone (0.49);
-- memorize a song (0.48): hear a phrase, sing it, play it without the tab;
+- memorize a song (0.48): hear a phrase, sing it, play it without the tab; it
+  says when that is enough for one day (0.52);
   there is no clock, and a note you forget is shown by itself;
 - slide a song with your finger to study it without playing (0.48);
-- learn the English note names with Do-Re-Mi beside them until you don't need
-  it (0.48);
+- learn the English note names (0.52): if your phone or the app uses Spanish or
+  another Do-Re-Mi language, both names show together, such as "G/Sol";
 - change key at any bar of a song you write (0.47), on the staff and the PDF;
 - play any chord and see its name (0.46), one after another, without touching the
   phone;

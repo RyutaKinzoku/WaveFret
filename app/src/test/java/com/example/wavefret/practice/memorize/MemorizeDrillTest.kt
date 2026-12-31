@@ -100,4 +100,10 @@ class MemorizeDrillTest {
     @Test
     fun knownPassagesOfAnotherCutMeanNothing() =
         assertFalse(MemorizeDrill(habanera, known = setOf(17)).knowsEveryPhrase)
+
+    @Test
+    fun knowingEverythingTakesThePairsToo() {
+        assertFalse(MemorizeDrill(happyBirthday, known = setOf(0, 1, 2, 3)).knowsEverything)
+        assertTrue(MemorizeDrill(happyBirthday, known = setOf(0, 1, 2, 3, 4, 5)).knowsEverything)
+    }
 }

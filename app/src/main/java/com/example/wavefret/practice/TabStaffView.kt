@@ -298,7 +298,7 @@ class TabStaffView @JvmOverloads constructor(
         val tabStaffLayout = tabStaffLayout ?: run {
             staffScore?.let { staffPainter.fit(it, height - signPainter.above - signPainter.below, LARGEST_HALF_SPACE_DP * density, top = signPainter.above) }
             namesWidth = if (showsStaff) staffPainter.headerWidth(requireNotNull(staffScore))
-            else shownExercise.tuning.strings.maxOf { string -> stringNamePaint.measureText(string.name) } + 2 * STRING_NAME_PADDING_DP * density
+            else shownExercise.tuning.strings.maxOf { string -> stringNamePainter.widthOf(string.name, stringNamePaint) } + 2 * STRING_NAME_PADDING_DP * density
             buildTabStaffLayout(stringCount, timeline).also { tabStaffLayout = it }
         }
         if (isWriting && mustShowSelected) {

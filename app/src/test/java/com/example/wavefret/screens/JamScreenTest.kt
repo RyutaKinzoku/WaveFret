@@ -237,6 +237,27 @@ class JamScreenTest {
         }
     }
 
+    /** In Spanish "A" is also a word, and only a note call has notes in its label. */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aSkillsNameIsNotTakenForANote() = onJam { activity ->
+        val fast = turn(TurnLabel.NEW_SKILL, TurnPhase.PLAY).let { it.copy(riff = it.riff.copy(skill = com.example.wavefret.practice.jam.JamSkill.FULL_SPEED)) }
+        activity.showFrame(JamFrame(fast, step = 0.0, notes = fast.riff.notes.map { null }, run = 1))
+
+        assertTrue(activity.text(R.id.jamLabelTextView), activity.text(R.id.jamLabelTextView).endsWith("A toda velocidad"))
+    }
+
+    /** The place on the neck is the question, so both names can be read. */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-night-xxhdpi")
+    fun aNoteCallNamesItsNotesBothWays() = onJam { activity ->
+        val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)
+        activity.showFrame(JamFrame(turn(TurnLabel.NOTE_CALL, TurnPhase.PLAY).copy(riff = call), step = 4.3, notes = listOf(true, null, null, null), run = 1))
+
+        assertTrue(activity.text(R.id.jamLabelTextView), activity.text(R.id.jamLabelTextView).count { it == '/' } == 2)
+        screenshot(activity, "jam_note_call_es")
+    }
+
     @Test
     fun aNoteCallShowsNamesAndNoPlaces() = onJam { activity ->
         val call = com.example.wavefret.practice.jam.RiffComposer(kotlin.random.Random(2)).noteCall(level = 4)

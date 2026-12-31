@@ -53,6 +53,7 @@
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <TextView
+                android:id="@+id/earTrainingIntroTextView"
                 style="@style/Widget.WaveFret.SecondaryText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

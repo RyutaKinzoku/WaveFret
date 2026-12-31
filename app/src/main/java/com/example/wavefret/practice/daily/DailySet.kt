@@ -8,8 +8,9 @@ enum class DailyPart { WARM_UP, NEW, JAM }
  *
  * @property title Title of its lesson. Type: String
  * @property isRiff True to learn it step by step as a riff to play for people, false as a lesson. Type: Boolean
+ * @property isMemorized True to go on memorizing its phrases instead of playing it whole. Type: Boolean
  */
-data class DailyPiece(val title: String, val isRiff: Boolean)
+data class DailyPiece(val title: String, val isRiff: Boolean, val isMemorized: Boolean = false)
 
 /**
  * Where the player is in today's practice.

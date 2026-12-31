@@ -1,11 +1,13 @@
 package com.example.wavefret.practice
 
+import android.content.Context
 import android.content.res.Resources
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.example.wavefret.R
+import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.practice.progression.LessonPass
 import com.google.android.material.button.MaterialButton
 
@@ -62,7 +64,7 @@ object LessonSummary {
             )
         }
         val reasons = listOfNotNull(
-            reasonFor(resources, verdict, lesson, missedNoteIndices, isExperienced),
+            reasonFor(sheetView.context, verdict, lesson, missedNoteIndices, isExperienced),
             resources.getString(R.string.lesson_message_enough).takeIf { verdict.progress.isDoneForToday && !verdict.progress.isPassed }
         )
         val dots = DONE_MARK.repeat(verdict.progress.dots) + TO_DO_MARK.repeat(LessonPass.RUNS_NEEDED - verdict.progress.dots)
@@ -125,7 +127,7 @@ object LessonSummary {
     }
 
     /**
-     * @param resources The app's resources. Type: Resources
+     * @param context The screen. Type: Context
      * @param verdict What the run was worth. Type: LessonVerdict
      * @param lesson The lesson played. Type: Exercise
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
@@ -133,28 +135,28 @@ object LessonSummary {
      * @return Why, or null if the headline says it all. Type: String?
      */
     private fun reasonFor(
-        resources: Resources, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, isExperienced: Boolean
+        context: Context, verdict: LessonVerdict, lesson: Exercise, missedNoteIndices: Set<Int>, isExperienced: Boolean
     ): String? = when (verdict.outcome) {
-        LessonOutcome.NOTES_FOUND -> resources.getString(if (isExperienced) R.string.lesson_message_rule_once else R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
-        LessonOutcome.READY_FOR_SPEED -> resources.getString(R.string.lesson_message_faster).takeUnless { verdict.progress.isPassed || verdict.movesOn }
-        LessonOutcome.UNEVEN -> resources.getString(
+        LessonOutcome.NOTES_FOUND -> context.getString(if (isExperienced) R.string.lesson_message_rule_once else R.string.lesson_message_rule).takeUnless { verdict.progress.isPassed }
+        LessonOutcome.READY_FOR_SPEED -> context.getString(R.string.lesson_message_faster).takeUnless { verdict.progress.isPassed || verdict.movesOn }
+        LessonOutcome.UNEVEN -> context.getString(
             if (verdict.nextSpeed == null) R.string.show_message_uneven else R.string.lesson_message_uneven_slower
         ).takeUnless { verdict.movesOn }
-        LessonOutcome.MISSED -> missedNotes(resources, lesson, missedNoteIndices)
+        LessonOutcome.MISSED -> missedNotes(context, lesson, missedNoteIndices)
         LessonOutcome.PASSED, LessonOutcome.ALL_RIGHT -> null
     }
 
     /**
-     * @param resources The app's resources. Type: Resources
+     * @param context The screen. Type: Context
      * @param lesson The lesson played. Type: Exercise
      * @param missedNoteIndices Notes missed in the run. Type: Set<Int>
      * @return The first few places on the neck to look at, or null if unknown. Type: String?
      */
-    private fun missedNotes(resources: Resources, lesson: Exercise, missedNoteIndices: Set<Int>): String? {
+    private fun missedNotes(context: Context, lesson: Exercise, missedNoteIndices: Set<Int>): String? {
         val places = missedNoteIndices.sorted().mapNotNull(lesson.notes::getOrNull)
-            .map { NotePlaceTexts.shortNameOf(resources, it, lesson.tuning) }.distinct()
+            .map { LatinNoteNames.inText(context, NotePlaceTexts.shortNameOf(context.resources, it, lesson.tuning)) }.distinct()
         if (places.isEmpty()) return null
         val ellipsis = if (places.size > MOST_NOTES_NAMED) "…" else ""
-        return resources.getString(R.string.lesson_message_missed, places.take(MOST_NOTES_NAMED).joinToString() + ellipsis)
+        return context.getString(R.string.lesson_message_missed, places.take(MOST_NOTES_NAMED).joinToString() + ellipsis)
     }
 }

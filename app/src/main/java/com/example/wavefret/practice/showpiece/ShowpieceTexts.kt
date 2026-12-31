@@ -102,4 +102,17 @@ object ShowpieceTexts {
         return if (note.fret == 0) resources.getString(R.string.show_starts_open, stringName)
         else resources.getString(R.string.show_starts_on, stringName, note.fret)
     }
+
+    /**
+     * @param resources The app's resources. Type: Resources
+     * @param lesson A riff. Type: Exercise
+     * @param noteIndex First note of its next phrase. Type: Int
+     * @return Where that note is, for whoever is waiting to join in again. Type: String
+     */
+    fun nextStartOf(resources: Resources, lesson: Exercise, noteIndex: Int): String {
+        val note = lesson.notes[noteIndex]
+        val stringName = note.stringName(lesson.tuning)
+        return if (note.fret == 0) resources.getString(R.string.show_next_starts_open, stringName)
+        else resources.getString(R.string.show_next_starts_on, stringName, note.fret)
+    }
 }

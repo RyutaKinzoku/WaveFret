@@ -226,7 +226,7 @@ class MemorizeScreenTest {
             activity.showEnd()
 
             assertEquals("Memorized: 4 of 4", activity.text(R.id.memorizeNowTextView))
-            assertEquals("You know the whole song. Now play it with the click.", activity.text(R.id.memorizeHelpTextView))
+            assertEquals("You know every phrase. Now play the whole song.", activity.text(R.id.memorizeHelpTextView))
             settledScreenshot(activity, "memorize_done")
         }
         assertEquals(Showpiece(title, stepsDone = 2, goodRuns = 2, memorizedPhrases = setOf(0, 1, 2, 3, 4, 5)), saved())
@@ -294,7 +294,7 @@ class MemorizeScreenTest {
 
         activity.showLetter("G")
         assertEquals("G  Sol", activity.text(R.id.memorizeNowTextView))
-        assertEquals("Toca solo la cuerda E, traste 3", activity.text(R.id.memorizeHelpTextView))
+        assertEquals("Toca solo la cuerda E/Mi, traste 3", activity.text(R.id.memorizeHelpTextView))
         assertTrue("any G will do", activity.onLetterHeard("G", midi = 43, afterMillis = 1_500))
         }
     }
