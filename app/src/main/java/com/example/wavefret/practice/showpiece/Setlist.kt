@@ -33,11 +33,12 @@ data class Setlist(val pieces: List<Showpiece> = emptyList()) {
     /**
      * @param lessons Every lesson, by title. Type: Map<String, Exercise>
      * @param today Local day number. Type: Long
+     * @param warmUp What today warms up on; a known riff waits for the day it is that. Type: String?
      * @return The riff that can be practised right now: one to play again today, or the next to learn, or the
      *   first one for someone new; null if the player has to choose, find a tab or pick a part first. Type: String?
      */
-    fun riffToOpen(lessons: Map<String, Exercise>, today: Long): String? {
-        dueOn(today)?.let { if (it.title in lessons) return it.title }
+    fun riffToOpen(lessons: Map<String, Exercise>, today: Long, warmUp: String?): String? {
+        dueOn(today)?.let { if (it.title == warmUp && it.title in lessons) return it.title }
         val piece = if (pieces.isEmpty()) Showpiece(PartyRiffs.all.first().title) else next ?: return null
         val lesson = lessons[piece.title] ?: return null
         return piece.title.takeUnless { piece.needsPart(lesson) }

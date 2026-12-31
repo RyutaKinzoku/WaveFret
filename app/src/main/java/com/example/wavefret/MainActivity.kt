@@ -309,7 +309,7 @@ class MainActivity : WaveFretActivity() {
      */
     private fun renderSetlist(setlist: Setlist, lessons: List<Exercise>, day: DailySet) {
         val today = LocalDay.of(appContainer.clock.currentTimeMillis())
-        val usual = setlist.riffToOpen(lessons.associateBy { it.title }, today)
+        val usual = setlist.riffToOpen(lessons.associateBy { it.title }, today, day.pieceFor(DailyPart.WARM_UP)?.title)
         val isDueToday = usual != null && setlist.dueOn(today)?.title == usual
         // The card and the big button below must not send the player to different riffs.
         val newToday = day.pieceFor(DailyPart.NEW)?.takeIf { it.isRiff }?.title

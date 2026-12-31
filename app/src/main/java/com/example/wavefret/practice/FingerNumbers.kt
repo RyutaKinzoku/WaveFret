@@ -16,18 +16,25 @@ object FingerNumbers {
     private const val LITTLE = 4
 
     /**
-     * @param notes Notes of a piece, in order. Type: List<TabNote>
+     * @param notes Notes of a piece, or of a bit of it. Type: List<TabNote>
+     * @param indexFret Where the whole piece keeps the index finger; see [indexFretOf]. Type: Int?
      * @return The finger for each, or null for an open string; all null where no finger is certain. Type: List<Int?>
      */
-    fun of(notes: List<TabNote>): List<Int?> {
+    fun of(notes: List<TabNote>, indexFret: Int? = indexFretOf(notes)): List<Int?> =
+        notes.map { note -> if (indexFret == null || note.fret == 0) null else fingerAt(note.fret - indexFret) }
+
+    /**
+     * @param notes Notes of a whole piece. Type: List<TabNote>
+     * @return The fret its index finger stays at, or null where that isn't certain. Type: Int?
+     */
+    fun indexFretOf(notes: List<TabNote>): Int? {
         val frets = notes.map { it.fret }.filter { it > 0 }
-        val lowest = when {
+        return when {
             frets.isEmpty() || notes.any(::needsMoreThanAFinger) -> null
             frets.all { it in FIRST_FRETS } -> FIRST_FRETS.first
             frets.max() - frets.min() == FIRST_FRETS.last - FIRST_FRETS.first -> frets.min()
             else -> null
         }
-        return notes.map { note -> if (lowest == null || note.fret == 0) null else fingerAt(note.fret - lowest) }
     }
 
     /**

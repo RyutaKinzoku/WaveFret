@@ -1,7 +1,7 @@
 <!-- Left, the neck from the end with the thumb behind it; right, a finger just behind a fret. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="320dp"
-    android:height="180dp"
+    android:width="192dp"
+    android:height="108dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
     <path
@@ -44,14 +44,14 @@
         android:fillColor="?attr/colorOnSurface"
         android:pathData="M282,110a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" />
     <path
-        android:pathData="M206,101L226,103L266,109L288,103L306,102"
+        android:pathData="M206,101L226,103L277,109L288,103L306,102"
         android:strokeWidth="3"
         android:strokeColor="?attr/colorOnSurface"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M250,36L265,94"
-        android:strokeWidth="22"
+        android:pathData="M264,34L275,95"
+        android:strokeWidth="20"
         android:strokeColor="?attr/colorPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />

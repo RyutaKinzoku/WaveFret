@@ -366,6 +366,8 @@
     <string name="show_headline_stuck">This is the hard part</string>
     <string name="show_headline_unstuck">That was it</string>
     <string name="show_headline_ready">You can play %1$s</string>
+    <string name="show_headline_forgotten">Not this time</string>
+    <string name="show_message_forgotten">That happens after a while. Memorize it to hear and see the notes again.</string>
     <string name="show_headline_still_ready">Still yours</string>
     <string name="show_message_step_done">Next: %1$s.</string>
     <string name="show_message_not_yet">The notes you got are yours. Go again while they\'re warm.</string>

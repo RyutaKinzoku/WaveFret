@@ -137,8 +137,8 @@ class TabStaffView @JvmOverloads constructor(
         MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
     )
 
-    /** Suggests a finger under each note of a tab, where that is certain; set before the first lesson. Type: Boolean */
-    var showsFingers = false
+    /** Where the piece keeps the index finger, to write fingers under a tab of it or of a bit of it; null for none. Set before the lesson. Type: Int? */
+    var indexFret: Int? = null
     private var fingers: List<Int?> = emptyList()
 
     /** Whether fingers are written under the lesson now. Type: Boolean */
@@ -173,7 +173,7 @@ class TabStaffView @JvmOverloads constructor(
             lessonTimeline = LessonTimeline(exerciseToShow)
             staffScore = StaffScore(exerciseToShow)
             repeatSigns = RepeatSign.allIn(exerciseToShow)
-            fingers = if (showsFingers) FingerNumbers.of(exerciseToShow.notes) else emptyList()
+            fingers = indexFret?.let { FingerNumbers.of(exerciseToShow.notes, it) }.orEmpty()
             prepareSigns(exerciseToShow)
             if (showsStaff) tabStaffLayout = null
         }

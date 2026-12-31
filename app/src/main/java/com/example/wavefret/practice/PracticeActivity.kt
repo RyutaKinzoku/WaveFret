@@ -259,7 +259,6 @@ class PracticeActivity : WaveFretActivity() {
         startStopButton.setOnClickListener { onStartStopClicked() }
         findViewById<View>(R.id.practiceHearButton).setOnClickListener { onHearClicked() }
         findViewById<View>(R.id.practicePartButton).setOnClickListener { showParts() }
-        tabStaffView.showsFingers = !isExperienced
         NotationPreference.bindSwitch(findViewById(R.id.practiceNotationButton), tabStaffView) {
             renderCurrentNote()
             showFingersLegend()
@@ -383,6 +382,7 @@ class PracticeActivity : WaveFretActivity() {
         }
         findViewById<View>(R.id.practiceMemorizeButton).isVisible = false
         if (isShowpiece()) prepareShowStep(pickerItem.exercise)
+        tabStaffView.indexFret = if (isExperienced) null else selectedExercise?.let { FingerNumbers.indexFretOf(it.notes) }
         showHandReminder(pickerItem.exercise.title)
         selectedExercise?.let(::showPreview)
     }
@@ -396,7 +396,9 @@ class PracticeActivity : WaveFretActivity() {
     private fun showHandReminder(title: String) {
         val day = appContainer.dailySet()
         val isWarmUp = DailyPart.WARM_UP !in day.done && day.pieceFor(DailyPart.WARM_UP)?.title == title
-        val card = if (!isWarmUp || isExperienced) null else HandCard.reminderOn(LocalDay.of(appContainer.clock.currentTimeMillis()), HandCardStore(this).seen)
+        val needs = HandNeeds.of(selectedExercise?.notes.orEmpty()).let { if (showpieceAttempt?.step?.hidesTab == true) it.copy(hasFingers = false) else it }
+        val today = LocalDay.of(appContainer.clock.currentTimeMillis())
+        val card = if (!isWarmUp || isExperienced) null else HandCard.reminderOn(today, needs, HandCardStore(this).seen)
         findViewById<TextView>(R.id.practiceHandReminderTextView).apply {
             isVisible = card != null
             if (card != null) text = getString(R.string.hands_reminder, getString(card.reminder))

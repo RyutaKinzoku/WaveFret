@@ -66,9 +66,11 @@ enum class HandCard(
 
         /**
          * @param today Local day number. Type: Long
+         * @param needs What is about to be played. Type: HandNeeds
          * @param seen Cards already shown. Type: Set<HandCard>
          * @return The one to be reminded of today, or null before any. Type: HandCard?
          */
-        fun reminderOn(today: Long, seen: Set<HandCard>): HandCard? = entries.filter(seen::contains).let { it.getOrNull(today.mod(it.size.coerceAtLeast(1))) }
+        fun reminderOn(today: Long, needs: HandNeeds, seen: Set<HandCard>): HandCard? =
+            entries.filter { it in seen && it.isNeeded(needs) }.let { it.getOrNull(today.mod(it.size.coerceAtLeast(1))) }
     }
 }

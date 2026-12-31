@@ -156,7 +156,8 @@ data class ShowpieceAttempt(val piece: Showpiece, val step: ShowStep) {
         )
         val isPassed = scorePercent >= step.passPercent
         val result = when {
-            piece.isReady -> ShowpieceResult((if (isPassed) measured.playedFromMemory(today) else measured).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
+            piece.isReady && isPassed -> ShowpieceResult(measured.playedFromMemory(today).copy(lastDayPlayedAgain = today), ShowpieceOutcome.STILL_READY)
+            piece.isReady -> ShowpieceResult(measured.copy(lastDayPlayedAgain = today), ShowpieceOutcome.FORGOTTEN)
             // Neither good nor rough: the speed stays until the notes come evenly
             isPassed && !isSteady -> ShowpieceResult(measured, ShowpieceOutcome.UNEVEN)
             isPassed && piece.isStuck -> ShowpieceResult(measured.copy(roughRuns = 0), ShowpieceOutcome.UNSTUCK)
@@ -221,6 +222,9 @@ enum class ShowpieceOutcome {
     /** Played from memory for the first time. */
     READY,
 
-    /** Played again after it was ready; it stays ready however it went. */
-    STILL_READY
+    /** Played well again after it was ready. */
+    STILL_READY,
+
+    /** Not remembered this time; it stays ready. */
+    FORGOTTEN
 }

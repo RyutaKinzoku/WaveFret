@@ -1,7 +1,7 @@
 <!-- An open hand with 1 on the index, 2 on the middle and 4 on the little finger. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="320dp"
-    android:height="180dp"
+    android:width="192dp"
+    android:height="108dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
     <path

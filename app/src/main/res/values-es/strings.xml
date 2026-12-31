@@ -349,6 +349,8 @@
     <string name="show_headline_stuck">Esta es la parte difícil</string>
     <string name="show_headline_unstuck">¡Eso era!</string>
     <string name="show_headline_ready">Ya sabes tocar %1$s</string>
+    <string name="show_headline_forgotten">Esta vez no</string>
+    <string name="show_message_forgotten">Eso pasa después de un tiempo. Memorízalo para oír y ver las notas otra vez.</string>
     <string name="show_headline_still_ready">Sigue siendo tuyo</string>
     <string name="show_message_step_done">Sigue: %1$s.</string>
     <string name="show_message_not_yet">Las notas que te salieron ya son tuyas. Otra vez, ahora que están frescas.</string>
