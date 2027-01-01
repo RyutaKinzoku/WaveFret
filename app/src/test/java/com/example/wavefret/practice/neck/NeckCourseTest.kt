@@ -97,7 +97,7 @@ class NeckCourseTest {
 
         fun timesAsked(isWeak: Boolean): Int {
             val fresh = NeckCourse(course.memory + (missed to before.copy(isWeak = isWeak)), Random(2))
-            return (1..400).count { (fresh.next(canListen = true).place == missed).also { _ -> fresh.giveUp() } }
+            return (1..400).count { fresh.next(canListen = true).place == missed }
         }
         assertTrue(timesAsked(isWeak = true) > timesAsked(isWeak = false) * 2)
     }
