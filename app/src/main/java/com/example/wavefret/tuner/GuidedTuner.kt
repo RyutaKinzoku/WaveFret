@@ -67,7 +67,9 @@ class GuidedTuner(
         val rawCents = frequencyHz?.let { targetedTuningEvaluator.centsFrom(tuning.strings[targetIndex], it) }
         needleCents = needleSmoother.onReading(rawCents, timeMillis)
         noticeIfOut(timeMillis)
-        if (!inTuneHoldDetector.onReading(needleCents, timeMillis, toleranceCents)) return currentState()
+        // The needle stays up for a moment after the last reading; that moment is not the string being in tune
+        val heardCents = if (rawCents == null) null else needleCents
+        if (!inTuneHoldDetector.onReading(heardCents, timeMillis, toleranceCents)) return currentState()
 
         tuningSession.markTuned(targetIndex)
         quietUntilMillis = timeMillis + afterTuneQuietMillis

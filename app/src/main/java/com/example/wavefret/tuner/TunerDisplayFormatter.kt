@@ -1,5 +1,7 @@
 package com.example.wavefret.tuner
 
+import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -19,6 +21,19 @@ class TunerDisplayFormatter {
     }
 
     /**
+     * @param targetFrequencyHz Right pitch of the string being tuned. Type: Double
+     * @param cents Needle position; positive is sharp. Type: Double
+     * @return The pitch heard, in Hz. Type: Double
+     */
+    fun heardFrequencyHz(targetFrequencyHz: Double, cents: Double): Double = targetFrequencyHz * 2.0.pow(cents / CENTS_PER_OCTAVE)
+
+    /**
+     * @param cents Needle position. Type: Double
+     * @return Whether the string sounds like another note, so that its name helps. Type: Boolean
+     */
+    fun isAnotherNote(cents: Double): Boolean = abs(cents) > MAX_DISPLAYED_CENTS
+
+    /**
      * @param cents Needle position; positive is sharp. Type: Double
      * @return Needle angle in degrees, 0 being upright. Type: Float
      */
@@ -29,6 +44,7 @@ class TunerDisplayFormatter {
 
     private companion object {
         const val MAX_DISPLAYED_CENTS = 50.0
+        const val CENTS_PER_OCTAVE = 1200.0
         const val MAX_NEEDLE_ROTATION_DEGREES = 45.0
     }
 }

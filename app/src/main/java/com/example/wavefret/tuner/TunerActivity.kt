@@ -29,6 +29,7 @@ import com.example.wavefret.common.audio.YinPitchDetector
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.LatinNoteNames
+import com.example.wavefret.common.music.NoteMapper
 import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
@@ -235,8 +236,9 @@ class TunerActivity : WaveFretActivity() {
             return
         }
         val isInTune = status == TuningStatus.IN_TUNE
-        centsOffsetTextView.text = tunerDisplayFormatter.centsLabel(needleCents)
-        statusTextView.setText(statusTextFor(status))
+        val heardHz = tunerDisplayFormatter.heardFrequencyHz(tuning.strings[targetIndex].frequencyHz, needleCents)
+        centsOffsetTextView.text = getString(R.string.tuner_cents_and_pitch, tunerDisplayFormatter.centsLabel(needleCents), heardHz)
+        statusTextView.text = if (tunerDisplayFormatter.isAnotherNote(needleCents)) farOffText(needleCents, heardHz, targetName) else getString(statusTextFor(status))
         statusTextView.setTextColor(
             colorFor(if (isInTune) com.google.android.material.R.attr.colorSecondary else androidx.appcompat.R.attr.colorPrimary)
         )
@@ -306,6 +308,20 @@ class TunerActivity : WaveFretActivity() {
                 getString(R.string.tuner_string_button_description, LatinNoteNames.inText(this, tuning.strings[stringIndex].name), stateDescription)
         }
     }
+
+    /**
+     * Names the note heard, so that it can be compared with another tuner
+     * and a wrong string is noticed before a peg is turned.
+     *
+     * @param needleCents How far off the string is. Type: Double
+     * @param heardHz Pitch heard. Type: Double
+     * @param targetName The string's name. Type: String
+     * @return What is heard and what to do. Type: String
+     */
+    private fun farOffText(needleCents: Double, heardHz: Double, targetName: String): String = getString(
+        if (needleCents < 0) R.string.tuner_far_low else R.string.tuner_far_high,
+        LatinNoteNames.inText(this, NoteMapper().mapFrequencyToNote(heardHz).noteName.replace('#', '♯')), LatinNoteNames.inText(this, targetName)
+    )
 
     /**
      * @param status Whether the string is flat, in tune or sharp. Type: TuningStatus

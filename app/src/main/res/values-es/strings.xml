@@ -1170,4 +1170,7 @@
     <string name="neck_tip_high">El traste 12 repite la nota de la cuerda al aire. Del traste 5 en adelante, una nota puede estar en varias cuerdas: WaveFret oye la nota, no la cuerda.</string>
     <string name="neck_tip_listen">Enciende el micrófono abajo para buscar notas también tocándolas.</string>
     <string name="neck_view_description">El mástil, trastes %1$d a %2$d. %3$s</string>
+    <string name="tuner_cents_and_pitch">%1$s · %2$.1f Hz</string>
+    <string name="tuner_far_low">Oigo %1$s, más grave que %2$s. Aprieta despacio solo esta cuerda.</string>
+    <string name="tuner_far_high">Oigo %1$s, más agudo que %2$s. Afloja despacio solo esta cuerda.</string>
 </resources>

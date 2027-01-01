@@ -1212,4 +1212,7 @@
     <string name="neck_tip_high">Fret 12 is the open string\'s note again. From fret 5 up, a note can be on several strings: WaveFret hears the note, not the string.</string>
     <string name="neck_tip_listen">Turn on the microphone below to find notes by playing them too.</string>
     <string name="neck_view_description">The neck, frets %1$d to %2$d. %3$s</string>
+    <string name="tuner_cents_and_pitch">%1$s · %2$.1f Hz</string>
+    <string name="tuner_far_low">I hear %1$s, lower than %2$s. Slowly tighten only this string.</string>
+    <string name="tuner_far_high">I hear %1$s, higher than %2$s. Slowly loosen only this string.</string>
 </resources>

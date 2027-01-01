@@ -3,6 +3,7 @@ package com.example.wavefret.practice.neck
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -298,7 +299,10 @@ class NeckActivity : WaveFretActivity() {
     private fun showLevel() {
         val level = course.level
         val levelGroup = findViewById<ChipGroup>(R.id.neckLevelChipGroup)
-        for (index in 0 until levelGroup.childCount) (levelGroup.getChildAt(index) as Chip).let { it.isChecked = it.tag == level }
+        for (index in 0 until levelGroup.childCount) (levelGroup.getChildAt(index) as Chip).let { chip ->
+            chip.isChecked = chip.tag == level
+            if (chip.isChecked) chip.post { chip.requestRectangleOnScreen(Rect(0, 0, chip.width, chip.height)) }
+        }
         findViewById<TextView>(R.id.neckKnownTextView).text =
             if (isDaily) getString(R.string.neck_daily_progress, (notesAnswered + 1).coerceAtMost(DailyNeckRound.QUESTIONS), DailyNeckRound.QUESTIONS)
             else getString(R.string.neck_known, nameOf(level), course.knownPlaces(level), level.places.size)
