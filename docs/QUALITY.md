@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.54.0**.
+open. It is updated with every release; the current state is **0.55.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -155,6 +155,8 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 - The jam has been played on one phone with one bass (0.25), and it heard the notes well. The counted rounds of 0.26 worked there too: 5 of 5 riffs nailed, then 3 of 5 when the level had jumped. The gentler climb of 0.27 gave 4 and then 5 of 5 riffs at level 4. Levels 11 to 15 have only been tried with simulated players, and cover notes and rhythm: the jam cannot hear techniques such as slap, slides or hammer-ons.
 - Play it back ear training (microphone after the speaker) has only been checked with unit tests and rendered screens, not with a bass on a phone.
 - Tempo-mode timing is not calibrated for the phone's audio delay (speaker and microphone), so offsets may all read late on a real device; only the analysis window's delay (46 ms) is taken off. Steadiness is unaffected.
+- Notes on the neck (0.55) checks the pitch, not the string. Up to fret 4 each pitch has one place, so that is the same; above it, the screen says so.
+- The tuner (0.55) was checked against simulated strings and voices, not against another tuner on a real bass. A string more than about half an octave low, such as a new one, may show nothing until it is tighter.
 - Naming chords by ear (0.46) has only met simulated basses. It cannot tell a note from the same note an octave or two higher, so an octave reads as one note, and close chords high on the neck are wrong more often (29 of 40 right before the last tuning). In simulation 92 chords of 96 are named right in a quiet room; beside moderate traffic 37 are, 45 get no name and 14 a wrong one.
 - The audio file (0.46) is made by the phone's own AAC encoder, which the tests replace: that it plays, and in WhatsApp, has not been checked on a phone.
 - The widget (0.45) has been checked with rendered views and simulated alarms, not on a phone's home screen.

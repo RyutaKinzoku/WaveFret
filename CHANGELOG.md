@@ -1476,3 +1476,25 @@
 ### Fixed
 - A deleted song no longer counts among the songs of a date on Home.
 - Choosing all of a song that had grown past 60 notes no longer loses its steps.
+
+## [0.55.0] - 2027-01-01
+
+### Added
+- Notes on the neck, in Skills: play a named note on the string asked for, or
+  name a marked fret. One string at a time, then sharps and flats, then frets 5
+  to 12. Missed notes come back more often, and progress is saved per place.
+- The day's practice starts with eight of them, about a minute. It can be
+  skipped for the day, or switched off in Settings.
+- The tuner shows the pitch it hears in Hz and, when a string is far off, which
+  note it is. When another string seems to be sounding, it says so and gives no
+  order to turn a peg.
+
+### Changed
+- The tuner no longer takes three times or half of a string's pitch for the
+  string itself: it may be another note.
+
+### Fixed
+- The tuner could call a string in tune after hearing the right pitch for a
+  moment. Now the string has to keep sounding in tune.
+- A tuned string keeps its whole name on its button.
+- In Read music, the note before, still ringing, is no longer a wrong answer.

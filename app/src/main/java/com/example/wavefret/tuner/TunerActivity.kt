@@ -238,7 +238,12 @@ class TunerActivity : WaveFretActivity() {
         val isInTune = status == TuningStatus.IN_TUNE
         val heardHz = tunerDisplayFormatter.heardFrequencyHz(tuning.strings[targetIndex].frequencyHz, needleCents)
         centsOffsetTextView.text = getString(R.string.tuner_cents_and_pitch, tunerDisplayFormatter.centsLabel(needleCents), heardHz)
-        statusTextView.text = if (tunerDisplayFormatter.isAnotherNote(needleCents)) farOffText(needleCents, heardHz, targetName) else getString(statusTextFor(status))
+        val otherString = state.soundsLikeStringIndex?.let { tuning.strings[it].name }
+        statusTextView.text = when {
+            otherString != null -> getString(R.string.tuner_other_string, LatinNoteNames.inText(this, otherString), LatinNoteNames.inText(this, targetName))
+            tunerDisplayFormatter.isAnotherNote(needleCents) -> farOffText(needleCents, heardHz, targetName)
+            else -> getString(statusTextFor(status))
+        }
         statusTextView.setTextColor(
             colorFor(if (isInTune) com.google.android.material.R.attr.colorSecondary else androidx.appcompat.R.attr.colorPrimary)
         )

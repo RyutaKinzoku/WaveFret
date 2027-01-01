@@ -23,13 +23,27 @@ class TargetedTuningEvaluator {
      */
     fun centsFrom(targetString: BassString, detectedFrequencyHz: Double): Double? {
         fun centsAt(factor: Double) = centsBetween(targetString.frequencyHz, detectedFrequencyHz * factor)
-        if (DOUBTFUL_FACTORS.any { abs(centsAt(it)) < DOUBTFUL_CENTS }) return null
-        return SAME_NOTE_FACTORS.map(::centsAt).minBy { abs(it) }
+        val likeliest = (SAME_NOTE_FACTORS + DOUBTFUL_FACTORS).minBy { abs(centsAt(it)) }
+        return if (likeliest in DOUBTFUL_FACTORS) null else centsAt(likeliest)
+    }
+
+    /**
+     * @param strings Every string of the instrument. Type: List<BassString>
+     * @param targetIndex String being tuned. Type: Int
+     * @param detectedFrequencyHz Pitch reading. Type: Double
+     * @return The other string that this pitch or overtone may come from, or null. Type: Int?
+     */
+    fun otherStringHeard(strings: List<BassString>, targetIndex: Int, detectedFrequencyHz: Double): Int? {
+        if (abs(centsFrom(strings[targetIndex], detectedFrequencyHz) ?: return null) < CLOSE_CENTS) return null
+        return strings.indices.firstOrNull { index ->
+            index != targetIndex && OVERTONES.any { abs(centsBetween(strings[index].frequencyHz, detectedFrequencyHz / it)) < CLOSE_CENTS }
+        }
     }
 
     private companion object {
         val SAME_NOTE_FACTORS = listOf(1.0, 1.0 / 2.0)
         val DOUBTFUL_FACTORS = listOf(1.0 / 3.0, 2.0)
-        const val DOUBTFUL_CENTS = 50.0
+        val OVERTONES = 1..3
+        const val CLOSE_CENTS = 50.0
     }
 }
