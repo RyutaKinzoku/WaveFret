@@ -66,4 +66,21 @@ class TunerScreenTest {
         val detail = activity.findViewById<TextView>(R.id.tunerCentsOffsetTextView).text.toString()
         assertTrue(detail, detail.contains("36.7 Hz") || detail.contains("36,7 Hz"))
     }
+
+    @Test
+    fun anotherStringGetsNoOrderToTurnAPeg() = onTuner { activity ->
+        repeat(60) { activity.onReading(55.0, it * 25L) }
+        settle()
+        saveScreenshot(activity.window.decorView, "tuner_other")
+        val status = activity.findViewById<TextView>(R.id.tunerStatusTextView).text.toString()
+        assertEquals("Suena como la cuerda A/La. Toca solo la cuerda E/Mi.", status)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h740dp-night-xxhdpi")
+    fun inEnglishToo() = onTuner { activity ->
+        repeat(60) { activity.onReading(55.0, it * 25L) }
+        settle()
+        assertEquals("That sounds like the A string. Pluck only the E string.", activity.findViewById<TextView>(R.id.tunerStatusTextView).text.toString())
+    }
 }

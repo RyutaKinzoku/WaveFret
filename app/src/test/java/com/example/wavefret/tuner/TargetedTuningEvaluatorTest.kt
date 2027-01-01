@@ -37,6 +37,21 @@ class TargetedTuningEvaluatorTest {
         assertEquals(-200.0, evaluator.centsFrom(lowE, 36.71)!!, 1.0)
     }
 
+    /** Halved, these would say "loosen" to a string that is too low. */
+    @Test
+    fun theThirdOvertoneOfALowStringNeverTellsTheWrongWay() {
+        for ((string, hz) in listOf(0 to 110.1, 1 to 138.7, 3 to 262.0)) {
+            assertEquals("$hz", null, evaluator.centsFrom(BassTunings.STANDARD.strings[string], hz))
+        }
+    }
+
+    @Test
+    fun stringsAtTheWrongNoteAreMeasuredTheRightWay() {
+        for ((string, hz, cents) in listOf(Triple(0, 36.7, -200.0), Triple(1, 46.25, -300.0), Triple(2, 87.3, 300.0), Triple(3, 87.3, -200.0))) {
+            assertEquals("$hz", cents, evaluator.centsFrom(BassTunings.STANDARD.strings[string], hz)!!, 3.0)
+        }
+    }
+
     @Test
     fun aSharpStringReadsPositive() {
         // 43 Hz is about 74 cents above low E

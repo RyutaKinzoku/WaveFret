@@ -115,6 +115,26 @@ class TunerHonestyTest {
         }
     }
 
+    /** Turning a peg because of another string is how a bass ends up out of tune. */
+    @Test
+    fun anotherStringIsRecognizedByItsPitchOrItsOvertones() {
+        for (target in 0..3) for (other in 0..3) if (other != target) for (overtone in 1..3) {
+            val tuner = GuidedTuner(BassTunings.STANDARD).apply { select(target) }
+            val state = (0L..500L step 23).map { tuner.onReading(strings[other].frequencyHz * overtone, it) }.last()
+            val isGivenADirection = state.needleCents != null && state.soundsLikeStringIndex == null
+            assertTrue("${strings[other].name} x$overtone while tuning ${strings[target].name}", !isGivenADirection)
+        }
+    }
+
+    @Test
+    fun aStringAtAnotherNoteIsNotTakenForAnotherString() {
+        for ((string, hz) in listOf(0 to 36.7, 1 to 46.25, 2 to 87.3, 3 to 87.3, 0 to 41.5)) {
+            val tuner = GuidedTuner(BassTunings.STANDARD).apply { select(string) }
+            val state = tuner.onReading(hz, 0)
+            assertTrue("$hz", state.needleCents != null && state.soundsLikeStringIndex == null)
+        }
+    }
+
     private companion object {
         const val RATE = 44_100
         const val WINDOW = 4096
