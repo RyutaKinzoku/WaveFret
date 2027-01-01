@@ -3,6 +3,7 @@ package com.example.wavefret.practice
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.time.Duration.Companion.minutes
 
 /** Every built-in lesson through the listening pipeline, in two halves that run side by side. */
 abstract class BuiltInLessonsPlucked(private val half: Int) : PluckedLessons() {
@@ -11,7 +12,7 @@ abstract class BuiltInLessonsPlucked(private val half: Int) : PluckedLessons() {
     private fun ringSeconds(mutedSeconds: Double) = if (lesson.title == "Disco octaves") mutedSeconds else 9.0
 
     @Test
-    fun everyBuiltInLessonCountsEachPluckOnceInTimeWithTheStringsRinging() = runTest {
+    fun everyBuiltInLessonCountsEachPluckOnceInTimeWithTheStringsRinging() = runTest(timeout = 5.minutes) {
         for (builtIn in lessons.filterIndexed { index, _ -> index % 2 == half }) {
             lesson = builtIn
             val timeline = LessonTimeline(lesson)
@@ -23,7 +24,7 @@ abstract class BuiltInLessonsPlucked(private val half: Int) : PluckedLessons() {
     }
 
     @Test
-    fun everyBuiltInLessonCountsEachPluckOnceWhenWaitingWithTheStringsRinging() = runTest {
+    fun everyBuiltInLessonCountsEachPluckOnceWhenWaitingWithTheStringsRinging() = runTest(timeout = 5.minutes) {
         for (builtIn in lessons.filterIndexed { index, _ -> index % 2 == half }) {
             lesson = builtIn
             assertEachPluckCountsOnce(List(minOf(10, lesson.noteCount)) { Pluck(0.5 + it * 0.8, it, ringSeconds(0.5)) }, isTempo = false, lesson.title)

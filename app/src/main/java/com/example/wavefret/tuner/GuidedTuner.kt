@@ -13,6 +13,7 @@ import kotlin.math.abs
  * @property status Flat / in tune / sharp, or null when nothing is heard. Type: TuningStatus?
  * @property justTunedStringIndex The string confirmed in tune by this reading (play the chime), or null. Type: Int?
  * @property isAllTuned True once every string is tuned. Type: Boolean
+ * @property soundsLikeStringIndex Another string that seems to be sounding instead, or null. Type: Int?
  */
 data class GuidedTunerState(
     val targetStringIndex: Int?,
@@ -21,7 +22,8 @@ data class GuidedTunerState(
     val needleCents: Double?,
     val status: TuningStatus?,
     val justTunedStringIndex: Int?,
-    val isAllTuned: Boolean
+    val isAllTuned: Boolean,
+    val soundsLikeStringIndex: Int?
 )
 
 /**
@@ -50,6 +52,7 @@ class GuidedTuner(
 
     private val tuningSession = TuningSession(tuning.strings.size)
     private var needleCents: Double? = null
+    private var soundsLikeStringIndex: Int? = null
     private var quietUntilMillis = Long.MIN_VALUE
 
     /** How close the current string must be; once it has been clearly out, it is tuned properly. */
@@ -66,8 +69,12 @@ class GuidedTuner(
         if (timeMillis < quietUntilMillis) return currentState()
         val rawCents = frequencyHz?.let { targetedTuningEvaluator.centsFrom(tuning.strings[targetIndex], it) }
         needleCents = needleSmoother.onReading(rawCents, timeMillis)
+        if (needleCents == null) soundsLikeStringIndex = null
+        else if (rawCents != null) soundsLikeStringIndex = targetedTuningEvaluator.otherStringHeard(tuning.strings, targetIndex, frequencyHz)
         noticeIfOut(timeMillis)
-        if (!inTuneHoldDetector.onReading(needleCents, timeMillis, toleranceCents)) return currentState()
+        // The needle stays up for a moment after the last reading; that moment is not the string being in tune
+        val heardCents = if (rawCents == null) null else needleCents
+        if (!inTuneHoldDetector.onReading(heardCents, timeMillis, toleranceCents)) return currentState()
 
         tuningSession.markTuned(targetIndex)
         quietUntilMillis = timeMillis + afterTuneQuietMillis
@@ -110,7 +117,8 @@ class GuidedTuner(
         needleCents = needleCents,
         status = needleCents?.let(::statusFor),
         justTunedStringIndex = null,
-        isAllTuned = tuningSession.isAllTuned
+        isAllTuned = tuningSession.isAllTuned,
+        soundsLikeStringIndex = soundsLikeStringIndex
     )
 
     /**
@@ -120,6 +128,7 @@ class GuidedTuner(
         needleSmoother.reset()
         inTuneHoldDetector.reset()
         needleCents = null
+        soundsLikeStringIndex = null
         toleranceCents = passCents
         outSinceMillis = null
     }

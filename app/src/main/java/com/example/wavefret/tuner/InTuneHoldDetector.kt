@@ -5,7 +5,8 @@ import kotlin.math.abs
 /**
  * Decides when a string is really in tune: the needle must stay within the
  * tolerance for a short while, not just pass through it, and brief
- * dropouts while the string rings don't restart the wait. Confirms once,
+ * dropouts while the string rings don't restart the wait; only a reading
+ * confirms, never the silence after it. Confirms once,
  * then needs a [reset] (or leaving the tolerance) to confirm again.
  *
  * @property toleranceCents How close counts as in tune. Type: Double
@@ -38,7 +39,7 @@ class InTuneHoldDetector(
             }
         }
         val inTuneSince = inTuneSinceMillis ?: return false
-        if (hasConfirmed || timeMillis - inTuneSince < holdMillis) return false
+        if (cents == null || hasConfirmed || timeMillis - inTuneSince < holdMillis) return false
         hasConfirmed = true
         return true
     }

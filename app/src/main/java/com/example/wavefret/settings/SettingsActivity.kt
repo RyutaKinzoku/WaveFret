@@ -24,6 +24,7 @@ import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
 import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.practice.reminder.HabitActivity
+import com.example.wavefret.practice.neck.DailyNeckRound
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -62,6 +63,11 @@ class SettingsActivity : WaveFretActivity() {
         findViewById<MaterialSwitch>(R.id.settingsTuningSwitch).apply {
             isChecked = tuningCheck.isOn
             setOnCheckedChangeListener { _, isChecked -> tuningCheck.isOn = isChecked }
+        }
+        val neckRound = DailyNeckRound(this)
+        findViewById<MaterialSwitch>(R.id.settingsNeckSwitch).apply {
+            isChecked = neckRound.isOn
+            setOnCheckedChangeListener { _, isChecked -> neckRound.isOn = isChecked }
         }
         findViewById<View>(R.id.settingsReminderButton).setOnClickListener { startActivity(Intent(this, HabitActivity::class.java)) }
         findViewById<TextView>(R.id.settingsSoreHandsTextView).text = getString(R.string.sore_hands_settings, getString(R.string.sore_hands))

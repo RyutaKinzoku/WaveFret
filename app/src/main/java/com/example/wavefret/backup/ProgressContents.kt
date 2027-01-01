@@ -14,7 +14,7 @@ object ProgressContents {
     val FOLDERS = listOf("imported_tabs", "lesson_audio")
 
     /** Choices and small memories. Type: List<String> */
-    val PREFERENCES = listOf("appearance", "player", "note_letters", "reading", "notation", "accompany", "tuning_check", "hand_cards")
+    val PREFERENCES = listOf("appearance", "player", "note_letters", "reading", "notation", "accompany", "tuning_check", "hand_cards", "neck")
 
     /**
      * Not moved: this phone's sound delay, the reminder (its alarm and permission belong to the phone),

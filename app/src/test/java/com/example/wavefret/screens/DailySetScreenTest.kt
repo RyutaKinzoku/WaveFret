@@ -18,6 +18,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.practice.neck.DailyNeckRound
 import com.example.wavefret.practice.PitchReading
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.PracticeProgress
@@ -96,7 +97,10 @@ class DailySetScreenTest {
     private fun summary(id: Int) = ShadowDialog.getLatestDialog().findViewById<TextView>(id)
 
     @Before
-    fun tuneFirst() = DailyTuningCheck(application).markDone(LocalDay.of(System.currentTimeMillis()))
+    fun tuneAndPlayTheNotesFirst() = LocalDay.of(System.currentTimeMillis()).let { today ->
+        DailyTuningCheck(application).markDone(today)
+        DailyNeckRound(application).markDone(today)
+    }
 
     @Test
     fun aNewPlayerStartsTheDayWithOneTap() = onHome { activity ->

@@ -55,6 +55,7 @@ class DayCountsScreenTest {
     fun getReady() {
         QuietMicrophone.allowIn(application)
         DailyTuningCheck(application).markDone(today)
+        com.example.wavefret.practice.neck.DailyNeckRound(application).markDone(today)
     }
 
     private inline fun <reified A : Activity> on(intent: Intent = Intent(application, A::class.java), noinline check: (A) -> Unit) {

@@ -18,10 +18,11 @@ import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.accompany.AccompanyActivity
 import com.example.wavefret.practice.chords.ChordsActivity
 import com.example.wavefret.practice.chords.NameChordActivity
+import com.example.wavefret.practice.neck.NeckActivity
 import com.example.wavefret.practice.reading.ReadingActivity
 import com.google.android.material.appbar.MaterialToolbar
 
-/** What helps with every song: playing along with a guitarist, chords, reading and hearing. */
+/** What helps with every song: the notes on the neck, playing along with a guitarist, chords, reading and hearing. */
 class SkillsActivity : WaveFretActivity() {
 
     /**
@@ -37,6 +38,7 @@ class SkillsActivity : WaveFretActivity() {
             setTitle(R.string.home_skills_title)
             setNavigationOnClickListener { finish() }
         }
+        bind(R.id.skillNeck, R.drawable.ic_neck, R.string.skill_neck_title, R.string.skill_neck_body, NeckActivity::class.java)
         bind(R.id.skillAccompany, R.drawable.ic_library_music, R.string.skill_accompany_title, R.string.skill_accompany_body, AccompanyActivity::class.java)
         bind(R.id.skillChords, R.drawable.ic_tuner, R.string.skill_chords_title, R.string.skill_chords_body, ChordsActivity::class.java)
         bind(R.id.skillNameChord, R.drawable.ic_mic, R.string.skill_name_chord_title, R.string.skill_name_chord_body, NameChordActivity::class.java)
@@ -62,6 +64,6 @@ class SkillsActivity : WaveFretActivity() {
 
     private companion object {
         /** Screens that start listening to the bass; the others first ask for something else. */
-        val PLAYED_AT_ONCE = setOf(ReadingActivity::class.java, ChordsActivity::class.java, NameChordActivity::class.java)
+        val PLAYED_AT_ONCE = setOf(NeckActivity::class.java, ReadingActivity::class.java, ChordsActivity::class.java, NameChordActivity::class.java)
     }
 }

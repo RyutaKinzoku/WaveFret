@@ -83,12 +83,13 @@ open class WaveFretActivity : AppCompatActivity() {
      * open strings if that hasn't been done.
      *
      * @param screen What to open. Type: Intent
+     * @param first A screen that comes before it and leads on when it closes, or null for none. Type: Intent?
      * @return Unit
      */
-    protected fun startPlaying(screen: Intent) {
-        if (!DailyTuningCheck(this).isDue(LocalDay.of(System.currentTimeMillis()))) return startActivity(screen)
-        // The screen is only created once the tuner on top of it closes, so the two never share the microphone
-        startActivities(arrayOf(screen, DailyTuningCheck.tunerIntent(this)))
+    protected fun startPlaying(screen: Intent, first: Intent? = null) {
+        val tuner = if (DailyTuningCheck(this).isDue(LocalDay.of(System.currentTimeMillis()))) DailyTuningCheck.tunerIntent(this) else null
+        // Each screen is only created once the one on top of it closes, so no two share the microphone
+        startActivities(listOfNotNull(screen, first, tuner).toTypedArray())
     }
 
     /**

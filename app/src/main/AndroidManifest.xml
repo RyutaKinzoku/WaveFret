@@ -122,6 +122,11 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:parentActivityName=".practice.PracticeActivity" />
         <activity
+            android:name=".practice.neck.NeckActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:parentActivityName=".skills.SkillsActivity" />
+        <activity
             android:name=".practice.reading.ReadingActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

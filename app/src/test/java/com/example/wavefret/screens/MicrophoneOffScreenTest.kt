@@ -12,6 +12,8 @@ import com.example.wavefret.R
 import com.example.wavefret.eartraining.EarTrainingActivity
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.chords.ChordsActivity
+import com.example.wavefret.practice.neck.NeckActivity
+import com.example.wavefret.practice.neck.NeckQuestionKind
 import com.example.wavefret.practice.reading.ReadingActivity
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -55,6 +57,18 @@ class MicrophoneOffScreenTest {
         activity.assertSays(R.id.readingFeedbackTextView, R.string.reading_play_it)
         activity.click(R.id.readingListenButton)
         activity.assertSays(R.id.readingFeedbackTextView, R.string.reading_start_hint)
+    }
+
+    @Test
+    fun theNeckAsksForNothingToBePlayedWhileItDoesNotListen() = on<NeckActivity> { activity ->
+        activity.click(R.id.neckListenButton)
+        assertEquals(activity.getString(R.string.reading_stop), activity.findViewById<TextView>(R.id.neckListenButton).text.toString())
+        activity.click(R.id.neckListenButton)
+        assertEquals(activity.getString(R.string.reading_start), activity.findViewById<TextView>(R.id.neckListenButton).text.toString())
+        repeat(20) {
+            org.junit.Assert.assertNotEquals(NeckQuestionKind.FIND, activity.question.kind)
+            activity.showNext()
+        }
     }
 
     @Test

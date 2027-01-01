@@ -20,6 +20,10 @@
         android:orientation="vertical">
 
         <include
+            android:id="@+id/skillNeck"
+            layout="@layout/item_add_song_option" />
+
+        <include
             android:id="@+id/skillAccompany"
             layout="@layout/item_add_song_option" />
 

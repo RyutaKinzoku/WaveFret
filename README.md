@@ -4,10 +4,12 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.54.0 — ready for Google Play
+## Status: 0.55.0 — ready for Google Play
 
 The current build lets you:
 
+- learn which note is at each fret (0.55): find a note on a string or name a
+  marked fret, one string at a time, with eight notes before the day's practice;
 - see how ready you are to play for someone (0.53): one bar for the date on Home,
   and one for each of its songs;
 - see how to use your hands (0.51): five pictures, one at a time, for what the

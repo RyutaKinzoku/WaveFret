@@ -75,7 +75,7 @@ class SkillsScreenTest {
     fun everySkillOpensItsScreen() = on<SkillsActivity> { activity ->
         settle()
         saveScreenshot(activity.window.decorView, "skills_dark")
-        for (row in listOf(R.id.skillAccompany, R.id.skillChords, R.id.skillNameChord, R.id.skillReading, R.id.skillEarTraining)) {
+        for (row in listOf(R.id.skillNeck, R.id.skillAccompany, R.id.skillChords, R.id.skillNameChord, R.id.skillReading, R.id.skillEarTraining)) {
             activity.click(row)
             assertTrue(shadowOf(activity).nextStartedActivity != null)
         }
