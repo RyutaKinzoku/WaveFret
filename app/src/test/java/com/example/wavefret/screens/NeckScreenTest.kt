@@ -152,7 +152,7 @@ class NeckScreenTest {
         on<NeckActivity> { activity ->
             assertNotEquals(NeckLevel.E_STRING, activity.level)
             letPass(1)
-            assertTrue(activity.text(R.id.neckKnownTextView), Regex("[ADG] string: \\d/3 notes known") in activity.text(R.id.neckKnownTextView))
+            assertTrue(activity.text(R.id.neckKnownTextView), Regex("[ADG] string: you know \\d/3") in activity.text(R.id.neckKnownTextView))
         }
     }
 

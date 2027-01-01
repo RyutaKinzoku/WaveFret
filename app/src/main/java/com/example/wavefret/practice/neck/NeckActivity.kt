@@ -234,7 +234,8 @@ class NeckActivity : WaveFretActivity() {
     private fun showNotes(before: String = "") {
         course.giveUp()
         store.save(course.memory)
-        feedbackTextView.text = before + getString(R.string.neck_it_is, bothNames(NeckPlaces.nameOf(question.place)), placeText())
+        val answer = before + getString(R.string.neck_it_is, bothNames(NeckPlaces.nameOf(question.place)), placeText())
+        feedbackTextView.text = answer
         drawNeck(course.memory.keys + course.level.places, isPlaceShown = true)
     }
 
@@ -312,7 +313,8 @@ class NeckActivity : WaveFretActivity() {
             else -> R.string.neck_tip_low
         }
         val listenTip = if (listener.isOn) "" else "\n\n" + getString(R.string.neck_tip_listen)
-        findViewById<TextView>(R.id.neckTipTextView).text = LatinNoteNames.inText(this, getString(tip)) + listenTip
+        val tips = LatinNoteNames.inText(this, getString(tip)) + listenTip
+        findViewById<TextView>(R.id.neckTipTextView).text = tips
     }
 
     /** Asks for the microphone if needed, then listens. */

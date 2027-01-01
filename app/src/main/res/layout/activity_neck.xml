@@ -106,7 +106,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_s"
                 android:gravity="center_horizontal"
-                tools:text="E string: 1/3 notes known" />
+                tools:text="E string: you know 1/3" />
             <TextView
                 android:id="@+id/neckTipTextView"
                 style="@style/Widget.WaveFret.SecondaryText"
