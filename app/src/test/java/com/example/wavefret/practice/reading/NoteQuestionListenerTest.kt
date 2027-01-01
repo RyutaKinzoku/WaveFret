@@ -32,6 +32,14 @@ class NoteQuestionListenerTest {
     }
 
     @Test
+    fun theNoteBeforePlayedAgainAfterQuietIsAnAnswer() {
+        listener.ask(TabNote(0, 1), ringingMidi = 31)
+        repeat(2) { hear(null) }
+        hear(31)
+        assertEquals(listOf(31), played)
+    }
+
+    @Test
     fun nothingIsAnsweredBetweenQuestions() {
         listener.ask(null)
         hear(31)

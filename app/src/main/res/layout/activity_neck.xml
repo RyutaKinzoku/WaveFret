@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One place on the neck at a time: play the note, or name it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/neckRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:keepScreenOn="true"
+    android:orientation="vertical"
+    tools:context=".practice.neck.NeckActivity">
+
+    <include layout="@layout/include_top_app_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_gutter"
+            android:paddingBottom="@dimen/space_l">
+
+            <HorizontalScrollView
+                android:id="@+id/neckLevelScrollView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/neckLevelChipGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleLine="true"
+                    app:singleSelection="true"
+                    app:selectionRequired="true" />
+            </HorizontalScrollView>
+            <TextView
+                android:id="@+id/neckQuestionTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:gravity="center_horizontal"
+                android:accessibilityLiveRegion="polite"
+                android:minLines="2"
+                tools:text="Play the note G on the E string" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s">
+                <com.example.wavefret.practice.neck.NeckView
+                    android:id="@+id/neckView"
+                    android:layout_width="match_parent"
+                    android:layout_height="216dp" />
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/neckFeedbackTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                android:gravity="center_horizontal"
+                android:accessibilityLiveRegion="polite"
+                tools:text="You played A" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/neckTunerButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/reading_open_tuner"
+                android:visibility="gone" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/neckAnswerGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                app:chipSpacing="@dimen/space_s" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/neckGotItButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/neck_got_it" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/neckShowButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/neck_show" />
+            <TextView
+                android:id="@+id/neckKnownTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:gravity="center_horizontal"
+                tools:text="E string: 1/3 notes known" />
+            <TextView
+                android:id="@+id/neckTipTextView"
+                style="@style/Widget.WaveFret.SecondaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                tools:text="Most notes are two frets apart." />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLow"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_gutter"
+        android:paddingBottom="@dimen/space_s">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/neckListenButton"
+                style="@style/Widget.WaveFret.PrimaryAction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/reading_start"
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/neckSkipButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/tuner_check_skip"
+                android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

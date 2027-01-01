@@ -14,9 +14,7 @@ import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.wavefret.R
-import com.example.wavefret.common.audio.BassPitchReadings
 import com.example.wavefret.common.audio.Chime
-import com.example.wavefret.common.audio.PlayedNoteListener
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.music.DailyTuningCheck
 import com.example.wavefret.common.music.LatinNoteNames
@@ -35,6 +33,7 @@ import com.example.wavefret.practice.PracticeDisplayFormatter
 import com.example.wavefret.practice.PracticeProgress
 import com.example.wavefret.practice.StaffScore
 import com.example.wavefret.practice.TabStaffView
+import com.example.wavefret.practice.neck.NeckPlaces
 import com.example.wavefret.practice.songimport.FretboardPositionFinder
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -42,8 +41,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /**
@@ -52,20 +49,17 @@ import kotlinx.coroutines.launch
  * the hands never leave the strings.
  *
  * Android framework glue around the tested [ReadingCourse] and
- * [PlayedNoteListener]; verified on-device.
+ * [NoteQuestionListener]; verified on-device.
  */
 class ReadingActivity : WaveFretActivity() {
 
     private val microphonePermissionManager by lazy { MicrophonePermissionManager(SystemPermissionChecker(this)) }
     private val preferences by lazy { getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE) }
     private val positionFinder = FretboardPositionFinder(BassTunings.STANDARD)
-    private val bassPitchReadings by lazy { BassPitchReadings() }
-    private var playedNoteListener = PlayedNoteListener()
-    private var listeningJob: Job? = null
+    private val listener = NoteQuestionListener(lifecycleScope, ::onPlayed, ::showStringTuning)
     private var nextNoteJob: Job? = null
     private var shownAtMillis = 0L
     private lateinit var course: ReadingCourse
-    private var stringTuningWatch = StringTuningWatch()
 
     @VisibleForTesting
     internal lateinit var shownNote: Exercise
@@ -101,7 +95,7 @@ class ReadingActivity : WaveFretActivity() {
         findViewById<View>(R.id.readingTunerButton).setOnClickListener {
             startActivity(Intent().setClassName(this, DailyTuningCheck.TUNER_ACTIVITY))
         }
-        listenButton.setOnClickListener { if (listeningJob == null) requestListening() else stopListening() }
+        listenButton.setOnClickListener { if (listener.isOn) stopListening() else requestListening() }
         findViewById<View>(R.id.readingShowMeButton).setOnClickListener { showPlace() }
 
         val levelGroup = findViewById<ChipGroup>(R.id.readingLevelChipGroup)
@@ -144,6 +138,7 @@ class ReadingActivity : WaveFretActivity() {
     private fun showNextNote() {
         nextNoteJob?.cancel()
         nextNoteJob = null
+        val midiBefore = if (::shownNote.isInitialized) NeckPlaces.midiOf(shownNote.notes.single()) else null
         val note = positionFinder.positionFor(course.next(), previousNote = null)
         shownNote = Exercise(
             NOTE_TITLE, BassTunings.STANDARD, NOTE_TEMPO_BPM, listOf(note),
@@ -151,8 +146,8 @@ class ReadingActivity : WaveFretActivity() {
         )
         staffView.render(shownNote, PracticeDisplayFormatter().format(shownNote, PracticeProgress(0, 1, 0, 0, PitchReading.SILENT)))
         staffView.contentDescription = getString(R.string.reading_staff_description)
-        feedbackTextView.setText(if (listeningJob == null) R.string.reading_start_hint else R.string.reading_play_it)
-        stringTuningWatch = StringTuningWatch()
+        feedbackTextView.setText(if (listener.isOn) R.string.reading_play_it else R.string.reading_start_hint)
+        listener.ask(note, midiBefore)
         findViewById<View>(R.id.readingTunerButton).isVisible = false
         showStreak()
         shownAtMillis = SystemClock.elapsedRealtime()
@@ -187,11 +182,13 @@ class ReadingActivity : WaveFretActivity() {
      * @return Unit
      */
     @VisibleForTesting
-    internal fun onPitch(frequencyHz: Double?) {
-        val stringTuning = if (nextNoteJob == null) stringTuningWatch.onPitch(shownNote.notes.single(), frequencyHz) else StringTuning.FINE
-        if (stringTuning != StringTuning.FINE) return showStringTuning(stringTuning)
-        val playedMidi = playedNoteListener.onPitch(frequencyHz) ?: return
-        if (nextNoteJob != null) return
+    internal fun onPitch(frequencyHz: Double?) = listener.onPitch(frequencyHz)
+
+    /**
+     * @param playedMidi Note played, as a MIDI note number. Type: Int
+     * @return Unit
+     */
+    private fun onPlayed(playedMidi: Int) {
         when (course.play(playedMidi)) {
             ReadingAnswer.RIGHT -> onRight()
             ReadingAnswer.WRONG_OCTAVE -> feedbackTextView.setText(R.string.reading_wrong_octave)
@@ -208,19 +205,13 @@ class ReadingActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showStringTuning(stringTuning: StringTuning) {
-        val stringName = LatinNoteNames.inText(this, shownNote.notes.single().stringName(shownNote.tuning))
-        feedbackTextView.text = when (stringTuning) {
-            StringTuning.TOO_LOW -> getString(R.string.reading_string_low, stringName)
-            StringTuning.TOO_HIGH -> getString(R.string.reading_string_high, stringName)
-            StringTuning.CHECK_OPEN_STRING -> getString(R.string.reading_check_open_string, stringName)
-            StringTuning.OPEN_STRING_IS_FINE -> getString(R.string.reading_open_string_fine, stringName)
-            StringTuning.FINE, StringTuning.WAIT -> return
-        }
-        if (stringTuning == StringTuning.TOO_LOW || stringTuning == StringTuning.TOO_HIGH) findViewById<View>(R.id.readingTunerButton).isVisible = true
+        feedbackTextView.text = StringTuningTexts.textOf(this, stringTuning, shownNote.notes.single().stringIndex) ?: return
+        if (StringTuningTexts.needsTuner(stringTuning)) findViewById<View>(R.id.readingTunerButton).isVisible = true
     }
 
     /** Chimes, says where the note was and how long it took, then moves on by itself. */
     private fun onRight() {
+        listener.ask(null)
         countPlayed(PlayedNotes.PER_ANSWER)
         chime(if (course.hasJustUnlocked) Chime.ALL_DONE else Chime.RIGHT)
         val seconds = (SystemClock.elapsedRealtime() - shownAtMillis) / MILLIS_PER_SECOND
@@ -241,9 +232,8 @@ class ReadingActivity : WaveFretActivity() {
 
     /** Listens until told to stop. */
     private fun startListening() {
-        if (listeningJob != null) return
-        playedNoteListener = PlayedNoteListener()
-        listeningJob = bassPitchReadings.pitches().onEach(::onPitch).launchIn(lifecycleScope)
+        if (listener.isOn) return
+        listener.start()
         shownAtMillis = SystemClock.elapsedRealtime()
         feedbackTextView.setText(R.string.reading_play_it)
         findViewById<View>(R.id.readingTunerButton).isVisible = false
@@ -254,8 +244,7 @@ class ReadingActivity : WaveFretActivity() {
     /** Lets go of the microphone; what was heard stays on screen. */
     private fun stopListening() {
         if (feedbackTextView.text == getString(R.string.reading_play_it)) feedbackTextView.setText(R.string.reading_start_hint)
-        listeningJob?.cancel()
-        listeningJob = null
+        listener.stop()
         listenButton.setText(R.string.reading_start)
         listenButton.setIconResource(R.drawable.ic_mic)
         if (nextNoteJob != null) showNextNote()

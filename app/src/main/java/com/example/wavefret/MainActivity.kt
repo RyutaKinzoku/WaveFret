@@ -31,6 +31,8 @@ import com.example.wavefret.practice.jam.Mineral
 import com.example.wavefret.practice.jam.MineralGem
 import com.example.wavefret.practice.jam.MineralsActivity
 import com.example.wavefret.practice.labelResourceFor
+import com.example.wavefret.practice.neck.DailyNeckRound
+import com.example.wavefret.practice.neck.NeckActivity
 import com.example.wavefret.practice.progression.DifficultyScorer
 import com.example.wavefret.practice.progression.PracticeStats
 import com.example.wavefret.practice.reminder.HabitActivity
@@ -267,7 +269,13 @@ class MainActivity : WaveFretActivity() {
         }
         findViewById<Button>(R.id.homeDailyButton).apply {
             setText(if (next == null) R.string.home_jam_button else if (day.done.isEmpty()) R.string.daily_start else R.string.daily_keep_going)
-            setOnClickListener { startPlaying(DailyTexts.intentFor(this@MainActivity, day, next ?: DailyPart.JAM)) }
+            setOnClickListener {
+                // Not on the first day, which starts with music, and not once the day is done
+                val startsWithNotes = next != null && today.stats.daysPlayed > 0 &&
+                    DailyNeckRound(this@MainActivity).isDue(LocalDay.of(appContainer.clock.currentTimeMillis()))
+                val notes = if (startsWithNotes) NeckActivity.dailyIntent(this@MainActivity) else null
+                startPlaying(DailyTexts.intentFor(this@MainActivity, day, next ?: DailyPart.JAM), first = notes)
+            }
         }
     }
 

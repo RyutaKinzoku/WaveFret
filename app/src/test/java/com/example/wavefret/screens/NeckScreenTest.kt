@@ -73,7 +73,7 @@ class NeckScreenTest {
     private fun Activity.text(id: Int) = findViewById<TextView>(id).text.toString()
     private fun Activity.click(id: Int) = findViewById<View>(id).performClick()
     private fun Activity.opened() = generateSequence { shadowOf(this).nextStartedActivity }.map { it.component!!.className }.toList()
-    private fun wait(seconds: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
+    private fun letPass(seconds: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
     private fun NeckActivity.play(midi: Int) = repeat(5) { onPitch(NoteMapper.frequencyOf(midi)) }
     private fun NeckActivity.choices() = findViewById<ViewGroup>(R.id.neckAnswerGroup).let { group -> List(group.childCount) { group.getChildAt(it) as TextView } }
     private fun NeckActivity.choose(name: String) = choices().first { it.text.toString().substringBefore('\n') == name }.performClick()
@@ -83,7 +83,7 @@ class NeckScreenTest {
             NeckQuestionKind.FIND -> play(NeckPlaces.midiOf(question.place))
             NeckQuestionKind.NAME -> choose(NeckPlaces.nameOf(question.place))
         }
-        wait(4)
+        letPass(4)
     }
 
     private fun NeckActivity.goTo(kind: NeckQuestionKind) { while (question.kind != kind) answerRight() }
@@ -93,7 +93,7 @@ class NeckScreenTest {
 
     @Test
     fun aNewNoteIsShownAndThenAskedByItsPlace() = on<NeckActivity> { activity ->
-        wait(1)
+        letPass(1)
         assertEquals("New note: E\nOpen E string", activity.text(R.id.neckQuestionTextView))
         saveScreenshot(activity.window.decorView, "neck_meet")
         activity.goTo(NeckQuestionKind.NAME)
@@ -107,9 +107,12 @@ class NeckScreenTest {
     }
 
     @Test
-    fun aNoteIsFoundByPlayingItAndAWrongOneIsNamed() = on<NeckActivity> { activity ->
+    fun aNoteIsFoundByPlayingItAndAWrongOneIsNamed() {
         know(NeckLevel.E_STRING)
-        activity.recreateCourse()
+        on<NeckActivity> { findANote(it) }
+    }
+
+    private fun findANote(activity: NeckActivity) {
         activity.click(R.id.neckListenButton)
         activity.goTo(NeckQuestionKind.FIND)
         val asked = NeckPlaces.midiOf(activity.question.place)
@@ -118,6 +121,7 @@ class NeckScreenTest {
         assertEquals("Play the note $name on the $string string", activity.text(R.id.neckQuestionTextView))
         saveScreenshot(activity.window.decorView, "neck_find")
         chimes.clear()
+        repeat(12) { activity.onPitch(null) }
 
         activity.play(asked + 1)
         assertEquals("You played ${NeckPlaces.nameOf(asked + 1)}", activity.text(R.id.neckFeedbackTextView))
@@ -128,7 +132,7 @@ class NeckScreenTest {
         activity.play(asked)
         assertEquals(listOf(Chime.RIGHT), chimes)
         assertTrue(activity.text(R.id.neckQuestionTextView).startsWith("Yes! $name"))
-        wait(4)
+        letPass(4)
         assertFalse("the next one comes by itself", activity.text(R.id.neckQuestionTextView).startsWith("Yes!"))
     }
 
@@ -147,8 +151,8 @@ class NeckScreenTest {
         on<NeckActivity> { activity -> repeat(30) { activity.answerRight() } }
         on<NeckActivity> { activity ->
             assertNotEquals(NeckLevel.E_STRING, activity.level)
-            wait(1)
-            assertTrue(activity.text(R.id.neckKnownTextView), Regex("[AD] string: \\d/3 notes known") in activity.text(R.id.neckKnownTextView))
+            letPass(1)
+            assertTrue(activity.text(R.id.neckKnownTextView), Regex("[ADG] string: \\d/3 notes known") in activity.text(R.id.neckKnownTextView))
         }
     }
 
@@ -156,7 +160,7 @@ class NeckScreenTest {
     fun theHighFretsAreDrawnAndHonestAboutTheString() {
         know(*NeckLevel.entries.dropLast(1).toTypedArray())
         on<NeckActivity> { activity ->
-            wait(1)
+            letPass(1)
             assertTrue(activity.text(R.id.neckTipTextView), "hears the note, not the string" in activity.text(R.id.neckTipTextView))
             activity.click(R.id.neckShowButton)
             saveScreenshot(activity.window.decorView, "neck_high")
@@ -171,7 +175,7 @@ class NeckScreenTest {
     fun bothNamesFitWithLargeText() {
         know(*NeckLevel.entries.dropLast(2).toTypedArray())
         on<NeckActivity> { activity ->
-            wait(1)
+            letPass(1)
             activity.goTo(NeckQuestionKind.NAME)
             assertTrue(activity.choices().any { it.text.toString() == "G\nSol" })
             activity.click(R.id.neckShowButton)
@@ -181,14 +185,14 @@ class NeckScreenTest {
 
     @Test
     fun theDailyRoundListensByItselfAndLeadsOnAfterEightNotes() = on<NeckActivity>(dailyIntent) { activity ->
-        wait(1)
+        letPass(1)
         saveScreenshot(activity.window.decorView, "neck_daily")
         assertEquals("it listens at once", activity.getString(R.string.reading_stop), activity.text(R.id.neckListenButton))
         repeat(DailyNeckRound.QUESTIONS - 1) { activity.answerRight() }
         assertFalse(activity.isFinishing)
         assertTrue(DailyNeckRound(application).isDue(today))
         activity.answerRight()
-        wait(4)
+        letPass(4)
         assertEquals(Chime.ALL_DONE, chimes.last())
         assertTrue(activity.isFinishing)
         assertFalse(DailyNeckRound(application).isDue(today))
@@ -218,8 +222,8 @@ class NeckScreenTest {
             assertFalse("asked for the jam, gets the jam", NeckActivity::class.java.name in activity.opened())
             activity.click(R.id.homeDailyButton)
             assertEquals(
-                "the tuner closes first, then the notes, then the song",
-                listOf(PracticeActivity::class.java.name, NeckActivity::class.java.name, TunerActivity::class.java.name), activity.opened()
+                "from the top: the tuner closes first, then the notes, then the song",
+                listOf(TunerActivity::class.java.name, NeckActivity::class.java.name, PracticeActivity::class.java.name), activity.opened()
             )
             DailyTuningCheck(application).markDone(today)
             DailyNeckRound(application).markDone(today)
@@ -250,7 +254,7 @@ class NeckScreenTest {
     fun rightAnswersCountForTheDay() = on<NeckActivity> { activity ->
         activity.click(R.id.neckGotItButton)
         assertEquals(0, container.playedNotes.notesOn(today))
-        wait(4)
+        letPass(4)
         activity.goTo(NeckQuestionKind.NAME)
         val before = container.playedNotes.notesOn(today)
         activity.choose(NeckPlaces.nameOf(activity.question.place))

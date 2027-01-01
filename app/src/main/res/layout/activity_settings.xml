@@ -224,6 +224,13 @@
                 android:minHeight="@dimen/touch_target"
                 android:text="@string/settings_tuning_switch" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/settingsNeckSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:text="@string/settings_neck_switch" />
+
             <TextView
                 style="@style/Widget.WaveFret.SectionHeader"
                 android:layout_width="wrap_content"
