@@ -66,9 +66,9 @@ class LessonEditorTest {
 
     @Test
     fun titleAndTempoCanBeChanged() {
-        val edited = LessonEditor(draft).rename("  Billie Jean  ").changeTempo(117).lesson
+        val edited = LessonEditor(draft).rename("  Blue Lantern  ").changeTempo(117).lesson
 
-        assertEquals("Billie Jean", edited.title)
+        assertEquals("Blue Lantern", edited.title)
         assertEquals(117, edited.tempoBpm)
     }
 

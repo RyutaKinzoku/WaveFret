@@ -49,7 +49,7 @@ class SharedSongTest {
     @Test
     fun theFileIsNamedAfterTheSong() {
         assertEquals("Blues in F# (mine)", SharedSong.fileNameOf(song.title))
-        assertEquals("AC DC .. riff", SharedSong.fileNameOf("AC/DC ../ riff\n"))
+        assertEquals("Salt Pepper .. riff", SharedSong.fileNameOf("Salt/Pepper ../ riff\n"))
         assertEquals("WaveFret", SharedSong.fileNameOf(" / "))
         assertEquals(60, SharedSong.fileNameOf("a".repeat(500)).length)
     }

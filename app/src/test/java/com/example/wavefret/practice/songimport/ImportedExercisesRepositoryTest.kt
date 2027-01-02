@@ -61,9 +61,9 @@ class ImportedExercisesRepositoryTest {
 
     @Test
     fun titlesWithUnsafeFileCharactersCanBeSaved() {
-        repository().save(exerciseTitled("AC/DC: Back in Black?"))
+        repository().save(exerciseTitled("Salt/Pepper: again?"))
 
-        assertEquals(listOf("AC/DC: Back in Black?"), repository().listExercises().map { it.title })
+        assertEquals(listOf("Salt/Pepper: again?"), repository().listExercises().map { it.title })
     }
 
     @Test

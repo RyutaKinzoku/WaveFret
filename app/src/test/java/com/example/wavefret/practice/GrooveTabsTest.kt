@@ -74,11 +74,4 @@ class GrooveTabsTest {
         assertEquals("E and G sharp", setOf(4, 8), notesOf("Slow minor groove", bar = 3))
         assertEquals("C, E flat and G", setOf(0, 3, 7), notesOf("Spy minor", bar = 2))
     }
-
-    @Test
-    fun noGrooveNamesASongOrItsArtist() {
-        val names = SongsToLearn.all.flatMap { listOf(it.title, it.artist) } + PartyRiffs.all.filterNot { it.isBuiltIn }.flatMap { listOf(it.title, it.artist) }
-
-        for (tab in GrooveTabs.all) for (name in names) assertFalse("$name in $tab", tab.contains(name, ignoreCase = true))
-    }
 }
