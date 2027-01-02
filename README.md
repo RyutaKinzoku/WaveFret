@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.55.0 — ready for Google Play
+## Status: 0.56.0 — ready for Google Play
 
 The current build lets you:
 
@@ -56,6 +56,8 @@ The current build lets you:
 - see which strings to pluck and which to keep quiet, on every tab (0.41);
 - play beside a street (0.40): only something that starts like a pluck counts,
   so vehicles passing by are rarely taken for notes;
+- add an empty bar before or after any bar of a song you write, and fill it while
+  the bars after it stay in place (0.56);
 - write a song with the notes before in sight, and hear it all with one tap
   (0.40);
 - start each day in tune (0.39): the first practice checks the four open

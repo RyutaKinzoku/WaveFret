@@ -1498,3 +1498,10 @@
   moment. Now the string has to keep sounding in tune.
 - A tuned string keeps its whole name on its button.
 - In Read music, the note before, still ringing, is no longer a wrong answer.
+
+## [0.56.0] - 2027-01-01
+
+### Added
+- Empty bar before and Empty bar after, in Write a song: a forgotten bar goes
+  where it belongs. Tap it, or use Add note and Add rest, to fill it; the bars
+  after it stay in place. A note held over the bar line is split there.
