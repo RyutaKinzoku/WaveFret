@@ -963,6 +963,10 @@
     <string name="write_first_note">Añadir nota antes</string>
     <string name="write_copy_bar">Repetir este compás</string>
     <string name="write_bar_copied">Copiado al final como compás %1$d.</string>
+    <string name="write_bar_before">Compás vacío antes</string>
+    <string name="write_bar_after">Compás vacío después</string>
+    <string name="write_help_empty_bar_staff">Este es el compás vacío. Toca una línea o un espacio para poner una nota ahí, o usa Añadir nota y Añadir silencio. Los compases siguientes no se mueven.</string>
+    <string name="write_help_empty_bar_tab">Este es el compás vacío. Toca una cuerda para poner una nota ahí, o usa Añadir nota y Añadir silencio. Los compases siguientes no se mueven.</string>
     <string name="write_slide">Deslizar</string>
     <string name="write_slide_description">Deslizar hasta aquí desde la nota anterior, sin volver a tocar</string>
     <string name="write_hammer">Ligado (h o p)</string>

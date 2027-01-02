@@ -1006,6 +1006,10 @@
     <string name="write_first_note">Add a note before</string>
     <string name="write_copy_bar">Repeat this bar</string>
     <string name="write_bar_copied">Copied to the end as bar %1$d.</string>
+    <string name="write_bar_before">Empty bar before</string>
+    <string name="write_bar_after">Empty bar after</string>
+    <string name="write_help_empty_bar_staff">This is the empty bar. Tap a line or space to put a note there, or use Add note and Add rest. The bars after it stay in place.</string>
+    <string name="write_help_empty_bar_tab">This is the empty bar. Tap a string to put a note there, or use Add note and Add rest. The bars after it stay in place.</string>
     <string name="write_slide">Slide</string>
     <string name="write_slide_description">Slide here from the note before, without plucking</string>
     <string name="write_hammer">Hammer-on or pull-off</string>

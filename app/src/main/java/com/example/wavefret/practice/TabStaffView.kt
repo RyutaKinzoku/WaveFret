@@ -726,10 +726,11 @@ class TabStaffView @JvmOverloads constructor(
         val stringCount = exercise?.tuning?.strings?.size ?: return null
         val slot = layout.slotAtXPx(x, writingScroll.firstSlot)
         if (slot < 0) return null
-        (timeline.events.getOrNull(slot) as? LessonTimeline.RestEvent)?.let { return StaffPlace(null, restBefore = it.before, restPart = it.part) }
-        val noteIndex = (timeline.events.getOrNull(slot) as? LessonTimeline.NoteEvent)?.noteIndex
-        return if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
+        val event = timeline.events.getOrNull(slot)
+        val noteIndex = (event as? LessonTimeline.NoteEvent)?.noteIndex
+        val place = if (showsStaff) StaffPlace(noteIndex, step = staffPainter.stepAt(y))
         else StaffPlace(noteIndex, stringIndex = (0 until stringCount).minBy { abs(layout.stringLineYPx(it, stringCount) - y) })
+        return if (event is LessonTimeline.RestEvent) place.copy(restBefore = event.before, restPart = event.part) else place
     }
 
     /**
