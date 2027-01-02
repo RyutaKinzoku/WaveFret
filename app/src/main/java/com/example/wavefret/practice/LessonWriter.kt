@@ -416,10 +416,12 @@ data class LessonWriter(
             val shorter = if (isEmptyBarSelected) without else keepingBarsInPlace(without)
             // What took its place is the silence of the added bar
             if (shorter.emptyPart?.slot == selectedSlot) return shorter.emptyBarEnd?.let(shorter::fillingUpTo) ?: shorter
-            return if (left.isEmpty()) shorter.select(selectedIndex) else shorter.selectRest(restIndex, (selectedRestPart - 1).coerceAtLeast(0))
+            val beside = if (left.isEmpty()) shorter.select(selectedIndex) else shorter.selectRest(restIndex, (selectedRestPart - 1).coerceAtLeast(0))
+            // The first of the added bar: what comes next is selected, to go on in the same bar
+            return if (isInAddedBar && shorter.emptyBarEnd != null && !beside.isInAddedBar) shorter.selectSlot(selectedSlot) else beside
         }
         if (lesson.noteCount == 1) return this
-        if (isInAddedBar && endsTheAddedBar) return deleteIntoEmptyPart()
+        if (isInAddedBar) return if (endsTheAddedBar) deleteIntoEmptyPart() else deleteIntoRest()
         return edited(editor.deleteNote(selectedIndex)).copy(selectedIndex = (selectedIndex - 1).coerceAtLeast(0), toneIndex = 0)
     }
 
@@ -438,12 +440,25 @@ data class LessonWriter(
         return emptyBarEnd?.let(shorter::fillingUpTo) ?: shorter
     }
 
+    /** @return A writer with a rest in place of the selected note, selected, so that writing goes on in the same bar. Type: LessonWriter */
+    private fun deleteIntoRest(): LessonWriter {
+        val before = restsAt(selectedIndex)
+        val rests = before + LessonTimeline(lesson).events[selectedSlot].beats + restsAt(selectedIndex + 1)
+        return edited(LessonEditor(editor.deleteNote(selectedIndex).lesson).setRestsAfter(selectedIndex - 1, rests)).selectRest(selectedIndex, before.size)
+    }
+
+    /**
+     * @param slot Place among the lesson's notes and rests. Type: Int
+     * @return A writer with what is there selected. Type: LessonWriter
+     */
+    private fun selectSlot(slot: Int): LessonWriter = when (val event = LessonTimeline(lesson).events[slot]) {
+        is LessonTimeline.NoteEvent -> select(event.noteIndex)
+        is LessonTimeline.RestEvent -> selectRest(event.before, event.part)
+    }
+
     /** @return A writer without the note or rest just before the selected silence of the added bar. Type: LessonWriter */
     private fun deleteBeforeEmptyPart(): LessonWriter {
-        val last = when (val event = LessonTimeline(lesson).events[selectedSlot - 1]) {
-            is LessonTimeline.NoteEvent -> select(event.noteIndex)
-            is LessonTimeline.RestEvent -> selectRest(event.before, event.part)
-        }
+        val last = selectSlot(selectedSlot - 1)
         val shorter = last.delete()
         return if (shorter === last) this else shorter.copy(previous = this)
     }
