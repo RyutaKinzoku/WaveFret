@@ -10,7 +10,7 @@ import java.net.URLEncoder
 class SongSearchLinks {
 
     /**
-     * @param songName What the player typed, e.g. "Billie Jean". Type: String
+     * @param songName What the player typed. Type: String
      * @return A YouTube search URL for bass covers of it. Type: String
      */
     fun youTubeBassCoverSearch(songName: String): String = YOUTUBE_SEARCH + encoded("$songName $BASS_COVER")

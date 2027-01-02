@@ -230,9 +230,6 @@
     <string name="song_library_source_all">All</string>
     <string name="song_library_source_mine">My songs</string>
     <string name="song_library_source_built_in">Exercises</string>
-    <string name="song_library_source_to_learn">To learn</string>
-    <string name="song_library_find_tab_badge">Find tab</string>
-    <string name="song_library_find_song_description">Find a bass tab or cover for %1$s</string>
     <string name="song_library_sort_easiest">Easiest first</string>
     <string name="song_library_sort_hardest">Hardest first</string>
     <string name="song_library_sort_title">A–Z</string>
@@ -327,8 +324,6 @@
     <string name="riff_effort_easy">Easy</string>
     <string name="riff_effort_medium">Some work</string>
     <string name="riff_effort_hard">Challenge</string>
-    <string name="riff_built_in">Ready to learn</string>
-    <string name="riff_impressed">Impressed non-musicians in a test</string>
     <string name="riff_part_title">Pick the part people know</string>
     <string name="riff_part_body">This lesson is long. The riff people recognise is usually a few seconds.</string>
     <string name="riff_part_label">Notes %1$d to %2$d of %3$d</string>
@@ -456,14 +451,6 @@
     <string name="find_song_youtube">Bass cover on YouTube</string>
     <string name="find_song_tab">Bass tab on the web</string>
     <string name="find_song_name_required">Type a song name first</string>
-    <string name="add_song_to_learn_title">Songs to learn</string>
-    <string name="add_song_to_learn_body">A song path from first grooves to fast riffs; find each one\'s tab or cover</string>
-    <string name="songs_to_learn_intro">Each song teaches one skill. Tap a song to find its bass tab or a bass cover inside WaveFret.</string>
-    <string name="songs_to_learn_stage_foundations">1 · Foundations</string>
-    <string name="songs_to_learn_stage_groove_and_feel">2 · Groove and feel</string>
-    <string name="songs_to_learn_stage_swing_and_walking_bass">3 · Swing and walking bass</string>
-    <string name="songs_to_learn_stage_dynamics_and_speed">4 · Dynamics and speed</string>
-    <string name="songs_to_learn_song_details">%1$s · %2$s</string>
     <string name="edit_note_length_label">Length</string>
     <string name="edit_note_rest_label">Rest after this note</string>
     <string name="edit_note_no_rest">None</string>
@@ -709,36 +696,7 @@
     <string name="title_untitled">Untitled</string>
     <string name="artist_traditional">Traditional</string>
     <string name="artist_russian_folk_song">Russian folk song</string>
-    <string name="artist_jazz_standard">Jazz standard</string>
 
-    <!-- What each song to learn teaches. -->
-    <string name="focus_stand_by_me">Foundational circular pattern and chord structure</string>
-    <string name="focus_seven_nation_army">Single-string movement and confidence builder</string>
-    <string name="focus_another_one_bites_the_dust">Staccato notes and using silence for groove</string>
-    <string name="focus_stayin_alive">Consistent disco pulse and hammer-ons</string>
-    <string name="focus_gravity">Sustaining long notes and controlling acoustic resonance</string>
-    <string name="focus_billie_jean">Pure endurance and steady tempo</string>
-    <string name="focus_love_in_a_bottle">Smooth groove and rhythmic feel</string>
-    <string name="focus_sunshine_of_your_love">Classic blues-rock riff and finger stretching</string>
-    <string name="focus_independent_together">Fluid melodic line</string>
-    <string name="focus_just_your_problem">String skipping and rhythmic phrasing</string>
-    <string name="focus_come_together">Mastering slides on acoustic strings</string>
-    <string name="focus_bonetrousle">Fast, short staccato notes</string>
-    <string name="focus_losin_streak">Showtune tempo shifts</string>
-    <string name="focus_what_am_i_to_you">Bouncy rhythm and agility</string>
-    <string name="focus_fry_song">Introduces double-stops and chords</string>
-    <string name="focus_why_dont_you_do_right">Gateway to swing and jazz blues</string>
-    <string name="focus_fly_me_to_the_moon">Introductory walking bass</string>
-    <string name="focus_its_over_isnt_it">Broadway and jazz chord arpeggios and dynamics</string>
-    <string name="focus_loser_baby">Swing-blues groove</string>
-    <string name="focus_autumn_leaves">Essential walking bass workout</string>
-    <string name="focus_under_the_bridge">Melodic 90s phrasing</string>
-    <string name="focus_heartache">Navigating a fast three-beat waltz time</string>
-    <string name="focus_perry_the_platypus">Blues scales and spy-jazz walks</string>
-    <string name="focus_smells_like_teen_spirit">Dynamic control between quiet verses and loud choruses</string>
-    <string name="focus_disobedient">Punk-rock attitude and aggressive plucking</string>
-    <string name="focus_beat_it">Fast, technical riff requiring strict string muting</string>
-    <string name="focus_death_by_glamour">High-speed disco and funk agility test</string>
 
     <!-- Minerals: one for each level of the jam -->
     <string name="home_jam_title">%1$s · level %2$d of %3$d</string>

@@ -88,7 +88,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
      * @return Unit
      */
     override fun findTab(title: String) =
-        startActivity(SongLibraryActivity.intentToFind(this, title, PartyRiffs.named(title)?.searchTitle ?: title))
+        startActivity(SongLibraryActivity.intentToFind(this, title))
 
     /**
      * @param anchor View tapped. Type: View

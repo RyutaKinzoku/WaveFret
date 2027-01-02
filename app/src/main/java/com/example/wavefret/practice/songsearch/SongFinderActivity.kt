@@ -70,7 +70,6 @@ class SongFinderActivity : WaveFretActivity() {
         errorPanel = findViewById(R.id.songFinderErrorPanel)
 
         songTitle = intent.getStringExtra(EXTRA_SONG_TITLE).orEmpty()
-        searchText = intent.getStringExtra(EXTRA_SEARCH_TEXT) ?: songTitle
 
         val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBar)
         topAppBar.title = songTitle
@@ -242,18 +241,15 @@ class SongFinderActivity : WaveFretActivity() {
         /** Extra holding the searched song name. Type: String */
         const val EXTRA_SONG_TITLE = "com.example.wavefret.extra.FOUND_SONG_TITLE"
 
-        private const val EXTRA_SEARCH_TEXT = "com.example.wavefret.extra.SEARCH_TEXT"
         private const val PAGE_TEXT_SCRIPT = "(function() { return document.body ? document.body.innerText : ''; })()"
 
         /**
          * @param context Context used to build the intent. Type: Context
          * @param songTitle Song to find; the lesson made from what is found gets this title. Type: String
-         * @param searchText Words to search for, such as title and artist. Type: String
          * @return Intent that opens the finder. Type: Intent
          */
-        fun intentFor(context: Context, songTitle: String, searchText: String = songTitle): Intent =
+        fun intentFor(context: Context, songTitle: String): Intent =
             Intent(context, SongFinderActivity::class.java)
                 .putExtra(EXTRA_SONG_TITLE, songTitle)
-                .putExtra(EXTRA_SEARCH_TEXT, searchText)
     }
 }

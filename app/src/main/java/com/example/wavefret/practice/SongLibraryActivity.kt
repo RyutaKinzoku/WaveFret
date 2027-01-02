@@ -19,7 +19,6 @@ import androidx.core.content.IntentCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.wavefret.AppContainer
@@ -53,11 +52,8 @@ import com.example.wavefret.practice.songimport.SongImportOutcome
 import com.example.wavefret.practice.songimport.SongImporter
 import com.example.wavefret.practice.songimport.scan.DocumentSongReader
 import com.example.wavefret.practice.songimport.scan.ScannedSong
-import com.example.wavefret.practice.songsearch.LearningStage
 import com.example.wavefret.practice.songsearch.SongFinderActivity
 import com.example.wavefret.practice.songsearch.SongSearchLinks
-import com.example.wavefret.practice.songsearch.SongToLearn
-import com.example.wavefret.practice.songsearch.SongsToLearn
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -201,8 +197,7 @@ class SongLibraryActivity : WaveFretActivity() {
             incomingIntent.getBooleanExtra(EXTRA_SHOW_ADD_SONG, false) -> showAddSongSheet()
             incomingIntent.hasExtra(EXTRA_FIND_TITLE) -> {
                 val title = incomingIntent.getStringExtra(EXTRA_FIND_TITLE).orEmpty()
-                val searchTitle = incomingIntent.getStringExtra(EXTRA_FIND_SEARCH_TITLE) ?: title
-                askHowToFind(title, getString(R.string.setlist_find_tab_message), searchTitle)
+                askHowToFind(title)
             }
         }
     }
@@ -224,8 +219,7 @@ class SongLibraryActivity : WaveFretActivity() {
      */
     private fun renderLibrary() {
         val visibleItems = songLibraryQuery.apply(libraryItems) { ShownNames.of(resources, it) }
-        val visibleSongsToLearn = songLibraryQuery.songsToLearnShown(SongsToLearn.all, libraryItems)
-        val lessonsAdapter = ExercisePickerAdapter(
+        songsRecyclerView.adapter = ExercisePickerAdapter(
             pickerItems = visibleItems,
             describeExercise = ::describeSong,
             onExerciseChosen = { libraryItem -> startPlaying(PracticeActivity.intentFor(this, libraryItem.exercise.title)) },
@@ -234,14 +228,7 @@ class SongLibraryActivity : WaveFretActivity() {
                 startActivity(LessonEditorActivity.intentFor(this, appContainer.writtenSong(libraryItem.exercise.title) ?: libraryItem.exercise, libraryItem.exercise.title))
             }
         )
-        val songsToLearnAdapter = SongsToLearnAdapter(
-            songs = visibleSongsToLearn,
-            stageName = { stage -> getString(stageNameFor(stage)) },
-            songDetails = ::describeSongToLearn,
-            onSongChosen = ::askHowToFindSong
-        )
-        songsRecyclerView.adapter = ConcatAdapter(lessonsAdapter, songsToLearnAdapter)
-        emptyStateView.isVisible = visibleItems.isEmpty() && visibleSongsToLearn.isEmpty()
+        emptyStateView.isVisible = visibleItems.isEmpty()
         renderEmptyState()
         val sortLabel = getString(sortLabelFor(songLibraryQuery.sortOrder))
         sortButton.text = sortLabel
@@ -311,11 +298,6 @@ class SongLibraryActivity : WaveFretActivity() {
         bindAddSongOption(sheetView.findViewById(R.id.addSongWriteOption), R.drawable.ic_edit, R.string.write_song_title, R.string.write_song_body) {
             addSongSheet.dismiss()
             startActivity(LessonEditorActivity.intentForNewSong(this))
-        }
-        bindAddSongOption(sheetView.findViewById(R.id.addSongToLearnOption), R.drawable.ic_trophy,
-            R.string.add_song_to_learn_title, R.string.add_song_to_learn_body) {
-            addSongSheet.dismiss()
-            showSongsToLearnSheet()
         }
         bindAddSongOption(sheetView.findViewById(R.id.addSongOpenFileOption), R.drawable.ic_file_upload,
             R.string.add_song_open_file_title, R.string.add_song_open_file_body) {
@@ -439,79 +421,21 @@ class SongLibraryActivity : WaveFretActivity() {
     }
 
     /**
-     * Shows the song path stage by stage; tapping a song asks whether to
-     * find its bass tab in WaveFret or a bass cover on YouTube.
-     *
+     * @param title Song to look up, and the title its lesson will have. Type: String
      * @return Unit
      */
-    private fun showSongsToLearnSheet() {
-        val songsSheet = BottomSheetDialog(this)
-        val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_songs_to_learn, rootView, false)
-        val songList = sheetView.findViewById<LinearLayout>(R.id.songsToLearnList)
-        LearningStage.entries.forEach { stage ->
-            val stageHeading = layoutInflater.inflate(R.layout.item_song_to_learn_stage, songList, false) as TextView
-            stageHeading.setText(stageNameFor(stage))
-            songList.addView(stageHeading)
-            SongsToLearn.inStage(stage).forEach { song ->
-                val songRow = layoutInflater.inflate(R.layout.item_song_to_learn, songList, false)
-                songRow.findViewById<TextView>(R.id.songToLearnTitle).text = song.title
-                songRow.findViewById<TextView>(R.id.songToLearnDetails).text =
-                    describeSongToLearn(song)
-                songRow.setOnClickListener {
-                    songsSheet.dismiss()
-                    askHowToFindSong(song)
-                }
-                songList.addView(songRow)
-            }
-        }
-        songsSheet.setContentView(sheetView)
-        songsSheet.show()
-    }
-
-    /**
-     * @param song Song from the path. Type: SongToLearn
-     * @return Unit
-     */
-    private fun askHowToFindSong(song: SongToLearn) =
-        askHowToFind(song.title, describeSongToLearn(song), song.searchTitle)
-
-    /**
-     * @param song Song from the path. Type: SongToLearn
-     * @return Who plays it and what it teaches. Type: String
-     */
-    private fun describeSongToLearn(song: SongToLearn): String =
-        getString(R.string.songs_to_learn_song_details, ShownNames.of(resources, song.artist), getString(song.focus))
-
-    /**
-     * @param title Title its lesson will have. Type: String
-     * @param message What to say about it. Type: String
-     * @param searchTitle Words to search for. Type: String
-     * @return Unit
-     */
-    private fun askHowToFind(title: String, message: String, searchTitle: String) {
+    private fun askHowToFind(title: String) {
         MaterialAlertDialogBuilder(this)
             .setIcon(R.drawable.ic_library_music)
             .setTitle(title)
-            .setMessage(message)
+            .setMessage(R.string.setlist_find_tab_message)
             .setPositiveButton(R.string.find_song_tab) { _, _ ->
-                findSongLauncher.launch(SongFinderActivity.intentFor(this, title, searchTitle))
+                findSongLauncher.launch(SongFinderActivity.intentFor(this, title))
             }
             .setNeutralButton(R.string.find_song_youtube) { _, _ ->
-                openBassCovers(searchTitle)
+                openBassCovers(title)
             }
             .show()
-    }
-
-    /**
-     * @param stage A stage of the song path. Type: LearningStage
-     * @return Its heading. Type: Int
-     */
-    @StringRes
-    private fun stageNameFor(stage: LearningStage): Int = when (stage) {
-        LearningStage.FOUNDATIONS -> R.string.songs_to_learn_stage_foundations
-        LearningStage.GROOVE_AND_FEEL -> R.string.songs_to_learn_stage_groove_and_feel
-        LearningStage.SWING_AND_WALKING_BASS -> R.string.songs_to_learn_stage_swing_and_walking_bass
-        LearningStage.DYNAMICS_AND_SPEED -> R.string.songs_to_learn_stage_dynamics_and_speed
     }
 
     /**
@@ -808,7 +732,6 @@ class SongLibraryActivity : WaveFretActivity() {
     private fun sourceForChip(checkedChipId: Int?): SongSource = when (checkedChipId) {
         R.id.songLibraryMySongsChip -> SongSource.MY_SONGS
         R.id.songLibraryBuiltInChip -> SongSource.BUILT_IN
-        R.id.songLibraryToLearnChip -> SongSource.TO_LEARN
         else -> SongSource.ALL
     }
 
@@ -826,7 +749,6 @@ class SongLibraryActivity : WaveFretActivity() {
     companion object {
         private const val EXTRA_SHOW_ADD_SONG = "com.example.wavefret.practice.SHOW_ADD_SONG"
         private const val EXTRA_FIND_TITLE = "com.example.wavefret.practice.FIND_TITLE"
-        private const val EXTRA_FIND_SEARCH_TITLE = "com.example.wavefret.practice.FIND_SEARCH_TITLE"
         private const val DETAIL_SEPARATOR = " · "
         private const val LEADING_BYTES_COUNT = 512
         private const val FULL_SONG_CHOICE = 1
@@ -842,14 +764,12 @@ class SongLibraryActivity : WaveFretActivity() {
 
         /**
          * @param context Context starting the screen. Type: Context
-         * @param title Title the found lesson will have. Type: String
-         * @param searchTitle Words to search for. Type: String
+         * @param title Song to look up, and the title the found lesson will have. Type: String
          * @return An intent that asks how to find a song's bass line. Type: Intent
          */
-        fun intentToFind(context: Context, title: String, searchTitle: String): Intent {
+        fun intentToFind(context: Context, title: String): Intent {
             return Intent(context, SongLibraryActivity::class.java)
                 .putExtra(EXTRA_FIND_TITLE, title)
-                .putExtra(EXTRA_FIND_SEARCH_TITLE, searchTitle)
         }
     }
 }

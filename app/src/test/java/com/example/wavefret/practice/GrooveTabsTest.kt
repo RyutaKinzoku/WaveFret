@@ -1,10 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.BassTunings
-import com.example.wavefret.practice.showpiece.PartyRiffs
-import com.example.wavefret.practice.songsearch.SongsToLearn
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
