@@ -108,7 +108,6 @@ class EmptyBarTest {
             assertEquals("one step to undo", before, song.undo())
         }
         assertEquals(listOf(2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0), song.beats())
-        assertNull("full", song.emptyBarEnd)
         assertEquals("then a note goes between, as anywhere", 9.0, song.addNote().startOfFret(3), 1e-6)
     }
 
@@ -195,5 +194,64 @@ class EmptyBarTest {
             assertFalse(song.canAddEmptyBarBefore)
             assertSame(song, song.addEmptyBarAfter())
         }
+    }
+
+    private val empty = writer(twoBars, selected = 1).addEmptyBarAfter()
+    private val twoQuarters = empty.chooseLength(1.0).addNote().addNote()
+
+    /** Checks that the bar after the added one didn't move, and that one undo takes the edit back. */
+    private fun LessonWriter.leavesTheNextBar(edit: (LessonWriter) -> LessonWriter): LessonWriter {
+        val next = edit(this)
+        assertEquals(8.0, next.startOfFret(3), 1e-6)
+        assertEquals(lesson, next.undo().lesson)
+        return next
+    }
+
+    @Test
+    fun aNoteThatFilledTheBarCanBeMadeShorter() {
+        val whole = empty.chooseLength(4.0).addNote()
+        val quarter = whole.leavesTheNextBar { it.chooseLength(1.0) }
+
+        assertEquals(listOf(3.0), quarter.rests()[3])
+        assertEquals(listOf(2.0), quarter.leavesTheNextBar(LessonWriter::addNote).rests()[4])
+        twoQuarters.addNote().addNote().leavesTheNextBar { it.chooseLength(0.5) }
+    }
+
+    @Test
+    fun theSilenceGoesBeforeARestThatOpensTheNextBar() {
+        val song = writer("A1 A3\nbeats: 4 3\nrests: 0 1 0\nbar: 4").addEmptyBarAfter().chooseLength(4.0).addNote().chooseLength(1.0)
+
+        assertEquals(listOf(3.0, 1.0), song.rests()[2])
+        assertEquals(listOf(2.0, 1.0), song.addNote().rests()[3])
+    }
+
+    @Test
+    fun aRestAddedByMistakeIsTakenBack() {
+        val deleted = empty.chooseLength(1.0).addRest().leavesTheNextBar(LessonWriter::delete)
+
+        assertEquals(listOf(4.0), deleted.rests()[2])
+        assertTrue(deleted.isEmptyBarSelected)
+        assertEquals("for the next note", 1.0, deleted.noteBeats, 0.0)
+        val full = empty.chooseLength(4.0).addRest()
+        assertFalse("a rest the player wrote", full.isEmptyBarSelected)
+        full.leavesTheNextBar(LessonWriter::delete)
+    }
+
+    @Test
+    fun deletingGoesBackNoteByNoteAndThenTakesTheBarOut() {
+        val one = twoQuarters.leavesTheNextBar(LessonWriter::delete)
+        val none = one.leavesTheNextBar(LessonWriter::delete)
+
+        assertEquals(listOf(4.0), none.rests()[2])
+        assertEquals(parser.parse(twoBars), none.delete().lesson)
+        assertEquals(listOf(1.0), twoQuarters.addNote().addNote().leavesTheNextBar(LessonWriter::delete).rests()[5])
+    }
+
+    @Test
+    fun aLengthIsNoLongerThanTheRoomLeft() {
+        assertEquals(3.0, twoQuarters.leavesTheNextBar { it.chooseLength(4.0) }.beats()[3], 1e-6)
+        val between = twoQuarters.select(2).chooseLength(1.0).addNote().select(2)
+        assertEquals("between two notes too", 1.0, between.leavesTheNextBar(LessonWriter::addNote).beats()[3], 1e-6)
+        assertEquals(listOf(2.0), twoQuarters.select(2).copy(noteBeats = 4.0).leavesTheNextBar(LessonWriter::addRest).rests()[3])
     }
 }
