@@ -248,7 +248,7 @@ class LessonEditorActivity : WaveFretActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_DRAFT_TAB_TEXT, TabTextWriter().write(lessonEditor.lesson))
         outState.putBoolean(STATE_HAS_UNSAVED_CHANGES, hasUnsavedChanges)
-        lessonWriter.emptyBarEnd?.let { outState.putDouble(STATE_EMPTY_BAR_END, it) }
+        lessonWriter.emptyBarEnd?.takeIf { lessonWriter.hasEmptyPart }?.let { outState.putDouble(STATE_EMPTY_BAR_END, it) }
     }
 
     /**
