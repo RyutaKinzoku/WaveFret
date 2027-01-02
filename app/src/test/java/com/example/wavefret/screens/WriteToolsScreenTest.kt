@@ -91,6 +91,39 @@ class WriteToolsScreenTest {
     }
 
     @Test
+    fun aForgottenBarIsAddedAndFilledInItsPlace() = onSong("title: Mine\ntempo: 60\nA3 A5 D3 D5\nbeats: 2 2 2 2\nrests: 0 0 0 0 0\nbar: 4") { activity ->
+        activity.click(R.id.lessonEditorNotationButton)
+        activity.click(R.id.writeBarAfterButton)
+        assertEquals(listOf(4.0), activity.lessonToHear().rhythm!!.rests[2])
+        val help = activity.findViewById<TextView>(R.id.writeHelpTextView).text.toString()
+        assertTrue(help, "empty bar" in help)
+        saveScreenshot(activity.window.decorView, "write_empty_bar")
+
+        activity.click(R.id.writeAddNoteButton)
+        assertEquals(listOf(2.0), activity.lessonToHear().rhythm!!.rests[3])
+        saveScreenshot(activity.window.decorView, "write_empty_bar_half_full")
+        activity.click(R.id.writeUndoButton)
+        activity.click(R.id.writeUndoButton)
+        activity.click(R.id.writeBarBeforeButton)
+        assertEquals(listOf(4.0), activity.lessonToHear().rhythm!!.rests[0])
+        assertFalse("the bar is what is filled", activity.findViewById<View>(R.id.writeFirstNoteButton).isVisible)
+    }
+
+    @Test
+    fun theEmptyBarIsStillFilledAfterTurningThePhone() {
+        val song = parser.parse("title: Mine\ntempo: 60\nA3 D3\nbeats: 4 4\nrests: 0 0 0\nbar: 4")
+        ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(application, song, null)).use { scenario ->
+            scenario.onActivity { it.click(R.id.writeBarAfterButton) }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                activity.click(R.id.writeAddNoteButton)
+                assertEquals(3, activity.lessonToHear().noteCount)
+                assertEquals("the last bar stays in place", 8.0, com.example.wavefret.practice.LessonTimeline(activity.lessonToHear()).noteStartBeat(2), 1e-6)
+            }
+        }
+    }
+
+    @Test
     fun aNoteGoesBeforeTheFirst() = onNewSong { activity ->
         activity.click(R.id.writeFirstNoteButton)
 
