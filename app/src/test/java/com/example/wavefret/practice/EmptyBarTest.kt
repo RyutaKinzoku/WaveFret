@@ -254,4 +254,30 @@ class EmptyBarTest {
         assertEquals("between two notes too", 1.0, between.leavesTheNextBar(LessonWriter::addNote).beats()[3], 1e-6)
         assertEquals(listOf(2.0), twoQuarters.select(2).copy(noteBeats = 4.0).leavesTheNextBar(LessonWriter::addRest).rests()[3])
     }
+
+    /** Many songs' worth of edits in any order; only writing more than fits, or taking the bar out, may move the next one. */
+    @Test
+    fun noOrderOfEditsMovesTheNextBar() {
+        val random = kotlin.random.Random(56)
+        val lengths = listOf(0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 1.0 / 3)
+        repeat(400) {
+            var song = empty.chooseLength(lengths.random(random))
+            val steps = mutableListOf<String>()
+            repeat(14) {
+                val isFull = !song.hasEmptyPart
+                val length = lengths.random(random)
+                val (name, edit) = listOf<Pair<String, (LessonWriter) -> LessonWriter>>(
+                    "note" to LessonWriter::addNote, "rest" to LessonWriter::addRest, "length $length" to { it.chooseLength(length) },
+                    "delete" to LessonWriter::delete, "select" to { writer -> (2..writer.lesson.noteCount - 3).randomOrNull(random)?.let(writer::select) ?: writer }
+                ).random(random)
+                val tooMuch = isFull && (name == "note" || name == "rest" || name.startsWith("length") && length > song.noteBeats - 1e-6)
+                val takesTheBarOut = name == "delete" && song.lesson.noteCount == 4 && song.isEmptyBarSelected && song.rests()[2].size == 1
+                if (tooMuch || takesTheBarOut) return@repeat
+                steps += name
+                song = edit(song)
+                assertEquals("$steps", 8.0, song.startOfFret(3), 5e-3)
+                assertTrue("$steps", song.selectedSlot >= 0)
+            }
+        }
+    }
 }
