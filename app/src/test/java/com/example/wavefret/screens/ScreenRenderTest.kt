@@ -427,6 +427,8 @@ class ScreenRenderTest {
             scenario.onActivity { activity ->
                 val useButton = activity.findViewById<View>(R.id.songFinderUseButton)
                 assertTrue("use button must be shown", useButton.isShown && useButton.height > 0)
+                val searched = shadowOf(activity.findViewById<android.webkit.WebView>(R.id.songFinderWebView)).lastLoadedUrl
+                assertTrue(searched, "Paper+Boats" in searched)
                 saveScreenshot(activity.window.decorView, "song_finder_dark")
             }
         }

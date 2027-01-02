@@ -45,7 +45,6 @@ class SongFinderActivity : WaveFretActivity() {
     private val songSearchLinks = SongSearchLinks()
     private val asciiTabParser = AsciiTabParser(BassTunings.STANDARD)
     private var songTitle = ""
-    private var searchText = ""
 
     /** True once the page can be seen, so its tab can be read. Type: Boolean */
     private var isPageShown = false
@@ -125,7 +124,7 @@ class SongFinderActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun startSearch() {
-        val searchUrl = runCatching { songSearchLinks.webBassTabSearch(searchText) }.getOrNull() ?: return finish()
+        val searchUrl = runCatching { songSearchLinks.webBassTabSearch(songTitle) }.getOrNull() ?: return finish()
         expectPage()
         webView.loadUrl(searchUrl)
         refreshUseButton()
