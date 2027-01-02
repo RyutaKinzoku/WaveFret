@@ -1505,3 +1505,14 @@
 - Empty bar before and Empty bar after, in Write a song: a forgotten bar goes
   where it belongs. Tap it, or use Add note and Add rest, to fill it; the bars
   after it stay in place. A note held over the bar line is split there.
+
+## [0.56.1] - 2027-01-01
+
+### Changed
+- The buttons for an empty bar are below Undo and Delete, so the note lengths
+  stay in sight.
+
+### Fixed
+- Shortening or deleting a note or rest in the added bar leaves the bars after
+  it in place, also once the bar is full.
+- A length that doesn't fit in the added bar becomes as long as the room left.

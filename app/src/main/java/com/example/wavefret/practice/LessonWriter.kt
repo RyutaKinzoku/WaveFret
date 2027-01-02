@@ -18,6 +18,7 @@ import kotlin.math.abs
  * @property selectedRest The selected rest, by the note it comes before (one past the last for a rest at the end), or null when a note is selected. Type: Int?
  * @property selectedRestPart Which one it is of the rests there, 0 being the first. Type: Int
  * @property emptyBarEnd Where the added bar that is being filled ends, in beats, or null for none: what is written there takes the place of its silence, so the bars after it stay. Type: Double?
+ * @param emptyBeats How much of that bar is still silent, at its end. Type: Double
  * @param toneIndex Which of a chord's notes was touched last, lowest first. Type: Int
  * @param writtenStep Line or space the selected note was put on, or null to leave it to the staff. Type: Int?
  * @param previous The writer before the latest edit, or null at the start. Type: LessonWriter?
@@ -30,6 +31,7 @@ data class LessonWriter(
     val selectedRest: Int? = null,
     val selectedRestPart: Int = 0,
     val emptyBarEnd: Double? = null,
+    private val emptyBeats: Double = 0.0,
     private val toneIndex: Int = 0,
     private val writtenStep: Int? = null,
     private val previous: LessonWriter? = null
@@ -60,8 +62,24 @@ data class LessonWriter(
             }
         }
 
-    /** What is still silent of the added bar, or null when none is being filled. Type: LessonTimeline.RestEvent? */
-    private val emptyPart: LessonTimeline.RestEvent? get() = emptyBarEnd?.let { end -> LessonTimeline(lesson).rests.find { abs(it.startBeat + it.beats - end) < ROUNDING_BEATS } }
+    /** What is still silent of the added bar, or null when it is full or none was added. Type: LessonTimeline.RestEvent? */
+    private val emptyPart: LessonTimeline.RestEvent?
+        get() = emptyBarEnd?.takeIf { emptyBeats > ROUNDING_BEATS }?.let { end -> restEndingAt(end)?.takeIf { abs(it.beats - emptyBeats) < ROUNDING_BEATS } }
+
+    /** Whether some of the added bar is still silent. Type: Boolean */
+    val hasEmptyPart: Boolean get() = emptyPart != null
+
+    /** Whether the selected note or rest is in the added bar. Type: Boolean */
+    private val isInAddedBar: Boolean
+        get() {
+            val barEnd = emptyBarEnd ?: return false
+            val barBeats = lesson.rhythm?.barBeats ?: return false
+            val start = LessonTimeline(lesson).events[selectedSlot].startBeat
+            return start > barEnd - barBeats - ROUNDING_BEATS && start < barEnd - ROUNDING_BEATS
+        }
+
+    /** Silence left for what is written in the added bar, or null when it is full or the selection is elsewhere. Type: Double? */
+    private val room: Double? get() = emptyPart?.beats?.takeIf { isInAddedBar }
 
     /** Whether the silence of the added bar is selected: the next note goes there. Type: Boolean */
     val isEmptyBarSelected: Boolean get() = emptyPart?.let { it.before == selectedRest && it.part == selectedRestPart } ?: false
@@ -162,8 +180,9 @@ data class LessonWriter(
      */
     fun chooseLength(beats: Double): LessonWriter {
         if (isEmptyBarSelected) return copy(noteBeats = beats)
-        val changed = selectedRest?.let { editor.setRestsAfter(it - 1, restsAt(it).replaced(selectedRestPart, beats)) } ?: editor.setNoteLength(selectedIndex, beats)
-        return keepingBarsInPlace(edited(changed)).copy(noteBeats = beats)
+        val length = room?.let { minOf(beats, LessonTimeline(lesson).events[selectedSlot].beats + it) } ?: beats
+        val changed = selectedRest?.let { editor.setRestsAfter(it - 1, restsAt(it).replaced(selectedRestPart, length)) } ?: editor.setNoteLength(selectedIndex, length)
+        return keepingBarsInPlace(edited(changed)).copy(noteBeats = length)
     }
 
     /** The chosen length when one symbol writes it, or null. Type: NoteSymbol? */
@@ -215,10 +234,15 @@ data class LessonWriter(
      * @return A writer that goes on filling it, its silence selected; unchanged if there is none. Type: LessonWriter
      */
     fun fillingUpTo(barEnd: Double): LessonWriter {
-        val filling = copy(emptyBarEnd = barEnd)
-        val empty = filling.emptyPart ?: return this
-        return filling.selectRest(empty.before, empty.part).copy(noteBeats = noteBeats)
+        val empty = restEndingAt(barEnd) ?: return this
+        return copy(emptyBarEnd = barEnd, emptyBeats = empty.beats).selectRest(empty.before, empty.part).copy(noteBeats = noteBeats)
     }
+
+    /**
+     * @param beat A moment in the song, in beats. Type: Double
+     * @return The rest that ends then, or null. Type: LessonTimeline.RestEvent?
+     */
+    private fun restEndingAt(beat: Double): LessonTimeline.RestEvent? = LessonTimeline(lesson).rests.find { abs(it.startBeat + it.beats - beat) < ROUNDING_BEATS }
 
     /**
      * @param empty What is still silent of the added bar. Type: LessonTimeline.RestEvent
@@ -236,7 +260,7 @@ data class LessonWriter(
             rhythm.with(rhythm.noteBeats.replaced(empty.before, length), spaced)
         }
         return edited(LessonEditor(longer.copy(rhythm = rhythm)))
-            .copy(selectedIndex = empty.before, selectedRest = null, toneIndex = 0, writtenStep = null, noteBeats = length, emptyBarEnd = emptyBarEnd.takeIf { left.isNotEmpty() })
+            .copy(selectedIndex = empty.before, selectedRest = null, toneIndex = 0, writtenStep = null, noteBeats = length, emptyBarEnd = emptyBarEnd, emptyBeats = left.sum())
     }
 
     /**
@@ -247,25 +271,25 @@ data class LessonWriter(
      * @return It with the bars after the added one where they were, as long as there is silence left. Type: LessonWriter
      */
     private fun keepingBarsInPlace(next: LessonWriter): LessonWriter {
-        val barEnd = emptyBarEnd ?: return next
-        val beforeEdit = LessonTimeline(lesson)
-        val added = LessonTimeline(next.lesson).totalBeats - beforeEdit.totalBeats
-        val barStart = barEnd - (lesson.rhythm?.barBeats ?: return next)
-        val isInBar = beforeEdit.events[selectedSlot].startBeat.let { it > barStart - ROUNDING_BEATS && it < barEnd - ROUNDING_BEATS }
-        if (!isInBar || abs(added) < ROUNDING_BEATS) return next
-        val empty = next.copy(emptyBarEnd = barEnd + added).emptyPart ?: return next
-        val left = empty.beats - added
-        val rests = next.restsAt(empty.before)
-        val isFull = left < ROUNDING_BEATS
-        val spaced = if (isFull) rests.filterIndexed { part, _ -> part != empty.part } else rests.replaced(empty.part, left)
-        return next.copy(lesson = LessonEditor(next.lesson).setRestsAfter(empty.before - 1, spaced).lesson, emptyBarEnd = barEnd.takeUnless { isFull })
+        val barEnd = emptyBarEnd?.takeIf { isInAddedBar } ?: return next
+        val added = LessonTimeline(next.lesson).totalBeats - LessonTimeline(lesson).totalBeats
+        val left = (emptyPart?.beats ?: 0.0) - added
+        if (abs(added) < ROUNDING_BEATS || left < -ROUNDING_BEATS) return next
+        val after = LessonTimeline(next.lesson)
+        val endNow = barEnd + added
+        val empty = after.rests.takeIf { emptyPart != null }?.find { abs(it.startBeat + it.beats - endNow) < ROUNDING_BEATS }
+        // In a full bar the silence goes right before what follows the bar
+        val following = after.events.find { it.startBeat > endNow - ROUNDING_BEATS }
+        val before = empty?.before ?: when (following) {
+            is LessonTimeline.NoteEvent -> following.noteIndex
+            is LessonTimeline.RestEvent -> following.before
+            null -> next.lesson.noteCount
+        }
+        val rests = next.restsAt(before)
+        val part = empty?.part ?: (following as? LessonTimeline.RestEvent)?.part ?: rests.size
+        val spaced = rests.take(part) + listOf(left).filter { it > ROUNDING_BEATS } + rests.drop(if (empty == null) part else part + 1)
+        return next.copy(lesson = LessonEditor(next.lesson).setRestsAfter(before - 1, spaced).lesson, emptyBarEnd = barEnd, emptyBeats = left.coerceAtLeast(0.0))
     }
-
-    /**
-     * @param beats A length. Type: Double
-     * @return It, or what is left of the added bar if that is less and the selected note or rest is the last thing before it. Type: Double
-     */
-    private fun fitting(beats: Double): Double = emptyPart?.takeIf { it.slot - selectedSlot in 0..1 }?.let { minOf(beats, it.beats) } ?: beats
 
     /**
      * @param fifths Sharps of the key signature, or flats when negative. Type: Int
@@ -293,6 +317,14 @@ data class LessonWriter(
     fun addNote(): LessonWriter {
         val length = if (selectedRest == null || isEmptyBarSelected) nextBeats else lesson.rhythm?.noteBeats?.get(selectedIndex) ?: nextBeats
         emptyPart?.takeIf { it.slot - selectedSlot in 0..1 }?.let { return fillEmptyPart(it, TabNote(selectedTone.stringIndex, selectedTone.fret), length) }
+        return addNoteBetween(room?.let { minOf(length, it) } ?: length)
+    }
+
+    /**
+     * @param length How long it lasts, in beats. Type: Double
+     * @return A writer with a new note between the selected note or rest and the next. Type: LessonWriter
+     */
+    private fun addNoteBetween(length: Double): LessonWriter {
         val newIndex = selectedRest ?: (selectedIndex + 1)
         // The rests up to the selected one now come before the new note
         val (restsBefore, restsAfter) = selectedRest?.let { restsAt(it).run { take(selectedRestPart + 1) to drop(selectedRestPart + 1) } } ?: (emptyList<Double>() to restsAt(newIndex))
@@ -310,7 +342,7 @@ data class LessonWriter(
         val restIndex = selectedRest ?: (selectedIndex + 1)
         // In an empty bar it goes before what is still silent
         val part = if (selectedRest == null) 0 else if (isEmptyBarSelected) selectedRestPart else selectedRestPart + 1
-        val beats = fitting(nextBeats)
+        val beats = room?.let { minOf(nextBeats, it) } ?: nextBeats
         val rests = restsAt(restIndex).toMutableList().also { it.add(part, beats) }
         return keepingBarsInPlace(edited(editor.setRestsAfter(restIndex - 1, rests))).copy(selectedRest = restIndex, selectedRestPart = part, noteBeats = beats)
     }
@@ -377,25 +409,58 @@ data class LessonWriter(
 
     /** @return A writer without the selected note or rest; the only note stays. Type: LessonWriter */
     fun delete(): LessonWriter {
+        if (isEmptyBarSelected && emptyBeats < (lesson.rhythm?.barBeats ?: 0.0) - ROUNDING_BEATS) return deleteBeforeEmptyPart()
         selectedRest?.let { restIndex ->
             val left = restsAt(restIndex).filterIndexed { part, _ -> part != selectedRestPart }
-            val shorter = edited(editor.setRestsAfter(restIndex - 1, left))
-            return if (left.isEmpty()) shorter.select(selectedIndex) else shorter.selectRest(restIndex, (selectedRestPart - 1).coerceAtLeast(0))
+            val without = edited(editor.setRestsAfter(restIndex - 1, left))
+            val shorter = if (isEmptyBarSelected) without else keepingBarsInPlace(without)
+            // What took its place is the silence of the added bar
+            if (shorter.emptyPart?.slot == selectedSlot) return shorter.emptyBarEnd?.let(shorter::fillingUpTo) ?: shorter
+            val beside = if (left.isEmpty()) shorter.select(selectedIndex) else shorter.selectRest(restIndex, (selectedRestPart - 1).coerceAtLeast(0))
+            // The first of the added bar: what comes next is selected, to go on in the same bar
+            return if (isInAddedBar && shorter.emptyBarEnd != null && !beside.isInAddedBar) shorter.selectSlot(selectedSlot) else beside
         }
         if (lesson.noteCount == 1) return this
-        emptyPart?.takeIf { it.slot == selectedSlot + 1 }?.let { return deleteIntoEmptyPart(it) }
+        if (isInAddedBar) return if (endsTheAddedBar) deleteIntoEmptyPart() else deleteIntoRest()
         return edited(editor.deleteNote(selectedIndex)).copy(selectedIndex = (selectedIndex - 1).coerceAtLeast(0), toneIndex = 0)
     }
 
-    /**
-     * @param empty What is still silent of the added bar, right after the selected note. Type: LessonTimeline.RestEvent
-     * @return A writer with the note's time silent again, selected. Type: LessonWriter
-     */
-    private fun deleteIntoEmptyPart(empty: LessonTimeline.RestEvent): LessonWriter {
-        val silence = lesson.rhythm?.noteBeats?.get(selectedIndex)?.plus(empty.beats) ?: empty.beats
-        val rests = restsAt(selectedIndex) + silence + restsAt(empty.before).drop(1)
+    /** Whether only silence follows the selected note in the added bar. Type: Boolean */
+    private val endsTheAddedBar: Boolean
+        get() {
+            val selected = LessonTimeline(lesson).events[selectedSlot]
+            return abs(selected.startBeat + selected.beats + (emptyPart?.beats ?: 0.0) - (emptyBarEnd ?: return false)) < ROUNDING_BEATS
+        }
+
+    /** @return A writer with the time of the selected note, the last of the added bar, silent again and selected. Type: LessonWriter */
+    private fun deleteIntoEmptyPart(): LessonWriter {
+        val silence = LessonTimeline(lesson).events[selectedSlot].beats + (emptyPart?.beats ?: 0.0)
+        val rests = restsAt(selectedIndex) + silence + restsAt(selectedIndex + 1).drop(if (emptyPart == null) 0 else 1)
         val shorter = edited(LessonEditor(editor.deleteNote(selectedIndex).lesson).setRestsAfter(selectedIndex - 1, rests))
         return emptyBarEnd?.let(shorter::fillingUpTo) ?: shorter
+    }
+
+    /** @return A writer with a rest in place of the selected note, selected, so that writing goes on in the same bar. Type: LessonWriter */
+    private fun deleteIntoRest(): LessonWriter {
+        val before = restsAt(selectedIndex)
+        val rests = before + LessonTimeline(lesson).events[selectedSlot].beats + restsAt(selectedIndex + 1)
+        return edited(LessonEditor(editor.deleteNote(selectedIndex).lesson).setRestsAfter(selectedIndex - 1, rests)).selectRest(selectedIndex, before.size)
+    }
+
+    /**
+     * @param slot Place among the lesson's notes and rests. Type: Int
+     * @return A writer with what is there selected. Type: LessonWriter
+     */
+    private fun selectSlot(slot: Int): LessonWriter = when (val event = LessonTimeline(lesson).events[slot]) {
+        is LessonTimeline.NoteEvent -> select(event.noteIndex)
+        is LessonTimeline.RestEvent -> selectRest(event.before, event.part)
+    }
+
+    /** @return A writer without the note or rest just before the selected silence of the added bar. Type: LessonWriter */
+    private fun deleteBeforeEmptyPart(): LessonWriter {
+        val last = selectSlot(selectedSlot - 1)
+        val shorter = last.delete()
+        return if (shorter === last) this else shorter.copy(previous = this)
     }
 
     /** @return The writer before the latest edit. Type: LessonWriter */
