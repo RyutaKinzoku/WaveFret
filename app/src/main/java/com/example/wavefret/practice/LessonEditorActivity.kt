@@ -90,6 +90,7 @@ class LessonEditorActivity : WaveFretActivity() {
 
         val draftTabText = savedInstanceState?.getString(STATE_DRAFT_TAB_TEXT) ?: intent.getStringExtra(EXTRA_DRAFT_TAB_TEXT)
         lessonWriter = LessonWriter(appContainer.tabTextParser.parse(requireNotNull(draftTabText)))
+        savedInstanceState?.getDouble(STATE_EMPTY_BAR_END)?.takeIf { it > 0.0 }?.let { lessonWriter = lessonWriter.fillingUpTo(it) }
         originalTitle = intent.getStringExtra(EXTRA_ORIGINAL_TITLE)
         hasUnsavedChanges = savedInstanceState?.getBoolean(STATE_HAS_UNSAVED_CHANGES) ?: (originalTitle == null)
 
@@ -247,6 +248,7 @@ class LessonEditorActivity : WaveFretActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_DRAFT_TAB_TEXT, TabTextWriter().write(lessonEditor.lesson))
         outState.putBoolean(STATE_HAS_UNSAVED_CHANGES, hasUnsavedChanges)
+        lessonWriter.emptyBarEnd?.let { outState.putDouble(STATE_EMPTY_BAR_END, it) }
     }
 
     /**
@@ -315,6 +317,8 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeFirstRestButton).setOnClickListener { write(LessonWriter::addFirstRest) }
         headerView.findViewById<View>(R.id.writeFirstNoteButton).setOnClickListener { write(LessonWriter::addFirstNote) }
         headerView.findViewById<View>(R.id.writeTripletChip).setOnClickListener { write(LessonWriter::toggleTriplet) }
+        headerView.findViewById<View>(R.id.writeBarBeforeButton).setOnClickListener { write(LessonWriter::addEmptyBarBefore) }
+        headerView.findViewById<View>(R.id.writeBarAfterButton).setOnClickListener { write(LessonWriter::addEmptyBarAfter) }
         headerView.findViewById<View>(R.id.writeCopyBarButton).setOnClickListener {
             write(LessonWriter::copyBar)
             val lastBar = StaffScore(lessonWriter.lesson).pieces.flatten().mapNotNull { it.barNumber }.max()
@@ -408,8 +412,10 @@ class LessonEditorActivity : WaveFretActivity() {
     private fun renderWritingPanel() {
         val showsStaff = tabStaffView.showsStaff
         val isRest = lessonWriter.selectedRest != null
+        // Its length is that of the next note
+        val isEmptyBar = lessonWriter.isEmptyBarSelected
         headerView.findViewById<TextView>(R.id.writeHelpTextView).setText(
-            if (lessonWriter.selectedRest == 0) R.string.write_help_first_rest else if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
+            if (isEmptyBar) (if (showsStaff) R.string.write_help_empty_bar_staff else R.string.write_help_empty_bar_tab) else if (lessonWriter.selectedRest == 0) R.string.write_help_first_rest else if (isRest) R.string.write_help_rest else if (showsStaff) R.string.write_help_staff else R.string.write_help_tab
         )
         val chordName = if (isRest) null else ChordNames(lessonWriter.lesson).of(lessonWriter.selectedIndex)
         headerView.findViewById<TextView>(R.id.writeChordNameTextView).apply {
@@ -427,18 +433,21 @@ class LessonEditorActivity : WaveFretActivity() {
             chip.isVisible = followsANote
             chip.isChecked = followsANote && lessonWriter.lesson.arrivalAt(lessonWriter.selectedIndex) == arrival
         }
-        headerView.findViewById<View>(R.id.writeCopyBarButton).isVisible = BarRepeater(lessonWriter.lesson).hasWholeBar
+        val hasWholeBar = BarRepeater(lessonWriter.lesson).hasWholeBar
+        headerView.findViewById<View>(R.id.writeCopyBarButton).isVisible = hasWholeBar && !isEmptyBar
+        headerView.findViewById<View>(R.id.writeBarBeforeButton).isVisible = hasWholeBar && !isEmptyBar && lessonWriter.canAddEmptyBarBefore
+        headerView.findViewById<View>(R.id.writeBarAfterButton).isVisible = hasWholeBar && !isEmptyBar
         headerView.findViewById<View>(R.id.writeFirstNoteButton).isVisible =
-            lessonWriter.lesson.noteOnsetsMillis == null && if (isRest) lessonWriter.selectedRest == 0 else lessonWriter.selectedIndex == 0
+            !isEmptyBar && lessonWriter.lesson.noteOnsetsMillis == null && if (isRest) lessonWriter.selectedRest == 0 else lessonWriter.selectedIndex == 0
         val tripletChip = headerView.findViewById<Chip>(R.id.writeTripletChip)
         tripletChip.isEnabled = lessonWriter.chosenSymbol?.fitsInTriplet == true
         tripletChip.isChecked = lessonWriter.isTriplet
         renderSettingsButton()
         val startsWithRest = lessonWriter.lesson.rhythm?.let { it.restBeatsBefore.first() > 0.0 } ?: false
         headerView.findViewById<View>(R.id.writeFirstRestButton).isVisible = !isRest && lessonWriter.selectedIndex == 0 && !startsWithRest
-        headerView.findViewById<TextView>(R.id.writeLengthHeading).text = lengthHeading(isRest)
+        headerView.findViewById<TextView>(R.id.writeLengthHeading).text = lengthHeading(isRest, isEmptyBar)
         showStrings(isShown = showsStaff && !isRest)
-        headerView.findViewById<ChipGroup>(R.id.writeLengthChipGroup).children.forEach { showLength(it as Chip, showsStaff, isRest) }
+        headerView.findViewById<ChipGroup>(R.id.writeLengthChipGroup).children.forEach { showLength(it as Chip, showsStaff, isRest && !isEmptyBar) }
         val written = lessonWriter.writtenPitch().accidental ?: StaffPitch.Accidental.NATURAL
         val shownNow = mapOf(
             R.id.writeLengthChipGroup to lessonWriter.chosenSymbol?.copy(isTriplet = false),
@@ -457,9 +466,11 @@ class LessonEditorActivity : WaveFretActivity() {
 
     /**
      * @param isRest Whether a rest is selected. Type: Boolean
+     * @param isEmptyBar Whether it is the silence of an added bar, so that the length is for the next note. Type: Boolean
      * @return What the lengths below are for, with the length itself when it takes several tied symbols. Type: String
      */
-    private fun lengthHeading(isRest: Boolean): String {
+    private fun lengthHeading(isRest: Boolean, isEmptyBar: Boolean): String {
+        if (isEmptyBar) return getString(R.string.write_note_length)
         val heading = getString(if (isRest) R.string.write_rest_length else R.string.write_note_length)
         val symbols = if (lessonWriter.lesson.rhythm == null) emptyList() else lessonWriter.writtenLength()
         return if (symbols.size < 2) heading else getString(R.string.write_length_is, heading, symbols.joinToString(TIE_SEPARATOR, transform = ::nameOf))
@@ -774,6 +785,7 @@ class LessonEditorActivity : WaveFretActivity() {
         private const val SIGN_TEXT_SIZE_SP = 22f
         private const val STATE_DRAFT_TAB_TEXT = "draftTabText"
         private const val STATE_HAS_UNSAVED_CHANGES = "hasUnsavedChanges"
+        private const val STATE_EMPTY_BAR_END = "emptyBarEnd"
         private const val HEADER_VIEW_TYPE = 0
         private const val LEAST_HEIGHT_TO_PIN_DP = 600
         private const val NOTE_VIEW_TYPE = 1
