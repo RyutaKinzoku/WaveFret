@@ -6,7 +6,6 @@ import android.content.Intent
 import android.view.View
 import androidx.core.net.toUri
 import com.example.wavefret.R
-import com.google.android.material.snackbar.Snackbar
 
 /**
  * Opens a web page outside WaveFret, in the browser or the app that handles it.
@@ -20,6 +19,6 @@ fun Activity.openWebPage(address: String, rootView: View) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
     } catch (nothingOpensWebPages: ActivityNotFoundException) {
-        Snackbar.make(rootView, R.string.no_browser, Snackbar.LENGTH_LONG).show()
+        messageOn(rootView, R.string.no_browser).show()
     }
 }

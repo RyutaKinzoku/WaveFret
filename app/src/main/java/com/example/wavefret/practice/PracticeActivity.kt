@@ -11,7 +11,6 @@ import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -34,6 +33,7 @@ import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.chords.ChordNames
 import com.example.wavefret.practice.daily.DailyPart
@@ -85,7 +85,6 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.snackbar.Snackbar
 import java.io.IOException
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -451,7 +450,7 @@ class PracticeActivity : WaveFretActivity() {
                 val intent = withContext(Dispatchers.Default) { SongSharer(this@PracticeActivity).intentFor(song, format) }
                 startActivity(intent)
             } catch (notWritten: IOException) {
-                Toast.makeText(this@PracticeActivity, R.string.share_song_failed, Toast.LENGTH_LONG).show()
+                messageOn(rootView, R.string.share_song_failed).setAnchorView(startStopButton).show()
             } finally {
                 preparing.dismiss()
             }
@@ -589,18 +588,18 @@ class PracticeActivity : WaveFretActivity() {
                 appContainer.importedExercisesRepository.save(syncedLesson)
                 progressDialog.dismiss()
                 refreshExercises(preferredTitle = syncedLesson.title)
-                Snackbar.make(rootView, R.string.practice_song_added, Snackbar.LENGTH_LONG)
+                messageOn(rootView, R.string.practice_song_added)
                     .setAnchorView(startStopButton)
                     .setAction(R.string.practice_play_along) { startActivity(PlayAlongActivity.intentFor(this@PracticeActivity, syncedLesson.title)) }
                     .show()
             } catch (syncFailure: IllegalArgumentException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(syncFailure, otherwise = LessonProblem.UNREADABLE_AUDIO).text)), Snackbar.LENGTH_LONG)
+                messageOn(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(syncFailure, otherwise = LessonProblem.UNREADABLE_AUDIO).text)))
                     .setAnchorView(startStopButton)
                     .show()
             } catch (deniedFile: SecurityException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.UNREADABLE_FILE.text)), Snackbar.LENGTH_LONG).setAnchorView(startStopButton).show()
+                messageOn(rootView, getString(R.string.transcription_failed, getString(LessonProblem.UNREADABLE_FILE.text))).setAnchorView(startStopButton).show()
             }
         }
         progressDialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, getString(R.string.cancel)) { _, _ -> syncJob.cancel() }
@@ -803,7 +802,7 @@ class PracticeActivity : WaveFretActivity() {
      */
     private fun startPractice(isByPluck: Boolean = false) {
         if (selectedExercise?.notes?.all { it.isDead } == true) {
-            Toast.makeText(this, R.string.practice_only_dead_notes, Toast.LENGTH_LONG).show()
+            messageOn(rootView, R.string.practice_only_dead_notes).setAnchorView(startStopButton).show()
             return
         }
         startRun(

@@ -20,11 +20,11 @@ import com.example.wavefret.R
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -322,7 +322,7 @@ class RecorderActivity : WaveFretActivity() {
         if (isSaved) {
             onTakeSaved()
         } else {
-            Snackbar.make(rootView, R.string.recorder_video_failed, Snackbar.LENGTH_LONG).setAnchorView(toggleButton).show()
+            messageOn(rootView, R.string.recorder_video_failed).setAnchorView(toggleButton).show()
             refreshTakes()
         }
     }
@@ -332,7 +332,7 @@ class RecorderActivity : WaveFretActivity() {
      */
     private fun onTakeSaved() {
         refreshTakes()
-        Snackbar.make(rootView, R.string.recording_saved, Snackbar.LENGTH_SHORT).setAnchorView(toggleButton).show()
+        messageOn(rootView, R.string.recording_saved).setAnchorView(toggleButton).show()
     }
 
     /**

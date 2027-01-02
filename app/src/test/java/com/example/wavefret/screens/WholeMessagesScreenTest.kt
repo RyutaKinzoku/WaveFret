@@ -116,6 +116,7 @@ class WholeMessagesScreenTest {
 
     @Test
     fun whyASongOfDeadNotesCannotBePractised() {
+        shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val song = parser.parse("title: Muted\ntempo: 60\nA3 D5\nbeats: 2 2\nrests: 0 0 0\nbar: 4\nmark: 1 dead\nmark: 2 dead")
         AppContainer(application).importedExercisesRepository.save(song)
         on<PracticeActivity>(PracticeActivity.intentFor(application, "Muted")) { activity ->

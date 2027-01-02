@@ -908,7 +908,7 @@
 ### Added
 - "Happy Birthday" (Patty and Mildred Hill, 1893, public domain) among the
   riffs people recognise, with its notes and rhythm, on the first three frets.
-- "Qué lindo es el firmamento" among the songs to look up. Its notes are not
+- A second birthday song among the songs to look up. Its notes are not
   included: it is sung as traditional, but its authorship is unclear.
 
 ## [0.33.1] - 2026-12-25 - Soft plucks
@@ -1516,3 +1516,17 @@
 - Shortening or deleting a note or rest in the added bar leaves the bars after
   it in place, also once the bar is full.
 - A length that doesn't fit in the added bar becomes as long as the room left.
+
+## [0.57.0] - 2027-01-01
+
+### Removed
+- Every name of a song or artist under copyright: the path of 27 songs to
+  learn, with its To learn filter, and the famous riffs that had to be looked
+  up. The riffs offered are public-domain tunes, and all come with their notes.
+  Any other song can still be found by typing its name, and songs already
+  saved or on the list stay.
+
+### Fixed
+- Messages that explain why something can't be done while writing a song were
+  cut after two lines. Messages at the bottom of every screen now show all
+  their words, for as long as it takes to read them.

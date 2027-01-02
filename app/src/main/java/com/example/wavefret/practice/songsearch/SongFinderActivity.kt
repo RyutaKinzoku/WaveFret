@@ -18,11 +18,11 @@ import com.example.wavefret.R
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.songimport.AsciiTabParser
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -165,7 +165,7 @@ class SongFinderActivity : WaveFretActivity() {
             }
             val tabText = asciiTabParser.extractTab(pageText)
             if (tabText == null) {
-                Snackbar.make(rootView, R.string.song_finder_no_tab_on_page, Snackbar.LENGTH_LONG).setAnchorView(useButton).show()
+                messageOn(rootView, R.string.song_finder_no_tab_on_page).setAnchorView(useButton).show()
             } else {
                 setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_TAB_TEXT, tabText).putExtra(EXTRA_SONG_TITLE, songTitle))
                 finish()

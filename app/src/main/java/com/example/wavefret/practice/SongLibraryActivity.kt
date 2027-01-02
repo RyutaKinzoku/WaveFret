@@ -26,6 +26,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.audio.MediaCodecAudioDecoder
 import com.example.wavefret.common.music.BassTunings
 import com.example.wavefret.common.time.LocalDay
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.common.ui.openWebPage
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
@@ -636,7 +637,7 @@ class SongLibraryActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showTranscriptionFailure(problem: LessonProblem) {
-        Snackbar.make(rootView, getString(R.string.transcription_failed, getString(problem.text)), Snackbar.LENGTH_LONG)
+        messageOn(rootView, getString(R.string.transcription_failed, getString(problem.text)))
             .setAnchorView(addSongButton)
             .show()
     }
@@ -661,7 +662,7 @@ class SongLibraryActivity : WaveFretActivity() {
         reloadLibrary()
         val hasKnownRhythm = importedSong.rhythm?.isGuess == false || importedSong.noteOnsetsMillis != null
         if (!hasKnownRhythm) {
-            Snackbar.make(rootView, getString(R.string.import_song_saved_rhythm_unsure, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
+            messageOn(rootView, getString(R.string.import_song_saved_rhythm_unsure, ShownNames.of(resources, importedSong.title)))
                 .setAnchorView(addSongButton)
                 .setAction(R.string.import_song_check_rhythm) {
                     startActivity(LessonEditorActivity.intentFor(this, importedSong, originalTitle = importedSong.title))
@@ -669,7 +670,7 @@ class SongLibraryActivity : WaveFretActivity() {
                 .show()
             return
         }
-        Snackbar.make(rootView, getString(R.string.import_song_saved, ShownNames.of(resources, importedSong.title)), Snackbar.LENGTH_LONG)
+        messageOn(rootView, getString(R.string.import_song_saved, ShownNames.of(resources, importedSong.title)))
             .setAnchorView(addSongButton)
             .setAction(R.string.practice_start) { startPlaying(PracticeActivity.intentFor(this, importedSong.title)) }
             .show()
@@ -680,7 +681,7 @@ class SongLibraryActivity : WaveFretActivity() {
      * @return Unit
      */
     private fun showImportFailure(problem: LessonProblem) {
-        Snackbar.make(rootView, getString(R.string.import_song_failed, getString(problem.text)), Snackbar.LENGTH_LONG)
+        messageOn(rootView, getString(R.string.import_song_failed, getString(problem.text)))
             .setAnchorView(addSongButton)
             .show()
     }

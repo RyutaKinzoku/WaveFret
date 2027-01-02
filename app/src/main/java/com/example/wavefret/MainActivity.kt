@@ -14,6 +14,7 @@ import com.example.wavefret.common.player.SoreHandsNote
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.PracticeActivity
 import com.example.wavefret.practice.ShownNames
@@ -50,7 +51,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.snackbar.Snackbar
 import java.text.NumberFormat
 
 /**
@@ -213,7 +213,7 @@ class MainActivity : WaveFretActivity() {
         reminder.wasOffered = true
         // Above the button that starts the day, whose place is only known once the screen is laid out
         findViewById<View>(R.id.homeDailyContainer).doOnLayout { dayPanel ->
-            Snackbar.make(dayPanel, R.string.reminder_offer, OFFER_MILLIS)
+            messageOn(dayPanel, R.string.reminder_offer).setDuration(OFFER_MILLIS)
                 .setAnchorView(dayPanel)
                 .setAction(R.string.reminder_offer_button) { startActivity(Intent(this, HabitActivity::class.java)) }
                 .show()

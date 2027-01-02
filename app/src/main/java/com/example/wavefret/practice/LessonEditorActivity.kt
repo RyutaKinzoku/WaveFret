@@ -25,6 +25,7 @@ import com.example.wavefret.common.music.LatinNoteNames
 import com.example.wavefret.common.music.NoteNameText
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.chords.ChordNames
 import com.example.wavefret.practice.playalong.PlayAlongActivity
 import com.example.wavefret.practice.share.SharedSong
@@ -336,7 +337,7 @@ class LessonEditorActivity : WaveFretActivity() {
         headerView.findViewById<View>(R.id.writeTieButton).setOnClickListener {
             // First, so that the note tied is the one being written and not the one that sounds
             stopHearing()
-            if (lessonWriter.canTie) write(LessonWriter::tie) else Toast.makeText(this, R.string.write_tie_impossible, Toast.LENGTH_LONG).show()
+            if (lessonWriter.canTie) write(LessonWriter::tie) else explain(R.string.write_tie_impossible)
         }
         headerView.findViewById<View>(R.id.writeDeleteButton).setOnClickListener { write(LessonWriter::delete) }
         headerView.findViewById<View>(R.id.writeUndoButton).setOnClickListener { write(LessonWriter::undo) }
@@ -347,6 +348,13 @@ class LessonEditorActivity : WaveFretActivity() {
     }
 
     /**
+     * @param reason Why what was tapped can't be written. Type: Int
+     * @return Unit
+     */
+    private fun explain(@StringRes reason: Int) =
+        messageOn(rootView, reason).setAnchorView(R.id.lessonEditorBottomBar).show()
+
+    /**
      * @param arrival How the selected note is to be reached, or to be plucked again if it already is. Type: Arrival
      * @return Unit
      */
@@ -354,7 +362,7 @@ class LessonEditorActivity : WaveFretActivity() {
         // First, so that the note changed is the one being written and not the one that sounds
         stopHearing()
         if (!lessonWriter.canArrive(arrival)) {
-            Toast.makeText(this, if (arrival == Arrival.SLIDE) R.string.write_slide_impossible else R.string.write_hammer_impossible, Toast.LENGTH_LONG).show()
+            explain(if (arrival == Arrival.SLIDE) R.string.write_slide_impossible else R.string.write_hammer_impossible)
         }
         write { it.toggleArrival(arrival) }
     }

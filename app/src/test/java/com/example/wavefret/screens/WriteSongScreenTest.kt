@@ -1,6 +1,5 @@
 package com.example.wavefret.screens
 
-import org.robolectric.shadows.ShadowToast
 import android.app.Application
 import android.os.Looper
 import android.os.SystemClock
@@ -278,7 +277,8 @@ class WriteSongScreenTest {
         activity.findViewById<View>(R.id.writeTieButton).performClick()
 
         assertEquals(2, activity.lessonToHear().noteCount)
-        assertTrue("same note" in ShadowToast.getTextOfLatestToast())
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("same note" in activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).text)
     }
 
     @Test

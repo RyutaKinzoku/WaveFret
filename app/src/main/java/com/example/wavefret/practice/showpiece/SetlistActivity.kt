@@ -11,11 +11,11 @@ import com.example.wavefret.AppContainer
 import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.SongLibraryActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 
 /**
  * "Play something": the riffs the player can play for people, the ones
@@ -122,7 +122,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
     private fun remove(piece: Showpiece) {
         val before = appContainer.setlistRepository.load()
         change { it.remove(piece.title) }
-        Snackbar.make(listView, getString(R.string.setlist_removed, ShownNames.of(resources, piece.title)), Snackbar.LENGTH_LONG)
+        messageOn(listView, getString(R.string.setlist_removed, ShownNames.of(resources, piece.title)))
             .setAction(R.string.undo) { change { before } }
             .show()
     }
@@ -134,7 +134,7 @@ class SetlistActivity : WaveFretActivity(), SetlistAdapter.Actions {
     override fun add(riff: PartyRiff) {
         change { it.add(appContainer.newShowpiece(riff.title)) }
         val hasLesson = appContainer.allExercises().any { it.title == riff.title }
-        Snackbar.make(listView, getString(R.string.setlist_added, ShownNames.of(resources, riff.title)), Snackbar.LENGTH_LONG)
+        messageOn(listView, getString(R.string.setlist_added, ShownNames.of(resources, riff.title)))
             .setAction(if (hasLesson) R.string.setlist_start else R.string.setlist_find_tab) {
                 if (hasLesson) practise(riff.title) else findTab(riff.title)
             }

@@ -7,7 +7,6 @@ import android.provider.Settings
 import android.view.View
 import androidx.annotation.StringRes
 import com.example.wavefret.R
-import com.google.android.material.snackbar.Snackbar
 
 /**
  * Explains why the microphone is needed after the player declined it, and
@@ -22,7 +21,7 @@ import com.google.android.material.snackbar.Snackbar
  * @return Unit
  */
 fun Activity.showMicrophonePermissionNeeded(anchorView: View, @StringRes explanationResource: Int) {
-    Snackbar.make(anchorView, explanationResource, Snackbar.LENGTH_LONG)
+    messageOn(anchorView, explanationResource)
         .setAction(R.string.open_settings) {
             startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
