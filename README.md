@@ -4,7 +4,7 @@ An Android app for practicing bass guitar: record yourself, review, and
 (eventually) get real-time feedback on pitch against a chosen
 tab/tablature — see [Roadmap](#roadmap).
 
-## Status: 0.56.1 — ready for Google Play
+## Status: 0.57.0 — ready for Google Play
 
 The current build lets you:
 
@@ -139,9 +139,6 @@ The current build lets you:
   shown as rest symbols on the tab, heard in playback, counted in tempo
   mode, kept from Guitar Pro / MusicXML / MIDI files and editable in the
   lesson editor;
-- follow a path of 27 songs to learn, from first grooves to fast riffs,
-  listed in the library (0.17), and find each one's tab in
-  the app or a bass cover on YouTube (0.16);
 - train your ear: hear the open E and a mystery note, then name it
   (0.17) or play it back on your bass while WaveFret listens (0.18), with
   more notes unlocked as your streak grows;
@@ -240,8 +237,8 @@ release are in [CHANGELOG.md](CHANGELOG.md).
 - **Your own songs (0.7 to 0.15)**: searchable library; Guitar Pro, MIDI,
   MusicXML, photo and PDF import; lessons from audio; play along
   and Listen mode; the lesson editor; hearing any lesson.
-- **Rhythm and ear (0.16 to 0.19)**: rests and note lengths, 27 songs to
-  learn, ear training by name and on the bass, early or late feedback.
+- **Rhythm and ear (0.16 to 0.19)**: rests and note lengths,
+  ear training by name and on the bass, early or late feedback.
 - **Fun first (0.20 to 0.28)**: the jam, home-screen icon and daily reminder,
   a rhythm for any tab, riffs people recognise, a more natural bass sound,
   Spanish, and 15 levels with a mineral each.

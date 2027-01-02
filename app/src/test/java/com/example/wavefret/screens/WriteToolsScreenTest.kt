@@ -65,7 +65,7 @@ class WriteToolsScreenTest {
         val slide = activity.findViewById<Chip>(R.id.writeSlideChip)
         activity.click(R.id.writeSlideChip)
         assertFalse("the same fret", slide.isChecked)
-        assertTrue(ShadowToast.getTextOfLatestToast(), "other frets" in ShadowToast.getTextOfLatestToast())
+        assertTrue("other frets" in activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).text)
 
         activity.chip(R.id.writeFretChipGroup, "5").performClick()
         activity.click(R.id.writeSlideChip)

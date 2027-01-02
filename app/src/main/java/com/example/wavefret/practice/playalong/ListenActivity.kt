@@ -17,6 +17,7 @@ import com.example.wavefret.common.audio.WavFileWriter
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.LessonEditorActivity
 import com.example.wavefret.practice.LessonMediaSource
@@ -25,7 +26,6 @@ import com.example.wavefret.practice.songimport.OnDeviceLessonTranscriber
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -158,7 +158,7 @@ class ListenActivity : WaveFretActivity() {
      */
     private fun makeLesson() {
         if (heardSampleCount < MINIMUM_LISTEN_SAMPLES) {
-            Snackbar.make(rootView, R.string.listen_too_short, Snackbar.LENGTH_LONG).setAnchorView(toggleButton).show()
+            messageOn(rootView, R.string.listen_too_short).setAnchorView(toggleButton).show()
             return
         }
         val heardAudio = FloatArray(heardSampleCount).also { joined ->
@@ -208,7 +208,7 @@ class ListenActivity : WaveFretActivity() {
                 finish()
             } catch (transcriptionFailure: IllegalArgumentException) {
                 progressDialog.dismiss()
-                Snackbar.make(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(transcriptionFailure, otherwise = LessonProblem.NO_NOTES_HEARD).text)), Snackbar.LENGTH_LONG)
+                messageOn(rootView, getString(R.string.transcription_failed, getString(LessonProblem.of(transcriptionFailure, otherwise = LessonProblem.NO_NOTES_HEARD).text)))
                     .setAnchorView(toggleButton)
                     .show()
             }

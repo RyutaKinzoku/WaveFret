@@ -39,7 +39,7 @@ class SetlistRowsTest {
 
     @Test
     fun aFamousRiffWithoutALessonStillNeedsATab() {
-        val rows = SetlistRows.build(Setlist().add("Beat It").add("My song"), lessons)
+        val rows = SetlistRows.build(Setlist().add("Lantern Street").add("My song"), lessons)
         val learning = rows.filterIsInstance<SetlistRow.Learning>()
 
         assertFalse(learning[0].hasLesson)

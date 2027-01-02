@@ -29,10 +29,10 @@ class SongFileImporterTest {
 
     @Test
     fun midiFileBecomesATimedLessonNamedAfterTheFile() {
-        val outcome = songFileImporter.import("Billie Jean.mid", "audio/midi", oneNoteMidi, titleOverride = "")
+        val outcome = songFileImporter.import("Blue Lantern.mid", "audio/midi", oneNoteMidi, titleOverride = "")
 
         val lesson = (outcome as SongImportOutcome.Imported).exercise
-        assertEquals("Billie Jean", lesson.title)
+        assertEquals("Blue Lantern", lesson.title)
         assertEquals(listOf(TabNote(1, 0)), lesson.notes)
         assertEquals(listOf(0L), lesson.noteOnsetsMillis)
     }

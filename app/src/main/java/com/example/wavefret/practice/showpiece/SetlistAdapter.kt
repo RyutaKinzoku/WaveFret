@@ -48,8 +48,8 @@ class SetlistAdapter(
 
     /** @param position Row index. Type: Int. @return The layout that shows it. Type: Int */
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
-        is SetlistRow.Heading -> R.layout.item_song_to_learn_stage
-        is SetlistRow.Suggestion -> R.layout.item_library_song_to_learn
+        is SetlistRow.Heading -> R.layout.item_list_heading
+        is SetlistRow.Suggestion -> R.layout.item_riff_suggestion
         is SetlistRow.AddLesson -> R.layout.item_showpiece_add
         is SetlistRow.Ready, is SetlistRow.Learning, is SetlistRow.FirstRiff -> R.layout.item_showpiece
     }
@@ -149,14 +149,12 @@ class SetlistAdapter(
             RiffEffort.MEDIUM -> R.string.riff_effort_medium
             RiffEffort.HARD -> R.string.riff_effort_hard
         }
-        view.findViewById<TextView>(R.id.librarySongToLearnTitle).text = ShownNames.of(resources, riff.title)
-        view.findViewById<TextView>(R.id.librarySongToLearnDetails).text = listOfNotNull(
+        view.findViewById<TextView>(R.id.riffSuggestionTitle).text = ShownNames.of(resources, riff.title)
+        view.findViewById<TextView>(R.id.riffSuggestionDetails).text = listOf(
             ShownNames.of(resources, riff.artist),
-            resources.getString(effort),
-            if (riff.isBuiltIn) resources.getString(R.string.riff_built_in) else null,
-            if (riff.impressedListeners) resources.getString(R.string.riff_impressed) else null
+            resources.getString(effort)
         ).joinToString(DETAIL_SEPARATOR)
-        view.findViewById<TextView>(R.id.librarySongToLearnBadge).setText(R.string.setlist_add)
+        view.findViewById<TextView>(R.id.riffSuggestionBadge).setText(R.string.setlist_add)
         view.setOnClickListener { actions.add(riff) }
     }
 

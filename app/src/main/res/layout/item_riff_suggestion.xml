@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A song of the path in the library: not a lesson yet; tapping it finds its tab or cover. -->
+<!-- A riff to add to the list of riffs to play for people. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/librarySongToLearnRow"
+    android:id="@+id/riffSuggestionRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="?attr/selectableItemBackground"
@@ -22,33 +22,33 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/librarySongToLearnTitle"
+            android:id="@+id/riffSuggestionTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.WaveFret.Body"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            tools:text="Stand By Me" />
+            tools:text="Ode to Joy" />
 
         <TextView
-            android:id="@+id/librarySongToLearnDetails"
+            android:id="@+id/riffSuggestionDetails"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.WaveFret.Label"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Ben E. King · Foundational circular pattern and chord structure" />
+            tools:text="Ludwig van Beethoven · Easy" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/librarySongToLearnBadge"
+        android:id="@+id/riffSuggestionBadge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_s"
         android:background="@drawable/bg_recommended_badge"
         android:paddingHorizontal="@dimen/space_s"
         android:paddingVertical="@dimen/space_xs"
-        android:text="@string/song_library_find_tab_badge"
+        android:text="@string/setlist_add"
         android:textAppearance="@style/TextAppearance.WaveFret.Label"
         android:textColor="?attr/colorOnPrimaryContainer" />
 </LinearLayout>

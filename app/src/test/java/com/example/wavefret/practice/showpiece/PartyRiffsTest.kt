@@ -12,7 +12,6 @@ import org.junit.Test
 class PartyRiffsTest {
 
     private val lessons = BuiltInExercises(TabTextParser(BassTunings.STANDARD)).all().associateBy { it.title }
-    private val readyToPlay = PartyRiffs.all.filter { it.isBuiltIn }
 
     private fun lessonOf(title: String): Exercise = lessons.getValue(title)
 
@@ -42,7 +41,7 @@ class PartyRiffsTest {
     }
 
     @Test
-    fun everyBuiltInRiffHasARealRhythmInWholeBars() = readyToPlay.forEach { riff ->
+    fun everyBuiltInRiffHasARealRhythmInWholeBars() = PartyRiffs.all.forEach { riff ->
         val lesson = lessonOf(riff.title)
 
         assertEquals(riff.title, false, lesson.rhythm?.isGuess)
@@ -58,15 +57,7 @@ class PartyRiffsTest {
     }
 
     @Test
-    fun aBirthdaySongOfUnclearOwnershipIsLookedUpInsteadOfIncluded() {
-        val riff = PartyRiffs.named("Qué lindo es el firmamento")!!
-
-        assertEquals(false, riff.isBuiltIn)
-        assertEquals("Qué lindo es el firmamento Cumpleaños boricua", riff.searchTitle)
-    }
-
-    @Test
-    fun theyStayInTheFirstFrets() = readyToPlay.forEach { riff ->
+    fun theyStayInTheFirstFrets() = PartyRiffs.all.forEach { riff ->
         assertTrue(riff.title, lessonOf(riff.title).notes.all { it.fret <= 5 })
     }
 
@@ -74,15 +65,19 @@ class PartyRiffsTest {
     fun theFirstOneIsShortEnoughForAFirstMinute() {
         val first = PartyRiffs.all.first()
 
-        assertTrue(first.isBuiltIn)
         assertTrue(lessonOf(first.title).noteCount <= 8)
     }
 
+    /** Only tunes whose notes belong to everyone come with the app; the player looks up any other song by its name. */
     @Test
-    fun easierRiffsComeFirstAndNoneIsListedTwice() {
-        val famous = PartyRiffs.all.filterNot { it.isBuiltIn }
+    fun everyRiffIsAPublicDomainTuneThatComesWithTheApp() {
+        val authors = setOf(
+            "Traditional", "Russian folk song", "Ludwig van Beethoven", "James Lord Pierpont", "Patty and Mildred Hill",
+            "Georges Bizet", "Edvard Grieg", "Jacques Offenbach"
+        )
 
-        assertEquals(famous.sortedBy { it.effort }, famous)
+        assertEquals(emptyList<String>(), PartyRiffs.all.map { it.title }.filterNot(lessons::containsKey))
+        assertEquals(emptyList<String>(), PartyRiffs.all.map { it.artist }.filterNot(authors::contains))
         assertEquals(PartyRiffs.all.size, PartyRiffs.all.map { it.title }.distinct().size)
     }
 

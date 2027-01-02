@@ -16,6 +16,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.time.ElapsedRealtimeClock
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.common.ui.showMicrophonePermissionNeeded
 import com.example.wavefret.practice.Exercise
 import com.example.wavefret.practice.HitConfirmer
@@ -33,7 +34,6 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -305,7 +305,7 @@ class PlayAlongActivity : WaveFretActivity() {
             )
         )
         appContainer.dailyStepSince(dayBefore)
-        Snackbar.make(rootView, R.string.play_along_complete, Snackbar.LENGTH_LONG)
+        messageOn(rootView, R.string.play_along_complete)
             .setAnchorView(R.id.playAlongBottomBar)
             .show()
     }

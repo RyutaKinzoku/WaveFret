@@ -96,8 +96,22 @@ class RiffPathScreenTest {
 
     @Test
     fun aRiffWithoutItsTabIsLeftToTheList() {
-        setlistRepository.save(Setlist().add("Beat It"))
+        setlistRepository.save(Setlist().add("Lantern Street"))
         onHome { activity -> assertFalse(activity.findViewById<View>(R.id.homeRiffButton).isVisible) }
+    }
+
+    /** A song on the list from before, or whose lesson was deleted, can still be looked up by its name. */
+    @Test
+    fun aSavedSongTheAppDoesNotKnowIsStillLookedUpByItsName() {
+        setlistRepository.save(Setlist().add("Lantern Street"))
+        ActivityScenario.launch(SetlistActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findTab(setlistRepository.load().pieces.single().title)
+                val extras = shadowOf(activity).nextStartedActivity.extras!!
+                @Suppress("DEPRECATION")
+                assertEquals(setOf<Any?>("Lantern Street"), extras.keySet().map { extras.get(it) }.toSet())
+            }
+        }
     }
 
     @Test
@@ -172,7 +186,7 @@ class RiffPathScreenTest {
 
     @Test
     fun aRiffToPlayAgainTodayIsOnTheHomeScreen() {
-        setlistRepository.save(Setlist().add("Beat It").update(Showpiece("Jingle Bells", stepsDone = 4, daysFromMemory = 1, lastDayFromMemory = 1)))
+        setlistRepository.save(Setlist().add("Lantern Street").update(Showpiece("Jingle Bells", stepsDone = 4, daysFromMemory = 1, lastDayFromMemory = 1)))
         onHome { activity ->
             saveScreenshot(activity.window.decorView, "home_due_dark")
             assertEquals(activity.getString(R.string.home_riff_again, "Jingle Bells"), activity.findViewById<TextView>(R.id.homeRiffButton).text)

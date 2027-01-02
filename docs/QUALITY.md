@@ -2,7 +2,7 @@
 
 This document maps each product-quality characteristic of ISO/IEC 25010:2023
 to what WaveFret does about it, how that is verified, and what is still
-open. It is updated with every release; the current state is **0.56.1**.
+open. It is updated with every release; the current state is **0.57.0**.
 
 Verification legend: **UT** = JUnit unit test, **RT** = Robolectric screen
 test (`ScreenRenderTest`, renders every screen in light/dark),
@@ -56,6 +56,7 @@ test (`ScreenRenderTest`, renders every screen in light/dark),
 | Functional correctness (0.47.2) | On four simulated basses unlike the app's own, the second of two quick notes in Happy Birthday counts and one left out does not. Jam notes are heard over the string before them: at least 65 of 66, 61 before; a wrong, missing or repeated note over a string that rings on does not count. |
 | Functional correctness (0.47.1) | A run or a tricky bit with missed notes is never followed by a faster one. The tab moves as far for each beat in every built-in lesson. Simulated talking and singing count as at most 3 notes in 16 runs, 19 before, and an open string that rings along with another is not counted. |
 | Functional correctness (0.56.1) | An empty bar goes before or after the selected one, and what is added, changed or deleted in it never moves the bars after it, unless more is written than fits. Every step is one undo. After closing the song, a bar left unfinished is an ordinary rest. | UT (`EmptyBarTest`), screen tests (`WriteToolsScreenTest`) |
+| Usability (0.57.0) | Every message at the bottom of the screen shows all its words, and stays longer the longer it is. Checked in Spanish on a 320 dp wide screen with the largest text. | Screen tests (`WholeMessagesScreenTest`) |
 | Functional correctness (0.47) | A new key changes how notes are written and never how they sound. Repeats, loops and parts of a song start in the key of their bars. |
 | Functional correctness (0.46) | A song changed on another screen is shown and shared as it is now, and sharing never ends without a word. The audio holds the whole song, repeats and rests included. A chord is named by ear with no hint of what to expect: at least 93% of the eight shapes on all twelve roots, on simulated basses that are not the app's own synth; each strum is told once, only when two looks at it agree, and one that stays unclear is admitted. Beside moderate simulated traffic, traffic alone is never named and at most 7 chords in 32 get a wrong name. | UT (`ChordEarTest`, `ChordListenerTest`, `ChordInStreetTest`, `ChordNamesTest`), RT (`ShareSongScreenTest`, `SongPartsScreenTest`, `SkillsScreenTest`); encoding the audio and a real bass DEV pending |
 | Functional appropriateness | The app compares against a *known* expected note instead of open transcription, the simplest reliable approach for "wait until I play it right". | Design (charter) |

@@ -67,8 +67,7 @@ object ShownNames {
         "Imported song" to R.string.title_imported_song,
         "Untitled" to R.string.title_untitled,
         "Traditional" to R.string.artist_traditional,
-        "Russian folk song" to R.string.artist_russian_folk_song,
-        "Jazz standard" to R.string.artist_jazz_standard
+        "Russian folk song" to R.string.artist_russian_folk_song
     )
 
     /**

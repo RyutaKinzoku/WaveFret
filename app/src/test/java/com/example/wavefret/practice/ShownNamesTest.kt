@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.example.wavefret.AppContainer
 import com.example.wavefret.practice.showpiece.PartyRiffs
-import com.example.wavefret.practice.songsearch.SongsToLearn
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,7 +17,7 @@ class ShownNamesTest {
 
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val storedNames = AppContainer(app).allExercises().map { it.title } +
-        PartyRiffs.all.flatMap { listOf(it.title, it.artist) } + SongsToLearn.all.flatMap { listOf(it.title, it.artist) }
+        PartyRiffs.all.flatMap { listOf(it.title, it.artist) }
 
     @Test
     fun inEnglishEveryNameIsShownAsStored() {
@@ -36,7 +35,7 @@ class ShownNamesTest {
     @Test
     @Config(qualifiers = "es-rMX")
     fun songsAndThePlayersOwnTitlesStayAsTheyAre() {
-        assertEquals("Billie Jean", ShownNames.of(app.resources, "Billie Jean"))
+        assertEquals("Blue Lantern", ShownNames.of(app.resources, "Blue Lantern"))
         assertEquals("My riff", ShownNames.of(app.resources, "My riff"))
     }
 }

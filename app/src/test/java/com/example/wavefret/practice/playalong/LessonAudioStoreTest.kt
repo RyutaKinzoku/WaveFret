@@ -22,7 +22,7 @@ class LessonAudioStoreTest {
 
     @Test
     fun storedAudioCanBeFoundAgainByItsName() {
-        val storedName = lessonAudioStore.store("Billie Jean.mp3", "audio".toByteArray().inputStream())
+        val storedName = lessonAudioStore.store("Blue Lantern.mp3", "audio".toByteArray().inputStream())
 
         assertArrayEquals("audio".toByteArray(), lessonAudioStore.fileFor(storedName).readBytes())
     }

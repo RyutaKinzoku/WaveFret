@@ -1,10 +1,7 @@
 package com.example.wavefret.practice
 
 import com.example.wavefret.common.music.BassTunings
-import com.example.wavefret.practice.showpiece.PartyRiffs
-import com.example.wavefret.practice.songsearch.SongsToLearn
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,12 +70,5 @@ class GrooveTabsTest {
 
         assertEquals("E and G sharp", setOf(4, 8), notesOf("Slow minor groove", bar = 3))
         assertEquals("C, E flat and G", setOf(0, 3, 7), notesOf("Spy minor", bar = 2))
-    }
-
-    @Test
-    fun noGrooveNamesASongOrItsArtist() {
-        val names = SongsToLearn.all.flatMap { listOf(it.title, it.artist) } + PartyRiffs.all.filterNot { it.isBuiltIn }.flatMap { listOf(it.title, it.artist) }
-
-        for (tab in GrooveTabs.all) for (name in names) assertFalse("$name in $tab", tab.contains(name, ignoreCase = true))
     }
 }

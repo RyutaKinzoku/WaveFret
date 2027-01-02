@@ -16,6 +16,7 @@ import com.example.wavefret.R
 import com.example.wavefret.common.time.LocalDay
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.ShownNames
 import com.example.wavefret.practice.showpiece.PartyRiffs
 import com.example.wavefret.practice.showpiece.RiffOpener
@@ -28,7 +29,6 @@ import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.snackbar.Snackbar
 import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
@@ -107,7 +107,7 @@ class GigActivity : WaveFretActivity() {
     private fun forget() {
         val forgotten = planned ?: return
         replacePlan(null)
-        Snackbar.make(findViewById(R.id.gigRoot), R.string.gig_removed, Snackbar.LENGTH_LONG)
+        messageOn(findViewById(R.id.gigRoot), R.string.gig_removed)
             .setAction(R.string.undo) { replacePlan(forgotten) }
             .show()
     }

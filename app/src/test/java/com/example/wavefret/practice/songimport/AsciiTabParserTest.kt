@@ -187,18 +187,18 @@ class AsciiTabParserTest {
     fun extractsJustTheTabFromAWholeWebPage() {
         val pageText = """
             Sign in   Tabs   Courses
-            Seven Nation Army Bass Tab
+            Paper Boats Bass Tab
             Tuning: E A D G
             [Intro]
             G|--------|
             D|--------|
-            A|--7--7--|
+            A|--2--4--|
             E|--------|
 
             [Verse]
             G|--------|
             D|--------|
-            A|--5--3--|
+            A|--0--2--|
             E|--------|
             Rate this tab   Comments (12)
         """.trimIndent()
@@ -206,13 +206,13 @@ class AsciiTabParserTest {
         val expectedTab = """
             G|--------|
             D|--------|
-            A|--7--7--|
+            A|--2--4--|
             E|--------|
 
             [Verse]
             G|--------|
             D|--------|
-            A|--5--3--|
+            A|--0--2--|
             E|--------|
         """.trimIndent()
         assertEquals(expectedTab, asciiTabParser.extractTab(pageText))

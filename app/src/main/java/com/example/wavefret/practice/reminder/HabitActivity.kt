@@ -18,11 +18,11 @@ import androidx.core.graphics.drawable.IconCompat
 import com.example.wavefret.R
 import com.example.wavefret.common.ui.WaveFretActivity
 import com.example.wavefret.common.ui.applySystemBarPadding
+import com.example.wavefret.common.ui.messageOn
 import com.example.wavefret.practice.jam.JamActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.util.Calendar
@@ -43,7 +43,7 @@ class HabitActivity : WaveFretActivity() {
     private val requestNotificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         if (isGranted) turnReminder(isOn = true) else {
             reminderSwitch.isChecked = false
-            Snackbar.make(reminderSwitch, R.string.habit_notifications_needed, Snackbar.LENGTH_LONG).show()
+            messageOn(reminderSwitch, R.string.habit_notifications_needed).show()
         }
     }
 
@@ -76,7 +76,7 @@ class HabitActivity : WaveFretActivity() {
     private fun addWidget() {
         val hasAsked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             AppWidgetManager.getInstance(this)?.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null) == true
-        if (!hasAsked) Snackbar.make(timeButton, R.string.habit_widget_unsupported, Snackbar.LENGTH_LONG).show()
+        if (!hasAsked) messageOn(timeButton, R.string.habit_widget_unsupported).show()
     }
 
     /**
@@ -89,7 +89,7 @@ class HabitActivity : WaveFretActivity() {
             .setIntent(Intent(this, JamActivity::class.java).setAction(Intent.ACTION_VIEW))
             .build()
         if (!ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)) {
-            Snackbar.make(timeButton, R.string.habit_pin_unsupported, Snackbar.LENGTH_LONG).show()
+            messageOn(timeButton, R.string.habit_pin_unsupported).show()
         }
     }
 

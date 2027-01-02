@@ -11,24 +11,24 @@ class SongSearchTest {
     @Test
     fun youTubeSearchLooksForBassCovers() {
         assertEquals(
-            "https://www.youtube.com/results?search_query=Billie+Jean+bass+cover",
-            songSearchLinks.youTubeBassCoverSearch("Billie Jean")
+            "https://www.youtube.com/results?search_query=Blue+Lantern+bass+cover",
+            songSearchLinks.youTubeBassCoverSearch("Blue Lantern")
         )
     }
 
     @Test
     fun webSearchLooksForBassTabs() {
         assertEquals(
-            "https://www.google.com/search?q=Billie+Jean+bass+tab",
-            songSearchLinks.webBassTabSearch("  Billie Jean ")
+            "https://www.google.com/search?q=Blue+Lantern+bass+tab",
+            songSearchLinks.webBassTabSearch("  Blue Lantern ")
         )
     }
 
     @Test
     fun specialCharactersAreEncoded() {
         assertEquals(
-            "https://www.google.com/search?q=AC%2FDC+%26+Friends+bass+tab",
-            songSearchLinks.webBassTabSearch("AC/DC & Friends")
+            "https://www.google.com/search?q=Salt%2FPepper+%26+Friends+bass+tab",
+            songSearchLinks.webBassTabSearch("Salt/Pepper & Friends")
         )
     }
 

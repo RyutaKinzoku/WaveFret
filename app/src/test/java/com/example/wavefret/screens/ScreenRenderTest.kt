@@ -133,42 +133,6 @@ class ScreenRenderTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun theLibraryListsTheSongsToLearnAfterTheLessons() {
-        ActivityScenario.launch(SongLibraryActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                activity.findViewById<View>(R.id.songLibraryToLearnChip).performClick()
-                val songList = activity.findViewById<RecyclerView>(R.id.songLibraryRecyclerView)
-                songList.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(20_000, View.MeasureSpec.AT_MOST))
-                songList.layout(0, 0, 1080, songList.measuredHeight)
-                val shownTexts = (0 until songList.childCount).flatMap { index -> textsIn(songList.getChildAt(index)) }
-                assertTrue("Stand By Me" in shownTexts)
-                assertTrue(activity.getString(R.string.song_library_find_tab_badge) in shownTexts)
-                saveScreenshot(activity.window.decorView, "library_to_learn_dark")
-            }
-        }
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun songsToLearnListTheSongPathStageByStage() {
-        ActivityScenario.launch(SongLibraryActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                activity.findViewById<View>(R.id.songLibraryAddSongButton).performClick()
-                ShadowDialog.getLatestDialog().findViewById<View>(R.id.addSongToLearnOption).performClick()
-                shadowOf(Looper.getMainLooper()).idle()
-                val songsSheet = ShadowDialog.getLatestDialog()
-                val songList = songsSheet.findViewById<ViewGroup>(R.id.songsToLearnList)
-                val shownTexts = (0 until songList.childCount).flatMap { index -> textsIn(songList.getChildAt(index)) }
-                assertTrue(activity.getString(R.string.songs_to_learn_stage_foundations) in shownTexts)
-                assertTrue("Stand By Me" in shownTexts)
-                assertTrue("Death by Glamour" in shownTexts)
-                saveScreenshot(songsSheet.window!!.decorView, "songs_to_learn_dark")
-            }
-        }
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun lessonEditorShowsRestsBetweenNotes() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val draft = Exercise(
@@ -198,7 +162,7 @@ class ScreenRenderTest {
                 assertTrue("Shave and a Haircut" in textsIn(activity.window.decorView as ViewGroup))
                 saveScreenshot(activity.window.decorView, "setlist_new_dark")
                 AppContainer(activity).setlistRepository.save(
-                    Setlist().add("Jingle Bells").add("Beat It").update(Showpiece("Jingle Bells", stepsDone = 1)).update(Showpiece("Shave and a Haircut", stepsDone = 4))
+                    Setlist().add("Jingle Bells").add("Lantern Street").update(Showpiece("Jingle Bells", stepsDone = 1)).update(Showpiece("Shave and a Haircut", stepsDone = 4))
                 )
             }
             scenario.recreate()
@@ -300,11 +264,11 @@ class ScreenRenderTest {
     fun lessonEditorShowsADraftWithItsNotes() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val draft = Exercise(
-            title = "Seven Nation Army",
+            title = "Paper Boats",
             tuning = BassTunings.STANDARD,
             tempoBpm = 120,
-            notes = listOf(TabNote(1, 7), TabNote(1, 7), TabNote(1, 10), TabNote(1, 7), TabNote(1, 5), TabNote(1, 3), TabNote(1, 2)),
-            noteOnsetsMillis = listOf(0L, 750L, 1_000L, 1_375L, 1_625L, 1_750L, 2_250L)
+            notes = listOf(TabNote(1, 0), TabNote(1, 2), TabNote(1, 3), TabNote(2, 0), TabNote(2, 2), TabNote(2, 3), TabNote(3, 0)),
+            noteOnsetsMillis = listOf(0L, 500L, 1_000L, 1_500L, 2_000L, 2_500L, 3_000L)
         )
         ActivityScenario.launch<LessonEditorActivity>(LessonEditorActivity.intentFor(context, draft, originalTitle = null)).use { scenario ->
             scenario.onActivity { activity ->
@@ -324,11 +288,11 @@ class ScreenRenderTest {
         ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(10_000, 0) }
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val lesson = Exercise(
-            title = "Another One Bites the Dust",
+            title = "Apples and Rain",
             tuning = BassTunings.STANDARD,
             tempoBpm = 110,
-            notes = listOf(TabNote(1, 0), TabNote(1, 0), TabNote(1, 0), TabNote(1, 3), TabNote(1, 0), TabNote(1, 5)),
-            noteOnsetsMillis = listOf(1_000L, 1_300L, 1_600L, 2_000L, 2_200L, 2_400L),
+            notes = listOf(TabNote(0, 0), TabNote(0, 2), TabNote(0, 3), TabNote(1, 0), TabNote(1, 2), TabNote(1, 3)),
+            noteOnsetsMillis = listOf(1_000L, 1_500L, 2_000L, 2_500L, 3_000L, 3_500L),
             mediaSource = LessonMediaSource.StoredAudio("song.mp3")
         )
         AppContainer(context).importedExercisesRepository.save(lesson)
@@ -457,12 +421,14 @@ class ScreenRenderTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun songFinderShowsTheSearchAndTheUseButton() {
         val songFinderIntent = SongFinderActivity.intentFor(
-            ApplicationProvider.getApplicationContext(), songTitle = "Seven Nation Army"
+            ApplicationProvider.getApplicationContext(), songTitle = "Paper Boats"
         )
         ActivityScenario.launch<SongFinderActivity>(songFinderIntent).use { scenario ->
             scenario.onActivity { activity ->
                 val useButton = activity.findViewById<View>(R.id.songFinderUseButton)
                 assertTrue("use button must be shown", useButton.isShown && useButton.height > 0)
+                val searched = shadowOf(activity.findViewById<android.webkit.WebView>(R.id.songFinderWebView)).lastLoadedUrl
+                assertTrue(searched, "Paper+Boats" in searched)
                 saveScreenshot(activity.window.decorView, "song_finder_dark")
             }
         }
